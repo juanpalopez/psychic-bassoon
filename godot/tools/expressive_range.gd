@@ -69,12 +69,13 @@ static func maximum(values: Array) -> float:
 	return best
 
 
-## The numbers of one seed's game board, or an empty dictionary when the layout valley gave no
-## map. `ms` is the time of `MapGen.game_map`; the layout is drawn again (same stream, same
-## result) for its template sequences and diagonal share.
+## The numbers of one seed's layout valley, or an empty dictionary when it gave no map (the game
+## board would fall back to the strip valley). `ms` is the time of `MapGen.generate_layout_valley`;
+## no public call gives both layout and map, so the layout is built a second time (same stream,
+## same result) for its template sequences and diagonal share.
 static func measure(seed: int) -> Dictionary:
 	var t := Time.get_ticks_usec()
-	var map := MapGen.game_map(seed)
+	var map := MapGen.generate_layout_valley(seed, true)
 	var ms := float(Time.get_ticks_usec() - t) / 1000.0
 	var layout := ValleyLayout.generate(seed, LAYOUT.COLS, LAYOUT.ROWS, LAYOUT.FORK_LANES, true)
 	if map == null or layout == null:
@@ -143,7 +144,12 @@ func _init() -> void:
 		for k in cols:
 			cols[k].append(r[k])
 		times.append(r["ms"])
-	print("expressive range: seeds %d from %d, no layout map %d" % [n, first, failed])
+	print(
+		(
+			"expressive range: seeds %d from %d, layout valley gave no map (fallback) %d"
+			% [n, first, failed]
+		)
+	)
 	print("distinct main road shapes: %d" % mains.size())
 	print("distinct lower lane shapes: %d" % lowers.size())
 	_print_counts("route template sequences", seqs)

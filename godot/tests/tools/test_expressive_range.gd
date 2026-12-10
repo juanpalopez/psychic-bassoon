@@ -62,3 +62,14 @@ func test_measure_a_fixed_seed_is_reproducible_and_complete() -> void:
 	assert_gt(a["sockets"], 0)
 	assert_gt(a["longest_straight"], 0)
 	assert_true(a["diagonal_share"] >= 0.0 and a["diagonal_share"] <= 1.0)
+
+
+func test_measure_pins_the_layout_valley_of_seed_seven() -> void:
+	var r: Dictionary = RANGE.measure(7)
+	assert_eq(r["main_hash"], "13d1103205af")
+	assert_eq(r["lower_hash"], "dc699823e812")
+	assert_ne(r["main_hash"], r["lower_hash"], "the lower lane is a route of its own")
+	assert_eq(r["sockets"], 26)
+	assert_eq(r["road_length"], 81)
+	assert_eq(r["sequence"], "sweep,sweep,bridge,sweep,ridge_wrap,landmark,landmark")
+	assert_eq(r["lane_sequence"], "sweep,bridge,sweep")
