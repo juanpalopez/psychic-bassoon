@@ -61,10 +61,22 @@ func test_a_dry_zone_is_any_zone_that_is_not_a_crossing() -> void:
 	assert_has(layout.problems(), "region 0: the road must wade the river in exactly one stretch")
 
 
-func test_the_allowed_sequences_are_keyed_by_kit() -> void:
+func test_the_allowed_sequences_are_pinned_row_by_row_by_kit() -> void:
 	assert_eq(ROUTES.ALLOWED.size(), ValleyPlan.Id.size())
-	var crossing: Array = ROUTES.ALLOWED[ValleyPlan.Id.BLUEWATER_CROSSING]
-	assert_eq(crossing.size(), 1)
-	assert_eq(crossing[0].size(), 2, "a bridge, then a bend")
-	assert_eq(ROUTES.ALLOWED[ValleyPlan.Id.OUTER_MARCH].size(), 2)
-	assert_eq(ROUTES.ALLOWED[ValleyPlan.Id.BROKEN_RIDGE], [[SEGMENTS.RIDGE_WRAP]])
+	var rows := {
+		ValleyPlan.Id.OUTER_MARCH: [[SEGMENTS.SWEEP], [SEGMENTS.S_BEND]],
+		ValleyPlan.Id.BROKEN_RIDGE: [[SEGMENTS.RIDGE_WRAP]],
+		ValleyPlan.Id.BLUEWATER_CROSSING: [[SEGMENTS.BRIDGE, SEGMENTS.SWEEP]],
+		ValleyPlan.Id.SUNKEN_MEADOW: [[SEGMENTS.S_BEND], [SEGMENTS.SWEEP]],
+		ValleyPlan.Id.ANCIENT_FOLD: [[SEGMENTS.LANDMARK]],
+		ValleyPlan.Id.HEARTKEEP_APPROACH: [[SEGMENTS.SWEEP], [SEGMENTS.LANDMARK]],
+	}
+	for kit in rows:
+		assert_eq(ROUTES.ALLOWED[kit], rows[kit], "kit %d" % kit)
+
+
+func test_an_unknown_kit_builds_no_sections() -> void:
+	var data := SHAPE.DATA.duplicate(true)
+	data["zones"][0]["role"] = 9
+	assert_eq(ValleyLayout.sections(data).size(), 0)
+	assert_push_error("zone outer_march: 9 is not a kit")

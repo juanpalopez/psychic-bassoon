@@ -186,3 +186,16 @@ func test_a_river_needs_a_bluewater_crossing() -> void:
 	var data := _data()
 	data["zones"][2]["role"] = ValleyPlan.Id.OUTER_MARCH
 	_says(data, "the layout has a river and no Bluewater Crossing zone")
+
+
+func test_every_key_the_draw_reads_is_there_with_its_type() -> void:
+	for key in ["board", "cuts", "draw", "zones", "road", "gates", "spawn", "heartstone", "rivers"]:
+		var data := _data()
+		data.erase(key)
+		_says(data, "the layout has no %s" % key)
+	var data := _data()
+	data["road"] = "outer_march"
+	_says(data, "road is not a Array")
+	data = _data()
+	data["zones"][0].erase("role")
+	_says(data, "zones: each zone needs a name (a String) and a role (an int)")

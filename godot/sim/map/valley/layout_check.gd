@@ -21,6 +21,9 @@ static func valid(layout: Dictionary) -> bool:
 ## What is wrong with the layout, or nothing.
 static func problems(layout: Dictionary) -> Array[String]:
 	var found: Array[String] = []
+	_shape_problems(layout, found)
+	if not found.is_empty():
+		return found
 	var board: Vector2i = layout["board"]
 	var names := {}
 	for zone in layout["zones"]:
@@ -46,6 +49,33 @@ static func problems(layout: Dictionary) -> Array[String]:
 		_edge_problems("heartstone", keep, board, rects.get(keep["zone"]), found)
 		_river_problems(layout["rivers"], board, found)
 	return found
+
+
+## Every key the generator reads is there with its type, so a malformed file reports a message
+## and never stops the draw with an invalid access.
+static func _shape_problems(layout: Dictionary, found: Array[String]) -> void:
+	var types := {
+		"board": TYPE_VECTOR2I,
+		"cuts": TYPE_DICTIONARY,
+		"draw": TYPE_ARRAY,
+		"zones": TYPE_ARRAY,
+		"road": TYPE_ARRAY,
+		"gates": TYPE_ARRAY,
+		"spawn": TYPE_DICTIONARY,
+		"heartstone": TYPE_DICTIONARY,
+		"rivers": TYPE_ARRAY,
+	}
+	for key in types:
+		if not layout.has(key):
+			found.append("the layout has no %s" % key)
+		elif typeof(layout[key]) != types[key]:
+			found.append("%s is not a %s" % [key, type_string(types[key])])
+	if not found.is_empty():
+		return
+	for zone in layout["zones"]:
+		if not zone is Dictionary or not zone.get("name") is String or not zone.get("role") is int:
+			found.append("zones: each zone needs a name (a String) and a role (an int)")
+			return
 
 
 ## Every cut and zone of the tree; a cut must keep each of its sides at least one cell wide

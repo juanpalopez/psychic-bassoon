@@ -65,7 +65,11 @@ static func _stitches(layout: ValleyLayout) -> bool:
 static func sections(data: Dictionary = SHAPE.DATA) -> Array[ValleySection]:
 	var found: Array[ValleySection] = []
 	for zone in data["zones"]:
-		found.append(_kit(zone["role"]))
+		var section := _kit(zone["role"])
+		if section == null:
+			push_error("zone %s: %s is not a kit" % [zone["name"], zone["role"]])
+			return []
+		found.append(section)
 	return found
 
 
@@ -82,7 +86,9 @@ static func _kit(role: int) -> ValleySection:
 			return SunkenMeadowRegion.new()
 		ValleyPlan.Id.ANCIENT_FOLD:
 			return AncientFoldRegion.new()
-	return HeartkeepApproachRegion.new()
+		ValleyPlan.Id.HEARTKEEP_APPROACH:
+			return HeartkeepApproachRegion.new()
+	return null
 
 
 ## The runs of slots whose roads run end to end across their gates, for the straight-leg rule:
