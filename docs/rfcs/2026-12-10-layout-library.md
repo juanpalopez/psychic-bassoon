@@ -29,12 +29,12 @@ The layout valley "still looks pretty much the same with every seed" (owner, 202
 | Road options by region | `route_rules.gd` `ALLOWED`, indexed by region id | One or two sequences each |
 | The hero's start and reach | `HeroGraph` (`ValleyPlan.Id.SUNKEN_MEADOW`, `results.size() != ValleyPlan.Id.size()`), `HERO_CAPS` | Six results, the Meadow as the start |
 | The feeder | `AncientFoldRegion` | Top right corner of the board |
-| The road-order index standing for the kind | `LAYOUT.ROLES`, `ValleyLayout.STRAIGHT_GROUPS`, `problems()` and `_fork_problems` ("dry" is `slot.id != Region.BLUEWATER_CROSSING`), `route_composer.gd:59` and `:84` | Written in `Region` indices |
+| The road-order index standing for the kind | `LAYOUT.ROLES`, `ValleyLayout.STRAIGHT_GROUPS`, `problems()` and `_fork_problems` ("dry" is `slot.id != Region.BLUEWATER_CROSSING`), `route_composer.gd:59`, `:84` and `:109` | Written in `Region` indices |
 | One river, one crossing, a north bank | `_crossing_rows`, `BluewaterCrossingRegion._span`, `CROSSING_DROP`, `CROSSING_BEND_ROOM`, `ValleyLayout.river`, `Slot.river` | "Turn north", "the row below" |
 | The order of random draws | `_draw`: the cuts (left, right, three ys), the spawn row, the Meadow gate, `ridge_x`, the river loop (up to `RIVER_TRIES`), the Crossing row, the Ridge exit, the Heartkeep gate, the end row, then `RouteComposer.compose`, all on one stream, and again on each of `MAX_ATTEMPTS` retries | Gates are drawn both before and after the river, and the river loop reads three of them |
 | The measuring tools | `godot/tools/measure_road_time.gd`, `dump_valley_json.gd`, `print_valley.gd`, `probe_road_room.gd`, the balance tools | They call `ValleyLayout.generate` and `sections()` for the one layout |
 
-What is already general: `ValleyPlan.Slot` (a rectangle, an entry, an exit, a role, a spine, a river, a branch), `SegmentFitter` (turns and mirrors a template to any gate pair), `ValleyStitcher` (draws a failing section again and merges), `ValleyChecks`, and one random stream per section and attempt (`ValleyLayout.rng_for`, `Streams.VALLEY_LAYOUT_SECTION`: 2000 plus 100 per zone, so seven or eight zones fit before the next range). The layout library keeps all of these.
+What is already general: `ValleyPlan.Slot` (a rectangle, an entry, an exit, a role, a spine, a river, a branch), `SegmentFitter` (turns and mirrors a template to any gate pair), `ValleyStitcher` (draws a failing section again and merges), `ValleyChecks`, and one random stream per section and attempt (`ValleyLayout.rng_for`, `Streams.VALLEY_LAYOUT_SECTION`: 2000 plus 100 per zone). The layout library keeps all of these.
 
 ## 3. The layout file
 
