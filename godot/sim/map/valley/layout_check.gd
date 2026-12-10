@@ -1,0 +1,167 @@
+## The validator of a layout file (#570): what is wrong with it, before a draw reads it. It
+## reports problems and `valid` logs them with `push_error`, because an `assert` is stripped from
+## a release build. Borders are judged on the zones at their base places; a jitter keeps a cut
+## strictly inside its rectangle, and the gate ranges leave room for it.
+class_name LayoutCheck
+extends RefCounted
+
+const EDGES: Array[String] = ["north", "south", "west", "east"]
+
+
+## True when the layout has no problem; each problem is logged.
+static func valid(layout: Dictionary) -> bool:
+	var found := problems(layout)
+	for text in found:
+		push_error("layout %s: %s" % [layout.get("id", "?"), text])
+	return found.is_empty()
+
+
+## What is wrong with the layout, or nothing.
+static func problems(layout: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	var board: Vector2i = layout["board"]
+	var names := {}
+	for zone in layout["zones"]:
+		if names.has(zone["name"]):
+			found.append("zone name %s is used twice" % zone["name"])
+		names[zone["name"]] = true
+	var cuts := {}
+	var leaves := {}
+	_walk(layout["cuts"], Rect2i(0, 0, board.x, board.y), cuts, leaves, found)
+	for leaf in leaves:
+		if not names.has(leaf):
+			found.append("the cuts end in %s, which is not a zone" % leaf)
+	for name in names:
+		if not leaves.has(name):
+			found.append("zone %s is in no cut" % name)
+	_draw_problems(layout, cuts, found)
+	if found.is_empty():
+		var rects := LayoutCuts.zones_at(layout, _base(cuts))
+		_road_problems(layout, rects, found)
+		_edge_problems("spawn", layout["spawn"], board, null, found)
+		var keep: Dictionary = layout["heartstone"]
+		_edge_problems("heartstone", keep, board, rects.get(keep["zone"]), found)
+		_river_problems(layout["rivers"], board, found)
+	return found
+
+
+## Every cut and zone of the tree; a cut must keep each of its sides at least one cell wide
+## whatever its jitter draws.
+static func _walk(
+	side: Variant, rect: Rect2i, cuts: Dictionary, leaves: Dictionary, found: Array[String]
+) -> void:
+	if side is String:
+		leaves[side] = true
+		return
+	var id: String = side["id"]
+	if cuts.has(id):
+		found.append("cut %s is used twice" % id)
+	cuts[id] = side
+	var jitter: int = side["jitter"]
+	var x: bool = side["axis"] == "x"
+	var low := rect.position.x if x else rect.position.y
+	var high := rect.end.x if x else rect.end.y
+	if jitter < 0 or side["at"] - jitter <= low or side["at"] + jitter >= high:
+		found.append("cut %s can leave its rectangle (jitter %d at %d)" % [id, jitter, side["at"]])
+		return
+	var halves := LayoutCuts.split(side, rect, side["at"])
+	_walk(side["low"], halves[0], cuts, leaves, found)
+	_walk(side["high"], halves[1], cuts, leaves, found)
+
+
+## `draw` is a permutation of every draw the layout makes: its cuts, spawn, gates, rivers and
+## Heartstone.
+static func _draw_problems(layout: Dictionary, cuts: Dictionary, found: Array[String]) -> void:
+	var expected: Array = cuts.keys() + ["spawn", "heartstone"]
+	for gate in layout["gates"]:
+		expected.append(gate["id"])
+	for river in layout["rivers"]:
+		expected.append(river["id"])
+	var counts := {}
+	for name in layout["draw"]:
+		counts[name] = counts.get(name, 0) + 1
+	for name in expected:
+		if counts.get(name, 0) != 1:
+			found.append("draw names %s %d times, not once" % [name, counts.get(name, 0)])
+		counts.erase(name)
+	for index in mini(cuts.size(), layout["draw"].size()):
+		if not cuts.has(layout["draw"][index]):
+			found.append(
+				"draw lists the cuts first, but %s comes before them" % layout["draw"][index]
+			)
+			break
+	for name in counts:
+		found.append("draw names %s, which is no cut, gate, river, spawn or heartstone" % name)
+
+
+static func _road_problems(layout: Dictionary, rects: Dictionary, found: Array[String]) -> void:
+	var road: Array = layout["road"]
+	for name in road:
+		if not rects.has(name):
+			found.append("the road visits %s, which is not a zone" % name)
+	var gates: Array = layout["gates"]
+	if found.size() > 0 or gates.size() != road.size() - 1:
+		found.append("the road needs one gate between each pair of neighbours")
+		return
+	for index in gates.size():
+		var gate: Dictionary = gates[index]
+		var id: String = gate["id"]
+		if gate["from"] != road[index] or gate["to"] != road[index + 1]:
+			found.append("gate %s is not between %s and %s" % [id, road[index], road[index + 1]])
+			continue
+		var shared := LayoutPlaces.border(rects[gate["from"]], rects[gate["to"]])
+		if shared.is_empty():
+			found.append("gate %s: its zones share no border" % id)
+		elif gate.has("range"):
+			var span: int = shared["last"] - shared["first"]
+			var cells: Vector2i = gate["range"]
+			if cells.x < 0 or cells.x > cells.y or cells.y > span - 1:
+				found.append(
+					"gate %s: the range %s does not fit its border of %d cells" % [id, cells, span]
+				)
+			elif gate.get("anchor", "start") == "end" and cells.x < 1:
+				found.append("gate %s: counted from the end, a range starts at 1" % id)
+
+
+## A spawn or Heartstone: a known edge and a range of cells on it (inside `zone`'s side of it,
+## for the Heartstone).
+static func _edge_problems(
+	label: String, spec: Dictionary, board: Vector2i, zone: Variant, found: Array[String]
+) -> void:
+	if not EDGES.has(spec["edge"]):
+		found.append("%s: %s is not an edge" % [label, spec["edge"]])
+		return
+	var length := board.x if spec["edge"] in ["north", "south"] else board.y
+	var cells: Vector2i = spec["range"]
+	if cells.x < 0 or cells.x > cells.y or cells.y >= length:
+		found.append("%s: the range %s does not fit its edge" % [label, cells])
+		return
+	if spec.has("zone") and zone == null:
+		found.append("%s: %s is not a zone" % [label, spec["zone"]])
+	elif zone != null:
+		for end in [cells.x, cells.y]:
+			var cell := LayoutPlaces.cell_on(board, spec["edge"], end)
+			if not (zone as Rect2i).has_point(cell):
+				found.append("%s: %s is not on the edge of %s" % [label, cell, spec["zone"]])
+
+
+## One river, running from the north edge to the south edge, until a layout needs more (the
+## river from any edge is a later step of the layout library).
+static func _river_problems(rivers: Array, board: Vector2i, found: Array[String]) -> void:
+	if rivers.size() != 1:
+		found.append("river: a layout has exactly one river for now, not %d" % rivers.size())
+		return
+	var river: Dictionary = rivers[0]
+	if river["source"]["edge"] != "north" or river["mouth"]["edge"] != "south":
+		found.append("river %s: runs from the north edge to the south edge for now" % river["id"])
+	for end in [river["source"], river["mouth"]]:
+		var cells: Vector2i = end["range"]
+		if cells.x < 0 or cells.x > cells.y or cells.y >= board.x:
+			found.append("river %s: the range %s does not fit its edge" % [river["id"], cells])
+
+
+static func _base(cuts: Dictionary) -> Dictionary:
+	var base := {}
+	for id in cuts:
+		base[id] = cuts[id]["at"]
+	return base

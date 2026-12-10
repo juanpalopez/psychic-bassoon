@@ -55,9 +55,76 @@ const DATA := {
 			},
 		},
 	},
-	# The order the cuts' jitters are drawn from the layout's stream, one draw each. It is the
-	# layout's own list and not a walk of the tree: every later draw from the stream follows it.
-	"draw": ["left", "right", "march_meadow", "ridge_crossing", "fold_heartkeep"],
+	# The layout's draws in order, one name each: a cut's jitter, the spawn, a gate, a river or the
+	# Heartstone. It is the layout's own list and not a walk of the tree or "river, then gates":
+	# every later draw from the stream follows it. Gates are drawn both before and after the
+	# river, which reads `left`, `ridge_x` and the first crossing row.
+	"draw":
+	[
+		"left",
+		"right",
+		"march_meadow",
+		"ridge_crossing",
+		"fold_heartkeep",
+		"spawn",
+		"march_gate",
+		"ridge_gate",
+		"river",
+		"crossing_gate",
+		"ridge_exit",
+		"heartkeep_gate",
+		"heartstone",
+	],
+	# The zones the road visits, in order; a gate lies between each pair of neighbours.
+	"road":
+	[
+		"outer_march",
+		"sunken_meadow",
+		"bluewater_crossing",
+		"broken_ridge",
+		"ancient_fold",
+		"heartkeep_approach",
+	],
+	# Where the road may cross a pair's shared border: `range` is whole cells along the border
+	# (both included), counted from its `anchor` end ("start", the default: from the low end;
+	# "end": back from the high end, so 1 is the last cell). The Crossing's gate has no range:
+	# its row follows the river (`ValleyLayout`), and it is listed so the draw order is whole.
+	"gates":
+	[
+		{"id": "march_gate", "from": "outer_march", "to": "sunken_meadow", "range": Vector2i(5, 6)},
+		{"id": "crossing_gate", "from": "sunken_meadow", "to": "bluewater_crossing"},
+		{
+			"id": "ridge_gate",
+			"from": "bluewater_crossing",
+			"to": "broken_ridge",
+			"range": Vector2i(6, 6),
+			"anchor": "end",
+		},
+		{"id": "ridge_exit", "from": "broken_ridge", "to": "ancient_fold", "range": Vector2i(2, 3)},
+		{
+			"id": "heartkeep_gate",
+			"from": "ancient_fold",
+			"to": "heartkeep_approach",
+			"range": Vector2i(4, 4),
+		},
+	],
+	# The road starts on `edge` of the board on one of the cells `range` (along that edge).
+	"spawn": {"edge": "west", "range": Vector2i(1, 4)},
+	"heartstone": {"zone": "heartkeep_approach", "edge": "east", "range": Vector2i(19, 21)},
+	# Source and mouth are an edge and a range of cells along it; the river wanders by up to
+	# `wobble` cells off the straight line through `mids` waypoints and is `width` cells wide (to
+	# the right of its centre line).
+	"rivers":
+	[
+		{
+			"id": "river",
+			"source": {"edge": "north", "range": Vector2i(11, 14)},
+			"mouth": {"edge": "south", "range": Vector2i(15, 18)},
+			"mids": 2,
+			"wobble": 2,
+			"width": 2,
+		},
+	],
 	# The zones in road order, with the `ValleyPlan.Id` each one plays (its kind), for the checks
 	# and the hero graph.
 	"zones":
