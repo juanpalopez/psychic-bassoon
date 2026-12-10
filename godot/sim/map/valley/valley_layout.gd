@@ -19,6 +19,7 @@ enum Region {
 }
 
 const LAYOUT := preload("res://content/valley/layout_rules.gd")
+const SHAPE := preload("res://content/valley/layouts/valley.gd")
 const VALLEY := preload("res://content/valley/valley_rules.gd")
 const ROAD := preload("res://content/valley/road_rules.gd")
 const HALF := 0.5
@@ -273,18 +274,15 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	layout.lane_gap = LAYOUT.LANE_GAP
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
-	var left := _jitter(rng, LAYOUT.LEFT_X)
-	var right := _jitter(rng, LAYOUT.RIGHT_X)
+	var rects := LayoutCuts.rects(SHAPE.DATA, rng)
+	# The cuts the rest of `_draw` reads: the Crossing's left and the Fold's left are the two
+	# vertical cuts, and the Meadow, the Crossing and Heartkeep start on the three row cuts.
+	var left := rects[Region.BLUEWATER_CROSSING].position.x
+	var right := rects[Region.ANCIENT_FOLD].position.x
 	var ys := [
-		_jitter(rng, LAYOUT.LEFT_Y), _jitter(rng, LAYOUT.MIDDLE_Y), _jitter(rng, LAYOUT.RIGHT_Y)
-	]
-	var rects: Array[Rect2i] = [
-		Rect2i(0, 0, left, ys[0]),
-		Rect2i(0, ys[0], left, LAYOUT.ROWS - ys[0]),
-		Rect2i(left, ys[1], right - left, LAYOUT.ROWS - ys[1]),
-		Rect2i(left, 0, right - left, ys[1]),
-		Rect2i(right, 0, LAYOUT.COLS - right, ys[2]),
-		Rect2i(right, ys[2], LAYOUT.COLS - right, LAYOUT.ROWS - ys[2]),
+		rects[Region.SUNKEN_MEADOW].position.y,
+		rects[Region.BLUEWATER_CROSSING].position.y,
+		rects[Region.HEARTKEEP_APPROACH].position.y,
 	]
 	var inset: int = LAYOUT.GATE_INSET
 	var reach: Vector2i = LAYOUT.RIDGE_GATE_REACH
@@ -343,7 +341,7 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	for index in rects.size():
 		var slot := Slot.new()
 		slot.id = index
-		slot.role = LAYOUT.ROLES[index]
+		slot.role = SHAPE.DATA["zones"][index]["role"]
 		slot.rect = rects[index]
 		slot.entry = entries[index]
 		slot.exit = exits[index]
@@ -453,10 +451,6 @@ static func _inward(rect: Rect2i, cell: Vector2i) -> Vector2i:
 	if cell.y == rect.position.y:
 		return Vector2i.DOWN
 	return Vector2i.UP
-
-
-static func _jitter(rng: Rng, base: int) -> int:
-	return base + rng.next_int(2 * LAYOUT.JITTER + 1) - LAYOUT.JITTER
 
 
 ## A whole number from `low` to `high`, both included.
