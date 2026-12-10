@@ -274,70 +274,79 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	layout.lane_gap = LAYOUT.LANE_GAP
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
-	var rects := LayoutCuts.rects(SHAPE.DATA, rng)
+	var data: Dictionary = SHAPE.DATA
+	var by_name := LayoutCuts.zones(data, rng)
+	var rects: Array[Rect2i] = []
+	for zone in data["zones"]:
+		rects.append(by_name[zone["name"]])
 	# The cuts the rest of `_draw` reads: the Crossing's left and the Fold's left are the two
 	# vertical cuts, and the Meadow, the Crossing and Heartkeep start on the three row cuts.
 	var left := rects[Region.BLUEWATER_CROSSING].position.x
-	var right := rects[Region.ANCIENT_FOLD].position.x
 	var ys := [
 		rects[Region.SUNKEN_MEADOW].position.y,
 		rects[Region.BLUEWATER_CROSSING].position.y,
 		rects[Region.HEARTKEEP_APPROACH].position.y,
 	]
-	var inset: int = LAYOUT.GATE_INSET
-	var reach: Vector2i = LAYOUT.RIDGE_GATE_REACH
-	var spawn: Vector2i = LAYOUT.SPAWN_ROWS
-	var end: Vector2i = LAYOUT.END_ROWS
-	var entries: Array[Vector2i] = [Vector2i(0, _between(rng, spawn.x, spawn.y))]
+	var gates := {}
+	for gate in data["gates"]:
+		gates[gate["id"]] = gate
+	var entries: Array[Vector2i] = []
 	var exits: Array[Vector2i] = []
-	# Meadow: under the March, a gate column on their shared border.
-	var x := _between(rng, LAYOUT.MEADOW_GATE.x, LAYOUT.MEADOW_GATE.y)
-	exits.append(Vector2i(x, ys[0] - 1))
-	entries.append(Vector2i(x, ys[0]))
-	# Ridge: above the Crossing, on the far bank of the river.
-	var ridge_x := _between(rng, right - reach.y, right - reach.x)
-	# Crossing: right of the Meadow, on a row where the river leaves room for straight approaches
-	# and for the bank to turn north to the Ridge; the river is drawn again until one does.
-	var first := maxi(ys[0] + inset, ys[1] + LAYOUT.CROSSING_DROP)
+	entries.resize(rects.size())
+	exits.resize(rects.size())
 	var rows: Array[int] = []
 	var dry_rows: Array[int] = []
-	for _try in LAYOUT.RIVER_TRIES:
-		layout.river_cells.clear()
-		layout._draw_river(rng)
-		rows = layout._crossing_rows(left, ridge_x, first)
-		var open_rows := rows
-		if fork_rng != null:
-			# The upper lane may enter higher; only the lower one needs the drop to turn north.
-			open_rows = layout._crossing_rows(
-				left, ridge_x, maxi(ys[0] + inset, ys[1] + LAYOUT.FORK_UPPER_DROP)
-			)
-			rows = _with_lower_row(open_rows, first)
-		if not rows.is_empty():
-			dry_rows = open_rows
-			break
-	if rows.is_empty():
-		if fork_rng != null:
-			return null
-		rows.append(first)
-	var y: int = rows[rng.next_int(rows.size())]
-	exits.append(Vector2i(left - 1, y))
-	entries.append(Vector2i(left, y))
-	# The fork's lower lane: it leaves the Meadow's entry gate and reaches the Crossing on the row
-	# `gap` rows below, from its own stream.
 	var lower := -1
-	if fork_rng != null:
-		lower = y + _gap_below(dry_rows, y, first, fork_rng)
-	exits.append(Vector2i(ridge_x, ys[1]))
-	entries.append(Vector2i(ridge_x, ys[1] - 1))
-	# Fold: right of the Ridge.
-	y = _between(rng, LAYOUT.RIDGE_EXIT_ROWS.x, LAYOUT.RIDGE_EXIT_ROWS.y)
-	exits.append(Vector2i(right - 1, y))
-	entries.append(Vector2i(right, y))
-	# Heartkeep: under the Fold, then on to the Heartstone at the east edge.
-	x = right + _between(rng, LAYOUT.HEARTKEEP_GATE.x, LAYOUT.HEARTKEEP_GATE.y)
-	exits.append(Vector2i(x, ys[2] - 1))
-	entries.append(Vector2i(x, ys[2]))
-	exits.append(Vector2i(LAYOUT.COLS - 1, _between(rng, end.x, end.y)))
+	# The layout's draws in order (the cuts, which come first, are drawn above). The Crossing's
+	# gate and the river are the special handling: only where their inputs come from is data.
+	for step in data["draw"]:
+		if step == "spawn":
+			entries[0] = LayoutPlaces.edge_cell(data["board"], data["spawn"], rng)
+		elif step == "heartstone":
+			exits[rects.size() - 1] = LayoutPlaces.edge_cell(data["board"], data["heartstone"], rng)
+		elif gates.has(step) and gates[step].has("range"):
+			var gate: Dictionary = gates[step]
+			var source := _zone_index(data, gate["from"])
+			var target := _zone_index(data, gate["to"])
+			var cells := LayoutPlaces.gate(gate, rects[source], rects[target], rng)
+			exits[source] = cells[0]
+			entries[target] = cells[1]
+		elif gates.has(step):
+			# Crossing: right of the Meadow, on a row where the river leaves room for straight
+			# approaches and for the bank to turn north to the Ridge.
+			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
+			if rows.is_empty():
+				if fork_rng != null:
+					return null
+				rows.append(first)
+			var y: int = rows[rng.next_int(rows.size())]
+			exits[Region.SUNKEN_MEADOW] = Vector2i(left - 1, y)
+			entries[Region.BLUEWATER_CROSSING] = Vector2i(left, y)
+			# The fork's lower lane: it leaves the Meadow's entry gate and reaches the Crossing on
+			# the row `gap` rows below, from its own stream.
+			if fork_rng != null:
+				lower = y + _gap_below(dry_rows, y, first, fork_rng)
+		elif step == "river":
+			# The river is drawn again until the Crossing has a row to enter on.
+			var ridge_x := exits[Region.BLUEWATER_CROSSING].x
+			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
+			for _try in LAYOUT.RIVER_TRIES:
+				layout.river_cells.clear()
+				layout._draw_river(rng)
+				rows = layout._crossing_rows(left, ridge_x, first)
+				var open_rows := rows
+				if fork_rng != null:
+					# The upper lane may enter higher; only the lower one needs the drop to turn
+					# north.
+					open_rows = layout._crossing_rows(
+						left,
+						ridge_x,
+						maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.FORK_UPPER_DROP)
+					)
+					rows = _with_lower_row(open_rows, first)
+				if not rows.is_empty():
+					dry_rows = open_rows
+					break
 	for index in rects.size():
 		var slot := Slot.new()
 		slot.id = index
@@ -383,6 +392,14 @@ static func _gaps_below(rows: Array[int], row: int, lowest: int) -> Array[int]:
 static func _gap_below(rows: Array[int], row: int, lowest: int, fork_rng: Rng) -> int:
 	var gaps := _gaps_below(rows, row, lowest)
 	return gaps[fork_rng.next_int(gaps.size())]
+
+
+## The index of a zone (its slot id) in the layout's `zones` list.
+static func _zone_index(data: Dictionary, name: String) -> int:
+	for index in data["zones"].size():
+		if data["zones"][index]["name"] == name:
+			return index
+	return -1
 
 
 ## Source and mouth, with a wobble in between, as a spline; the cells beside the centre line
