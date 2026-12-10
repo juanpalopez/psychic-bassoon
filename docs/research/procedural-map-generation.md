@@ -189,3 +189,112 @@ Diablo 2/3/4 internals beyond what is cited; Hades; Into the Breach; Infinitode 
 - https://www.researchgate.net/publication/367548519_A_Novel_Procedural_Content_Generation_Algorithm_for_Tower_Defense_Games
 - https://pcgbook.com/
 - https://www.pcgworkshop.com/archive/smith2010analyzing.pdf
+
+## 11. Addendum, 2026-12-10: three more references for map variety
+
+Why: after alpha.10 the owner found that the layout valley "still looks pretty much the same with every seed" (2026-10-25). The measured cause is in `docs/rfcs/2026-10-23-longer-valley-road.md`, section 5: the spawn and the Heartstone never move, so the overall road shape is fixed (4 template sequences over 300 seeds, measured on the 32 by 20 layout valley). This addendum reads three games chosen for that problem. No code changed.
+
+How to read it: "read" means the page was fetched and read in this session; "summary" means only a model summary of a page that was too long; "not verified" means no source was readable. Guesses are marked.
+
+### 11.1 Enter the Gungeon: a small library of authored layouts
+
+Source: Boris the Brave, Dungeon Generation in Enter the Gungeon (read in full). It is a reverse-engineering article, not a developer document; a comment from the developer's account says their goal "was to approximate a Zelda dungeon with each generation".
+
+- **A flow is an authored layout graph.** Each stage has "a handful of these layouts, called flows": the Hollow has 4, the Gungeon Proper has 8 (other stages are not stated). A flow stores which rooms connect and each room's type, and nothing about positions. Generation "starts with a randomly picked flow file".
+- **Each flow is "designed around a specific feature"**, and the article says speedrunners can tell them apart. So the variety a player notices comes from 4 to 8 authored layouts, not from the room pool.
+- **The seed then varies the flow in three small ways:** some nodes become "lines of rooms of random length" (only on the later, larger stages); some sections have alternate paths and one is picked (used only twice in the game); and extra nodes are injected with a probability and preconditions (a secret room has a 90% chance to appear and a 1/5 chance to attach to any room, not a dead end).
+- **Rooms fill the nodes** from a table per type ("nearly 300 for the first stage"), and the generator "will avoid picking the same room twice". Rooms carry exits at pre-defined places and are joined exit to exit.
+- **The most important parts are laid out first:** the generator cuts out the smallest loop, lays it out, and repeats; the trees left over are laid out after. In the author's words, "generate the parts of the map that are hardest / most important first".
+- **Failure handling is small:** a tree room that does not fit is chosen again "up to 3 times"; a loop that does not close gets a corridor of 4 to 30 units. A whole-level restart is not stated.
+- **Not stated:** mirroring or rotation of a whole flow, weights between flows, room sizes, and any complaint about sameness.
+
+What it means for us:
+1. It supports the layout library of the RFC's section 5 directly. A shipped, well-liked game gets its "designed" feel from 4 to 8 layouts per stage, so "a handful of layouts, each mirrored" (8 to 12 shapes) is in the same range. Mirroring is our own addition; this source does not back it or argue against it.
+2. Give each layout one named feature (for example the Heartstone inside the river bend, or a spawn on the top edge), so that two layouts are told apart at the overview zoom. A layout that differs only in numbers will read as the same map.
+3. Use its three seed variations in our terms: a region's road is one segment or a chain of two or three (random length), one region per layout has an alternate route (we already have the fork), and optional pieces are injected with a probability (a ruin, a hook, a second feeder).
+4. Add a no-repeat rule to the composer: a segment template is not used twice in one map, and the layout of the last run is not drawn again.
+5. Keep "hardest first": the two crossings and the fork are our loop, so they are fitted before the open regions.
+
+### 11.2 Age of Empires II random map scripts: a layout as a data file
+
+Sources: the `aoe2-rms` documentation (sections, blocks, random code and conditionals read in full; the attributes page read only in part, the rest as a summary) and the Forgotten Empires RMS features page (read). The community's Definitive Random Map Scripting Guide is a Google Doc that was not fetched, and Liquipedia returned 403.
+
+- **One map type is one script, and the engine runs its sections in a fixed order** whatever order they are written in: player setup, land generation, elevation, cliffs, terrain, connections, objects. "The sections can be written in any order, but the game uses them in the order above."
+- **Lands are placed as origins and then grown.** A land has a position in percent of the map (`land_position 50 50`), a size in tiles or percent of the map, a base square, a zone, and a distance to keep from other zones (the meanings of the last three come from the summary). "All lands grow simultaneously from their origins outwards."
+- **Later layers keep clear of the important points by fixed distances:** "Elevation avoids the origins of player lands by about 9 tiles", and "Cliffs avoid the origins of all lands by 22 tiles".
+- **Connections come after terrain** and join land origins (`create_connect_all_players_land` and others) by a cost per terrain, replacing what they cross (for example water with shallows). They are best effort: "If the connection between two locations is not possible, that connection will not be produced at all."
+- **Objects are placed in order and dropped when they do not fit:** "If an object cannot find a valid position, it will not generate at all. So you should place the most important objects first." Fairness comes from per-player placement and distance limits (seen in examples; the attribute text was not read).
+- **One script holds several variants.** A random block picks one branch by percent chance and can define a label; later sections branch on that label. The documentation's own example picks a season once and then changes the base terrain everywhere to match. Numbers can be ranges (`rnd(min,max)`).
+- **There is no validation or retry in any page read.** Correctness is by construction and by the author's ordering, and the pages list failure modes authors must know (a connection command that "blocks all future connection generation", objects that silently do not appear).
+- **Not verified:** how many scripts ship with the game, what exactly the seed changes, and the meanings of `terrain_cost` and `terrain_size`.
+
+What it means for us:
+1. It is the model for the layout file. A layout in `godot/content/valley/` would hold the same kinds of things: the spawn edge and rows, the Heartstone's place, region origins in percent of the board with a size share and a zone, the river's source and mouth, the feeder's edge, and the gate borders. The pipeline (regions, river, road, ground, sockets, scatter) stays fixed in code, as their section order is.
+2. Positions in percent of the board, not cells, let one layout serve both 32 by 20 and 40 by 24, and make mirroring a one-line change (guess: `x` becomes `100 - x`).
+3. Variant labels are the cheapest variety. The seed draws a few labels once per map (for example `river_bend_north`, `fold_ruin_large`, `march_hook`), and every later layer reads them, so one choice changes road, ground, sockets and scatter together. That is how one of their scripts looks like several maps.
+4. Their keep-clear distances are our clearance rules; ours should also be numbers in the layout file, per layout.
+5. Do not copy the lack of checks. Their scripts drop what does not fit and ship the map anyway; a tower defense map with a missing crossing or socket is broken. Our checks and the stitch budget stay, which the first memo also concluded from Diablo 1.
+
+### 11.3 Rogue Tower: a tower defense road that grows from tiles
+
+Sources: the Steam store page (the developer's description, read) and two Steam community guides (read; both pages carry a removal notice, and one calls itself outdated). The Fandom wiki returned 402 and a player's blog returned 403, so nothing below comes from them. No developer text on the tile set or the algorithm was found: the number of tiles, their size, their weights and whether they are hand-made are **not verified**.
+
+- **The road is not generated up front.** "Every level of the game you must choose a direction to expand the path", and "the path will randomly twist turn and split often". The player picks where it grows and the game draws what the new piece is.
+- **Several open ends exist at once** (one guide opens "all 4 roads" at the start of its mode), and "monsters from all paths come at the same time".
+- **Height is the scarce good.** Towers get range and damage from elevation, and "there are spots which are better than others, but they are limited".
+- **Players judge road shapes in the same terms as our gate.** From a guide for the hardest mode:
+  - "3 straight tiles can arrive faster at your castle than 2 curved ones";
+  - the shortest path should be "at least 3-4 tiles, otherwise they're too short";
+  - paths are kept 2 tiles apart in length so one wave dies before the next arrives;
+  - the author restarts the run "if at least 2 do not curve back in some way".
+
+What it means for us:
+1. It is weak evidence on the algorithm and good evidence on what players value. A road that curves back on itself is wanted, and a straight one is a reason to restart. That agrees with the time-under-fire gate (RFC section 7) and with the hook and U-turn templates of shape 3A.
+2. The two lanes of our fork should differ in length on purpose, as their players arrange by hand. Today both lanes sit at about 0.5 of the strip valley's time under fire (RFC section 11); a short lane and a long lane would also make the fork a choice the player reads.
+3. Its variety comes from the player's choices as much as from the generator. We do not grow the road during a run, and this memo does not propose it; it would change the GDD.
+4. Rogue Tower should not be used as a reference for a tile set until a source describes one.
+
+### 11.4 What changes in our plan
+
+| Finding | Source | Change proposed |
+|---|---|---|
+| 4 to 8 authored layouts per stage carry the variety | Gungeon | Build the layout library before adding segment templates |
+| Each layout has one named feature | Gungeon | A layout's ticket names its feature; the overview zoom must show it |
+| Layout as a data file with a fixed pipeline | AoE2 | `godot/content/valley/layouts/`: one file per layout, positions in percent |
+| Variant labels drawn once, read by every layer | AoE2 | A small label set per layout, from the layout's own derived stream |
+| Random-length chains, alternates, injection | Gungeon | A region's road is one to three segments; optional pieces by probability |
+| No template twice | Gungeon | A no-repeat rule in the composer |
+| Roads that curve back are valued; lanes differ in length | Rogue Tower | Keep the hook and U-turn work (#460); give the fork a short and a long lane |
+| Scripts without checks fail silently | AoE2 | Keep `ValleyChecks` and the stitch budget for every layout |
+
+The order this suggests: first the expressive-range report (section 6, step 0), which was never built, so that variety has a number (distinct road shapes over 1,000 seeds); then the layout file format with today's layout moved into it and no change in output; then one new layout per PR, each with its feature and its measurements; then variant labels. The owner's segment library (2026-10-25) fits inside any of these: segments fill a layout's regions, and a layout decides where the regions and gates are.
+
+Decisions for the owner:
+1. Does the layout library come before the segment library, beside it, or after it?
+2. Which features do the first two new layouts have (candidates in RFC section 5)?
+3. May a layout move the spawn off the west edge? The camera's opening view and the landscape framing assume the road runs left to right (CLAUDE.md, Camera).
+4. Should the fork's two lanes differ in length on purpose?
+
+Answers (owner, 2026-12-10, `docs/lessons/2026-12-10-layout-library-first.md`):
+1. The layout library comes first; the segment library plugs in later.
+2. The Heartstone inside a bend of the river, and a spawn on the top edge with the Heartstone near the centre.
+3. Yes, any edge; the camera's opening view is reworked to frame the spawn.
+4. Each layout decides.
+
+### 11.5 Not verified in this addendum
+
+Enter the Gungeon: flow counts for stages other than the Hollow and the Gungeon Proper, weights between flows, room sizes. Age of Empires II: the Definitive Random Map Scripting Guide, the count of shipped scripts, what the seed varies, `terrain_cost` and `terrain_size`, and most land attribute meanings (summary only). Rogue Tower: the tile set, tile size, weights, collision rules, the number of waves and modes, and everything on the wiki. The other games named on 2026-12-09 (Risk of Rain 2, Into the Breach, Minecraft jigsaw structures, Path of Exile, Cogmind, Brogue, Isle of Arrows, Mindustry, Slay the Spire) were not researched.
+
+### 11.6 References for the addendum
+
+- https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon
+- https://docs.racket-lang.org/aoe2-rms/sections.html
+- https://docs.racket-lang.org/aoe2-rms/blocks.html
+- https://docs.racket-lang.org/aoe2-rms/attributes.html
+- https://docs.racket-lang.org/aoe2-rms/random-code.html
+- https://docs.racket-lang.org/aoe2-rms/conditionals.html
+- https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features
+- https://forums.ageofempires.com/t/definitive-random-map-scripting-guide/104902
+- https://store.steampowered.com/app/1843760/Rogue_Tower
+- https://steamcommunity.com/sharedfiles/filedetails/?id=2742933260
+- https://steamcommunity.com/sharedfiles/filedetails/?id=3277717044
