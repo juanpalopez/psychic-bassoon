@@ -44,7 +44,15 @@ Reading: the shapes differ at cell level (728 hashes) but the structure is almos
 sequences, the same three middle pieces every time, one lane sequence, road length within 20
 cells, diagonal share within 15 points. This is the variety the layout library has to widen.
 
-Generation time (measured with `MapGen.game_map`, which cannot show a fallback): mean 2,139 ms, slowest 30,525 ms. These figures are unreliable: the machine was loaded (other Godot jobs running) and each seed built the layout twice. No budget may use them until a rerun on a quiet machine. The tool now times `MapGen.generate_layout_valley(seed, true)`, which returns null instead of falling back, and counts those seeds in its first line. Rerun with the fixed tool over seeds 1 to 300: the layout valley gave a map for every seed (0 fallbacks); seeds 301 to 1000 were not rerun with it, so the 1,000-seed tables above were measured through `MapGen.game_map` and a fallback there would have been counted as a layout map only if the layout itself also built. Not rerun on a quiet machine either: that rerun's mean was 611 ms and slowest 4,201 ms, which is itself one more unreliable figure. It still builds the layout a second time, because no public call returns both the layout and the map.
+Every table above comes from one run of the final tool (`godot/tools/expressive_range.gd`, building with `MapGen.generate_layout_valley(seed, true)`) over seeds 1 to 1000. The layout valley gave a map for every one of the 1,000 seeds: 0 fallbacks.
+
+Generation time. These figures are unreliable (the machine was not quiet, and each seed builds the layout twice because no public call returns both layout and map); no budget may use them until a rerun on a quiet machine.
+
+| Run | Seeds | Build call | Mean (ms) | Slowest (ms) | Machine state |
+| --- | --- | --- | --- | --- | --- |
+| First | 1 to 1000 | `MapGen.game_map` | 2,139 | 30,525 | load average above 20, other Godot jobs running |
+| Final (tables above) | 1 to 1000 | `MapGen.generate_layout_valley(seed, true)` | 644 | 4,356 | load average about 3 to 4, no other Godot job of mine running |
+| Final, check | 1 to 300 | `MapGen.generate_layout_valley(seed, true)` | 611 | 4,201 | lighter load than the first run |
 
 ## Time under fire per lane, seeds 1 to 300
 
