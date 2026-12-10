@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-10-20
-status: accepted
+status: superseded-by: 2026-12-10-layout-library-first.md  # in part: the fixed order and places; the six sections stay as kits, and the strip valley keeps this decision
 decided-by: owner on Claude's proposal
 links: [#320, #321, #322, #323, #335, #381]
 ---

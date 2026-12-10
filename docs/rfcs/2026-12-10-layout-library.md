@@ -29,33 +29,43 @@ The layout valley "still looks pretty much the same with every seed" (owner, 202
 | Road options by region | `route_rules.gd` `ALLOWED`, indexed by region id | One or two sequences each |
 | The hero's start and reach | `HeroGraph` (`ValleyPlan.Id.SUNKEN_MEADOW`, `results.size() != ValleyPlan.Id.size()`), `HERO_CAPS` | Six results, the Meadow as the start |
 | The feeder | `AncientFoldRegion` | Top right corner of the board |
+| The road-order index standing for the kind | `LAYOUT.ROLES`, `ValleyLayout.STRAIGHT_GROUPS`, `problems()` and `_fork_problems` ("dry" is `slot.id != Region.BLUEWATER_CROSSING`), `route_composer.gd:59` and `:84` | Written in `Region` indices |
+| One river, one crossing, a north bank | `_crossing_rows`, `BluewaterCrossingRegion._span`, `CROSSING_DROP`, `CROSSING_BEND_ROOM`, `ValleyLayout.river`, `Slot.river` | "Turn north", "the row below" |
+| The order of random draws | `_draw`: the cuts (left, right, three ys), the spawn row, the Meadow gate, `ridge_x`, the river loop (up to `RIVER_TRIES`), the Crossing row, the Ridge exit, the Heartkeep gate, the end row, then `RouteComposer.compose`, all on one stream, and again on each of `MAX_ATTEMPTS` retries | Gates are drawn both before and after the river, and the river loop reads three of them |
+| The measuring tools | `godot/tools/measure_road_time.gd`, `dump_valley_json.gd`, `print_valley.gd`, `probe_road_room.gd`, the balance tools | They call `ValleyLayout.generate` and `sections()` for the one layout |
 
-What is already general: `ValleyPlan.Slot` (a rectangle, an entry, an exit, a role, a spine, a river, a branch), `SegmentFitter` (turns and mirrors a template to any gate pair), `ValleyStitcher` (draws a failing section again and merges), `ValleyChecks`, and one random stream per section. The layout library keeps all of these.
+What is already general: `ValleyPlan.Slot` (a rectangle, an entry, an exit, a role, a spine, a river, a branch), `SegmentFitter` (turns and mirrors a template to any gate pair), `ValleyStitcher` (draws a failing section again and merges), `ValleyChecks`, and one random stream per section and attempt (`ValleyLayout.rng_for`, `Streams.VALLEY_LAYOUT_SECTION`: 2000 plus 100 per zone, so seven or eight zones fit before the next range). The layout library keeps all of these.
 
 ## 3. The layout file
 
-A layout is one data file in `godot/content/valley/layouts/` (for example `river_bend.gd`), read by `ValleyLayout`. The pipeline stays in code and runs in a fixed order, as an Age of Empires II script's sections do. Positions are in percent of the board, so a layout does not name cells (a cell is `int(floor(percent * cols / 100.0))`, which keeps to the allowed arithmetic).
+A layout is one data file in `godot/content/valley/layouts/` (for example `river_bend.gd`), read by `ValleyLayout`. The pipeline stays in code, as an Age of Empires II script's sections do. **Places, jitters and ranges are whole cells on the 40 by 24 board, not percent** (review of #567): today's variation is drawn in cells (`_jitter` is the base plus `next_int(3) - 1`, a range is `low + next_int(high - low + 1)`), a row cut of 11 of 24 is 45.83 %, and a percent range would change the argument of `next_int` and so every later draw. The board size is fixed (section 11), so percent buys nothing.
 
 | Part | Holds |
 |---|---|
 | `id`, `feature` | The key and one line naming what the player sees at the overview zoom |
 | `board` | Columns and rows (40 by 24 for every layout; owner, 2026-12-10) |
-| `cuts` | A tree of cuts that divides the board into zones: each cut is an axis, a place in percent, a jitter, and what lies on each side (a zone or another cut). Nested cuts always tile the board, so no zone overlaps or leaves a hole |
+| `cuts` | A tree of cuts that divides the board into zones: each cut is an axis, a place and a jitter in cells, and what lies on each side (a zone or another cut). Nested cuts always tile the board, so no zone overlaps or leaves a hole |
 | `zones` | Per zone: its name, its kit (section 4), and the kit's options |
 | `road` | The zone names in road order. A zone not in the list is off the road (ground and sockets only) |
-| `gates` | Per pair of neighbours on the road: where on their shared border the road may cross (a range in percent of the border) and the inset from its corners |
+| `gates` | Per pair of neighbours on the road: where on their shared border the road may cross (a range of cells along the border) and the inset from its corners |
 | `spawn`, `heartstone` | The spawn's edge and range; the Heartstone's zone and place (on an edge or inside the zone) |
 | `rivers` | One or more rivers, each with its source and mouth (edge and range), waypoints it must pass (for a bend), wobble and width |
 | `fork` | The gate where the lanes split, the gate where they meet, and `lanes`: `equal` or `short_long`; or none |
 | `feeder` | The edge and range it starts from and the zone where it joins |
 | `pieces` | The pieces this layout may place, each with a zone, a chance and its options (section 5) |
 | `labels` | Variations drawn once per map from the layout's stream and read by later steps (for example `bend_north` or `bend_south`) |
-| `mirror` | Which flips are allowed: left to right, top to bottom, both |
+| `mirror` | Which flips are allowed: left to right, top to bottom, both. A flip transforms the layout's data before any draw, so a flipped map is generated, not a finished map turned over. Code that assumes a direction (`_inward`, "turn north", the lower lane "below") must take it from the layout first; step 4 audits this, and a layout allows no flip until its flips pass the gates |
 | `tuning` | `foe_pace`, `hero_start` (a zone), `hero_caps`, `max_straight`, the socket total. Measured per layout, never copied from another |
 
 Today's `layout_rules.gd` numbers that describe the 3 by 2 shape move into `layouts/valley.gd`; the ones that are rules for every layout (`LANE_GAP`, `LANE_RUN`, `BLOCK_MARGIN`, `MAX_ATTEMPTS`) stay.
 
-**The pipeline, in order:** pick the layout and its flips, cut the zones, draw the river, place the gates, place the pieces that reserve ground, compose the road and the fork's lanes, run each zone's kit (ground, sockets), place the feeder, stitch, check.
+**The pipeline, in order:** pick the layout and its flips, cut the zones, place the gates the river depends on, draw the river, place the other gates, place the pieces that reserve ground, compose the road and the fork's lanes, run each zone's kit (ground, sockets), place the feeder, stitch, check.
+
+**The order of random draws is part of a layout** (review of #567). Everything up to the composed road shares one stream, drawn again on each retry, so one draw more or fewer moves every map. Three rules follow:
+
+1. A layout lists its draws in order (`draws`: each cut, gate and river by name). `valley` lists exactly today's order (section 2), which is neither a depth-first walk of its cut tree nor "river, then gates". The code walks the list; it never derives the order from the tree.
+2. Pieces, labels and the layout pick draw from their own derived streams and never from the shared one, so a piece that is off or absent changes nothing.
+3. A step that cannot keep `valley`'s draws in order stops and reports; it does not re-record goldens.
 
 ## 4. Regions become kits
 
@@ -98,7 +108,7 @@ Each piece is data plus one small class, tested alone (it fits, it never cuts th
 | Hazards | Foil rivers, tape strips, PVA puddles | #277 |
 | Gatehouse | A pass between cliffs where the road band narrows to one cell | new |
 | Ford | The road wades a shallow stretch and foes slow | new |
-| Mid-map feeder gate | The second spawn source starts inside the map | new |
+| Mid-map feeder gate | The second spawn source starts inside the map. It needs the owner to change a rule first: CLAUDE.md and `docs/lessons/2026-10-16-second-spawn-source.md` have the second source join the main road from its own spawn | new |
 
 The new names are placeholders. Each needs a GDD entry and a display name in `godot/content` before it ships.
 
@@ -183,8 +193,10 @@ A layout merges only when it passes these over seeds 1..300 and 3001..3300, with
 - **Sockets:** 24 to 31 in total.
 - **Generation time:** the mean no more than a quarter above today's layout, measured in the same run (#553 moves generation off the main thread; this gate stays).
 - **Render:** terrain and road beds under 40,000 triangles, scenery under 32,000 (`test_diorama.gd`), on 30 seeds (`docs/lessons/2026-10-25-test-render-on-more-seeds-than-pass.md`).
-- **Bot:** the five bot profiles clear the run at a rate close to today's layout (#554 tracks today's tempo problem; a layout must not make it worse).
+- **Bot:** the five bot profiles clear the run at a rate close to today's layout (#554 tracks today's tempo problem; a layout must not make it worse). The balance tools play the default board today; step 4 gives them a layout id.
 - **Variety:** the expressive-range report (distinct road shapes over 1,000 seeds, and the histograms of the research memo's section 7) rises with each layout added. It is built first and gives today's baseline.
+
+**Not yet shown for today's layout:** the pace lesson gives medians only (0.91 and 0.98 of the strip valley at `foe_pace` 0.5). Whether the worst seed of `valley` is at or above 0.75 is unknown. Step 0's baseline reports the minimum and the 5th percentile per lane; if `valley` fails its own gate, the gate or the layout is fixed before any flip is judged by it.
 
 ## 8. Determinism and goldens
 
@@ -192,7 +204,7 @@ A layout merges only when it passes these over seeds 1..300 and 3001..3300, with
 - **Until the switch, nothing a player sees changes.** The default board keeps drawing `valley`, and the PRs that move today's layout into data prove it: the same map, cell for cell, for seeds 1..300 and 3001..3300 (a hash of the grid, routes, curves, sockets and layers), and no golden changes.
 - New layouts are reached only by a debug flag (`--layout=river_bend --seed=7`), as `--strip-valley` is today.
 - **The switch** (the seed picks among the layouts on the game board) changes what every seed plays. It is one deep-tier PR with a decision record, re-recorded goldens that the owner approves, and the CLAUDE.md changes. The frozen fixtures and the strip valley's goldens are not touched.
-- The mapping from a seed to a layout becomes part of the sim's version for the leaderboard (#303): adding a layout later changes what a seed plays, so it bumps `SIM_VERSION`.
+- The mapping from a seed to a layout becomes part of the sim's version for the leaderboard: adding a layout later changes what a seed plays, so it bumps `SIM_VERSION` once that exists (#303, Phase 8; it is not in the code today).
 
 ## 9. PR plan
 
@@ -200,14 +212,14 @@ Each PR is under 300 production lines, has its tests and leaves `main` releasabl
 
 | Step | Work | Proof |
 |---|---|---|
-| 0 | Expressive-range report (`godot/tools/`): seeds 1..1000, road-shape count and histograms | Baseline numbers committed as a doc |
+| 0 | Expressive-range report (`godot/tools/`): seeds 1..1000, road-shape count and histograms; time under fire per lane with its minimum and 5th percentile | Baseline numbers committed as a doc |
 | 1 | The layout file and `layouts/valley.gd`; `_draw` cuts the zones from the cut tree | Maps identical on the seed sets |
 | 2 | Gates, spawn, Heartstone and river read from the layout | Maps identical |
-| 3 | Kits unbound from ids: `sections()`, `ALLOWED`, `HeroGraph` start and caps, the fork's gates | Maps identical; a test builds a five-zone toy layout |
-| 4 | The picker, the flips and `--layout=`; flips of `valley` pass the gates | Default board unchanged; flipped maps pass section 7 |
+| 3 | Kits unbound from ids, as a stack of three: (a) `ROLES`, `STRAIGHT_GROUPS`, the "dry" tests and `ALLOWED` keyed by kit; (b) `HeroGraph` start and caps from the layout, any number of zones; (c) the fork's gates from the layout, and a layout with no fork | Maps identical after each; a test builds a five-zone toy layout |
+| 4 | The picker and `--layout=`, with `MapGen`, `Game.create`, `measure_road_time` and the balance tools taking a layout id; then the flips, after an audit of the code that assumes a direction | Default board unchanged; each flip passes section 7 or is not allowed |
 | 5 | Camera opening view, minimap and edge indicators for a spawn on any edge (logic extracted, test first) | Screenshots for each edge |
 | 6 | The piece interface and the watchtower knoll, off by default | The piece's own tests; maps identical with it off |
-| 7 | River from any edge and through waypoints; two Crossings in one layout | A test layout with a bend |
+| 7 | River from any edge and through waypoints; two Crossings in one layout; `rivers` as a list in `ValleyLayout` and `Slot` (needed by Twin rivers) | A test layout with a bend |
 | 8 to 10 | River bend, Spiral, Twin rivers (with the second river): one PR or a short stack each, behind the flag | Section 7's gates; the report rises |
 | 11 | The ruined keep and the river island, one PR each (owner, 2026-12-10); the lake and the switchback later | Their tests and the render caps |
 | 12 | The switch: the seed picks the layout on the game board | Goldens re-recorded, owner approval, CLAUDE.md |
