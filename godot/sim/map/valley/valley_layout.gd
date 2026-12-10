@@ -50,6 +50,8 @@ static func generate(
 		cols == LAYOUT.COLS and rows == LAYOUT.ROWS,
 		"the layout is made for its own size (LAYOUT.COLS by LAYOUT.ROWS)"
 	)
+	if not LayoutCheck.valid(SHAPE.DATA):
+		return null
 	var rng := Rng.derive(seed, Streams.VALLEY_LAYOUT)
 	var fork_rng := Rng.derive(seed, Streams.VALLEY_FORK) if forked else null
 	for attempt in LAYOUT.MAX_ATTEMPTS:
