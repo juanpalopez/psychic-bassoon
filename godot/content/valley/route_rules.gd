@@ -21,14 +21,15 @@ const MARGIN := 0.5
 ## The cosine of the turn between two consecutive one cell steps of the road stays above this.
 const CURVE_COS := 0.82
 
-## The segment sequences a region may use, by region (`ValleyLayout.Region`): the Outer March,
-## the Sunken Meadow, the Bluewater Crossing (a bridge, then a bend away from the river), the
-## Broken Ridge, the Ancient Fold and the Heartkeep Approach. The seed picks one.
+## The segment sequences a kit may use, indexed by kit (`ValleyPlan.Id`, the zone's role, not its
+## place on the road): the Outer March, the Broken Ridge, the Bluewater Crossing (a bridge, then a
+## bend away from the river), the Sunken Meadow, the Ancient Fold and the Heartkeep Approach. The
+## seed picks one.
 const ALLOWED: Array = [
 	[[SEGMENTS.SWEEP], [SEGMENTS.S_BEND]],
-	[[SEGMENTS.S_BEND], [SEGMENTS.SWEEP]],
-	[[SEGMENTS.BRIDGE, SEGMENTS.SWEEP]],
 	[[SEGMENTS.RIDGE_WRAP]],
+	[[SEGMENTS.BRIDGE, SEGMENTS.SWEEP]],
+	[[SEGMENTS.S_BEND], [SEGMENTS.SWEEP]],
 	[[SEGMENTS.LANDMARK]],
 	[[SEGMENTS.SWEEP], [SEGMENTS.LANDMARK]],
 ]

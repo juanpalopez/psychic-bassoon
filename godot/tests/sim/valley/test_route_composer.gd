@@ -25,12 +25,12 @@ func test_every_region_runs_gate_to_gate_with_an_allowed_template() -> void:
 		var layout := _layout(seed)
 		var index := 0
 		for slot in layout.slots:
-			var options: Array = ROUTES.ALLOWED[slot.id]
+			var options: Array = ROUTES.ALLOWED[slot.role]
 			var allowed := options.any(
 				func(option: Array) -> bool: return option[0] == layout.route_segments[index]
 			)
 			assert_true(allowed, "seed %d region %d" % [seed, slot.id])
-			index += 2 if slot.id == ValleyLayout.Region.BLUEWATER_CROSSING else 1
+			index += 2 if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING else 1
 			assert_eq(slot.spine[0], Vector2(slot.entry) + Vector2(0.5, 0.5))
 			assert_eq(slot.spine[slot.spine.size() - 1], Vector2(slot.exit) + Vector2(0.5, 0.5))
 		assert_eq(index, layout.route_segments.size())

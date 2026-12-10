@@ -95,7 +95,7 @@ func test_only_the_crossings_road_touches_the_river() -> void:
 				touches = touches or wet.has(cell)
 			assert_eq(
 				touches,
-				slot.id == ValleyLayout.Region.BLUEWATER_CROSSING,
+				slot.role == ValleyPlan.Id.BLUEWATER_CROSSING,
 				"seed %d, region %d" % [seed, slot.id]
 			)
 

@@ -40,6 +40,7 @@ static func problems(layout: Dictionary) -> Array[String]:
 	if found.is_empty():
 		var rects := LayoutCuts.zones_at(layout, _base(cuts))
 		_road_problems(layout, rects, found)
+		_kit_problems(layout, found)
 		_edge_problems("spawn", layout["spawn"], board, null, found)
 		var keep: Dictionary = layout["heartstone"]
 		_edge_problems("heartstone", keep, board, rects.get(keep["zone"]), found)
@@ -151,6 +152,33 @@ static func _road_problems(layout: Dictionary, rects: Dictionary, found: Array[S
 				)
 			elif gate.get("anchor", "start") == "end" and cells.x < 1:
 				found.append("gate %s: counted from the end, a range starts at 1" % id)
+
+
+## Each zone is a known kit, the zones list follows the road, the road ends in its one Heartkeep
+## Approach, and a layout with a river has a Bluewater Crossing for the road to cross it. (That
+## the road wades only in a Crossing, and once, is checked on each drawn layout.)
+static func _kit_problems(layout: Dictionary, found: Array[String]) -> void:
+	var kits := {}
+	var names: Array = []
+	var crossings := 0
+	var keeps := 0
+	for zone in layout["zones"]:
+		names.append(zone["name"])
+		kits[zone["name"]] = zone["role"]
+		if not zone["role"] in range(ValleyPlan.Id.size()):
+			found.append("zone %s: %s is not a kit" % [zone["name"], zone["role"]])
+		crossings += 1 if zone["role"] == ValleyPlan.Id.BLUEWATER_CROSSING else 0
+	var road: Array = layout["road"]
+	if names != road:
+		found.append("zones: the list must follow the road order")
+	for name in road:
+		keeps += 1 if kits.get(name) == ValleyPlan.Id.HEARTKEEP_APPROACH else 0
+	if keeps != 1:
+		found.append("the road has %d Heartkeep Approaches, not exactly one" % keeps)
+	elif kits.get(road.back()) != ValleyPlan.Id.HEARTKEEP_APPROACH:
+		found.append("the Heartkeep Approach is not last on the road")
+	if not layout["rivers"].is_empty() and crossings == 0:
+		found.append("the layout has a river and no Bluewater Crossing zone")
 
 
 ## A spawn or Heartstone: a known edge and a range of cells on it (inside `zone`'s side of it,

@@ -1,5 +1,5 @@
 ## Composes the valley's road from the segment library (#433, epic #404): for each region the seed
-## picks one of the segment sequences its role allows, `SegmentFitter` fits it between the region's
+## picks one of the segment sequences its kit allows, `SegmentFitter` fits it between the region's
 ## gates, and the six pieces joined end to end must pass the layout's checks, the curvature limit,
 ## no template three times in a row and the length bounds; otherwise the next draw is tried.
 class_name RouteComposer
@@ -56,7 +56,7 @@ static func lane_waypoints(
 	var start := Vector2(entry) + Vector2(HALF, HALF)
 	var finish := Vector2(exit) + Vector2(HALF, HALF)
 	var junction := Vector2(float(span.y + reach) + HALF, row)
-	var sequence: Array = ROUTES.ALLOWED[ValleyLayout.Region.BLUEWATER_CROSSING][0]
+	var sequence: Array = ROUTES.ALLOWED[ValleyPlan.Id.BLUEWATER_CROSSING][0]
 	var road := SlotRoad.new()
 	var heading := _headings(slot, entry, exit)
 	var bias: float = ROUTES.CROSSING_BIAS
@@ -81,9 +81,9 @@ class SlotRoad:
 
 
 static func _slot_spine(slot: ValleyPlan.Slot, rng: Rng) -> SlotRoad:
-	if slot.id == ValleyLayout.Region.BLUEWATER_CROSSING:
+	if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
 		return crossing_waypoints(slot, BluewaterCrossingRegion._span(slot.river, slot.entry.y))
-	var options: Array = ROUTES.ALLOWED[slot.id]
+	var options: Array = ROUTES.ALLOWED[slot.role]
 	var first := rng.next_int(options.size())
 	var draw := float(rng.next_int(ROUTES.BIAS_STEPS)) / float(ROUTES.BIAS_STEPS - 1)
 	var bias: float = ROUTES.BIAS_FLOOR + (1.0 - ROUTES.BIAS_FLOOR) * draw
@@ -106,13 +106,13 @@ static func _slot_spine(slot: ValleyPlan.Slot, rng: Rng) -> SlotRoad:
 ## row; elsewhere the template of the upper lane at the same bias (nested curves stay apart),
 ## else the slot's other options. The layout's gap rule judges the pair.
 static func _lane_spine(slot: ValleyPlan.Slot, upper: SlotRoad) -> SlotRoad:
-	if slot.id == ValleyLayout.Region.BLUEWATER_CROSSING:
+	if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
 		var span := BluewaterCrossingRegion._span(slot.river, slot.branch_entry.y)
 		return lane_waypoints(slot.branch_entry, slot.exit, slot, span)
 	var start := Vector2(slot.branch_entry) + Vector2(HALF, HALF)
 	var finish := Vector2(slot.branch_exit) + Vector2(HALF, HALF)
 	var heading := _headings(slot, slot.branch_entry, slot.branch_exit)
-	var options: Array = ROUTES.ALLOWED[slot.id]
+	var options: Array = ROUTES.ALLOWED[slot.role]
 	var ids: Array = [upper.ids[0]]
 	for option in options:
 		if option[0] != upper.ids[0]:
