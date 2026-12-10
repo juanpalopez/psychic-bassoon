@@ -18,7 +18,7 @@ share. Its counting and hashing helpers are tested in `godot/tests/tools/test_ex
 Retries per map are not reported: the attempt loop in `ValleyLayout.generate` is local and no
 public field exposes it.
 
-## Expressive range, seeds 1 to 1000 (no seed fell back to another board)
+## Expressive range, seeds 1 to 1000
 
 | Metric | Result |
 | --- | --- |
@@ -26,7 +26,7 @@ public field exposes it.
 | Distinct lower lane shapes | 836 of 1000 |
 | Route template sequences | 4 |
 | Lane template sequences | 1 (`sweep,bridge,sweep`, all 1000) |
-| Road length, main route (cells) | 70 to 89: 101 seeds; 80 to 89: 899 |
+| Road length, main route (cells) | 70 to 79: 101 seeds; 80 to 89: 899 |
 | Diagonal share | 20 to 24 percent: 29; 25 to 29: 835; 30 to 34: 136 |
 | Longest straight leg (steps) | 12 to 13: 3; 14 to 15: 342; 16 to 17: 601; 18 to 19: 54 |
 | Sockets | 24: 43, 25: 157, 26: 261, 27: 300, 28: 170, 29: 59, 30: 8, 31: 2 |
@@ -44,11 +44,7 @@ Reading: the shapes differ at cell level (728 hashes) but the structure is almos
 sequences, the same three middle pieces every time, one lane sequence, road length within 20
 cells, diagonal share within 15 points. This is the variety the layout library has to widen.
 
-Generation time (`MapGen.game_map`, one seed): mean 2,139 ms, slowest 30,525 ms. These were
-measured on a shared machine with a load average above 20 while other Godot jobs ran, so treat
-them as an upper bound; a quiet 10-seed run measured a mean of about 3 s per map on the same
-machine and the slowest outlier is contention, not the generator. Rerun on a quiet machine
-before using the time as a budget.
+Generation time (measured with `MapGen.game_map`, which cannot show a fallback): mean 2,139 ms, slowest 30,525 ms. These figures are unreliable: the machine was loaded (other Godot jobs running) and each seed built the layout twice. No budget may use them until a rerun on a quiet machine. The tool now times `MapGen.generate_layout_valley(seed, true)`, which returns null instead of falling back, and counts those seeds in its first line. Rerun with the fixed tool over seeds 1 to 300: the layout valley gave a map for every seed (0 fallbacks); seeds 301 to 1000 were not rerun with it, so the 1,000-seed tables above were measured through `MapGen.game_map` and a fallback there would have been counted as a layout map only if the layout itself also built. Not rerun on a quiet machine either: that rerun's mean was 611 ms and slowest 4,201 ms, which is itself one more unreliable figure. It still builds the layout a second time, because no public call returns both the layout and the map.
 
 ## Time under fire per lane, seeds 1 to 300
 
