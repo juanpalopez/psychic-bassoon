@@ -1,5 +1,6 @@
 ## The layout validator (#570): it reports a malformed layout file as a list of problems (and
-## `valid` logs them with `push_error`, since asserts are stripped from a release build).
+## `valid` logs them with `push_error`, since asserts are stripped from a release build). Each
+## test names the message it expects, not a part of it.
 extends GutTest
 
 const VALLEY := preload("res://content/valley/layouts/valley.gd")
@@ -9,8 +10,9 @@ func _data() -> Dictionary:
 	return VALLEY.DATA.duplicate(true)
 
 
-func _has(problems: Array[String], part: String) -> bool:
-	return problems.any(func(text: String) -> bool: return text.contains(part))
+func _says(data: Dictionary, message: String, why: String = "") -> void:
+	var found := LayoutCheck.problems(data)
+	assert_true(found.has(message), "%s: wanted '%s', got %s" % [why, message, found])
 
 
 func test_the_valley_layout_has_no_problems() -> void:
@@ -21,20 +23,23 @@ func test_the_valley_layout_has_no_problems() -> void:
 func test_zone_names_must_be_unique() -> void:
 	var data := _data()
 	data["zones"][1]["name"] = "outer_march"
-	assert_true(_has(LayoutCheck.problems(data), "zone name"), "a duplicate zone name")
+	_says(data, "zone name outer_march is used twice")
 
 
 func test_draw_must_name_every_draw_once() -> void:
 	var data := _data()
-	data["draw"] = data["draw"].duplicate()
 	data["draw"].erase("river")
-	assert_true(_has(LayoutCheck.problems(data), "river"), "a missing draw")
+	_says(data, "draw names river 0 times, not once", "a missing draw")
 	data = _data()
 	data["draw"].append("left")
-	assert_true(_has(LayoutCheck.problems(data), "left"), "a draw named twice")
+	_says(data, "draw names left 2 times, not once", "a draw named twice")
 	data = _data()
 	data["draw"].append("moat")
-	assert_true(_has(LayoutCheck.problems(data), "moat"), "a draw that is nothing")
+	_says(
+		data,
+		"draw names moat, which is no cut, gate, river, spawn or heartstone",
+		"a draw that is nothing"
+	)
 
 
 func test_the_cuts_come_first_in_the_draw_order() -> void:
@@ -43,52 +48,107 @@ func test_the_cuts_come_first_in_the_draw_order() -> void:
 		["spawn", "left", "right", "march_meadow", "ridge_crossing", "fold_heartkeep"]
 		+ data["draw"].slice(6)
 	)
-	assert_true(_has(LayoutCheck.problems(data), "cuts first"))
+	_says(data, "draw lists the cuts first, but spawn comes before them")
+
+
+func test_a_gate_without_a_range_follows_the_river() -> void:
+	var data := _data()
+	data["draw"].erase("crossing_gate")
+	data["draw"].insert(data["draw"].find("river"), "crossing_gate")
+	_says(
+		data,
+		"draw: crossing_gate has no range, so it follows the river, but comes before it",
+		"the Crossing's row needs the river"
+	)
+
+
+func test_the_river_reads_the_gate_that_leaves_the_zone_the_crossing_enters() -> void:
+	var data := _data()
+	data["draw"].erase("ridge_gate")
+	data["draw"].insert(data["draw"].find("river") + 1, "ridge_gate")
+	_says(
+		data,
+		"draw: ridge_gate leaves the zone crossing_gate enters, so the river reads it first",
+		"the river reads the ridge gate's column"
+	)
 
 
 func test_a_jittered_cut_must_stay_strictly_inside_its_rectangle() -> void:
 	var data := _data()
 	data["cuts"]["jitter"] = 12
-	assert_true(_has(LayoutCheck.problems(data), "left"), "the cut can reach the board's edge")
+	_says(data, "cut left can leave its rectangle (jitter 12 at 12)", "reaches the board's edge")
 	data = _data()
 	data["cuts"]["jitter"] = -1
-	assert_true(_has(LayoutCheck.problems(data), "left"), "a negative jitter")
+	_says(data, "cut left can leave its rectangle (jitter -1 at 12)", "a negative jitter")
 	data = _data()
 	data["cuts"]["high"]["at"] = 41
-	assert_true(_has(LayoutCheck.problems(data), "right"), "the cut is off the board")
+	_says(data, "cut right can leave its rectangle (jitter 1 at 41)", "off the board")
 
 
-func test_a_gate_must_lie_on_a_border_its_zones_share() -> void:
+func test_every_ranged_gate_needs_a_border_its_zones_share() -> void:
+	# The March and the Crossing only touch at a corner.
 	var data := _data()
-	data["gates"][0]["to"] = "ancient_fold"
-	assert_true(_has(LayoutCheck.problems(data), "march_gate"), "zones that do not touch")
-	data = _data()
+	data["road"][1] = "bluewater_crossing"
+	data["road"][2] = "sunken_meadow"
+	data["gates"][0]["to"] = "bluewater_crossing"
+	_says(data, "gate march_gate: its zones share no border", "zones that touch at a corner")
+
+
+func test_a_gate_range_must_fit_its_border() -> void:
+	var data := _data()
 	data["gates"][0]["range"] = Vector2i(5, 40)
-	assert_true(_has(LayoutCheck.problems(data), "march_gate"), "a range off the border")
+	_says(
+		data,
+		"gate march_gate: the range (5, 40) does not fit its border of 12 cells",
+		"off the border"
+	)
 	data = _data()
 	data["gates"][0]["range"] = Vector2i(6, 5)
-	assert_true(_has(LayoutCheck.problems(data), "march_gate"), "a range upside down")
+	_says(
+		data, "gate march_gate: the range (6, 5) does not fit its border of 12 cells", "upside down"
+	)
 
 
 func test_gates_must_follow_the_road() -> void:
 	var data := _data()
+	data["gates"][0]["to"] = "ancient_fold"
+	_says(data, "gate march_gate is not between outer_march and sunken_meadow")
+	data = _data()
 	data["gates"].remove_at(1)
-	assert_true(_has(LayoutCheck.problems(data), "gate"), "a missing gate")
+	data["draw"].erase("crossing_gate")
+	_says(data, "the road needs one gate between each pair of neighbours", "a missing gate")
 	data = _data()
 	data["road"][2] = "nowhere"
-	assert_true(_has(LayoutCheck.problems(data), "nowhere"), "a road zone that does not exist")
+	_says(data, "the road visits nowhere, which is not a zone")
 
 
-func test_spawn_heartstone_and_rivers_are_checked() -> void:
+func test_spawn_and_heartstone_are_checked() -> void:
 	var data := _data()
 	data["spawn"]["edge"] = "up"
-	assert_true(_has(LayoutCheck.problems(data), "spawn"), "an edge that is not one")
+	_says(data, "spawn: up is not an edge")
 	data = _data()
 	data["heartstone"]["range"] = Vector2i(19, 30)
-	assert_true(_has(LayoutCheck.problems(data), "heartstone"), "a range off the edge")
+	_says(data, "heartstone: the range (19, 30) does not fit its edge")
 	data = _data()
 	data["heartstone"]["zone"] = "outer_march"
-	assert_true(_has(LayoutCheck.problems(data), "heartstone"), "not on the zone's edge")
+	_says(data, "heartstone: (39, 19) is not on the edge of outer_march")
+
+
+func test_a_layout_has_exactly_one_river_for_now() -> void:
+	var data := _data()
+	var second: Dictionary = data["rivers"][0].duplicate(true)
+	second["id"] = "second_river"
+	data["rivers"].append(second)
+	data["draw"].append("second_river")
+	_says(data, "river: a layout has exactly one river for now, not 2")
+
+
+func test_the_river_runs_from_the_north_edge_to_the_south_edge() -> void:
+	var data := _data()
+	data["rivers"][0]["source"]["edge"] = "west"
+	_says(
+		data, "river river must have its source on the north edge and its mouth on the south edge"
+	)
 	data = _data()
-	data["rivers"].append(data["rivers"][0].duplicate())
-	assert_true(_has(LayoutCheck.problems(data), "river"), "one river for now")
+	data["rivers"][0]["mouth"]["range"] = Vector2i(15, 45)
+	_says(data, "river river: the range (15, 45) does not fit its edge")

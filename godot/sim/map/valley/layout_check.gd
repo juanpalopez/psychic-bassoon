@@ -11,6 +11,8 @@ const EDGES: Array[String] = ["north", "south", "west", "east"]
 ## True when the layout has no problem; each problem is logged.
 static func valid(layout: Dictionary) -> bool:
 	var found := problems(layout)
+	# `push_error` even when the caller is quiet, on purpose: an invalid layout file is a bug in
+	# the data, not a seed that failed to draw.
 	for text in found:
 		push_error("layout %s: %s" % [layout.get("id", "?"), text])
 	return found.is_empty()
@@ -92,6 +94,34 @@ static func _draw_problems(layout: Dictionary, cuts: Dictionary, found: Array[St
 			break
 	for name in counts:
 		found.append("draw names %s, which is no cut, gate, river, spawn or heartstone" % name)
+	_river_order_problems(layout, found)
+
+
+## A gate without a range takes its row from the river, so it is drawn after the river; the gate
+## that leaves the zone it enters (the river's far bank) is read by the river loop, so it is
+## drawn before the river. (For now one river, #570; more rivers come with the library's step 7.)
+static func _river_order_problems(layout: Dictionary, found: Array[String]) -> void:
+	if layout["rivers"].is_empty():
+		return
+	var draw: Array = layout["draw"]
+	var river := draw.find(layout["rivers"][0]["id"])
+	for gate in layout["gates"]:
+		var at := draw.find(gate["id"])
+		if gate.has("range") or river < 0 or at < 0:
+			continue
+		if at < river:
+			found.append(
+				"draw: %s has no range, so it follows the river, but comes before it" % gate["id"]
+			)
+		for other in layout["gates"]:
+			var before := draw.find(other["id"])
+			if other["from"] == gate["to"] and other.has("range") and before > river:
+				found.append(
+					(
+						"draw: %s leaves the zone %s enters, so the river reads it first"
+						% [other["id"], gate["id"]]
+					)
+				)
 
 
 static func _road_problems(layout: Dictionary, rects: Dictionary, found: Array[String]) -> void:
@@ -153,7 +183,12 @@ static func _river_problems(rivers: Array, board: Vector2i, found: Array[String]
 		return
 	var river: Dictionary = rivers[0]
 	if river["source"]["edge"] != "north" or river["mouth"]["edge"] != "south":
-		found.append("river %s: runs from the north edge to the south edge for now" % river["id"])
+		found.append(
+			(
+				"river %s must have its source on the north edge and its mouth on the south edge"
+				% river["id"]
+			)
+		)
 	for end in [river["source"], river["mouth"]]:
 		var cells: Vector2i = end["range"]
 		if cells.x < 0 or cells.x > cells.y or cells.y >= board.x:
