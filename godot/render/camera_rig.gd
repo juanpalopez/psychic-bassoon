@@ -7,7 +7,8 @@
 ## pans, within the map plus `SCENERY_MARGIN` and rubber-banding back after release. The field of
 ## view is about 20 degrees, landscape.
 ##
-## A run starts on the spawn side (`start_view`), at a zoom where sockets can be tapped. On a
+## A run starts on the spawn side, whichever edge the spawn is on (`start_view`), at a zoom where
+## sockets can be tapped. On a
 ## phone the overview draws sockets under 44 pt, so a tap there flies the camera in to the socket
 ## first (`zoom_to_show`, `fly_to`); `square_pixels` measures how big a socket is drawn.
 ##
@@ -16,7 +17,8 @@
 ## constant, and a drag is turned by it so the scene still follows the finger.
 ##
 ## `fit_distance`, `pitch_for`, `closest_distance`, `footprint`, `pan_bounds`, `top_height`,
-## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project` and `start_pan` are plain maths
+## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project`, `start_pan`, `spawn_edge` and
+## `start_pan_for` are plain maths
 ## so they can be tested; `frame` places the camera for a screen shape and is called again when
 ## the window changes.
 class_name CameraRig
@@ -24,6 +26,9 @@ extends Node3D
 
 ## A flight (`fly_to`) ended: `arrived` is false when the player took the camera back first.
 signal flight_ended(arrived: bool)
+
+## The edge of the board a spawn is on (see `spawn_edge`). North is the far edge (row 0).
+enum Edge { WEST, NORTH, SOUTH, EAST }
 
 const TOWERS := preload("res://content/towers.gd")
 ## Metres to the near clip plane.
@@ -296,6 +301,42 @@ static func start_pan(spawn: Vector2, ground_width: float, yaw_degrees: float) -
 	return spawn + Vector2(right.x, right.z) * ground_width * (0.5 - START_SPAWN_SHARE)
 
 
+## The edge of a `board` (columns by rows) that a spawn cell is nearest to; a tie goes to the
+## west, so a spawn in a west corner, as on every board today, stays west.
+static func spawn_edge(cell: Vector2i, board: Vector2) -> Edge:
+	var gaps := {
+		Edge.WEST: float(cell.x),
+		Edge.NORTH: float(cell.y),
+		Edge.SOUTH: board.y - 1.0 - float(cell.y),
+		Edge.EAST: board.x - 1.0 - float(cell.x),
+	}
+	var nearest := Edge.WEST
+	for edge in gaps:
+		if gaps[edge] < gaps[nearest]:
+			nearest = edge
+	return nearest
+
+
+## The pan a run starts at for a spawn on `edge`: the spawn moved inward (across the screen for
+## a west or east spawn, down it for a north or south one) so that it sits `START_SPAWN_SHARE` of
+## the way in from its edge of a screen showing `ground` (width, depth) of ground. The west pan
+## is `start_pan`.
+static func start_pan_for(
+	spawn: Vector2, ground: Vector2, yaw_degrees: float, edge: Edge
+) -> Vector2:
+	var turn := Basis(Vector3.UP, deg_to_rad(yaw_degrees))
+	var inward := Vector3.RIGHT * ground.x
+	match edge:
+		Edge.EAST:
+			inward = Vector3.LEFT * ground.x
+		Edge.NORTH:
+			inward = Vector3.BACK * ground.y
+		Edge.SOUTH:
+			inward = Vector3.FORWARD * ground.y
+	var step := turn * inward * (0.5 - START_SPAWN_SHARE)
+	return spawn + Vector2(step.x, step.z)
+
+
 ## The camera this rig places.
 func camera() -> Camera3D:
 	if _camera == null:
@@ -484,7 +525,16 @@ func start_view(spawn: Vector3, side: float, min_pixels: float) -> void:
 	zoom = maxf(centred, START_MIN_ZOOM)
 	var width := 2.0 * _distance() * tan(deg_to_rad(fov_degrees) / 2.0) * _aspect
 	var range := pan_range()
-	pan = start_pan(Vector2(spawn.x, spawn.z), width, YAW_DEGREES).clamp(range.position, range.end)
+	# the screen's depth on the ground: its height over the pitch's foreshortening
+	var ground := Vector2(width, width / _aspect / sin(deg_to_rad(pitch_for(zoom))))
+	var board := BoardSpace.size()
+	var cell := Vector2i(
+		int(floor(spawn.x + (board.x - 1.0) / 2.0 + 0.5)),
+		int(floor(spawn.z + (board.y - 1.0) / 2.0 + 0.5))
+	)
+	var edge := spawn_edge(cell, board)
+	pan = start_pan_for(Vector2(spawn.x, spawn.z), ground, YAW_DEGREES, edge)
+	pan = pan.clamp(range.position, range.end)
 	_pan_raw = pan
 	_place()
 
