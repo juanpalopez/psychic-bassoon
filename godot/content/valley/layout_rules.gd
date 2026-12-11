@@ -7,17 +7,8 @@ extends RefCounted
 ## The board this layout is made for.
 const COLS := 40
 const ROWS := 24
-## The regions in road order carry the ids 0 to 5; this is the `ValleyPlan.Id` each one plays
-## (its kind), for the checks and the hero graph.
-const ROLES: Array[int] = [0, 3, 2, 1, 4, 5]
-## Base borders: the two vertical cuts (left|middle, middle|right) and the three horizontal
-## ones (left column, middle column, right column). The seed moves each by up to `JITTER`.
-const LEFT_X := 12
-const RIGHT_X := 30
-const LEFT_Y := 11
-const MIDDLE_Y := 11
-const RIGHT_Y := 11
-const JITTER := 1
+## The six zones' cuts, their jitter and the roles the zones play are the layout's own data
+## (`layouts/valley.gd`, #569).
 ## The spawn is on the west edge, on one of these rows (inclusive); the road ends on the east
 ## edge on one of the end rows.
 const SPAWN_ROWS := Vector2i(1, 4)
