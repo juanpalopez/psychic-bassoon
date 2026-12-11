@@ -7,24 +7,10 @@ extends RefCounted
 ## The board this layout is made for.
 const COLS := 40
 const ROWS := 24
-## The six zones' cuts, their jitter and the roles the zones play are the layout's own data
-## (`layouts/valley.gd`, #569).
-## The spawn is on the west edge, on one of these rows (inclusive); the road ends on the east
-## edge on one of the end rows.
-const SPAWN_ROWS := Vector2i(1, 4)
-const END_ROWS := Vector2i(19, 21)
+## The six zones' cuts, their jitter and roles, and the gates, spawn and Heartstone are the
+## layout's own data (`layouts/valley.gd`, #569, #570).
 ## Gates stay this many cells from the corners of the border they cross.
 const GATE_INSET := 3
-## The gate columns (inclusive) from the March to the Meadow, and (cells in from the Fold's left
-## border) from the Fold to Heartkeep, kept off the corners so the road can sweep on a diagonal.
-const MEADOW_GATE := Vector2i(5, 6)
-const HEARTKEEP_GATE := Vector2i(4, 4)
-## The road crosses from the crossing to the ridge this far (min, max) left of the right border
-## of the middle column, on the river's far bank.
-const RIDGE_GATE_REACH := Vector2i(6, 6)
-## The Ridge's road leaves for the Fold on one of these rows (inclusive), high on the plateau, so
-## it runs a long way up beside room for socket blocks.
-const RIDGE_EXIT_ROWS := Vector2i(2, 3)
 ## No straight leg is longer than MAX_STRAIGHT cells (the Crossing's level approaches excepted).
 ## 12 on the 32 by 20 board (#439 review); on 40 by 24 the leads are longer and 12 rejected nearly
 ## every draw on seeds 1..40 (#480), so it grows with the board's width: 15.

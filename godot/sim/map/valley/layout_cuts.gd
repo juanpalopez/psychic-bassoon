@@ -15,16 +15,18 @@ static func rects(layout: Dictionary, rng: Rng) -> Array[Rect2i]:
 
 
 ## The places the cuts land on this draw, by cut id: the base place moved by up to its jitter
-## (one `next_int` each, in the layout's `draw` order).
+## (one `next_int` each, in the layout's `draw` order; the other names in it, the gates for
+## one, are drawn by the caller).
 static func places(layout: Dictionary, rng: Rng) -> Dictionary:
 	var cuts := {}
 	_collect(layout["cuts"], cuts)
-	assert(cuts.size() == layout["draw"].size(), "the draw order names every cut once")
 	var drawn := {}
 	for id in layout["draw"]:
-		var cut: Dictionary = cuts[id]
-		var jitter: int = cut["jitter"]
-		drawn[id] = cut["at"] + rng.next_int(2 * jitter + 1) - jitter
+		if cuts.has(id):
+			var cut: Dictionary = cuts[id]
+			var jitter: int = cut["jitter"]
+			drawn[id] = cut["at"] + rng.next_int(2 * jitter + 1) - jitter
+	assert(drawn.size() == cuts.size(), "the draw order names every cut once")
 	return drawn
 
 
