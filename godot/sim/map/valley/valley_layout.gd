@@ -326,13 +326,13 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 			# the row `gap` rows below, from its own stream.
 			if fork_rng != null:
 				lower = y + _gap_below(dry_rows, y, first, fork_rng)
-		elif step == "river":
+		elif step == data["rivers"][0]["id"]:
 			# The river is drawn again until the Crossing has a row to enter on.
 			var ridge_x := exits[Region.BLUEWATER_CROSSING].x
 			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
 			for _try in LAYOUT.RIVER_TRIES:
 				layout.river_cells.clear()
-				layout._draw_river(rng)
+				layout._draw_river(rng, data["rivers"][0])
 				rows = layout._crossing_rows(left, ridge_x, first)
 				var open_rows := rows
 				if fork_rng != null:
@@ -402,16 +402,14 @@ static func _zone_index(data: Dictionary, name: String) -> int:
 	return -1
 
 
-## Source and mouth, with a wobble in between, as a spline; the cells beside the centre line
-## make it wide.
-func _draw_river(rng: Rng) -> void:
-	var top := LAYOUT.TOP_X
-	var bottom := LAYOUT.BOTTOM_X
-	var wobble: int = LAYOUT.RIVER_WOBBLE
-	var from := float(top.x + rng.next_int(top.y)) + HALF
-	var to := float(bottom.x + rng.next_int(bottom.y)) + HALF
+## Source and mouth (a range each along the north and south edges), with a wobble in between, as
+## a spline; the cells beside the centre line make it wide.
+func _draw_river(rng: Rng, spec: Dictionary) -> void:
+	var wobble: int = spec["wobble"]
+	var from := float(LayoutPlaces.between(rng, spec["source"]["range"])) + HALF
+	var to := float(LayoutPlaces.between(rng, spec["mouth"]["range"])) + HALF
 	var points: Array[Vector2] = [Vector2(from, HALF)]
-	var mids: int = LAYOUT.RIVER_MIDS
+	var mids: int = spec["mids"]
 	for step in range(1, mids + 1):
 		var t := float(step) / float(mids + 1)
 		var x := from + (to - from) * t + float(rng.next_int(2 * wobble + 1) - wobble)
@@ -420,7 +418,7 @@ func _draw_river(rng: Rng) -> void:
 	river = RoadSpline.build(points)
 	var seen := {}
 	for cell in river.cells:
-		for dx in LAYOUT.RIVER_WIDTH:
+		for dx in int(spec["width"]):
 			var wet := cell + Vector2i(dx, 0)
 			if not seen.has(wet) and wet.x < LAYOUT.COLS:
 				seen[wet] = true

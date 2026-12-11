@@ -101,6 +101,20 @@ const DATA := {
 	# The road starts on `edge` of the board on one of the cells `range` (along that edge).
 	"spawn": {"edge": "west", "range": Vector2i(1, 4)},
 	"heartstone": {"zone": "heartkeep_approach", "edge": "east", "range": Vector2i(19, 21)},
+	# Source and mouth are an edge and a range of cells along it; the river wanders by up to
+	# `wobble` cells off the straight line through `mids` waypoints and is `width` cells wide (to
+	# the right of its centre line).
+	"rivers":
+	[
+		{
+			"id": "river",
+			"source": {"edge": "north", "range": Vector2i(11, 14)},
+			"mouth": {"edge": "south", "range": Vector2i(15, 18)},
+			"mids": 2,
+			"wobble": 2,
+			"width": 2,
+		},
+	],
 	# The zones in road order, with the `ValleyPlan.Id` each one plays (its kind), for the checks
 	# and the hero graph.
 	"zones":
