@@ -288,12 +288,18 @@ func test_a_chance_of_zero_and_a_layout_without_pieces_draw_the_same_map() -> vo
 
 
 func test_a_piece_the_checks_refuse_leaves_the_map_as_it_was() -> void:
-	# The Ridge wants exactly one high block, so a knoll there is never kept.
-	var data := _data(100)
-	data["pieces"][0]["zones"] = ["broken_ridge"]
+	# The Ridge wants exactly one high block, so a knoll there is never kept. `LayoutCheck`
+	# refuses a layout that lists it, so the plan is built by hand to reach the fallback.
 	for seed in [1, 2, 3]:
-		var with_piece := _build(seed, data)
-		var plain := _build(seed, _off)
+		var layout := ValleyLayout.generate(seed, 40, 24, true, true)
+		var sections := ValleyLayout.sections()
+		var plain := ValleyStitcher.build(seed, 40, 24, sections, layout, true)
+		var slots: Array[int] = []
+		for slot in layout.slots:
+			if slot.role == ValleyPlan.Id.BROKEN_RIDGE:
+				slots.append(slot.id)
+		layout.pieces = [{"piece": "watchtowerKnoll", "chance": 100, "slots": slots}]
+		var with_piece := ValleyStitcher.build(seed, 40, 24, sections, layout, true)
 		assert_not_null(with_piece, "seed %d still builds" % seed)
 		assert_eq(with_piece.sockets, plain.sockets)
 		assert_eq(with_piece.heights, plain.heights)

@@ -11,6 +11,10 @@ func id() -> StringName:
 	return KNOLL.ID
 
 
+func refused_kits() -> Array[int]:
+	return KNOLL.REFUSED_KITS
+
+
 func tries() -> int:
 	return KNOLL.TRIES
 

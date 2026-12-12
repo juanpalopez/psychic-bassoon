@@ -44,6 +44,7 @@ static func problems(layout: Dictionary) -> Array[String]:
 		var rects := LayoutCuts.zones_at(layout, _base(cuts))
 		_road_problems(layout, rects, found)
 		_kit_problems(layout, found)
+		_piece_problems(layout, found)
 		_fork_problems(layout, found)
 		_edge_problems("spawn", layout["spawn"], board, null, found)
 		var keep: Dictionary = layout["heartstone"]
@@ -72,6 +73,8 @@ static func _shape_problems(layout: Dictionary, found: Array[String]) -> void:
 			found.append("the layout has no %s" % key)
 		elif typeof(layout[key]) != types[key]:
 			found.append("%s is not a %s" % [key, type_string(types[key])])
+	if layout.has("pieces") and not layout["pieces"] is Array:
+		found.append("pieces is not a %s" % type_string(TYPE_ARRAY))
 	if not found.is_empty():
 		return
 	var tuning: Dictionary = layout["tuning"]
@@ -239,6 +242,54 @@ static func _kit_problems(layout: Dictionary, found: Array[String]) -> void:
 			found.append("tuning: hero_caps names kit %d, which no zone has" % cap.x)
 		if cap.y < 1:
 			found.append("tuning: hero_caps for kit %d allows no steps" % cap.x)
+
+
+## The optional `pieces`: each entry names a known piece, the zones of the layout it may sit in
+## and a chance in whole percent, and a piece is listed once (at most one per map).
+static func _piece_problems(layout: Dictionary, found: Array[String]) -> void:
+	var kits := {}
+	for zone in layout["zones"]:
+		kits[zone["name"]] = zone["role"]
+	var listed := {}
+	for entry: Variant in layout.get("pieces", []):
+		if (
+			not entry is Dictionary
+			or not entry.get("piece") is String
+			or not entry.get("chance") is int
+			or not entry.get("zones") is Array
+			or entry["zones"].any(func(zone: Variant) -> bool: return not zone is String)
+		):
+			found.append(
+				"pieces: each piece needs a piece id, zones (Strings) and a chance (an int)"
+			)
+			return
+		var id: String = entry["piece"]
+		if not MapPieces.known(id):
+			found.append("pieces: %s is not a piece" % id)
+		elif listed.has(id):
+			found.append("pieces: %s is listed twice, at most one per map" % id)
+		if entry["zones"].is_empty():
+			found.append("pieces: %s lists no zone" % id)
+		var piece := MapPieces.create(StringName(id))
+		var refused: Array[int] = []
+		if piece != null:
+			refused = piece.refused_kits()
+		var seen := {}
+		for zone: String in entry["zones"]:
+			if seen.has(zone):
+				found.append("pieces: %s lists the zone %s twice" % [id, zone])
+			seen[zone] = true
+			if not kits.has(zone):
+				found.append(
+					"pieces: %s names the zone %s, which the layout does not have" % [id, zone]
+				)
+			elif kits[zone] in refused:
+				found.append(
+					"pieces: %s cannot sit in the zone %s, whose kit refuses it" % [id, zone]
+				)
+		if entry["chance"] < 0 or entry["chance"] > MapPieces.PERCENT:
+			found.append("pieces: %s has a chance of %d, want 0 to 100" % [id, entry["chance"]])
+		listed[id] = true
 
 
 ## The river's gate is the one gate without a range. A fork runs from a gate to a gate, leading

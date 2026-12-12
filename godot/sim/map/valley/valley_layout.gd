@@ -346,15 +346,7 @@ static func _draw(
 		if lane_first < 0 or lane_last < 0:
 			push_error("fork: a gate names a zone the layout does not have")
 			return null
-	for piece in data.get("pieces", []):
-		var spec: Dictionary = piece.duplicate()
-		var slots: Array[int] = []
-		# a zone the layout lacks is dropped here; `LayoutCheck` reports it
-		for zone in piece.get("zones", []):
-			if _zone_index(data, zone) >= 0:
-				slots.append(_zone_index(data, zone))
-		spec["slots"] = slots
-		layout.pieces.append(spec)
+	layout.pieces = piece_specs(data)
 	var left := rects[crossing].position.x
 	var ys := [rects[meadow].position.y, rects[crossing].position.y]
 	var entries: Array[Vector2i] = []
@@ -459,6 +451,27 @@ static func _gaps_below(rows: Array[int], row: int, lowest: int) -> Array[int]:
 static func _gap_below(rows: Array[int], row: int, lowest: int, fork_rng: Rng) -> int:
 	var gaps := _gaps_below(rows, row, lowest)
 	return gaps[fork_rng.next_int(gaps.size())]
+
+
+## The layout's `pieces` as specs with their zones as slot ids. An entry that is not a Dictionary
+## with a list of zones is skipped, and so is a zone that is not a String the layout has, so
+## nothing crashes on a file that `LayoutCheck` would have refused.
+static func piece_specs(data: Dictionary) -> Array[Dictionary]:
+	var specs: Array[Dictionary] = []
+	var listed: Variant = data.get("pieces", [])
+	if not listed is Array:
+		return specs
+	for piece: Variant in listed:
+		if not piece is Dictionary or not piece.get("zones") is Array:
+			continue
+		var spec: Dictionary = piece.duplicate()
+		var slots: Array[int] = []
+		for zone: Variant in piece["zones"]:
+			if zone is String and _zone_index(data, zone) >= 0:
+				slots.append(_zone_index(data, zone))
+		spec["slots"] = slots
+		specs.append(spec)
+	return specs
 
 
 ## The index of a zone (its slot id) in the layout's `zones` list.

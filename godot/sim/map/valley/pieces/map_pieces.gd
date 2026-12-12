@@ -31,7 +31,7 @@ static func apply(
 		if rng.next_int(PERCENT) >= int(spec.get("chance", 0)):
 			continue
 		var piece := create(StringName(spec.get("piece", "")))
-		if piece == null:
+		if piece == null or not spec.get("slots") is Array:
 			continue
 		var sockets := 0
 		for result in current:
@@ -39,6 +39,8 @@ static func apply(
 		var found: Array[Vector2i] = []
 		var owners: Array[int] = []
 		for id: int in spec["slots"]:
+			if id < 0 or id >= plan.slots.size():
+				continue
 			var slot: ValleyPlan.Slot = plan.slots[id]
 			for anchor in piece.anchors(slot, current[id], sections[id].reserved(slot), sockets):
 				found.append(anchor)

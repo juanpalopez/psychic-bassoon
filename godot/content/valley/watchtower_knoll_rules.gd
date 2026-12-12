@@ -19,3 +19,6 @@ const SOCKET_TOTAL_MAX := 31
 ## Anchors tried for one map, in the order the piece's stream shuffles them, before the map is
 ## built without the knoll.
 const TRIES := 8
+## The kinds of zone that cannot hold a knoll (`ValleyPlan.Id`): the Broken Ridge (1) has a high
+## block of its own and its check wants exactly one.
+const REFUSED_KITS: Array[int] = [1]
