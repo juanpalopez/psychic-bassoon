@@ -23,6 +23,9 @@ const VALLEY_LAYOUT := 7
 ## The fork of the layout valley's road (#481): how far apart its two lanes' bridges are. Its own
 ## stream, so the fork never moves the rest of the layout's draws.
 const VALLEY_FORK := 8
+## The map pieces of a layout (#574): which listed pieces are rolled and where each sits. Its own
+## stream, so a piece that is off, absent or declined never moves another draw.
+const VALLEY_PIECES := 9
 ## The first of the valley sections' streams: `VALLEY_SECTION + id * stride + attempt`, see
 ## `ValleyPlan.section_rng`.
 const VALLEY_SECTION := 1000

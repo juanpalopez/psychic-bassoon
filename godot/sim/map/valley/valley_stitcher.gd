@@ -31,10 +31,14 @@ static func build(
 		var problems := ValleyChecks.all_problems(plan, sections, results)
 		var map: GameMap = null
 		if problems.is_empty():
-			map = _assemble(plan, results)
-			if layout != null:
-				map.foe_pace = foe_pace
-			problems = _road_problems(map, results)
+			# Pieces go in last: the checks judge the result with them, and a piece that fails any
+			# check is left out, so no seed is rejected because of one.
+			var placed := MapPieces.apply(plan, sections, results)
+			map = _assemble_with(plan, placed, foe_pace if layout != null else -1.0)
+			problems = _road_problems(map, placed)
+			if not problems.is_empty() and placed != results:
+				map = _assemble_with(plan, results, foe_pace if layout != null else -1.0)
+				problems = _road_problems(map, results)
 		if problems.is_empty():
 			return map
 		var again := {}
@@ -50,6 +54,15 @@ static func build(
 				return null
 			results[id] = _draw(plan, sections, id, attempts[id])
 	return null
+
+
+static func _assemble_with(
+	plan: ValleyPlan, results: Array[SectionResult], foe_pace: float
+) -> GameMap:
+	var map := _assemble(plan, results)
+	if foe_pace >= 0.0:
+		map.foe_pace = foe_pace
+	return map
 
 
 ## A socket block on a cell the stitched map marks as road (#517): the band is marked from the

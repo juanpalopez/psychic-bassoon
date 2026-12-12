@@ -296,10 +296,18 @@ static func off_band(result: SectionResult, block: Rect2i) -> bool:
 		return false
 	if gap >= keep + half * sqrt(2.0):
 		return true
-	return _square_gap(result, block) >= keep
+	return square_gap(result, block) >= keep
 
 
-static func _square_gap(result: SectionResult, block: Rect2i) -> float:
+## True when no cell of a square of any side is within the band (as `off_band` asks of a block).
+static func square_off_band(result: SectionResult, square: Rect2i) -> bool:
+	return (
+		result.road_width <= 0.0
+		or square_gap(result, square) >= result.road_width / 2.0 + ROAD.ROAD_CLEARANCE_CELLS
+	)
+
+
+static func square_gap(result: SectionResult, block: Rect2i) -> float:
 	var gap := _main_curve(result).rect_gap(block.position.x, block.position.y, block.size.x)
 	if result.feeder_curve != null:
 		gap = minf(

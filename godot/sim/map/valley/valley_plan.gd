@@ -70,6 +70,9 @@ var road_width: float = 0.0
 ## closer than `lane_gap` cells in a straight line (0: no rule, the strip valley).
 var lane_gap: int = 0
 var lane_run: int = 0
+## The map pieces the layout may place (#574): each `{piece, slots, chance}` from the layout's
+## `pieces`, its zones as slot ids. Empty for the strip valley and for a layout that lists none.
+var pieces: Array[Dictionary] = []
 ## How often the stitcher draws a failing section again before it gives up.
 var section_attempts: int = RULES.MAX_SECTION_ATTEMPTS
 
