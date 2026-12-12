@@ -298,13 +298,17 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	layout.seed = seed
 	layout.cols = LAYOUT.COLS
 	layout.rows = LAYOUT.ROWS
-	layout.hero_caps = LAYOUT.HERO_CAPS
 	layout.bend_run = LAYOUT.BEND_RUN
 	layout.road_width = ROAD.ROAD_WIDTH_CELLS
 	layout.lane_gap = LAYOUT.LANE_GAP
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
 	var data: Dictionary = SHAPE.DATA
+	layout.hero_caps.assign(data["tuning"]["hero_caps"])
+	layout.hero_start = _zone_index(data, data["tuning"]["hero_start"])
+	if layout.hero_start < 0:
+		push_error("tuning: hero_start %s is not a zone" % data["tuning"]["hero_start"])
+		return null
 	var by_name := LayoutCuts.zones(data, rng)
 	var rects: Array[Rect2i] = []
 	for zone in data["zones"]:

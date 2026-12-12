@@ -135,5 +135,15 @@ const DATA := {
 		{"name": "broken_ridge", "role": 1},
 		{"name": "ancient_fold", "role": 4},
 		{"name": "heartkeep_approach", "role": 5},
-	],
+	],  # Numbers measured for this layout. `hero_start` is the zone the hero's walk is measured from;
+	# `hero_caps` the most steps it may need from there to the middle of a kind of zone
+	# (`ValleyPlan.Id`, steps). Measured over seeds 1..300 and 3001..3300 on 40 by 24 with the
+	# real regions and the fork on (worst Broken Ridge 33, Crossing 21, Heartkeep 35; the hero
+	# crosses on either bridge), plus 4 steps. Before the fork and the regions: 44, 22, 36 over
+	# seeds 1..3000.
+	"tuning":
+	{
+		"hero_start": "sunken_meadow",
+		"hero_caps": [Vector2i(1, 37), Vector2i(2, 25), Vector2i(5, 39)],
+	},
 }

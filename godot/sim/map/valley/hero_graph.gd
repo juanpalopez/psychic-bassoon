@@ -57,13 +57,13 @@ static func travel_steps(results: Array[SectionResult], from: Vector2i, to: Vect
 
 
 ## The problems of a whole valley's walkable graph: the Heartstone approach reachable, no walled-off
-## pocket beside a socket block, the walk from the meadow within `caps`. Each names the section.
+## pocket beside a socket block, the walk from the start within `caps`. `start` is the slot id the
+## walk is measured from (-1: the section of the Sunken Meadow's kind). Each names the section.
+## Any number of sections is judged; a cap names every section of its kind.
 static func problems(
-	results: Array[SectionResult], caps: Array[Vector2i] = HERO.CAPS
+	results: Array[SectionResult], caps: Array[Vector2i] = HERO.CAPS, start: int = -1
 ) -> Array[ValleyChecks.Problem]:
 	var found: Array[ValleyChecks.Problem] = []
-	if results.size() != ValleyPlan.Id.size():
-		return found
 	var graph := create(results)
 	var spawn := results[0].road[0]
 	var distance := graph._distances(spawn)
@@ -93,18 +93,20 @@ static func problems(
 				)
 	if not found.is_empty():
 		return found
-	var from := graph._anchor(_of_role(results, ValleyPlan.Id.SUNKEN_MEADOW).rect)
+	var starts := [results[start]] if start >= 0 else _of_role(results, ValleyPlan.Id.SUNKEN_MEADOW)
+	if starts.is_empty():
+		return found
+	var from := graph._anchor(starts[0].rect)
 	for target in caps:
-		var section := _of_role(results, target.x)
-		var to := graph._anchor(section.rect)
-		var steps := graph.steps(from, to)
-		if steps < 0 or steps > target.y:
-			found.append(
-				ValleyChecks.Problem.make(
-					section.id,
-					"the hero needs %d steps from the meadow, cap %d" % [steps, target.y]
+		for section in _of_role(results, target.x):
+			var steps := graph.steps(from, graph._anchor(section.rect))
+			if steps < 0 or steps > target.y:
+				found.append(
+					ValleyChecks.Problem.make(
+						section.id,
+						"the hero needs %d steps from the start, cap %d" % [steps, target.y]
+					)
 				)
-			)
 	return found
 
 
@@ -224,12 +226,16 @@ static func _meets(from: Vector2, to: Vector2, low: Vector2, high: Vector2) -> b
 	return true
 
 
-## The result of the section of this kind (`ValleyPlan.Id`).
-static func _of_role(results: Array[SectionResult], role: int) -> SectionResult:
+## The results of the sections of this kind (`ValleyPlan.Id`), in order; the result at that index
+## when none has the kind (stand-in results made without roles).
+static func _of_role(results: Array[SectionResult], role: int) -> Array[SectionResult]:
+	var found: Array[SectionResult] = []
 	for result in results:
 		if result.role == role:
-			return result
-	return results[role]
+			found.append(result)
+	if found.is_empty() and role < results.size():
+		found.append(results[role])
+	return found
 
 
 ## True when the hero can stand on the cell (false off the board).

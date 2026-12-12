@@ -94,3 +94,43 @@ func test_the_real_sections_leave_the_hero_a_way_through_for_many_seeds() -> voi
 		var problems := HeroGraph.problems(results)
 		var texts := problems.map(func(p: ValleyChecks.Problem) -> String: return p.text)
 		assert_eq(problems.size(), 0, "seed %d: %s" % [seed, texts])
+
+
+func test_any_number_of_zones_is_judged() -> void:
+	var results := _stub_valley(42)
+	results.resize(4)
+	var caps: Array[Vector2i] = [Vector2i(ValleyPlan.Id.BLUEWATER_CROSSING, 40)]
+	assert_eq(HeroGraph.problems(results, caps).size(), 0, "four zones, no early return")
+	var strip := results[ValleyPlan.Id.BLUEWATER_CROSSING]
+	_wall(strip, strip.rect.position.x + 1)
+	assert_gt(HeroGraph.problems(results, caps).size(), 0, "a wall in four zones is found")
+
+
+func test_a_cap_names_every_zone_of_its_kit() -> void:
+	var results := _stub_valley(42)
+	# (`_stub_valley` builds fresh results on each call, so nothing is shared)
+	# a second zone of the same kit: the Meadow's result played as another Crossing
+	var twin := results[ValleyPlan.Id.SUNKEN_MEADOW]
+	twin.role = ValleyPlan.Id.BLUEWATER_CROSSING
+	var low: Array[Vector2i] = [Vector2i(ValleyPlan.Id.BLUEWATER_CROSSING, 1)]
+	var problems := HeroGraph.problems(results, low, ValleyPlan.Id.OUTER_MARCH)
+	var named: Array[int] = []
+	for problem in problems:
+		named.append(problem.section)
+	assert_eq(named, [ValleyPlan.Id.BLUEWATER_CROSSING, ValleyPlan.Id.SUNKEN_MEADOW])
+
+
+func test_the_walk_starts_in_the_zone_the_layout_names() -> void:
+	var results := _stub_valley(42)
+	var low: Array[Vector2i] = [Vector2i(ValleyPlan.Id.OUTER_MARCH, 1)]
+	# from the Meadow (the default start) the March is far; from the March itself it is 0 steps
+	assert_eq(HeroGraph.problems(results, low).size(), 1)
+	assert_eq(HeroGraph.problems(results, low, ValleyPlan.Id.OUTER_MARCH).size(), 0)
+
+
+func test_a_layout_carries_its_start_and_caps_from_its_tuning() -> void:
+	var layout := ValleyLayout.generate(7, 40, 24)
+	assert_eq(layout.hero_start, ValleyLayout.Region.SUNKEN_MEADOW, "a slot id")
+	assert_eq(layout.hero_caps.size(), 3)
+	assert_eq(layout.hero_caps[0], Vector2i(ValleyPlan.Id.BROKEN_RIDGE, 37))
+	assert_eq(ValleyPlan.create(7, 32, 20).hero_start, -1, "the strip valley starts in its Meadow")

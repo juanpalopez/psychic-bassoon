@@ -64,12 +64,21 @@ static func _shape_problems(layout: Dictionary, found: Array[String]) -> void:
 		"spawn": TYPE_DICTIONARY,
 		"heartstone": TYPE_DICTIONARY,
 		"rivers": TYPE_ARRAY,
+		"tuning": TYPE_DICTIONARY,
 	}
 	for key in types:
 		if not layout.has(key):
 			found.append("the layout has no %s" % key)
 		elif typeof(layout[key]) != types[key]:
 			found.append("%s is not a %s" % [key, type_string(types[key])])
+	if not found.is_empty():
+		return
+	var tuning: Dictionary = layout["tuning"]
+	if not tuning.get("hero_start") is String:
+		found.append("tuning: hero_start must be a zone name (a String)")
+	var caps: Variant = tuning.get("hero_caps")
+	if not caps is Array or caps.any(func(cap: Variant) -> bool: return not cap is Vector2i):
+		found.append("tuning: hero_caps must be an Array of Vector2i")
 	if not found.is_empty():
 		return
 	for zone in layout["zones"]:
@@ -209,6 +218,14 @@ static func _kit_problems(layout: Dictionary, found: Array[String]) -> void:
 		found.append("the Heartkeep Approach is not last on the road")
 	if not layout["rivers"].is_empty() and crossings == 0:
 		found.append("the layout has a river and no Bluewater Crossing zone")
+	var tuning: Dictionary = layout["tuning"]
+	if not kits.has(tuning["hero_start"]):
+		found.append("tuning: hero_start %s is not a zone" % tuning["hero_start"])
+	for cap: Vector2i in tuning["hero_caps"]:
+		if not kits.values().has(cap.x):
+			found.append("tuning: hero_caps names kit %d, which no zone has" % cap.x)
+		if cap.y < 1:
+			found.append("tuning: hero_caps for kit %d allows no steps" % cap.x)
 
 
 ## A spawn or Heartstone: a known edge and a range of cells on it (inside `zone`'s side of it,
