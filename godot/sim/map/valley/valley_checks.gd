@@ -122,7 +122,10 @@ static func valley_problems(
 				)
 	if plan != null and plan.lane_gap > 0:
 		found.append_array(_lane_problems(results, plan.lane_gap, plan.lane_run))
-	found.append_array(HeroGraph.problems(results, plan.hero_caps if plan != null else HERO.CAPS))
+	if plan == null:
+		found.append_array(HeroGraph.problems(results))
+	else:
+		found.append_array(HeroGraph.problems(results, plan.hero_caps, plan.hero_start))
 	return found
 
 

@@ -56,8 +56,12 @@ var cols: int = 0
 var rows: int = 0
 ## The six slots, in `Id` order.
 var slots: Array[Slot] = []
-## The steps the hero may need from the meadow to each kind of section: (kind, steps).
+## The steps the hero may need from its start to each kind of section: (kind, steps).
+## (The default is the strip valley's; a layout always sets its own from its tuning.)
 var hero_caps: Array[Vector2i] = HERO.CAPS
+## The slot the hero's walk is measured from (a slot id); -1 is the section of the Sunken Meadow's
+## kind (the strip valley's).
+var hero_start: int = -1
 ## The bend rule of the slots (`Slot.bend_run`), for the bends where two sections join.
 var bend_run: int = 1
 ## The road band's width in cells (`Slot.road_width`); 0 for the strip valley.
