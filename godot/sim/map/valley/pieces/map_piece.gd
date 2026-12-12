@@ -10,6 +10,11 @@ func id() -> StringName:
 	return &""
 
 
+## The kinds of zone (`ValleyPlan.Id`) whose kit refuses this piece: a layout may not list them.
+func refused_kits() -> Array[int]:
+	return []
+
+
 ## How many anchors `MapPieces` tries, in a shuffled order, before the map goes without the piece.
 func tries() -> int:
 	return 1
