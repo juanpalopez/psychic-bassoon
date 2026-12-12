@@ -53,6 +53,9 @@ var walkable := PackedByteArray()
 var river: Array[Vector2i] = []
 var bridges: Array[GameMap.Bridge] = []
 var hero_bridges: Array[Vector2i] = []
+## How many of the last sockets a map piece placed (#574); the section's own socket range leaves
+## them out.
+var piece_sockets: int = 0
 
 
 ## An empty result for a slot: terrace 0, meadow, walkable everywhere.
@@ -71,6 +74,37 @@ static func create(slot: ValleyPlan.Slot) -> SectionResult:
 	result.walkable.resize(count)
 	result.walkable.fill(1)
 	return result
+
+
+## A result of its own with the same content: the arrays and layers are copied, the curves and the
+## bridges (which nothing changes after the section is drawn) are shared. A map piece is written
+## into a copy and kept only when the checks still pass.
+func copy() -> SectionResult:
+	var other := SectionResult.new()
+	other.id = id
+	other.role = role
+	other.margin = margin
+	other.bend_run = bend_run
+	other.road_width = road_width
+	other.rect = rect
+	other.road = road.duplicate()
+	other.road_curve = road_curve
+	other.branch = branch.duplicate()
+	other.branch_curve = branch_curve
+	other.feeder = feeder.duplicate()
+	other.feeder_curve = feeder_curve
+	other.feeder_join = feeder_join
+	other.sockets = sockets.duplicate()
+	other.socket_levels = socket_levels.duplicate()
+	other.socket_tags = socket_tags.duplicate()
+	other.heights = heights.duplicate()
+	other.regions = regions.duplicate()
+	other.walkable = walkable.duplicate()
+	other.river = river.duplicate()
+	other.bridges = bridges.duplicate()
+	other.hero_bridges = hero_bridges.duplicate()
+	other.piece_sockets = piece_sockets
+	return other
 
 
 ## True when the cell is inside the section's strip.

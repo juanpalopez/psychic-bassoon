@@ -59,11 +59,10 @@ static func section_problems(
 		return [Problem.make(id, "socket tags do not match the sockets")]
 	found.append_array(_link_problems(id, result))
 	var wanted := section.socket_range()
-	if result.sockets.size() < wanted.x or result.sockets.size() > wanted.y:
+	var own := result.sockets.size() - result.piece_sockets
+	if own < wanted.x or own > wanted.y:
 		found.append(
-			Problem.make(
-				id, "%d socket blocks, want %d to %d" % [result.sockets.size(), wanted.x, wanted.y]
-			)
+			Problem.make(id, "%d socket blocks, want %d to %d" % [own, wanted.x, wanted.y])
 		)
 	var blocked := section.reserved(slot)
 	for index in result.sockets.size():

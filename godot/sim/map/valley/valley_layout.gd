@@ -346,6 +346,15 @@ static func _draw(
 		if lane_first < 0 or lane_last < 0:
 			push_error("fork: a gate names a zone the layout does not have")
 			return null
+	for piece in data.get("pieces", []):
+		var spec: Dictionary = piece.duplicate()
+		var slots: Array[int] = []
+		# a zone the layout lacks is dropped here; `LayoutCheck` reports it
+		for zone in piece.get("zones", []):
+			if _zone_index(data, zone) >= 0:
+				slots.append(_zone_index(data, zone))
+		spec["slots"] = slots
+		layout.pieces.append(spec)
 	var left := rects[crossing].position.x
 	var ys := [rects[meadow].position.y, rects[crossing].position.y]
 	var entries: Array[Vector2i] = []
