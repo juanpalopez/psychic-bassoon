@@ -75,6 +75,16 @@ const DATA := {
 		"heartkeep_gate",
 		"heartstone",
 	],
+	# The zones the road visits, in order; a gate lies between each pair of neighbours.
+	"road":
+	[
+		"outer_march",
+		"sunken_meadow",
+		"bluewater_crossing",
+		"broken_ridge",
+		"ancient_fold",
+		"heartkeep_approach",
+	],
 	# Where the road may cross a pair's shared border: `range` is whole cells along the border
 	# (both included), counted from its `anchor` end ("start", the default: from the low end;
 	# "end": back from the high end, so 1 is the last cell). The Crossing's gate has no range:
