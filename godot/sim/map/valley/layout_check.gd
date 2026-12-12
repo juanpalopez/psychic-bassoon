@@ -44,6 +44,7 @@ static func problems(layout: Dictionary) -> Array[String]:
 		var rects := LayoutCuts.zones_at(layout, _base(cuts))
 		_road_problems(layout, rects, found)
 		_kit_problems(layout, found)
+		_fork_problems(layout, found)
 		_edge_problems("spawn", layout["spawn"], board, null, found)
 		var keep: Dictionary = layout["heartstone"]
 		_edge_problems("heartstone", keep, board, rects.get(keep["zone"]), found)
@@ -81,6 +82,18 @@ static func _shape_problems(layout: Dictionary, found: Array[String]) -> void:
 		found.append("tuning: hero_caps must be an Array of Vector2i")
 	if not found.is_empty():
 		return
+	for gate in layout["gates"]:
+		if (
+			not gate is Dictionary
+			or not (
+				gate.get("id") is String and gate.get("from") is String and gate.get("to") is String
+			)
+		):
+			found.append("gates: each gate needs an id, a from and a to (Strings)")
+			return
+		if gate.has("range") and not gate["range"] is Vector2i:
+			found.append("gates: gate %s has a range that is not a Vector2i" % gate["id"])
+			return
 	for zone in layout["zones"]:
 		if not zone is Dictionary or not zone.get("name") is String or not zone.get("role") is int:
 			found.append("zones: each zone needs a name (a String) and a role (an int)")
@@ -226,6 +239,37 @@ static func _kit_problems(layout: Dictionary, found: Array[String]) -> void:
 			found.append("tuning: hero_caps names kit %d, which no zone has" % cap.x)
 		if cap.y < 1:
 			found.append("tuning: hero_caps for kit %d allows no steps" % cap.x)
+
+
+## The river's gate is the one gate without a range. A fork runs from a gate to a gate, leading
+## into the zone before the river's gate and leaving the zone after it.
+static func _fork_problems(layout: Dictionary, found: Array[String]) -> void:
+	var gates := {}
+	var open: Array = []
+	for gate in layout["gates"]:
+		gates[gate["id"]] = gate
+		if not gate.has("range"):
+			open.append(gate)
+	if open.is_empty() and not layout["rivers"].is_empty():
+		found.append("gates: the river has no gate without a range")
+	if open.size() > 1:
+		found.append("gates: %d gates have no range, a layout has one (the river's)" % open.size())
+	if not layout.has("fork") or open.size() != 1:
+		return
+	var fork: Variant = layout["fork"]
+	if not fork is Dictionary or not fork.get("split") is String or not fork.get("merge") is String:
+		found.append("fork: needs a split gate and a merge gate (Strings)")
+		return
+	for end in ["split", "merge"]:
+		if not gates.has(fork[end]):
+			found.append("fork: %s gate %s is not a gate" % [end, fork[end]])
+			return
+	if gates[fork["split"]]["to"] != open[0]["from"]:
+		found.append(
+			"fork: the split gate %s must lead into the zone before the river" % fork["split"]
+		)
+	if gates[fork["merge"]]["from"] != open[0]["to"]:
+		found.append("fork: the merge gate %s must leave the zone after the river" % fork["merge"])
 
 
 ## A spawn or Heartstone: a known edge and a range of cells on it (inside `zone`'s side of it,

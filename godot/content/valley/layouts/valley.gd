@@ -125,6 +125,11 @@ const DATA := {
 			"width": 2,
 		},
 	],
+	# The fork (#481): the road splits into two lanes at the `split` gate and they meet again at the
+	# `merge` gate, with the river's gate (the one without a range) between the two zones the
+	# lanes run through. A layout with no `fork` has one road, and the hero crosses the river on
+	# its bridge.
+	"fork": {"split": "march_gate", "merge": "ridge_gate"},
 	# The zones in road order, with the `ValleyPlan.Id` each one plays (its kind), for the checks
 	# and the hero graph.
 	"zones":

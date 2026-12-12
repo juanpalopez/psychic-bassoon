@@ -37,27 +37,34 @@ var lane_segments: Array[StringName] = []
 ## the stand-in sections (no error when `quiet`). Each retry draws the next layout from the same
 ## stream.
 static func generate(
-	seed: int, cols: int, rows: int, forked: bool = LAYOUT.FORK_LANES, quiet: bool = false
+	seed: int,
+	cols: int,
+	rows: int,
+	forked: bool = LAYOUT.FORK_LANES,
+	quiet: bool = false,
+	data: Dictionary = SHAPE.DATA
 ) -> ValleyLayout:
 	assert(
 		cols == LAYOUT.COLS and rows == LAYOUT.ROWS,
 		"the layout is made for its own size (LAYOUT.COLS by LAYOUT.ROWS)"
 	)
-	if not LayoutCheck.valid(SHAPE.DATA):
+	if not LayoutCheck.valid(data):
 		return null
 	var rng := Rng.derive(seed, Streams.VALLEY_LAYOUT)
-	var fork_rng := Rng.derive(seed, Streams.VALLEY_FORK) if forked else null
+	var fork_rng := Rng.derive(seed, Streams.VALLEY_FORK) if forked and data.has("fork") else null
 	for attempt in LAYOUT.MAX_ATTEMPTS:
-		var layout := _draw(seed, rng, fork_rng)
-		if layout != null and layout.problems().is_empty() and _stitches(layout):
+		var layout := _draw(seed, rng, fork_rng, data)
+		if layout != null and layout.problems().is_empty() and _stitches(layout, data):
 			return layout
 	if not quiet:
 		push_error("valley layout seed %d: no draw passes its checks" % seed)
 	return null
 
 
-static func _stitches(layout: ValleyLayout) -> bool:
-	var map := ValleyStitcher.build(layout.seed, layout.cols, layout.rows, sections(), layout, true)
+static func _stitches(layout: ValleyLayout, data: Dictionary) -> bool:
+	var map := ValleyStitcher.build(
+		layout.seed, layout.cols, layout.rows, sections(data), layout, true
+	)
 	return map != null
 
 
@@ -293,7 +300,9 @@ static func _wet_runs(cells: Array[Vector2i], wet: Dictionary) -> int:
 	return runs
 
 
-static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
+static func _draw(
+	seed: int, rng: Rng, fork_rng: Rng = null, data: Dictionary = SHAPE.DATA
+) -> ValleyLayout:
 	var layout := ValleyLayout.new()
 	layout.seed = seed
 	layout.cols = LAYOUT.COLS
@@ -303,7 +312,6 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	layout.lane_gap = LAYOUT.LANE_GAP
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
-	var data: Dictionary = SHAPE.DATA
 	layout.hero_caps.assign(data["tuning"]["hero_caps"])
 	layout.hero_start = _zone_index(data, data["tuning"]["hero_start"])
 	if layout.hero_start < 0:
@@ -313,17 +321,33 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	var rects: Array[Rect2i] = []
 	for zone in data["zones"]:
 		rects.append(by_name[zone["name"]])
-	# The cuts the rest of `_draw` reads: the Crossing's left and the Fold's left are the two
-	# vertical cuts, and the Meadow, the Crossing and Heartkeep start on the three row cuts.
-	var left := rects[Region.BLUEWATER_CROSSING].position.x
-	var ys := [
-		rects[Region.SUNKEN_MEADOW].position.y,
-		rects[Region.BLUEWATER_CROSSING].position.y,
-		rects[Region.HEARTKEEP_APPROACH].position.y,
-	]
 	var gates := {}
+	var river_gate := {}
 	for gate in data["gates"]:
 		gates[gate["id"]] = gate
+		if not gate.has("range"):
+			river_gate = gate
+	# The river's gate leaves the zone before the river (the Meadow) and enters the Crossing,
+	# whose left edge the river is read from; the fork's lanes run through the zones its two
+	# gates enclose.
+	if river_gate.is_empty():
+		push_error("gates: the river has no gate without a range")
+		return null
+	var meadow := _zone_index(data, river_gate["from"])
+	var crossing := _zone_index(data, river_gate["to"])
+	if meadow < 0 or crossing < 0:
+		push_error("gates: the river's gate names a zone the layout does not have")
+		return null
+	var lane_first := -1
+	var lane_last := -1
+	if fork_rng != null:
+		lane_first = _zone_index(data, gates[data["fork"]["split"]]["to"])
+		lane_last = _zone_index(data, gates[data["fork"]["merge"]]["from"])
+		if lane_first < 0 or lane_last < 0:
+			push_error("fork: a gate names a zone the layout does not have")
+			return null
+	var left := rects[crossing].position.x
+	var ys := [rects[meadow].position.y, rects[crossing].position.y]
 	var entries: Array[Vector2i] = []
 	var exits: Array[Vector2i] = []
 	entries.resize(rects.size())
@@ -354,15 +378,15 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 					return null
 				rows.append(first)
 			var y: int = rows[rng.next_int(rows.size())]
-			exits[Region.SUNKEN_MEADOW] = Vector2i(left - 1, y)
-			entries[Region.BLUEWATER_CROSSING] = Vector2i(left, y)
+			exits[meadow] = Vector2i(left - 1, y)
+			entries[crossing] = Vector2i(left, y)
 			# The fork's lower lane: it leaves the Meadow's entry gate and reaches the Crossing on
 			# the row `gap` rows below, from its own stream.
 			if fork_rng != null:
 				lower = y + _gap_below(dry_rows, y, first, fork_rng)
 		elif step == data["rivers"][0]["id"]:
 			# The river is drawn again until the Crossing has a row to enter on.
-			var ridge_x := exits[Region.BLUEWATER_CROSSING].x
+			var ridge_x := exits[crossing].x
 			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
 			for _try in LAYOUT.RIVER_TRIES:
 				layout.river_cells.clear()
@@ -384,7 +408,7 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 	for index in rects.size():
 		var slot := Slot.new()
 		slot.id = index
-		slot.role = SHAPE.DATA["zones"][index]["role"]
+		slot.role = data["zones"][index]["role"]
 		slot.rect = rects[index]
 		slot.entry = entries[index]
 		slot.exit = exits[index]
@@ -394,10 +418,10 @@ static func _draw(seed: int, rng: Rng, fork_rng: Rng = null) -> ValleyLayout:
 		for cell in layout.river_cells:
 			if slot.rect.has_point(cell):
 				slot.river.append(cell)
-		if lower >= 0 and index == Region.SUNKEN_MEADOW:
+		if lower >= 0 and index == lane_first:
 			slot.branch_entry = slot.entry
 			slot.branch_exit = Vector2i(left - 1, lower)
-		elif lower >= 0 and index == Region.BLUEWATER_CROSSING:
+		elif lower >= 0 and index == lane_last:
 			slot.branch_entry = Vector2i(left, lower)
 			slot.branch_exit = slot.exit
 		layout.slots.append(slot)
