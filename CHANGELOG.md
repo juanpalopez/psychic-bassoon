@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.0-alpha.11](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.10...v0.1.0-alpha.11) (2026-12-12)
+
+
+### Features
+
+* **render:** open the run on the spawn wherever it is ([#580](https://github.com/juanpalopez/psychic-bassoon/issues/580)) ([dfbc797](https://github.com/juanpalopez/psychic-bassoon/commit/dfbc7977bdfb64329adb6f5162c30f4385f16eb2))
+* **sim:** add an expressive-range report for the valley generator ([#575](https://github.com/juanpalopez/psychic-bassoon/issues/575)) ([1993b58](https://github.com/juanpalopez/psychic-bassoon/commit/1993b586e16c3502105e3d04f794fde7e028aa1c))
+* **sim:** add map pieces and the watchtower knoll, off by default ([#585](https://github.com/juanpalopez/psychic-bassoon/issues/585)) ([5aaa59d](https://github.com/juanpalopez/psychic-bassoon/commit/5aaa59d29a9e85c2d93d8c18256a1db4216e14b6))
+* **sim:** check a layout file before the valley is drawn from it ([#579](https://github.com/juanpalopez/psychic-bassoon/issues/579)) ([a2ed709](https://github.com/juanpalopez/psychic-bassoon/commit/a2ed709a6b84128e4b878d8536aef66c93ab399e))
+* **sim:** validate a layout's pieces before a draw reads them ([#586](https://github.com/juanpalopez/psychic-bassoon/issues/586)) ([16f6122](https://github.com/juanpalopez/psychic-bassoon/commit/16f6122d42a2df9f48d301102a9e455c729897af))
+
 ## [0.1.0-alpha.10](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.9...v0.1.0-alpha.10) (2026-10-25)
 
 
