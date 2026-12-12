@@ -23,13 +23,6 @@ const SHAPE := preload("res://content/valley/layouts/valley.gd")
 const VALLEY := preload("res://content/valley/valley_rules.gd")
 const ROAD := preload("res://content/valley/road_rules.gd")
 const HALF := 0.5
-## The regions whose roads run end to end across their gates, for the straight-leg rule: the March
-## and the Meadow, then the Ridge, the Fold and Heartkeep (the Crossing breaks the road).
-const STRAIGHT_GROUPS: Array = [
-	[Region.OUTER_MARCH, Region.SUNKEN_MEADOW],
-	[Region.BROKEN_RIDGE, Region.ANCIENT_FOLD, Region.HEARTKEEP_APPROACH],
-]
-
 ## The river's centre line (a spline from the top edge to the bottom edge).
 var river: RoadCurve = null
 ## Every cell of the river: the centre line and the cells beside it that make it wide.
@@ -68,16 +61,51 @@ static func _stitches(layout: ValleyLayout) -> bool:
 	return map != null
 
 
-## The six sections, in road order (stand-ins until each ticket replaces its class).
-static func sections() -> Array[ValleySection]:
-	return [
-		OuterMarchRegion.new(),
-		SunkenMeadowRegion.new(),
-		BluewaterCrossingRegion.new(),
-		BrokenRidgeRegion.new(),
-		AncientFoldRegion.new(),
-		HeartkeepApproachRegion.new(),
-	]
+## The sections of a layout's zones, in their order: each zone gets the class of its kit.
+static func sections(data: Dictionary = SHAPE.DATA) -> Array[ValleySection]:
+	var found: Array[ValleySection] = []
+	for zone in data["zones"]:
+		var section := _kit(zone["role"])
+		if section == null:
+			push_error("zone %s: %s is not a kit" % [zone["name"], zone["role"]])
+			return []
+		found.append(section)
+	return found
+
+
+## The region class of a kind of zone (`ValleyPlan.Id`, a zone's role).
+static func _kit(role: int) -> ValleySection:
+	match role:
+		ValleyPlan.Id.OUTER_MARCH:
+			return OuterMarchRegion.new()
+		ValleyPlan.Id.BROKEN_RIDGE:
+			return BrokenRidgeRegion.new()
+		ValleyPlan.Id.BLUEWATER_CROSSING:
+			return BluewaterCrossingRegion.new()
+		ValleyPlan.Id.SUNKEN_MEADOW:
+			return SunkenMeadowRegion.new()
+		ValleyPlan.Id.ANCIENT_FOLD:
+			return AncientFoldRegion.new()
+		ValleyPlan.Id.HEARTKEEP_APPROACH:
+			return HeartkeepApproachRegion.new()
+	return null
+
+
+## The runs of slots whose roads run end to end across their gates, for the straight-leg rule:
+## each stretch of the road between two Bluewater Crossings, which break it.
+func straight_groups() -> Array[Array]:
+	var groups: Array[Array] = []
+	var group: Array[int] = []
+	for slot in slots:
+		if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
+			if not group.is_empty():
+				groups.append(group)
+			group = []
+		else:
+			group.append(slot.id)
+	if not group.is_empty():
+		groups.append(group)
+	return groups
 
 
 func rng_for(id: int, attempt: int) -> Rng:
@@ -100,7 +128,7 @@ func problems() -> Array[String]:
 			if not slot.rect.has_point(cell):
 				found.append("region %d: the spine leaves it at %s" % [slot.id, cell])
 				break
-		var dry := slot.id != Region.BLUEWATER_CROSSING
+		var dry := slot.role != ValleyPlan.Id.BLUEWATER_CROSSING
 		var wades := cells.any(func(cell: Vector2i) -> bool: return wet.has(cell))
 		if dry and (wades or wet.has(slot.entry) or wet.has(slot.exit)):
 			found.append("region %d: the road touches the river" % slot.id)
@@ -138,7 +166,7 @@ func _fork_problems(wet: Dictionary) -> Array[String]:
 			if not slot.rect.has_point(cell):
 				found.append("region %d: the lower lane leaves it at %s" % [slot.id, cell])
 				break
-		var dry := slot.id != Region.BLUEWATER_CROSSING
+		var dry := slot.role != ValleyPlan.Id.BLUEWATER_CROSSING
 		if dry and lane.any(func(cell: Vector2i) -> bool: return wet.has(cell)):
 			found.append("region %d: the lower lane touches the river" % slot.id)
 		elif not dry:
@@ -150,7 +178,7 @@ func _fork_problems(wet: Dictionary) -> Array[String]:
 		upper.append_array(cells)
 	found.append_array(_lane_problems(road))
 	found.append_array(_apart_problems(own, upper))
-	for group in STRAIGHT_GROUPS:
+	for group in straight_groups():
 		var cells: Array[Vector2i] = []
 		for id in group:
 			cells.append_array(
@@ -180,7 +208,7 @@ static func _apart_problems(own: Array[Vector2i], upper: Array[Vector2i]) -> Arr
 ## Crossing's level approaches to the bridge excepted).
 func _straight_problems() -> Array[String]:
 	var found: Array[String] = []
-	for group in STRAIGHT_GROUPS:
+	for group in straight_groups():
 		var cells: Array[Vector2i] = []
 		for id in group:
 			cells.append_array(RoadSpline.build(slots[id].spine).cells)

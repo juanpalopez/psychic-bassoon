@@ -152,3 +152,50 @@ func test_the_river_runs_from_the_north_edge_to_the_south_edge() -> void:
 	data = _data()
 	data["rivers"][0]["mouth"]["range"] = Vector2i(15, 45)
 	_says(data, "river river: the range (15, 45) does not fit its edge")
+
+
+func test_a_zone_needs_a_known_kit() -> void:
+	var data := _data()
+	data["zones"][0]["role"] = 9
+	_says(data, "zone outer_march: 9 is not a kit")
+
+
+func test_the_zones_list_follows_the_road() -> void:
+	var data := _data()
+	var zones: Array = data["zones"]
+	var first: Dictionary = zones[0]
+	zones[0] = zones[1]
+	zones[1] = first
+	_says(data, "zones: the list must follow the road order")
+
+
+func test_exactly_one_heartkeep_approach_and_last_on_the_road() -> void:
+	var data := _data()
+	data["zones"][0]["role"] = ValleyPlan.Id.HEARTKEEP_APPROACH
+	_says(data, "the road has 2 Heartkeep Approaches, not exactly one")
+	data = _data()
+	data["zones"][5]["role"] = ValleyPlan.Id.OUTER_MARCH
+	_says(data, "the road has 0 Heartkeep Approaches, not exactly one")
+	data = _data()
+	data["zones"][4]["role"] = ValleyPlan.Id.HEARTKEEP_APPROACH
+	data["zones"][5]["role"] = ValleyPlan.Id.ANCIENT_FOLD
+	_says(data, "the Heartkeep Approach is not last on the road")
+
+
+func test_a_river_needs_a_bluewater_crossing() -> void:
+	var data := _data()
+	data["zones"][2]["role"] = ValleyPlan.Id.OUTER_MARCH
+	_says(data, "the layout has a river and no Bluewater Crossing zone")
+
+
+func test_every_key_the_draw_reads_is_there_with_its_type() -> void:
+	for key in ["board", "cuts", "draw", "zones", "road", "gates", "spawn", "heartstone", "rivers"]:
+		var data := _data()
+		data.erase(key)
+		_says(data, "the layout has no %s" % key)
+	var data := _data()
+	data["road"] = "outer_march"
+	_says(data, "road is not a Array")
+	data = _data()
+	data["zones"][0].erase("role")
+	_says(data, "zones: each zone needs a name (a String) and a role (an int)")
