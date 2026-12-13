@@ -327,45 +327,61 @@ func _outward(start: Vector2i, inward: Vector2i) -> Vector2i:
 	return candidates[0] if candidates.size() > 0 else Vector2i.ZERO
 
 
-## The river's gorge carried on past the top and bottom edges, meandering and widening.
+## The river's gorge carried on past the edges it leaves by (any of the four), meandering and
+## widening.
 func _lay_river() -> void:
 	river.clear()
 	if map.river.is_empty():
 		return
-	var above := _river_lead(map.river[0], -1)
-	above.reverse()
-	river.append_array(above)
+	var ends := _river_ends()
+	var first := ends[0]
+	var out_first := ends[1]
+	var last := ends[2]
+	var out_last := ends[3]
+	var before := RiverLead.lead(first, out_first, MARGIN, seed, SALT_RIVER, origin, size)
+	var after := RiverLead.lead(last, out_last, MARGIN, seed, SALT_RIVER, origin, size)
+	var ahead := before.duplicate()
+	ahead.reverse()
+	river.append_array(ahead)
 	river.append_array(map.river)
-	river.append_array(_river_lead(map.river[map.river.size() - 1], 1))
-	for cell in river:
+	river.append_array(after)
+	_carve_gorge(before, out_first)
+	_carve_gorge(after, out_last)
+
+
+## The two ends the river runs on from, as [first cell, its way out, last cell, its way out]:
+## the map's first and last river cells, each leaving by the edge it stands on, else up and down
+## as before. The stitcher stores the cells zone by zone, so on today's game board these are
+## often not the river's ends (a probe of seeds 1 to 40: mid-map in most) and the way out is the
+## fallback; this one place is where a list of true ends with their directions (#588) plugs in.
+func _river_ends() -> Array[Vector2i]:
+	var first: Vector2i = map.river[0]
+	var last: Vector2i = map.river[map.river.size() - 1]
+	var out_first := RiverLead.exit_direction(first, map.cols, map.rows)
+	var out_last := RiverLead.exit_direction(last, map.cols, map.rows)
+	return [
+		first,
+		out_first if out_first != Vector2i.ZERO else Vector2i.UP,
+		last,
+		out_last if out_last != Vector2i.ZERO else Vector2i.DOWN,
+	]
+
+
+## Gorge cells for a lead and the cells beside it, one wider from `GORGE_WIDE_FROM` out and two
+## from `GORGE_WIDER_FROM`.
+func _carve_gorge(cells: Array[Vector2i], out: Vector2i) -> void:
+	var side := RiverLead.across(out)
+	for cell in cells:
 		if map.in_bounds(cell):
 			continue
-		var away := maxi(-cell.y, cell.y - (map.rows - 1))
+		var past := RiverLead.away(cell, out, map.cols, map.rows)
 		var half := 0
-		if away >= GORGE_WIDER_FROM:
+		if past >= GORGE_WIDER_FROM:
 			half = 2
-		elif away >= GORGE_WIDE_FROM:
+		elif past >= GORGE_WIDE_FROM:
 			half = 1
 		for k in range(-half, half + 1):
-			var at := cell + Vector2i(k, 0)
+			var at := cell + side * k
 			# a road carried past the map keeps its floor (no road crosses out there)
 			if has_cell(at) and not map.in_bounds(at) and guard_at(at) == GUARD_NONE:
 				_put(at, GORGE)
-
-
-## The river's cells from `from` (an edge cell) out to the field's edge, `dy` a row a step,
-## stepping aside now and then.
-func _river_lead(from: Vector2i, dy: int) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var at := from
-	for step in MARGIN:
-		at += Vector2i(0, dy)
-		cells.append(at)
-		var pick := CellHash.of(at.x, at.y, seed, SALT_RIVER)
-		if step > 2 and pick < 0.3:
-			var aside := Vector2i(-1 if pick < 0.15 else 1, 0)
-			var next := at + aside
-			if next.x > origin.x + 2 and next.x < origin.x + size.x - 3:
-				at = next
-				cells.append(at)
-	return cells
