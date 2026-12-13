@@ -133,3 +133,18 @@ func test_the_golden_commands_replay_without_the_bot() -> void:
 		var label := "seed %d %s" % [entry.seed, entry.profile]
 		assert_eq(again.checkpoints, ReplayKit.normalised(entry.checkpoints), label)
 		assert_eq(again.final, ReplayKit.normalised(entry.final), label)
+
+
+func test_a_recording_names_the_layout_and_the_replay_asks_for_it() -> void:
+	var rec := ReplayKit.record(3, "mix", 1)
+	assert_eq(rec.layout, "valley")
+	assert_eq(ReplayKit.replay(rec).final, rec.final)
+	# a recording from before the field replays as it did
+	var old := rec.duplicate(true)
+	old.erase("layout")
+	assert_eq(ReplayKit.replay(old).final, rec.final)
+	# the layout the recording names reaches the game: an unknown one logs its warning
+	var other := rec.duplicate(true)
+	other.layout = "nope"
+	ReplayKit.replay(other)
+	assert_push_warning_count(1)

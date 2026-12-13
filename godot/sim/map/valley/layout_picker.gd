@@ -16,7 +16,9 @@ static func pick(
 	library: Dictionary = LIBRARY.ALL
 ) -> Dictionary:
 	var rng := Rng.derive(seed, Streams.VALLEY_PICK)
-	var id: StringName = on_board[rng.next_int(on_board.size())]
+	var id: StringName = &""
+	if not on_board.is_empty():
+		id = on_board[rng.next_int(on_board.size())]
 	if wanted != &"":
 		if library.has(wanted):
 			id = wanted

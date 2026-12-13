@@ -1,0 +1,83 @@
+[
+  {
+    "name": "game_map drops the layout id",
+    "file": "sim/map/map_gen.gd",
+    "old": "generate_layout_valley(s, true, layout_id)",
+    "new": "generate_layout_valley(s, true)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "generate_layout_valley drops the id from the pick",
+    "file": "sim/map/map_gen.gd",
+    "old": "LayoutPicker.pick(seed, layout_id)",
+    "new": "LayoutPicker.pick(seed)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "Game._map_for drops the layout id",
+    "file": "sim/game/game.gd",
+    "old": "return MapGen.game_map(seed, layout_id)",
+    "new": "return MapGen.game_map(seed)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "create_on_layout_valley drops the layout id",
+    "file": "sim/game/game.gd",
+    "old": "MapGen.generate_layout_valley(seed, false, layout_id)",
+    "new": "MapGen.generate_layout_valley(seed, false)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "the balance layout board drops the layout id",
+    "file": "tools/balance_board.gd",
+    "old": "Game.create_on_layout_valley(map_seed, layout_id)",
+    "new": "Game.create_on_layout_valley(map_seed)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "the balance default board drops the layout id",
+    "file": "tools/balance_board.gd",
+    "old": "Game.create_on_game_board(map_seed, layout_id)",
+    "new": "Game.create_on_game_board(map_seed)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "the pick draws from the map stream",
+    "file": "sim/map/valley/layout_picker.gd",
+    "old": "Rng.derive(seed, Streams.VALLEY_PICK)",
+    "new": "Rng.derive(seed, Streams.MAP)",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "the map forgets its layout",
+    "file": "sim/map/map_gen.gd",
+    "old": "map.layout_id = picked[\"id\"]",
+    "new": "map.layout_id = &\"\"",
+    "tests": [
+      "test_layout_picker"
+    ]
+  },
+  {
+    "name": "the replay ignores the layout",
+    "file": "tests/sim/replay_kit.gd",
+    "old": "StringName(recording.get(\"layout\", \"\"))",
+    "new": "&\"\"",
+    "tests": [
+      "test_replay"
+    ]
+  }
+]

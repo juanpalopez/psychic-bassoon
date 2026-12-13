@@ -111,11 +111,17 @@ static func generate_valley(seed: int) -> GameMap:
 
 ## The layout valley (#407, #458): six 2D regions the composed road crosses in turn, stitched with
 ## the region classes. Null (with an error, unless `quiet`) when no layout draw passes its checks.
-## The layout is the library's `layout_id`, or the seed's pick (`LayoutPicker`).
+## The layout is the library's `layout_id`, or the seed's pick (`LayoutPicker`); `library` (a test's
+## own, empty for the real one) says which layouts exist.
 static func generate_layout_valley(
-	seed: int, quiet: bool = false, layout_id: StringName = &""
+	seed: int, quiet: bool = false, layout_id: StringName = &"", library: Dictionary = {}
 ) -> GameMap:
-	var data: Dictionary = LayoutPicker.pick(seed, layout_id)["data"]
+	var picked := (
+		LayoutPicker.pick(seed, layout_id)
+		if library.is_empty()
+		else LayoutPicker.pick(seed, layout_id, library.keys(), library)
+	)
+	var data: Dictionary = picked["data"]
 	var layout := ValleyLayout.generate(
 		seed,
 		ValleyLayout.LAYOUT.COLS,
@@ -126,7 +132,7 @@ static func generate_layout_valley(
 	)
 	if layout == null:
 		return null
-	return ValleyStitcher.build(
+	var map := ValleyStitcher.build(
 		seed,
 		ValleyLayout.LAYOUT.COLS,
 		ValleyLayout.LAYOUT.ROWS,
@@ -134,6 +140,9 @@ static func generate_layout_valley(
 		layout,
 		quiet
 	)
+	if map != null:
+		map.layout_id = picked["id"]
+	return map
 
 
 ## The map the game plays on its default board (#458): the layout valley with the composed road,

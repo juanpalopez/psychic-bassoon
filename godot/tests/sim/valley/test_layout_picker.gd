@@ -80,3 +80,58 @@ func test_game_create_takes_a_layout_id_on_the_game_board_only() -> void:
 	# a mechanic board ignores the id: it is not the game board
 	var small := Game.create(3, 16, 11, false, 2, true, &"valley")
 	assert_eq(small.map.cols, 16)
+
+
+func _toy_library() -> Dictionary:
+	var toy := VALLEY.DATA.duplicate(true)
+	toy["id"] = "toy"
+	toy["spawn"]["range"] = Vector2i(6, 8)
+	return {&"valley": VALLEY.DATA, &"toy": toy}
+
+
+func test_the_pick_follows_its_own_stream() -> void:
+	var library := {&"valley": VALLEY.DATA, &"toy": VALLEY.DATA}
+	var board: Array = [&"valley", &"toy"]
+	for seed in range(1, 40):
+		var expected: StringName = board[Rng.derive(seed, Streams.VALLEY_PICK).next_int(2)]
+		assert_eq(LayoutPicker.pick(seed, &"", board, library)["id"], expected, "seed %d" % seed)
+
+
+func test_a_valid_id_is_honoured_even_when_nothing_is_on_the_board() -> void:
+	assert_eq(LayoutPicker.pick(1, &"valley", [], LIBRARY.ALL)["id"], &"valley")
+
+
+func test_a_second_layout_asked_for_by_id_reaches_the_map() -> void:
+	var library := _toy_library()
+	var plain := MapGen.generate_layout_valley(3, true, &"valley", library)
+	var toy := MapGen.generate_layout_valley(3, true, &"toy", library)
+	assert_not_null(toy)
+	assert_eq(plain.layout_id, &"valley")
+	assert_eq(toy.layout_id, &"toy")
+	assert_ne(toy.path[0], plain.path[0], "the toy layout's spawn row differs")
+
+
+func test_the_map_remembers_the_layout_it_came_from() -> void:
+	assert_eq(MapGen.generate_layout_valley(2, true).layout_id, &"valley")
+	assert_eq(MapGen.game_map(2).layout_id, &"valley")
+	assert_eq(Game.create(2).map.layout_id, &"valley")
+	assert_eq(MapGen.generate(2).layout_id, &"", "another board names no layout")
+
+
+# An id the library does not have logs one warning and plays the seed's pick: the only thing a
+# test can see of the id while one layout is on the board.
+func test_every_way_in_passes_the_layout_id_on() -> void:
+	Game.create_on_game_board(3, &"nope")
+	assert_push_warning_count(1)
+	Game.create_on_layout_valley(3, &"nope")
+	assert_push_warning_count(2)
+	MapGen.game_map(3, &"nope")
+	assert_push_warning_count(3)
+	MapGen.generate_layout_valley(3, true, &"nope")
+	assert_push_warning_count(4)
+	BalanceBoard.game_for("default", 3, 0.0, &"nope")
+	assert_push_warning_count(5)
+	BalanceBoard.game_for("layout", 3, 0.0, &"nope")
+	assert_push_warning_count(6)
+	Game.create(3, 32, 20, false, 2, true, &"nope")
+	assert_push_warning_count(7)

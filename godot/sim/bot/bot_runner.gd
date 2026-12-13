@@ -19,9 +19,13 @@ static func play(
 ## happened since the previous clear (with early calls, kills belong to the wave
 ## that clears next), so together they add up to the totals.
 static func play_with(
-	map_seed: int, act: Callable, max_waves: int, max_ticks: int = DEFAULT_MAX_TICKS
+	map_seed: int,
+	act: Callable,
+	max_waves: int,
+	max_ticks: int = DEFAULT_MAX_TICKS,
+	layout_id: StringName = &""
 ) -> Dictionary:
-	var game := Game.create(map_seed)
+	var game := Game.create_on_game_board(map_seed, layout_id)
 	var kills := 0
 	var leaks := 0
 	var rejected := 0

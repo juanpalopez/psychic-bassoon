@@ -6,7 +6,7 @@ extends RefCounted
 
 const VALLEY := preload("res://content/valley/layouts/valley.gd")
 
-## The layout a bad id falls back to when the seed's pick is not wanted (the first on the board).
+## Every layout file by id, for the debug flag and the tools.
 const ALL := {&"valley": VALLEY.DATA}
 ## The layouts a seed picks from on the game board, in a fixed order (the pick indexes it).
 const ON_BOARD: Array[StringName] = [&"valley"]
