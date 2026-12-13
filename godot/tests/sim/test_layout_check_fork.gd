@@ -53,7 +53,7 @@ func test_a_river_needs_its_gate_and_every_layout_needs_a_river() -> void:
 	data = _data()
 	data["rivers"] = []
 	data["draw"].erase("river")
-	_says(data, "river: a layout has exactly one river for now, not 0")
+	_says(data, "rivers: a layout needs a river, none is listed")
 
 
 func test_the_fork_and_the_gates_are_well_formed() -> void:
