@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-alpha.12](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.11...v0.1.0-alpha.12) (2026-12-13)
+
+
+### Features
+
+* **render:** carry the river on past any map edge in the terrain field ([#599](https://github.com/juanpalopez/psychic-bassoon/issues/599)) ([b3be6a5](https://github.com/juanpalopez/psychic-bassoon/commit/b3be6a5f3e77f1fa300ef27c5e442ea17bc70447))
+
 ## [0.1.0-alpha.11](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.10...v0.1.0-alpha.11) (2026-12-13)
 
 
