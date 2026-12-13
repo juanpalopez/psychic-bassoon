@@ -76,7 +76,7 @@ func test_spines_stay_inside_their_regions() -> void:
 
 func test_the_river_runs_from_the_top_edge_to_the_bottom_edge_in_unit_steps() -> void:
 	for seed in SEEDS:
-		var cells := _layout(seed).river.cells
+		var cells := _layout(seed).rivers[0].cells
 		assert_eq(cells[0].y, 0)
 		assert_eq(cells[cells.size() - 1].y, 23)
 		for index in cells.size() - 1:

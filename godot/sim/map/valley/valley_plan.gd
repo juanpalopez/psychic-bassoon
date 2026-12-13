@@ -38,7 +38,7 @@ class Slot:
 	var road_width: float = 0.0
 	## The road's waypoints in cell units, when the layout gives them (the 2D layout).
 	var spine: Array[Vector2] = []
-	## The cells of the river inside the rect, when the layout has one.
+	## The cells of every river inside the rect, when the layout has one.
 	var river: Array[Vector2i] = []
 	## The fork's second lane through this section (#481): its first and last cells and its
 	## waypoints, or (-1, -1) and empty when the section has one road. In the first section of the
@@ -70,6 +70,9 @@ var road_width: float = 0.0
 ## closer than `lane_gap` cells in a straight line (0: no rule, the strip valley).
 var lane_gap: int = 0
 var lane_run: int = 0
+## Where each river of the layout starts and stops (`GameMap.river_ends`, #588); empty for the
+## strip valley.
+var river_ends: Array[GameMap.RiverEnd] = []
 ## The map pieces the layout may place (#574): each `{piece, slots, chance}` from the layout's
 ## `pieces`, its zones as slot ids. Empty for the strip valley and for a layout that lists none.
 var pieces: Array[Dictionary] = []
