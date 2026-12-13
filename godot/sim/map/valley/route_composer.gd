@@ -82,7 +82,7 @@ class SlotRoad:
 
 static func _slot_spine(slot: ValleyPlan.Slot, rng: Rng) -> SlotRoad:
 	if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
-		return crossing_waypoints(slot, BluewaterCrossingRegion._span(slot.river, slot.entry.y))
+		return crossing_waypoints(slot, BluewaterCrossingRegion._span(slot.crossed, slot.entry.y))
 	var options: Array = ROUTES.ALLOWED[slot.role]
 	var first := rng.next_int(options.size())
 	var draw := float(rng.next_int(ROUTES.BIAS_STEPS)) / float(ROUTES.BIAS_STEPS - 1)
@@ -107,7 +107,7 @@ static func _slot_spine(slot: ValleyPlan.Slot, rng: Rng) -> SlotRoad:
 ## else the slot's other options. The layout's gap rule judges the pair.
 static func _lane_spine(slot: ValleyPlan.Slot, upper: SlotRoad) -> SlotRoad:
 	if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
-		var span := BluewaterCrossingRegion._span(slot.river, slot.branch_entry.y)
+		var span := BluewaterCrossingRegion._span(slot.crossed, slot.branch_entry.y)
 		return lane_waypoints(slot.branch_entry, slot.exit, slot, span)
 	var start := Vector2(slot.branch_entry) + Vector2(HALF, HALF)
 	var finish := Vector2(slot.branch_exit) + Vector2(HALF, HALF)
