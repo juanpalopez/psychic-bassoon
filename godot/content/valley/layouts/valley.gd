@@ -88,11 +88,16 @@ const DATA := {
 	# Where the road may cross a pair's shared border: `range` is whole cells along the border
 	# (both included), counted from its `anchor` end ("start", the default: from the low end;
 	# "end": back from the high end, so 1 is the last cell). The Crossing's gate has no range:
-	# its row follows the river (`ValleyLayout`), and it is listed so the draw order is whole.
+	# its row follows the river (`ValleyLayout`), and it names that river (`river`).
 	"gates":
 	[
 		{"id": "march_gate", "from": "outer_march", "to": "sunken_meadow", "range": Vector2i(5, 6)},
-		{"id": "crossing_gate", "from": "sunken_meadow", "to": "bluewater_crossing"},
+		{
+			"id": "crossing_gate",
+			"from": "sunken_meadow",
+			"to": "bluewater_crossing",
+			"river": "river",
+		},
 		{
 			"id": "ridge_gate",
 			"from": "bluewater_crossing",
