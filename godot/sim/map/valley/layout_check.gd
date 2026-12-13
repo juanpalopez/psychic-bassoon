@@ -97,6 +97,10 @@ static func _shape_problems(layout: Dictionary, found: Array[String]) -> void:
 		if gate.has("range") and not gate["range"] is Vector2i:
 			found.append("gates: gate %s has a range that is not a Vector2i" % gate["id"])
 			return
+	for river: Variant in layout["rivers"]:
+		if not river is Dictionary or not river.get("id") is String:
+			found.append("rivers: each river needs an id (a String)")
+			return
 	for zone in layout["zones"]:
 		if not zone is Dictionary or not zone.get("name") is String or not zone.get("role") is int:
 			found.append("zones: each zone needs a name (a String) and a role (an int)")
@@ -135,6 +139,15 @@ static func _draw_problems(layout: Dictionary, cuts: Dictionary, found: Array[St
 		expected.append(gate["id"])
 	for river in layout["rivers"]:
 		expected.append(river["id"])
+	var taken := {}
+	for id in cuts:
+		taken[id] = "cut"
+	for gate in layout["gates"]:
+		taken[gate["id"]] = "gate"
+	for river in layout["rivers"]:
+		if taken.has(river["id"]):
+			found.append("river %s: the id is already a %s" % [river["id"], taken[river["id"]]])
+		taken[river["id"]] = "river"
 	var counts := {}
 	for name in layout["draw"]:
 		counts[name] = counts.get(name, 0) + 1
@@ -345,24 +358,103 @@ static func _edge_problems(
 				found.append("%s: %s is not on the edge of %s" % [label, cell, spec["zone"]])
 
 
-## One river, running from the north edge to the south edge, until a layout needs more (the
-## river from any edge is a later step of the layout library).
+## The rivers: a layout has a river (for now exactly one), and each one is a river the data can
+## draw (#588): an id of its own, a source and a mouth on edges with ranges that fit them, whole
+## numbers for its mids, wobble and width, optional waypoints on the board, a leg at every turn of
+## some length and no wobbled point that can leave the board.
 static func _river_problems(rivers: Array, board: Vector2i, found: Array[String]) -> void:
+	if rivers.is_empty():
+		found.append("rivers: a layout needs a river, none is listed")
+		return
 	if rivers.size() != 1:
 		found.append("river: a layout has exactly one river for now, not %d" % rivers.size())
-		return
-	var river: Dictionary = rivers[0]
-	if river["source"]["edge"] != "north" or river["mouth"]["edge"] != "south":
-		found.append(
-			(
-				"river %s must have its source on the north edge and its mouth on the south edge"
-				% river["id"]
+	for river: Dictionary in rivers:
+		if _river_shape_problems(river, board, found):
+			_river_leg_problems(river, board, found)
+
+
+## Whether the river is whole (every key there, with its type and range); the problems are added.
+static func _river_shape_problems(river: Dictionary, board: Vector2i, found: Array[String]) -> bool:
+	var id: String = river["id"]
+	var whole := true
+	for key in ["source", "mouth"]:
+		var end: Variant = river.get(key)
+		if (
+			not end is Dictionary
+			or not end.get("edge") is String
+			or not end.get("range") is Vector2i
+		):
+			found.append(
+				"river %s: its %s needs an edge (a String) and a range (a Vector2i)" % [id, key]
 			)
-		)
-	for end in [river["source"], river["mouth"]]:
-		var cells: Vector2i = end["range"]
-		if cells.x < 0 or cells.x > cells.y or cells.y >= board.x:
-			found.append("river %s: the range %s does not fit its edge" % [river["id"], cells])
+			whole = false
+		elif not EDGES.has(end["edge"]):
+			found.append("river %s: %s is not an edge" % [id, end["edge"]])
+			whole = false
+		else:
+			var length := board.x if end["edge"] in ["north", "south"] else board.y
+			var cells: Vector2i = end["range"]
+			if cells.x < 0 or cells.x > cells.y or cells.y >= length:
+				found.append("river %s: the range %s does not fit its edge" % [id, cells])
+				whole = false
+	for key in ["mids", "wobble", "width"]:
+		if not river.get(key) is int:
+			found.append("river %s: %s must be a whole number" % [id, key])
+			whole = false
+	if not whole:
+		return false
+	if river["mids"] < 0 or river["wobble"] < 0 or river["width"] < 1:
+		found.append("river %s: mids and wobble are at least 0 and width at least 1" % id)
+		whole = false
+	if not _cells_on(river.get("through", []), board):
+		found.append("river %s: through must be an Array of cells on the board" % id)
+		whole = false
+	return whole
+
+
+## Whether `cells` is an Array of Vector2i on the board.
+static func _cells_on(cells: Variant, board: Vector2i) -> bool:
+	if not cells is Array:
+		return false
+	for cell: Variant in cells:
+		if not cell is Vector2i or not Rect2i(Vector2i.ZERO, board).has_point(cell):
+			return false
+	return true
+
+
+## A leg of no length, and a wobbled point off the board at either end of the ranges (the points
+## are linear in the places drawn, so the corners of the ranges are the worst cases).
+static func _river_leg_problems(river: Dictionary, board: Vector2i, found: Array[String]) -> void:
+	var id: String = river["id"]
+	var through: Array = river.get("through", [])
+	if through.is_empty() and river["source"]["edge"] == river["mouth"]["edge"]:
+		found.append("river %s: source and mouth are on the same edge, with no through cell" % id)
+		return
+	for index in range(1, through.size()):
+		if through[index] == through[index - 1]:
+			found.append(
+				"river %s: the through cell %s repeats, a leg of no length" % [id, through[index]]
+			)
+			return
+	var wobble: int = river["wobble"]
+	for source_place: int in [river["source"]["range"].x, river["source"]["range"].y]:
+		for mouth_place: int in [river["mouth"]["range"].x, river["mouth"]["range"].y]:
+			var anchors := LayoutRivers.anchors_for(board, river, source_place, mouth_place)
+			for leg in anchors.size() - 1:
+				for step in range(1, river["mids"] + 1):
+					var t := float(step) / float(river["mids"] + 1)
+					for jitter in [-wobble, wobble]:
+						var point := LayoutRivers.mid(
+							anchors[leg], anchors[leg + 1], t, float(jitter)
+						)
+						if (
+							point.x < 0.0
+							or point.y < 0.0
+							or point.x >= float(board.x)
+							or point.y >= float(board.y)
+						):
+							found.append("river %s: a wobbled point can leave the board" % id)
+							return
 
 
 static func _base(cuts: Dictionary) -> Dictionary:
