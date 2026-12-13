@@ -1,14 +1,16 @@
 ## A layout with a bent river and two Bluewater Crossings, and one with two rivers (#588): the
 ## data is defined in `bend_layouts.gd`, not in `godot/content`, so no seed or flag can pick them.
-## The sweep over seeds 1..300 is a tool run (`tools/probe_bend.gd`) reported in the pull request.
+## Seeds 1..300 take about 2.4 s a seed (12 minutes a layout), too slow for the suite: the suite
+## sweeps seeds 100..129 and `tools/layout_sweep.gd` runs the whole range (its output is in the
+## pull request).
 extends GutTest
 
 const BEND := preload("res://tests/sim/valley/bend_layouts.gd")
 const SEEDS: Array[int] = [1, 2, 3, 7, 42]
-## A sweep of seeds in the suite: every one should build; the floor leaves room for one that a
-## later change to a kit costs.
+## A sweep of seeds in the suite, inside 1..300: every one builds, so a seed that stops building
+## is a change that costs a kit something, and it is named in the failure.
 const SWEEP := 30
-const SWEEP_LEAST := 28
+const SWEEP_FROM := 100
 
 
 func _layout(seed: int, data: Dictionary) -> ValleyLayout:
@@ -66,7 +68,8 @@ func test_the_bend_stitches_and_both_crossings_have_a_bridge() -> void:
 		assert_eq(banks.size(), 2, "a bridge on each arm, seed %d" % seed)
 		var graph := HeroGraph.from_map(map)
 		var last := map.path[map.path.size() - 1]
-		assert_gte(graph.steps(map.path[0], last), 0, "the hero can walk the road's length")
+		# `steps` is -1 when the ends are cut off, and 0 only when they are the same cell
+		assert_gt(graph.steps(map.path[0], last), 0, "the hero can walk the road's length")
 
 
 func test_the_twin_rivers_are_each_crossed_by_their_own_crossing() -> void:
@@ -77,8 +80,15 @@ func test_the_twin_rivers_are_each_crossed_by_their_own_crossing() -> void:
 			continue
 		assert_eq(layout.rivers.size(), 2)
 		assert_true(layout.problems().is_empty(), "seed %d" % seed)
-		var first := layout.slots[1]
-		var second := layout.slots[3]
+		var crossings: Array[ValleyPlan.Slot] = []
+		for slot in layout.slots:
+			if slot.role == ValleyPlan.Id.BLUEWATER_CROSSING:
+				crossings.append(slot)
+		assert_eq(crossings.size(), 2)
+		if crossings.size() != 2:
+			continue
+		var first := crossings[0]
+		var second := crossings[1]
 		for cell in first.crossed:
 			assert_true(layout.river_parts[0].has(cell))
 		for cell in second.crossed:
@@ -95,10 +105,11 @@ func test_the_twin_rivers_are_each_crossed_by_their_own_crossing() -> void:
 
 func test_both_layouts_keep_building_across_many_seeds() -> void:
 	for data in [BEND.bend(), BEND.twin()]:
-		var built := 0
-		for seed in range(100, 100 + SWEEP):
-			built += 1 if _build(seed, data) != null else 0
-		assert_gte(built, SWEEP_LEAST, "%d of %d seeds build" % [built, SWEEP])
+		var failed: Array[int] = []
+		for seed in range(SWEEP_FROM, SWEEP_FROM + SWEEP):
+			if _build(seed, data) == null:
+				failed.append(seed)
+		assert_eq(failed, [] as Array[int], "%s: seeds that do not build" % data["id"])
 
 
 func _ties(rects_changed: Callable) -> Array[String]:
