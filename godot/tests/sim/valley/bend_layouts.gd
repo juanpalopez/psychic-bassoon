@@ -148,6 +148,7 @@ static func bend() -> Dictionary:
 ## Two rivers, one for each Crossing.
 static func twin() -> Dictionary:
 	var data := _zones(["river", "brook"], [Vector2i(1, 39), Vector2i(2, 53), Vector2i(5, 65)])
+	data["id"] = "twin"
 	data["rivers"] = [
 		{
 			"id": "river",
