@@ -103,3 +103,50 @@ func test_the_start_view_shows_the_spawn_on_each_edge_with_the_heartstone_inside
 				assert_lt(at.y, middle.y, where)
 			CameraRig.Edge.SOUTH:
 				assert_gt(at.y, middle.y, where)
+
+
+func test_a_tie_between_edges_goes_to_west_then_north_then_south_then_east() -> void:
+	var board := Vector2(COLS, ROWS)
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, 0), board), CameraRig.Edge.WEST, "NW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, ROWS - 1), board), CameraRig.Edge.WEST, "SW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(COLS - 1, 0), board), CameraRig.Edge.NORTH, "NE corner")
+	assert_eq(
+		CameraRig.spawn_edge(Vector2i(COLS - 1, ROWS - 1), board), CameraRig.Edge.SOUTH, "SE corner"
+	)
+	# nearer to one edge than another by a cell: no tie, the nearer wins
+	assert_eq(CameraRig.spawn_edge(Vector2i(2, 1), board), CameraRig.Edge.NORTH)
+	assert_eq(CameraRig.spawn_edge(Vector2i(1, 2), board), CameraRig.Edge.WEST)
+
+
+func test_a_spawn_point_off_the_board_counts_as_the_edge_it_is_beside() -> void:
+	# the sim's spawn can sit a cell outside the board; the start view must still pick its edge
+	var rig := _rig()
+	var spawn := Vector3(-float(COLS) / 2.0 - 1.0, 0.0, 0.5)
+	rig.start_view(spawn, 2.0, _min_pixels())
+	var at := rig.camera().unproject_position(spawn)
+	assert_lt(at.x, float(PHONE_CANVAS.x) / 2.0, "a west spawn is left of the middle")
+
+
+func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
+	# expected shares are the design's quarter and three quarters, not read from the rig; the
+	# across shares are exact at the screen's middle row, the down shares are off by perspective
+	# (the ground's depth is taken at the screen's middle), measured at 0.015 and allowed 0.02
+	var size := Vector2(PHONE_CANVAS)
+	var cases := [
+		[Vector2i(0, 12), Vector2(0.25, 0.5), 0.005],
+		[Vector2i(COLS - 1, 12), Vector2(0.75, 0.5), 0.005],
+		[Vector2i(20, 0), Vector2(0.5, 0.25), 0.02],
+		[Vector2i(20, ROWS - 1), Vector2(0.5, 0.75), 0.02],
+	]
+	for item in cases:
+		var cell: Vector2i = item[0]
+		var rig := _rig()
+		var spawn := BoardSpace.cell_to_world(cell.x, cell.y)
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		var want: Vector2 = item[1]
+		assert_almost_eq(share.x, want.x, 0.02, str(cell))
+		assert_almost_eq(share.y, want.y, 0.02, str(cell))
+		assert_lt(
+			(share - want).length(), item[2] + 0.0, "%s share %s, want %s" % [cell, share, want]
+		)
