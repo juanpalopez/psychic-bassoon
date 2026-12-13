@@ -235,9 +235,10 @@ static func _first_row(from: Rect2i, crossing: Rect2i, drop: int) -> int:
 
 
 ## The rows where the Crossing can enter: both gate cells dry (in every river), the river `cells`
-## it crosses at least `APPROACH_STRAIGHT` cells in from the entry and its far side
-## `CROSSING_REACH` plus `CROSSING_BEND_ROOM` cells short of the exit's column, inside both zones
-## by `GATE_INSET` and at least `drop` rows from the border the exit is on.
+## it crosses (those from the left edge of the zone before it to the Crossing's right edge) at
+## least `APPROACH_STRAIGHT` cells in from the entry and its far side `CROSSING_REACH` plus
+## `CROSSING_BEND_ROOM` cells short of the exit's column, inside both zones by `GATE_INSET` and at
+## least `drop` rows from the border the exit is on.
 func _crossing_rows(
 	from: Rect2i, crossing: Rect2i, exit: Vector2i, cells: Array[Vector2i], drop: int
 ) -> Array[int]:
@@ -247,6 +248,10 @@ func _crossing_rows(
 		wet[cell] = true
 	var span := {}
 	for cell in cells:
+		# only the river's stretch the road meets: a river that bends back across the same rows
+		# further on (its other arm) is not the Crossing's
+		if cell.x < from.position.x or cell.x >= crossing.end.x:
+			continue
 		var old: Vector2i = span.get(cell.y, Vector2i(cell.x, cell.x))
 		span[cell.y] = Vector2i(mini(old.x, cell.x), maxi(old.y, cell.x))
 	var left := crossing.position.x
