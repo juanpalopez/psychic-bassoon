@@ -23,9 +23,12 @@ static func create(
 	with_detour: bool = MAP_RULES.GAME_DETOUR,
 	footprint: int = MAP_RULES.GAME_SOCKET_FOOTPRINT,
 	second_source: bool = MAP_RULES.GAME_SECOND_SOURCE,
-	layout_id: StringName = &""
+	layout_id: StringName = &"",
+	flip: StringName = &""
 ) -> GameState:
-	var game_map := _map_for(seed, cols, rows, with_detour, footprint, second_source, layout_id)
+	var game_map := _map_for(
+		seed, cols, rows, with_detour, footprint, second_source, layout_id, flip
+	)
 	# every run on the game board starts with the Knight (owner, 2026-10-22); a mechanic test
 	# places it on its own board when it needs it
 	var on_game_board := _is_game_board(cols, rows, with_detour, footprint, second_source)
@@ -33,8 +36,11 @@ static func create(
 
 
 ## Creates the game on the default game board, playing the layout `layout_id` of the library
-## (`--layout=`, a debug flag), or the seed's pick when it is empty.
-static func create_on_game_board(seed: int, layout_id: StringName = &"") -> GameState:
+## (`--layout=`, a debug flag), or the seed's pick when it is empty, turned over by `flip`
+## (`--flip=`).
+static func create_on_game_board(
+	seed: int, layout_id: StringName = &"", flip: StringName = &""
+) -> GameState:
 	return create(
 		seed,
 		MAP_RULES.GRID_COLS,
@@ -42,15 +48,18 @@ static func create_on_game_board(seed: int, layout_id: StringName = &"") -> Game
 		MAP_RULES.GAME_DETOUR,
 		MAP_RULES.GAME_SOCKET_FOOTPRINT,
 		MAP_RULES.GAME_SECOND_SOURCE,
-		layout_id
+		layout_id,
+		flip
 	)
 
 
 ## Creates the game on the 40 by 24 layout valley for a seed, with the Knight, as the game board
 ## plays it (#458). Null, with an error, when no layout draw passes its checks, where `create`
 ## falls back to the strip valley.
-static func create_on_layout_valley(seed: int, layout_id: StringName = &"") -> GameState:
-	var layout_map := MapGen.generate_layout_valley(seed, false, layout_id)
+static func create_on_layout_valley(
+	seed: int, layout_id: StringName = &"", flip: StringName = &""
+) -> GameState:
+	var layout_map := MapGen.generate_layout_valley(seed, false, layout_id, flip)
 	if layout_map == null:
 		push_error("no layout valley for seed %d" % seed)
 		return null
@@ -116,10 +125,11 @@ static func _map_for(
 	with_detour: bool,
 	footprint: int,
 	second_source: bool,
-	layout_id: StringName
+	layout_id: StringName,
+	flip: StringName
 ) -> GameMap:
 	if _is_game_board(cols, rows, with_detour, footprint, second_source):
-		return MapGen.game_map(seed, layout_id)
+		return MapGen.game_map(seed, layout_id, flip)
 	return MapGen.generate(seed, cols, rows, with_detour, footprint, second_source)
 
 

@@ -6,6 +6,7 @@ extends RefCounted
 const STRIP_VALLEY := "--strip-valley"
 const SEED := "--seed="
 const LAYOUT := "--layout="
+const FLIP := "--flip="
 const MAX_SEED_LENGTH := 16
 
 
@@ -33,4 +34,14 @@ static func layout_id(args: PackedStringArray) -> StringName:
 	for arg in args:
 		if arg.begins_with(LAYOUT):
 			found = StringName(arg.trim_prefix(LAYOUT))
+	return found
+
+
+## The flip asked for with `--flip=x|y|xy` (the last one wins), or empty for the seed's pick. The
+## sim checks it.
+static func flip_value(args: PackedStringArray) -> StringName:
+	var found := &""
+	for arg in args:
+		if arg.begins_with(FLIP):
+			found = StringName(arg.trim_prefix(FLIP))
 	return found

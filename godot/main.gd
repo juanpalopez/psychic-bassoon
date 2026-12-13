@@ -55,6 +55,8 @@ var _stress_foes := 0
 var _strip_valley := false
 ## The layout of the library to play (`--layout=<id>`, a debug flag); empty, the seed picks it.
 var _layout_id := &""
+## How to turn that layout over (`--flip=x|y|xy`, a debug flag); empty, the seed picks it.
+var _flip := &""
 var _fps := FpsOverlay.new()
 var _arrows := EdgeIndicators.new()
 var _minimap := Minimap.new()
@@ -107,6 +109,7 @@ func _ready() -> void:
 	var launch_args := OS.get_cmdline_user_args()
 	_strip_valley = LaunchArgs.strip_valley(launch_args)
 	_layout_id = LaunchArgs.layout_id(launch_args)
+	_flip = LaunchArgs.flip_value(launch_args)
 	var from_args: Variant = LaunchArgs.seed_value(launch_args)
 	if from_args is int:
 		from_url = from_args
@@ -520,7 +523,7 @@ func _start(map_seed: int) -> void:
 	_game = (
 		Game.create_on_strip_valley(map_seed)
 		if _strip_valley
-		else Game.create_on_game_board(map_seed, _layout_id)
+		else Game.create_on_game_board(map_seed, _layout_id, _flip)
 	)
 	# the board draws the game's own map (the diorama is built from its snapshot)
 	_board.show_map(_game.map, _game.routes)

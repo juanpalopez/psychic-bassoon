@@ -113,9 +113,9 @@ static func generate_valley(seed: int) -> GameMap:
 ## the region classes. Null (with an error, unless `quiet`) when no layout draw passes its checks.
 ## The layout is the library's `layout_id`, or the seed's pick (`LayoutPicker`).
 static func generate_layout_valley(
-	seed: int, quiet: bool = false, layout_id: StringName = &""
+	seed: int, quiet: bool = false, layout_id: StringName = &"", flip: StringName = &""
 ) -> GameMap:
-	var data: Dictionary = LayoutPicker.pick(seed, layout_id)["data"]
+	var data: Dictionary = LayoutPicker.pick(seed, layout_id, flip)["data"]
 	var layout := ValleyLayout.generate(
 		seed,
 		ValleyLayout.LAYOUT.COLS,
@@ -140,10 +140,10 @@ static func generate_layout_valley(
 ## else the strip valley, else the route-first map. A builder that gives up warns (never an
 ## error: the checked headless run fails on one) and the next is asked. `Game.create` and the
 ## board both use it. `layout_id` asks for a layout of the library (`--layout=`, a debug flag); the
-## seed picks one when it is empty.
-static func game_map(seed: int, layout_id: StringName = &"") -> GameMap:
+## seed picks one when it is empty; `flip` (`--flip=x|y|xy`) turns it over the same way.
+static func game_map(seed: int, layout_id: StringName = &"", flip: StringName = &"") -> GameMap:
 	var builders: Array[Callable] = [
-		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id),
+		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id, flip),
 		func(s: int) -> GameMap: return generate_valley_quietly(s),
 		func(s: int) -> GameMap: return generate(s),
 	]
