@@ -135,6 +135,12 @@ const DATA := {
 	# lanes run through. A layout with no `fork` has one road, and the hero crosses the river on
 	# its bridge.
 	"fork": {"split": "march_gate", "merge": "ridge_gate"},
+	# The flips the seed may pick (`LayoutFlip`: "x", "y", "xy"); none yet. The draw assumes the road
+	# runs west to east and the lower lane is below (#572 audit): the Crossing enters on its west
+	# side and its rows are searched downward, `section_road` walks left to right, the Crossing's
+	# sockets are counted on the west bank and the Ancient Fold's feeder starts at its top right
+	# corner. A flip joins this list only when seeds 1..300 pass `ValleyChecks` with it.
+	"mirror": [],
 	# The zones in road order, with the `ValleyPlan.Id` each one plays (its kind), for the checks
 	# and the hero graph.
 	"zones":

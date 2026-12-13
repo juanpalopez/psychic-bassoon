@@ -114,12 +114,16 @@ static func generate_valley(seed: int) -> GameMap:
 ## The layout is the library's `layout_id`, or the seed's pick (`LayoutPicker`); `library` (a test's
 ## own, empty for the real one) says which layouts exist.
 static func generate_layout_valley(
-	seed: int, quiet: bool = false, layout_id: StringName = &"", library: Dictionary = {}
+	seed: int,
+	quiet: bool = false,
+	layout_id: StringName = &"",
+	flip: StringName = &"",
+	library: Dictionary = {}
 ) -> GameMap:
 	var picked := (
-		LayoutPicker.pick(seed, layout_id)
+		LayoutPicker.pick(seed, layout_id, flip)
 		if library.is_empty()
-		else LayoutPicker.pick(seed, layout_id, library.keys(), library)
+		else LayoutPicker.pick(seed, layout_id, flip, library.keys(), library)
 	)
 	var data: Dictionary = picked["data"]
 	var layout := ValleyLayout.generate(
@@ -149,10 +153,10 @@ static func generate_layout_valley(
 ## else the strip valley, else the route-first map. A builder that gives up warns (never an
 ## error: the checked headless run fails on one) and the next is asked. `Game.create` and the
 ## board both use it. `layout_id` asks for a layout of the library (`--layout=`, a debug flag); the
-## seed picks one when it is empty.
-static func game_map(seed: int, layout_id: StringName = &"") -> GameMap:
+## seed picks one when it is empty; `flip` (`--flip=x|y|xy`) turns it over the same way.
+static func game_map(seed: int, layout_id: StringName = &"", flip: StringName = &"") -> GameMap:
 	var builders: Array[Callable] = [
-		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id),
+		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id, flip),
 		func(s: int) -> GameMap: return generate_valley_quietly(s),
 		func(s: int) -> GameMap: return generate(s),
 	]

@@ -5,6 +5,17 @@ extends GutTest
 const LIBRARY := preload("res://content/valley/layout_library.gd")
 const VALLEY := preload("res://content/valley/layouts/valley.gd")
 
+const TOY_FLIPPABLE := {
+	"id": "toy",
+	"mirror": [&"x", &"y"],
+	"board": Vector2i(10, 8),
+	"cuts": {"id": "a", "axis": "x", "at": 4, "jitter": 0, "low": "l", "high": "r"},
+	"gates": [],
+	"spawn": {"edge": "west", "range": Vector2i(1, 2)},
+	"heartstone": {"zone": "r", "edge": "east", "range": Vector2i(1, 2)},
+	"rivers": [],
+}
+
 const TWO := {&"valley": {"id": "valley"}, &"toy": {"id": "toy"}}
 
 
@@ -25,8 +36,8 @@ func test_with_one_layout_every_seed_picks_the_valley() -> void:
 func test_the_pick_is_the_same_for_a_seed_and_spreads_over_the_layouts() -> void:
 	var seen := {}
 	for seed in range(1, 60):
-		var first := LayoutPicker.pick(seed, &"", [&"valley", &"toy"], TWO)
-		var again := LayoutPicker.pick(seed, &"", [&"valley", &"toy"], TWO)
+		var first := LayoutPicker.pick(seed, &"", &"", [&"valley", &"toy"], TWO)
+		var again := LayoutPicker.pick(seed, &"", &"", [&"valley", &"toy"], TWO)
 		assert_eq(first["id"], again["id"], "seed %d" % seed)
 		seen[first["id"]] = true
 	assert_eq(seen.size(), 2, "both layouts come up")
@@ -34,8 +45,8 @@ func test_the_pick_is_the_same_for_a_seed_and_spreads_over_the_layouts() -> void
 
 func test_a_layout_asked_for_wins_and_an_unknown_one_falls_back_to_the_pick() -> void:
 	var board: Array = [&"valley"]
-	assert_eq(LayoutPicker.pick(7, &"toy", board, TWO)["id"], &"toy")
-	assert_eq(LayoutPicker.pick(7, &"nope", board, TWO)["id"], &"valley")
+	assert_eq(LayoutPicker.pick(7, &"toy", &"", board, TWO)["id"], &"toy")
+	assert_eq(LayoutPicker.pick(7, &"nope", &"", board, TWO)["id"], &"valley")
 	assert_push_warning_count(1)
 
 
@@ -94,17 +105,19 @@ func test_the_pick_follows_its_own_stream() -> void:
 	var board: Array = [&"valley", &"toy"]
 	for seed in range(1, 40):
 		var expected: StringName = board[Rng.derive(seed, Streams.VALLEY_PICK).next_int(2)]
-		assert_eq(LayoutPicker.pick(seed, &"", board, library)["id"], expected, "seed %d" % seed)
+		assert_eq(
+			LayoutPicker.pick(seed, &"", &"", board, library)["id"], expected, "seed %d" % seed
+		)
 
 
 func test_a_valid_id_is_honoured_even_when_nothing_is_on_the_board() -> void:
-	assert_eq(LayoutPicker.pick(1, &"valley", [], LIBRARY.ALL)["id"], &"valley")
+	assert_eq(LayoutPicker.pick(1, &"valley", &"", [], LIBRARY.ALL)["id"], &"valley")
 
 
 func test_a_second_layout_asked_for_by_id_reaches_the_map() -> void:
 	var library := _toy_library()
-	var plain := MapGen.generate_layout_valley(3, true, &"valley", library)
-	var toy := MapGen.generate_layout_valley(3, true, &"toy", library)
+	var plain := MapGen.generate_layout_valley(3, true, &"valley", &"", library)
+	var toy := MapGen.generate_layout_valley(3, true, &"toy", &"", library)
 	assert_not_null(toy)
 	assert_eq(plain.layout_id, &"valley")
 	assert_eq(toy.layout_id, &"toy")
@@ -135,3 +148,39 @@ func test_every_way_in_passes_the_layout_id_on() -> void:
 	assert_push_warning_count(6)
 	Game.create(3, 32, 20, false, 2, true, &"nope")
 	assert_push_warning_count(7)
+
+
+func test_no_layout_allows_a_flip_yet_so_the_seed_never_flips() -> void:
+	for seed in range(1, 60):
+		assert_eq(LayoutPicker.pick(seed)["flip"], &"")
+
+
+func test_a_layout_that_allows_flips_gets_them_from_the_seed_and_the_flag_may_ask_for_any() -> void:
+	var library := {&"toy": TOY_FLIPPABLE}
+	var seen := {}
+	for seed in range(1, 80):
+		var picked := LayoutPicker.pick(seed, &"", &"", [&"toy"], library)
+		assert_eq(picked["flip"], LayoutPicker.pick(seed, &"", &"", [&"toy"], library)["flip"])
+		assert_true([&"", &"x", &"y"].has(picked["flip"]), "only an allowed flip")
+		seen[picked["flip"]] = true
+	assert_eq(seen.size(), 3, "no flip, x and y all come up")
+	var asked := LayoutPicker.pick(3, &"", &"xy", [&"toy"], library)
+	assert_eq(asked["flip"], &"xy", "the flag asks for a flip the layout does not allow")
+	assert_eq(asked["data"]["spawn"]["edge"], "east")
+	LayoutPicker.pick(3, &"", &"up", [&"toy"], library)
+	assert_push_warning_count(1)
+
+
+func test_every_flip_a_layout_allows_stitches_and_passes_the_checks() -> void:
+	for id in LIBRARY.ALL:
+		for flip in LIBRARY.ALL[id].get("mirror", []):
+			for seed in range(1, 31):
+				var map := MapGen.generate_layout_valley(seed, true, id, flip)
+				assert_not_null(map, "%s flipped %s, seed %d" % [id, flip, seed])
+
+
+func test_the_valley_allows_no_flip_until_its_draw_is_direction_free() -> void:
+	# the flag may still ask for one; `generate_layout_valley` then gives no map and the board
+	# falls back, as it does for a seed whose draws all fail
+	assert_eq(LIBRARY.ALL[&"valley"]["mirror"], [])
+	assert_null(MapGen.generate_layout_valley(1, true, &"valley", &"x"))
