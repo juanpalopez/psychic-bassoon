@@ -118,13 +118,24 @@ func test_a_tie_between_edges_goes_to_west_then_north_then_south_then_east() -> 
 	assert_eq(CameraRig.spawn_edge(Vector2i(1, 2), board), CameraRig.Edge.WEST)
 
 
-func test_a_spawn_point_off_the_board_counts_as_the_edge_it_is_beside() -> void:
-	# the sim's spawn can sit a cell outside the board; the start view must still pick its edge
-	var rig := _rig()
-	var spawn := Vector3(-float(COLS) / 2.0 - 1.0, 0.0, 0.5)
-	rig.start_view(spawn, 2.0, _min_pixels())
-	var at := rig.camera().unproject_position(spawn)
-	assert_lt(at.x, float(PHONE_CANVAS.x) / 2.0, "a west spawn is left of the middle")
+func test_a_spawn_point_a_cell_off_each_edge_opens_on_that_edges_quarter() -> void:
+	# the sim's spawn point can sit outside the board; without holding it on the board
+	# `world_to_cell` answers NO_CELL, which would read as west for every edge
+	var size := Vector2(PHONE_CANVAS)
+	var half := Vector2(COLS, ROWS) / 2.0
+	var cases := [
+		[Vector3(-half.x - 1.0, 0.0, 0.5), Vector2(0.25, 0.5)],
+		[Vector3(half.x + 1.0, 0.0, 0.5), Vector2(0.75, 0.5)],
+		[Vector3(0.5, 0.0, -half.y - 1.0), Vector2(0.5, 0.25)],
+		[Vector3(0.5, 0.0, half.y + 1.0), Vector2(0.5, 0.75)],
+	]
+	for item in cases:
+		var spawn: Vector3 = item[0]
+		var want: Vector2 = item[1]
+		var rig := _rig()
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		assert_lt((share - want).length(), 0.02, "%s share %s, want %s" % [spawn, share, want])
 
 
 func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
