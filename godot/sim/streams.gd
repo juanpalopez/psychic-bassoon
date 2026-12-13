@@ -26,6 +26,9 @@ const VALLEY_FORK := 8
 ## The map pieces of a layout (#574): which listed pieces are rolled and where each sits. Its own
 ## stream, so a piece that is off, absent or declined never moves another draw.
 const VALLEY_PIECES := 9
+## Which layout (and, later, which flip of it) a seed plays (#572). Its own stream, so adding a
+## layout or a flip never moves the map's, the layout's or any zone's draws.
+const VALLEY_PICK := 10
 ## The first of the valley sections' streams: `VALLEY_SECTION + id * stride + attempt`, see
 ## `ValleyPlan.section_rng`.
 const VALLEY_SECTION := 1000

@@ -8,8 +8,10 @@ extends RefCounted
 ## The game for a seed on a board. Null (with an error) when the board cannot be made. A
 ## `pace` above 0 sets the map's foe pace before any tick, so no foe has spawned yet (a foe takes
 ## its speed when it spawns); 0 keeps the board's own pace.
-static func game_for(board: String, map_seed: int, pace: float = 0.0) -> GameState:
-	var game := _game_for(board, map_seed)
+static func game_for(
+	board: String, map_seed: int, pace: float = 0.0, layout_id: StringName = &""
+) -> GameState:
+	var game := _game_for(board, map_seed, layout_id)
 	if game != null:
 		apply_pace(game, pace)
 	return game
@@ -22,10 +24,10 @@ static func apply_pace(game: GameState, pace: float) -> void:
 		game.map.foe_pace = pace
 
 
-static func _game_for(board: String, map_seed: int) -> GameState:
+static func _game_for(board: String, map_seed: int, layout_id: StringName) -> GameState:
 	match board:
 		"layout":
-			return Game.create_on_layout_valley(map_seed)
+			return Game.create_on_layout_valley(map_seed, layout_id)
 		"strip":
 			# named after the generator, not `Game.create`: the default board flips to the layout
 			# valley in #458 and `strip` must keep meaning the strip valley
@@ -35,20 +37,22 @@ static func _game_for(board: String, map_seed: int) -> GameState:
 				return null
 			return Game.create_on_strip_valley(map_seed)
 		_:
-			return Game.create(map_seed)
+			return Game.create_on_game_board(map_seed, layout_id)
 
 
 ## Plays `map_seed` on `board` with `profile` like `BotRunner.play`, and returns the same
-## record (empty when the board cannot be made). `pace` is `game_for`'s.
+## record (empty when the board cannot be made). `pace` and `layout_id` are
+## `game_for`'s (`layout_id` names a layout of the library, empty for the seed's pick).
 static func play(
 	board: String,
 	map_seed: int,
 	profile: Dictionary,
 	max_waves: int,
 	max_ticks: int = BotRunner.DEFAULT_MAX_TICKS,
-	pace: float = 0.0
+	pace: float = 0.0,
+	layout_id: StringName = &""
 ) -> Dictionary:
-	var game := game_for(board, map_seed, pace)
+	var game := game_for(board, map_seed, pace, layout_id)
 	if game == null:
 		return {}
 	# keep the bot in a variable: a Callable on a temporary would lose its object
@@ -120,4 +124,6 @@ static func play(
 ## else, so a test of it covers what the command line does.
 static func play_for_args(args: Dictionary, map_seed: int, profile: Dictionary) -> Dictionary:
 	var board: String = args.board if args.board != "" else "default"
-	return play(board, map_seed, profile, args.waves, BotRunner.DEFAULT_MAX_TICKS, args.pace)
+	return play(
+		board, map_seed, profile, args.waves, BotRunner.DEFAULT_MAX_TICKS, args.pace, args.layout
+	)

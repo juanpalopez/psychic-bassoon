@@ -2,7 +2,8 @@
 ## Run: godot --headless --path godot -s tools/measure_road_time.gd -- --n=300 --from=1
 ## Options: --n= seeds, --from= first seed, --width= road band width in cells (default the drawn
 ## one), --speed= multiplier on every foe's speed in this tool's arithmetic only (the strip valley
-## reference stays at 1; content is never edited).
+## reference stays at 1; content is never edited), --layout= a layout id of the library (default:
+## the seed's pick).
 extends SceneTree
 
 const FOES := preload("res://content/foes.gd")
@@ -165,6 +166,7 @@ func _init() -> void:
 	var first := 1
 	var scale := 1.0
 	var width: float = ROAD.ROAD_WIDTH_CELLS
+	var layout_id := &""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--n="):
 			n = int(arg.trim_prefix("--n="))
@@ -174,14 +176,22 @@ func _init() -> void:
 			width = float(arg.trim_prefix("--width="))
 		if arg.begins_with("--speed="):
 			scale = float(arg.trim_prefix("--speed="))
+		if arg.begins_with("--layout="):
+			layout_id = StringName(arg.trim_prefix("--layout="))
 	if not STATS.is_valid_scale(scale):
 		push_error("--speed= must be above 0, got %s" % scale)
 		quit(1)
 		return
 	for seed in range(first, first + n):
 		var t := Time.get_ticks_usec()
+		var data: Dictionary = LayoutPicker.pick(seed, layout_id)["data"]
 		var layout := ValleyLayout.generate(
-			seed, ValleyLayout.LAYOUT.COLS, ValleyLayout.LAYOUT.ROWS
+			seed,
+			ValleyLayout.LAYOUT.COLS,
+			ValleyLayout.LAYOUT.ROWS,
+			ValleyLayout.LAYOUT.FORK_LANES,
+			false,
+			data
 		)
 		var ms := float(Time.get_ticks_usec() - t) / 1000.0
 		total_ms += ms
@@ -197,7 +207,7 @@ func _init() -> void:
 			seed,
 			ValleyLayout.LAYOUT.COLS,
 			ValleyLayout.LAYOUT.ROWS,
-			ValleyLayout.sections(),
+			ValleyLayout.sections(data),
 			layout,
 			true
 		)
