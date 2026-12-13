@@ -4,6 +4,7 @@ class_name BalanceArgs
 extends RefCounted
 
 const RULES := preload("res://content/game_rules.gd")
+const LIBRARY := preload("res://content/valley/layout_library.gd")
 const PROFILES := preload("res://content/bot_profiles.gd")
 const DEFAULT_SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const DEFAULT_WAVES := 20
@@ -14,7 +15,8 @@ const BOARDS: Array[String] = ["strip", "layout", "default"]
 
 ## What the options say: `seeds`, `profiles`, `waves`, `detail`, `board` (empty when
 ## `--board=` is not given, which plays the default board and prints no board line),
-## `pace` (0.0 when not given) and `error`, which is empty when every argument was understood.
+## `pace` (0.0 when not given), `layout` (a layout id of the library, empty when not
+## given) and `error`, which is empty when every argument was understood.
 static func parse(args: PackedStringArray) -> Dictionary:
 	var out := {
 		"seeds": DEFAULT_SEEDS.duplicate(),
@@ -23,6 +25,7 @@ static func parse(args: PackedStringArray) -> Dictionary:
 		"detail": false,
 		"board": "",
 		"pace": 0.0,
+		"layout": &"",
 		"error": "",
 	}
 	for arg in args:
@@ -61,6 +64,11 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			if not text.is_valid_float() or float(text) <= 0.0:
 				return _bad(out, arg, "pace must be a number above 0")
 			out.pace = float(text)
+		elif arg.begins_with("--layout="):
+			var layout := StringName(arg.trim_prefix("--layout="))
+			if not LIBRARY.ALL.has(layout):
+				return _bad(out, arg, "unknown layout %s (use %s)" % [layout, LIBRARY.ALL.keys()])
+			out.layout = layout
 		elif arg == "--detail":
 			out.detail = true
 		else:
@@ -69,12 +77,13 @@ static func parse(args: PackedStringArray) -> Dictionary:
 
 
 static func usage() -> String:
+	var options := (
+		"[--seeds=1,2,3] [--profiles=%s] [--waves=20] [--board=%s] [--pace=1.0] "
+		+ "[--layout=<id>] [--detail]"
+	)
 	return (
 		"usage: godot --headless --path godot -s tools/balance_run.gd -- "
-		+ (
-			"[--seeds=1,2,3] [--profiles=%s] [--waves=20] [--board=%s] [--pace=1.0] [--detail]"
-			% ["|".join(PROFILES.PROFILE_IDS), "|".join(BOARDS)]
-		)
+		+ options % ["|".join(PROFILES.PROFILE_IDS), "|".join(BOARDS)]
 	)
 
 

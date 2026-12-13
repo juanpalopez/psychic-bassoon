@@ -18,3 +18,10 @@ func test_seed_is_read_or_null() -> void:
 	assert_null(LaunchArgs.seed_value(PackedStringArray(["--seed=abc"])))
 	assert_null(LaunchArgs.seed_value(PackedStringArray(["--seed=12345678901234567"])))
 	assert_eq(LaunchArgs.seed_value(PackedStringArray(["--seed=1", "--seed=2"])), 2)
+
+
+func test_layout_is_read_or_empty() -> void:
+	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--layout=valley"])), &"valley")
+	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--layout=a", "--layout=b"])), &"b")
+	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--seed=1"])), &"")
+	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--layout="])), &"")

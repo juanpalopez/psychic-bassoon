@@ -53,6 +53,8 @@ var _glow_shown := false
 var _stress_foes := 0
 ## Play the 32 by 20 strip valley, the game board until #458 (`--strip-valley`, a debug flag).
 var _strip_valley := false
+## The layout of the library to play (`--layout=<id>`, a debug flag); empty, the seed picks it.
+var _layout_id := &""
 var _fps := FpsOverlay.new()
 var _arrows := EdgeIndicators.new()
 var _minimap := Minimap.new()
@@ -104,6 +106,7 @@ func _ready() -> void:
 	var from_url: Variant = _seed_from_url()
 	var launch_args := OS.get_cmdline_user_args()
 	_strip_valley = LaunchArgs.strip_valley(launch_args)
+	_layout_id = LaunchArgs.layout_id(launch_args)
 	var from_args: Variant = LaunchArgs.seed_value(launch_args)
 	if from_args is int:
 		from_url = from_args
@@ -514,7 +517,11 @@ func select_cell(cell: Vector2i) -> void:
 func _start(map_seed: int) -> void:
 	_crow.clear()
 	_auto.cancel()
-	_game = Game.create_on_strip_valley(map_seed) if _strip_valley else Game.create(map_seed)
+	_game = (
+		Game.create_on_strip_valley(map_seed)
+		if _strip_valley
+		else Game.create_on_game_board(map_seed, _layout_id)
+	)
 	# the board draws the game's own map (the diorama is built from its snapshot)
 	_board.show_map(_game.map, _game.routes)
 	_clock = Clock.new()

@@ -14,27 +14,43 @@ const HEROES := preload("res://content/heroes.gd")
 const TICK_SECONDS := 1.0 / RULES.TICK_RATE
 
 
-## Creates the game for a seed, on tick 0.
+## Creates the game for a seed, on tick 0. `layout_id` (`--layout=`, a debug flag) names the layout
+## of the library the game board plays; empty, the seed picks it. Any other board ignores it.
 static func create(
 	seed: int,
 	cols: int = MAP_RULES.GRID_COLS,
 	rows: int = MAP_RULES.GRID_ROWS,
 	with_detour: bool = MAP_RULES.GAME_DETOUR,
 	footprint: int = MAP_RULES.GAME_SOCKET_FOOTPRINT,
-	second_source: bool = MAP_RULES.GAME_SECOND_SOURCE
+	second_source: bool = MAP_RULES.GAME_SECOND_SOURCE,
+	layout_id: StringName = &""
 ) -> GameState:
-	var game_map := _map_for(seed, cols, rows, with_detour, footprint, second_source)
+	var game_map := _map_for(seed, cols, rows, with_detour, footprint, second_source, layout_id)
 	# every run on the game board starts with the Knight (owner, 2026-10-22); a mechanic test
 	# places it on its own board when it needs it
 	var on_game_board := _is_game_board(cols, rows, with_detour, footprint, second_source)
 	return from_map(seed, game_map, with_detour, on_game_board)
 
 
+## Creates the game on the default game board, playing the layout `layout_id` of the library
+## (`--layout=`, a debug flag), or the seed's pick when it is empty.
+static func create_on_game_board(seed: int, layout_id: StringName = &"") -> GameState:
+	return create(
+		seed,
+		MAP_RULES.GRID_COLS,
+		MAP_RULES.GRID_ROWS,
+		MAP_RULES.GAME_DETOUR,
+		MAP_RULES.GAME_SOCKET_FOOTPRINT,
+		MAP_RULES.GAME_SECOND_SOURCE,
+		layout_id
+	)
+
+
 ## Creates the game on the 40 by 24 layout valley for a seed, with the Knight, as the game board
 ## plays it (#458). Null, with an error, when no layout draw passes its checks, where `create`
 ## falls back to the strip valley.
-static func create_on_layout_valley(seed: int) -> GameState:
-	var layout_map := MapGen.generate_layout_valley(seed)
+static func create_on_layout_valley(seed: int, layout_id: StringName = &"") -> GameState:
+	var layout_map := MapGen.generate_layout_valley(seed, false, layout_id)
 	if layout_map == null:
 		push_error("no layout valley for seed %d" % seed)
 		return null
@@ -94,10 +110,16 @@ static func from_map(
 ## fallbacks, see `MapGen.game_map`); any other board is the route-first generator, which the
 ## mechanic tests and the frozen fixtures name.
 static func _map_for(
-	seed: int, cols: int, rows: int, with_detour: bool, footprint: int, second_source: bool
+	seed: int,
+	cols: int,
+	rows: int,
+	with_detour: bool,
+	footprint: int,
+	second_source: bool,
+	layout_id: StringName
 ) -> GameMap:
 	if _is_game_board(cols, rows, with_detour, footprint, second_source):
-		return MapGen.game_map(seed)
+		return MapGen.game_map(seed, layout_id)
 	return MapGen.generate(seed, cols, rows, with_detour, footprint, second_source)
 
 
