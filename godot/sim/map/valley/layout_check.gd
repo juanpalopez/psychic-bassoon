@@ -45,7 +45,9 @@ static func problems(layout: Dictionary) -> Array[String]:
 		_road_problems(layout, rects, found)
 		_kit_problems(layout, found)
 		_piece_problems(layout, found)
-		_fork_problems(layout, found)
+		if found.is_empty():
+			_tie_problems(layout, rects, found)
+		_fork_problems(layout, rects, found)
 		_edge_problems("spawn", layout["spawn"], board, null, found)
 		var keep: Dictionary = layout["heartstone"]
 		_edge_problems("heartstone", keep, board, rects.get(keep["zone"]), found)
@@ -166,16 +168,14 @@ static func _draw_problems(layout: Dictionary, cuts: Dictionary, found: Array[St
 	_river_order_problems(layout, found)
 
 
-## A gate without a range takes its row from the river, so it is drawn after the river; the gate
-## that leaves the zone it enters (the river's far bank) is read by the river loop, so it is
-## drawn before the river. (For now one river, #570; more rivers come with the library's step 7.)
+## A gate without a range takes its row from the river it names, so it is drawn after that river;
+## the gate that leaves the zone it enters (the river's far bank) is read by the river loop, so
+## it is drawn before the river.
 static func _river_order_problems(layout: Dictionary, found: Array[String]) -> void:
-	if layout["rivers"].is_empty():
-		return
 	var draw: Array = layout["draw"]
-	var river := draw.find(layout["rivers"][0]["id"])
 	for gate in layout["gates"]:
 		var at := draw.find(gate["id"])
+		var river := draw.find(gate.get("river", ""))
 		if gate.has("range") or river < 0 or at < 0:
 			continue
 		if at < river:
@@ -305,9 +305,76 @@ static func _piece_problems(layout: Dictionary, found: Array[String]) -> void:
 		listed[id] = true
 
 
-## The river's gate is the one gate without a range. A fork runs from a gate to a gate, leading
-## into the zone before the river's gate and leaving the zone after it.
-static func _fork_problems(layout: Dictionary, found: Array[String]) -> void:
+## Each gate without a range (a river gate) names the river its Crossing is on and leads into a
+## Bluewater Crossing from the zone right of it (its west neighbour), a Crossing is entered by one
+## river gate, a river is named by one, and a Crossing leaves by a gate with a range through its
+## north or south border.
+static func _tie_problems(layout: Dictionary, rects: Dictionary, found: Array[String]) -> void:
+	var kits := {}
+	for zone in layout["zones"]:
+		kits[zone["name"]] = zone["role"]
+	var ids := {}
+	for river in layout["rivers"]:
+		ids[river["id"]] = false
+	var entered := {}
+	for gate in layout["gates"]:
+		if gate.has("range"):
+			continue
+		var id: String = gate["id"]
+		if not gate.get("river") is String or not ids.has(gate["river"]):
+			found.append("gate %s: needs the river it crosses, one the layout has" % id)
+		else:
+			ids[gate["river"]] = true
+		if kits[gate["to"]] != ValleyPlan.Id.BLUEWATER_CROSSING:
+			found.append(
+				"gate %s: leads into %s, which is not a Bluewater Crossing" % [id, gate["to"]]
+			)
+		entered[gate["to"]] = entered.get(gate["to"], 0) + 1
+		if rects[gate["from"]].end.x != rects[gate["to"]].position.x:
+			found.append(
+				"gate %s: %s must lie directly west of %s" % [id, gate["from"], gate["to"]]
+			)
+	for river in ids:
+		if not ids[river]:
+			found.append("river %s: no gate crosses it" % river)
+	for zone in kits:
+		if kits[zone] != ValleyPlan.Id.BLUEWATER_CROSSING:
+			continue
+		var count: int = entered.get(zone, 0)
+		if count != 1:
+			found.append("zone %s: is entered by %d river gates, not one" % [zone, count])
+		var exit := _exit_gate(layout, zone)
+		if exit.is_empty() or not exit.has("range"):
+			found.append("zone %s: needs an exit gate with a range" % zone)
+		elif _leaves_by(rects, exit) == "":
+			found.append(
+				"gate %s: leaves %s by neither its north nor its south border" % [exit["id"], zone]
+			)
+
+
+## The gate that leaves a zone, or an empty dictionary.
+static func _exit_gate(layout: Dictionary, zone: String) -> Dictionary:
+	for gate: Dictionary in layout["gates"]:
+		if gate["from"] == zone:
+			return gate
+	return {}
+
+
+## The border of a gate's `from` zone it leaves by: "north", "south", or "" for a side border.
+static func _leaves_by(rects: Dictionary, gate: Dictionary) -> String:
+	var from: Rect2i = rects[gate["from"]]
+	var to: Rect2i = rects[gate["to"]]
+	if from.position.y == to.end.y:
+		return "north"
+	if from.end.y == to.position.y:
+		return "south"
+	return ""
+
+
+## A fork runs from a gate to a gate: it leads into the zone before one river gate and leaves the
+## zone after it, so it encloses exactly that one, and its Crossing leaves by the north border (the
+## lower lane turns north).
+static func _fork_problems(layout: Dictionary, rects: Dictionary, found: Array[String]) -> void:
 	var gates := {}
 	var open: Array = []
 	for gate in layout["gates"]:
@@ -316,9 +383,7 @@ static func _fork_problems(layout: Dictionary, found: Array[String]) -> void:
 			open.append(gate)
 	if open.is_empty() and not layout["rivers"].is_empty():
 		found.append("gates: the river has no gate without a range")
-	if open.size() > 1:
-		found.append("gates: %d gates have no range, a layout has one (the river's)" % open.size())
-	if not layout.has("fork") or open.size() != 1:
+	if not layout.has("fork") or open.is_empty():
 		return
 	var fork: Variant = layout["fork"]
 	if not fork is Dictionary or not fork.get("split") is String or not fork.get("merge") is String:
@@ -328,12 +393,24 @@ static func _fork_problems(layout: Dictionary, found: Array[String]) -> void:
 		if not gates.has(fork[end]):
 			found.append("fork: %s gate %s is not a gate" % [end, fork[end]])
 			return
-	if gates[fork["split"]]["to"] != open[0]["from"]:
+	var enclosed := open.filter(
+		func(gate: Dictionary) -> bool:
+			return (
+				gates[fork["split"]]["to"] == gate["from"]
+				and gates[fork["merge"]]["from"] == gate["to"]
+			)
+	)
+	if open.size() > 1 and enclosed.size() != 1:
+		found.append("fork: it encloses %d river gates, not one" % enclosed.size())
+	elif open.size() == 1 and gates[fork["split"]]["to"] != open[0]["from"]:
 		found.append(
 			"fork: the split gate %s must lead into the zone before the river" % fork["split"]
 		)
-	if gates[fork["merge"]]["from"] != open[0]["to"]:
+	elif open.size() == 1 and gates[fork["merge"]]["from"] != open[0]["to"]:
 		found.append("fork: the merge gate %s must leave the zone after the river" % fork["merge"])
+	elif enclosed.size() == 1 and rects.has(enclosed[0]["to"]):
+		if _leaves_by(rects, gates[fork["merge"]]) != "north":
+			found.append("fork: the Crossing %s must leave by its north border" % enclosed[0]["to"])
 
 
 ## A spawn or Heartstone: a known edge and a range of cells on it (inside `zone`'s side of it,
@@ -366,8 +443,6 @@ static func _river_problems(rivers: Array, board: Vector2i, found: Array[String]
 	if rivers.is_empty():
 		found.append("rivers: a layout needs a river, none is listed")
 		return
-	if rivers.size() != 1:
-		found.append("river: a layout has exactly one river for now, not %d" % rivers.size())
 	for river: Dictionary in rivers:
 		if _river_shape_problems(river, board, found):
 			_river_leg_problems(river, board, found)
