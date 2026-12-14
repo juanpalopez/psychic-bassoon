@@ -103,3 +103,61 @@ func test_the_start_view_shows_the_spawn_on_each_edge_with_the_heartstone_inside
 				assert_lt(at.y, middle.y, where)
 			CameraRig.Edge.SOUTH:
 				assert_gt(at.y, middle.y, where)
+
+
+func test_a_tie_between_edges_goes_to_west_then_north_then_south_then_east() -> void:
+	var board := Vector2(COLS, ROWS)
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, 0), board), CameraRig.Edge.WEST, "NW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, ROWS - 1), board), CameraRig.Edge.WEST, "SW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(COLS - 1, 0), board), CameraRig.Edge.NORTH, "NE corner")
+	assert_eq(
+		CameraRig.spawn_edge(Vector2i(COLS - 1, ROWS - 1), board), CameraRig.Edge.SOUTH, "SE corner"
+	)
+	# nearer to one edge than another by a cell: no tie, the nearer wins
+	assert_eq(CameraRig.spawn_edge(Vector2i(2, 1), board), CameraRig.Edge.NORTH)
+	assert_eq(CameraRig.spawn_edge(Vector2i(1, 2), board), CameraRig.Edge.WEST)
+
+
+func test_a_spawn_point_a_cell_off_each_edge_opens_on_that_edges_quarter() -> void:
+	# the sim's spawn point can sit outside the board; without holding it on the board
+	# `world_to_cell` answers NO_CELL, which would read as west for every edge
+	var size := Vector2(PHONE_CANVAS)
+	var half := Vector2(COLS, ROWS) / 2.0
+	var cases := [
+		[Vector3(-half.x - 1.0, 0.0, 0.5), Vector2(0.25, 0.5)],
+		[Vector3(half.x + 1.0, 0.0, 0.5), Vector2(0.75, 0.5)],
+		[Vector3(0.5, 0.0, -half.y - 1.0), Vector2(0.5, 0.25)],
+		[Vector3(0.5, 0.0, half.y + 1.0), Vector2(0.5, 0.75)],
+	]
+	for item in cases:
+		var spawn: Vector3 = item[0]
+		var want: Vector2 = item[1]
+		var rig := _rig()
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		assert_lt((share - want).length(), 0.02, "%s share %s, want %s" % [spawn, share, want])
+
+
+func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
+	# expected shares are the design's quarter and three quarters, not read from the rig; the
+	# across shares are exact at the screen's middle row, the down shares are off by perspective
+	# (the ground's depth is taken at the screen's middle), measured at 0.015 and allowed 0.02
+	var size := Vector2(PHONE_CANVAS)
+	var cases := [
+		[Vector2i(0, 12), Vector2(0.25, 0.5), 0.005],
+		[Vector2i(COLS - 1, 12), Vector2(0.75, 0.5), 0.005],
+		[Vector2i(20, 0), Vector2(0.5, 0.25), 0.02],
+		[Vector2i(20, ROWS - 1), Vector2(0.5, 0.75), 0.02],
+	]
+	for item in cases:
+		var cell: Vector2i = item[0]
+		var rig := _rig()
+		var spawn := BoardSpace.cell_to_world(cell.x, cell.y)
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		var want: Vector2 = item[1]
+		assert_almost_eq(share.x, want.x, 0.02, str(cell))
+		assert_almost_eq(share.y, want.y, 0.02, str(cell))
+		assert_lt(
+			(share - want).length(), item[2] + 0.0, "%s share %s, want %s" % [cell, share, want]
+		)

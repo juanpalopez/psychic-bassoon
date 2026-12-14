@@ -301,17 +301,19 @@ static func start_pan(spawn: Vector2, ground_width: float, yaw_degrees: float) -
 	return spawn + Vector2(right.x, right.z) * ground_width * (0.5 - START_SPAWN_SHARE)
 
 
-## The edge of a `board` (columns by rows) that a spawn cell is nearest to; a tie goes to the
-## west, so a spawn in a west corner, as on every board today, stays west.
+## The edge of a `board` (columns by rows) that a spawn cell is nearest to. A tie goes to the
+## first of west, north, south, east: a spawn in a west corner, as on every board today, stays
+## west; a corner on the north or south edge of the east side counts as north or south.
 static func spawn_edge(cell: Vector2i, board: Vector2) -> Edge:
+	var order: Array[Edge] = [Edge.WEST, Edge.NORTH, Edge.SOUTH, Edge.EAST]
 	var gaps := {
 		Edge.WEST: float(cell.x),
 		Edge.NORTH: float(cell.y),
 		Edge.SOUTH: board.y - 1.0 - float(cell.y),
 		Edge.EAST: board.x - 1.0 - float(cell.x),
 	}
-	var nearest := Edge.WEST
-	for edge in gaps:
+	var nearest: Edge = order[0]
+	for edge in order:
 		if gaps[edge] < gaps[nearest]:
 			nearest = edge
 	return nearest
@@ -525,13 +527,17 @@ func start_view(spawn: Vector3, side: float, min_pixels: float) -> void:
 	zoom = maxf(centred, START_MIN_ZOOM)
 	var width := 2.0 * _distance() * tan(deg_to_rad(fov_degrees) / 2.0) * _aspect
 	var range := pan_range()
-	# the screen's depth on the ground: its height over the pitch's foreshortening
+	# the screen's depth on the ground at its middle: its height over the pitch's foreshortening;
+	# perspective makes a north or south spawn land up to 0.016 of the screen height off its
+	# quarter (measured in test_camera_spawn_edge), which is left uncorrected
 	var ground := Vector2(width, width / _aspect / sin(deg_to_rad(pitch_for(zoom))))
 	var board := BoardSpace.size()
-	var cell := Vector2i(
-		int(floor(spawn.x + (board.x - 1.0) / 2.0 + 0.5)),
-		int(floor(spawn.z + (board.y - 1.0) / 2.0 + 0.5))
+	# a spawn point a little off the board still belongs to the cell at the edge it is next to
+	var half := board / 2.0
+	var held := Vector3(
+		clampf(spawn.x, -half.x, half.x - 0.01), 0.0, clampf(spawn.z, -half.y, half.y - 0.01)
 	)
+	var cell := BoardSpace.world_to_cell(held)
 	var edge := spawn_edge(cell, board)
 	pan = start_pan_for(Vector2(spawn.x, spawn.z), ground, YAW_DEGREES, edge)
 	pan = pan.clamp(range.position, range.end)
