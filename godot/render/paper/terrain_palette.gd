@@ -36,8 +36,9 @@ const TRESTLE := Color("785234")
 ## The scenery's props (#326): cone pines and their shade, broadleaf crowns and their shade,
 ## trunks, shrubs, boulders (three stones), dirt patches fading to dry grass at the edge, and
 ## grass blades green at the root and dry at the tip.
-const PINE := Color("7a9a4c")
-const PINE_SHADE := Color("4a6a3c")
+const PINE := Color("6f9a3a")
+const PINE_SHADE := Color("335f33")
+const PINE_TIP := Color("a9c046")
 const BROADLEAF := Color("6f8a3c")
 const BROADLEAF_SHADE := Color("486030")
 const TRUNK := Color("6b4a2e")
