@@ -177,7 +177,12 @@ func test_the_bridges_stand_on_the_bridge_cells_with_foes_on_their_planks() -> v
 		for v in vertices:
 			var on_one := false
 			for bridge in map.bridges:
-				if RoadBedBuilder.deck_rect(bridge, map.road_width).grow(0.05).has_point(_sim(v)):
+				if (
+					RoadBedBuilder
+					. deck_rect(bridge, map.road_width)
+					. grow(LOOKS.KEEP_OFF_BRIDGE)
+					. has_point(_sim(v))
+				):
 					on_one = true
 			stray += 0 if on_one else 1
 		assert_eq(stray, 0, "bridge parts off the bridge cells, seed %d" % map_seed)
@@ -228,7 +233,7 @@ func test_the_bed_stops_at_the_gorge_and_the_deck_covers_its_ends() -> void:
 				if Rect2(Vector2(cell) + inset, Vector2.ONE - inset * 2.0).has_point(sim):
 					wet += 1
 		assert_eq(wet, 0, "no bed over the river, seed %d" % map_seed)
-		# the bed runs to each bank's edge, under the deck's end, on every road over the bridge
+		# the bed runs on each bank to the deck's end, on every road over the bridge
 		# (the first and last of a crossing's bridge cells)
 		for run in RoadBedBuilder.crossings(map):
 			var ends := {-1.0: run[0], 1.0: run[run.size() - 1]}
@@ -241,10 +246,15 @@ func test_the_bed_stops_at_the_gorge_and_the_deck_covers_its_ends() -> void:
 					var sim := _sim(v)
 					var gap := (sim[along] - middle[along]) * end
 					var half := maxf(0.5, map.road_width / 2.0)
-					if absf(sim[1 - along] - middle[1 - along]) < half and absf(gap - 0.5) < 0.02:
+					if (
+						absf(sim[1 - along] - middle[1 - along]) < half
+						and absf(gap - LOOKS.BRIDGE_SPAN / 2.0) < 0.02
+					):
 						found = true
 						break
-				assert_true(found, "the bed reaches the bank, seed %d %s" % [map_seed, bridge.cell])
+				assert_true(
+					found, "the bed reaches the deck's end, seed %d %s" % [map_seed, bridge.cell]
+				)
 
 
 func test_the_feeder_is_drawn_to_its_join_and_no_further() -> void:

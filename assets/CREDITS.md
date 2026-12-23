@@ -65,6 +65,7 @@ Generated with numpy for the papercraft shaders in `render/paper/` (seamless noi
 | `textures/paper/rock.webp` | Original, the owner (tileable painted folded paper rock, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; shades the palette in `render/paper/paper_ground.gdshader` |
 | `textures/paper/card_edge.webp` | Original, the owner (torn edge of layered card, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | ends blended so it repeats, resized to 1024 by 256 px; read by `render/paper/road_bed.gdshader`, `paper_ground.gdshader` and `socket_disc.gdshader` |
 | `textures/paper/socket.webp` | Original, the owner (stitched cork disc with a pressed crown, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; read by `render/paper/socket_disc.gdshader` |
+| `textures/paper/plank.png` | Original, the owner (tileable painted card grain for the bridge planks, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; shades the palette in `render/paper/card_plank.gdshader` |
 
 ## Fonts
 

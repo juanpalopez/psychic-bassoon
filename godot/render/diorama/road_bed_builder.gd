@@ -172,13 +172,13 @@ static func bed_material(road_width: float = LOOKS.ROAD_WIDTH) -> ShaderMaterial
 	return made
 
 
-## The bridges, one surface of faceted planks, posts and rails in the painted paper the ground
-## and the props share (`painted.gdshader`, its colours linear in the vertex colours).
+## The bridges, one surface of faceted planks, posts and rails in grained card
+## (`card_plank.gdshader`, its colours linear in the vertex colours).
 static func bridge_mesh(map: GameMap, height_fn: Callable) -> ArrayMesh:
 	var mesh := FacetMesh.new()
 	for run in crossings(map):
 		_bridge(mesh, run, map.seed, map.road_width, height_fn)
-	return mesh.commit(PaperLook.material("painted"))
+	return mesh.commit(PaperLook.material("card_plank"))
 
 
 ## The first cell from `cell` in the direction `step` that is not below the valley floor, and
@@ -292,14 +292,15 @@ static func _thin(points: PackedVector2Array, coarse: bool = false) -> PackedVec
 	return kept
 
 
-## Where the bed stops for a bridge: the bridge cell from one bank to the other, and wide
-## enough across that no bed edge crosses it (the deck covers the bed's cut ends on the banks).
+## Where the bed stops for a bridge: under the whole deck, to just short of its ends, so no bed
+## or curb shows through it, and wide enough across that no bed edge crosses it.
 static func _bed_cut(bridge: GameMap.Bridge, road_width: float) -> Rect2:
 	var cell := Rect2(Vector2(bridge.cell), Vector2.ONE)
 	var across := RoadDimensions.bed_cut_across(road_width)
+	var along := (LOOKS.BRIDGE_SPAN - 1.0) / 2.0 - LOOKS.BED_UNDER_DECK
 	if bridge.horizontal:
-		return cell.grow_individual(0.0, across, 0.0, across)
-	return cell.grow_individual(across, 0.0, across, 0.0)
+		return cell.grow_individual(along, across, along, across)
+	return cell.grow_individual(across, along, across, along)
 
 
 ## The pieces of `line` outside every rectangle in `cuts`, each cut exactly at a rectangle's edge.
@@ -604,6 +605,23 @@ static func _bridge(
 	# many to a cell as on a one-cell bridge
 	var planks := int(floor(float(LOOKS.PLANKS) * span / LOOKS.BRIDGE_SPAN + 0.5))
 	var pitch := span / float(planks)
+	var run_3 := _direction(axis)
+	var cross_3 := _direction(across)
+	# a dark sheet just under the planks' tops, so their gaps show card, not the ground
+	var sheet: Array[Vector2] = []
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		sheet.append(centre + axis * c.x * span / 2.0 + across * c.y * deck * 0.48)
+	mesh.grain = cross_3
+	var sheet_top := top - LOOKS.GAP_DEPTH
+	var shadow := TerrainPalette.PLANK_GAP
+	mesh.quad(
+		_world(sheet[0], sheet_top),
+		_world(sheet[1], sheet_top),
+		_world(sheet[2], sheet_top),
+		_world(sheet[3], sheet_top),
+		shadow,
+		_world(centre, sheet_top - 1.0)
+	)
 	for k in planks:
 		var at := centre + axis * ((float(k) + 0.5) * pitch - span / 2.0)
 		var tone := (CellHash.of(cell.x, cell.y, k, map_seed + SALT_PLANK) - 0.5) * 2.0
@@ -619,6 +637,10 @@ static func _bridge(
 			# clamped, so an end plank does not run past the span
 			var along := clampf((at - centre).dot(axis) + shift, -span / 2.0, span / 2.0)
 			corners.append(centre + axis * along + across * side * length / 2.0)
+		# each plank reads its own part of the tile
+		var shift_u := CellHash.of(cell.x, k, cell.y, map_seed + SALT_PLANK + 2)
+		var shift_v := CellHash.of(cell.y, k, cell.x, map_seed + SALT_PLANK + 3)
+		mesh.grain_at = Vector2(shift_u, shift_v) * 4.0
 		_plank(mesh, corners, top, colour)
 	var under := top - LOOKS.PLANK_THICKNESS
 	var post_across := deck / 2.0 + LOOKS.CAP_WIDTH / 2.0
@@ -631,11 +653,13 @@ static func _bridge(
 		var beam_out := across * side * (deck / 2.0 + LOOKS.SIDE_BEAM_OUT)
 		var beam_at := _world(centre + beam_out, ledge - LOOKS.SIDE_BEAM_HEIGHT / 2.0)
 		var size := Vector3(span, LOOKS.SIDE_BEAM_HEIGHT, LOOKS.SIDE_BEAM_WIDTH)
-		var turned := Basis(_direction(axis), Vector3.UP, _direction(across))
+		var turned := Basis(run_3, Vector3.UP, cross_3)
+		mesh.grain = run_3
 		mesh.box(beam_at, turned, size, TerrainPalette.PLANK_DARK, false)
 		var out := across * side * post_across
 		var rail_size := Vector3(reach * 2.0, LOOKS.RAIL_WIDTH, LOOKS.RAIL_WIDTH)
 		mesh.box(_world(centre + out, rail), turned, rail_size, TerrainPalette.PLANK_PALE, false)
+		mesh.grain = Vector3.UP
 		for k in balusters:
 			var s := (float(k) + 0.5) / float(balusters)
 			var foot := centre + out + axis * (s - 0.5) * reach * 2.0
@@ -644,7 +668,8 @@ static func _bridge(
 			mesh.beam(from, to, LOOKS.BALUSTER_WIDTH, TerrainPalette.POST)
 		for end: float in [-1.0, 1.0]:
 			var foot := centre + out + axis * end * (span - LOOKS.POST_WIDTH) / 2.0
-			_post(mesh, foot, top, height_fn)
+			_post(mesh, foot, top, run_3, height_fn)
+	mesh.grain = Vector3.UP
 	for bridge: GameMap.Bridge in run:
 		var floor_y := float(height_fn.call(bridge.cell))
 		if top - floor_y > LOOKS.TRESTLE_MIN_DROP:
@@ -677,15 +702,19 @@ static func _plank(mesh: FacetMesh, corners: Array[Vector2], top: float, colour:
 
 ## A corner post: a thick square block with a pale pyramid cap and two rope bindings, on a
 ## thinner leg where the ground is further down.
-static func _post(mesh: FacetMesh, at: Vector2, top: float, height_fn: Callable) -> void:
+static func _post(
+	mesh: FacetMesh, at: Vector2, top: float, level: Vector3, height_fn: Callable
+) -> void:
 	var bank := float(height_fn.call(Vector2i(floori(at.x), floori(at.y))))
 	var low := minf(bank, top) - 0.05
 	var foot := maxf(low, top - LOOKS.POST_DROP)
 	var head := top + LOOKS.POST_RISE
 	var half := LOOKS.CAP_WIDTH / 2.0
+	mesh.grain = Vector3.UP
 	mesh.beam(_world(at, foot), _world(at, head), LOOKS.POST_WIDTH, TerrainPalette.POST)
 	if low < foot:
 		mesh.beam(_world(at, low), _world(at, foot), LOOKS.LEG_WIDTH, TerrainPalette.TRESTLE)
+	mesh.grain = level
 	for share: float in LOOKS.BINDING_AT:
 		var y := top + share * LOOKS.POST_RISE
 		var from := _world(at, y - LOOKS.BINDING_HEIGHT / 2.0)
