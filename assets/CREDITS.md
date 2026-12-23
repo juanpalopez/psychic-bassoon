@@ -8,7 +8,7 @@ The greybox draws primitives, except the owner's models below. When a model is a
 
 | File | Source | Licence | Edits |
 | --- | --- | --- | --- |
-| `models/enemies/scrap_goblin.glb` | Original, the owner (greybox Scrap Goblin, 566 triangles, static) | Owned by the owner (all rights reserved) | drawn by `render/foes_view.gd` |
+| `models/enemies/scrap_goblin.glb` | Original, the owner (Scrap Goblin, 1,508 triangles, 14 bones, clips walk, attack, hit, die; body generated with Tripo from the owner's own character art, then low-poly, rig, scraper and clips in Blender with Claude, `assets-src/papercraft/unit_goblin.py`) | Owned by the owner (all rights reserved) | drawn by `render/foes_view.gd` |
 | `models/enemies/corrugated_orc.glb` | Original, the owner (greybox Corrugated Orc, 308 triangles, static) | Owned by the owner (all rights reserved) | drawn by `render/foes_view.gd` |
 | `models/enemies/cardboard_golem.glb` | Original, the owner (greybox Cardboard Golem, 324 triangles, static) | Owned by the owner (all rights reserved) | drawn by `render/foes_view.gd` |
 | `models/enemies/razor_moth.glb` | Original, the owner (greybox Razor Moth, 284 triangles, static) | Owned by the owner (all rights reserved) | used by FoesView for the Ink Shaman |

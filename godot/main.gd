@@ -698,6 +698,7 @@ func _after_tick(game: GameState) -> void:
 			_towers.act(event.tower_id, "deploy")
 		elif event.kind == GameEvent.Kind.FOE_LEAKED:
 			_hold.release(event.foe_id)
+			_foes.forget(event.foe_id)
 	_hold.after_tick(game)
 
 
