@@ -35,6 +35,8 @@ var _hero: Hero
 # a swing at a foe that fell in one blow: whether it plays, and where the foe stood
 var _swinging := false
 var _swing_at := Vector2.ZERO
+# the foe it held at the last call
+var _held: Foe
 var _was_alive := true
 var _was_at := Vector2.ZERO
 var _was_ready_in := 0.0
@@ -107,6 +109,10 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 			_start("whirl")
 		if foe != null or not hero.path.is_empty() or _time >= _length():
 			_swinging = false
+		elif clip == "attack" and _held != null and not _held.alive:
+			# the last blow felled it: the swing runs on to its end
+			_swinging = true
+			_swing_at = Vector2(_held.x, _held.y)
 		var reach := Vector2.ZERO
 		if foe != null:
 			reach = Vector2(foe.x, foe.y) - at
@@ -118,7 +124,7 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 		step_in = step_in.move_toward(close_in, STEP_IN_SPEED * game_seconds)
 		if step.length() > MIN_STEP:
 			facing = rotate_toward(facing, turn_to(step), TURN_SPEED * game_seconds)
-		# a spin or a rise plays to its end, unless the knight walks off
+		# a spin plays to its end; so does a rise, unless the knight walks off
 		var busy := clip in ["whirl", "rise"] and _time < _length()
 		if not hero.path.is_empty() and clip != "whirl":
 			busy = false
@@ -126,6 +132,7 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 			_start(clip_for(hero, foe), false)
 	if clip == "attack" and foe != null:
 		_time = strike_time(hero.cooldown, hero.interval, _length())
+	_held = foe
 	_was_alive = hero.alive
 	_was_at = at
 	_was_ready_in = hero.ability_cooldown
@@ -151,6 +158,7 @@ func _forget(hero: Hero, at: Vector2) -> void:
 	facing = -PI / 2.0
 	step_in = Vector2.ZERO
 	_swinging = false
+	_held = null
 	_start("idle")
 
 

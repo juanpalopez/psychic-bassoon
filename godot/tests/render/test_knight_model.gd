@@ -39,6 +39,37 @@ func test_it_idles_runs_and_strikes() -> void:
 func test_the_blade_lands_when_the_blow_falls() -> void:
 	assert_almost_eq(KnightModel.strike_time(1.0, 1.0, 1.0), KnightModel.HIT_SECONDS, 1e-6)
 	assert_almost_eq(KnightModel.strike_time(0.0, 1.0, 1.0), KnightModel.HIT_SECONDS, 1e-6)
+	var half := fposmod(KnightModel.HIT_SECONDS + 0.5, 1.0)
+	assert_almost_eq(KnightModel.strike_time(0.5, 1.0, 1.0), half, 1e-6, "it moves in between")
+
+
+func test_the_finishing_blow_lands_and_follows_through() -> void:
+	var foe := _foe_at(1.0, 0.0)
+	_hero.cooldown = 0.03
+	_knight.show_hero(_hero, foe, 0.03)
+	foe.alive = false
+	_knight.show_hero(_hero, null, 0.03)
+	assert_eq(_knight.clip, "attack", "the swing goes on after the foe is gone")
+	assert_almost_eq(_knight._time, KnightModel.HIT_SECONDS, 0.02, "at the blow")
+	_knight.show_hero(_hero, null, 0.1)
+	assert_eq(_knight.clip, "attack")
+	_knight.show_hero(_hero, null, 2.0)
+	assert_eq(_knight.clip, "idle")
+
+
+func test_a_whirl_that_fells_the_held_foe_stays_a_whirl() -> void:
+	var foe := _foe_at(1.0, 0.0)
+	_knight.show_hero(_hero, foe, 0.03)
+	foe.alive = false
+	_hero.ability_cooldown = 15.0
+	_knight.show_hero(_hero, null, 0.03)
+	assert_eq(_knight.clip, "whirl")
+
+
+func test_a_foe_let_go_alive_ends_the_swing() -> void:
+	_knight.show_hero(_hero, _foe_at(1.0, 0.0), 0.03)
+	_knight.show_hero(_hero, null, 0.03)
+	assert_eq(_knight.clip, "idle")
 
 
 func test_it_turns_to_the_foe() -> void:
