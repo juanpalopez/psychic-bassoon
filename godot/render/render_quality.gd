@@ -4,8 +4,8 @@
 ##   paper bakes contact shading instead), no soft-shadow search (PCSS) on the sun, and a
 ##   lighter, cheaper depth of field. Glow, fog and the grade stay, so the phone is softer and
 ##   simpler, never another style;
-##   The sun's shadows reach at most `PHONE_SHADOW_REACH` from the camera, so the overview
-##   (about 110 m away on the 32 by 20 map) draws no shadow pass; nearer zooms keep them;
+##   The sun's shadows reach at most `PHONE_SHADOW_REACH` from the camera, past the whole map
+##   in the overview (some 106 m away);
 ## - LOW (for a device that misses its frame budget even so): PHONE without the depth of
 ##   field, the glow, the soft shadow filter and the sun's shadows.
 ##
@@ -24,9 +24,10 @@ const NAMES := {"low": Level.LOW, "phone": Level.PHONE, "high": Level.HIGH}
 const CHEAP_SUN_BLUR := 2.0
 ## The share of the scene's depth-of-field blur a phone draws.
 const PHONE_DOF_AMOUNT := 0.6
-## The farthest the sun's shadows reach from the camera on a phone, in metres: the closer half
-## of the zoom range on the 32 by 20 map (the closest view is about 36 m away).
-const PHONE_SHADOW_REACH := 70.0
+## The farthest the sun's shadows reach from the camera on a phone, in metres: past the whole
+## map in the overview (about 106 m away), so they never drop out while the player zooms (at
+## 70 m the owner saw them go).
+const PHONE_SHADOW_REACH := 170.0
 const BASE_DOF_META := &"scene_dof_blur_amount"
 const DOF_QUALITY := {
 	Level.LOW: RenderingServer.DOF_BLUR_QUALITY_VERY_LOW,

@@ -162,3 +162,12 @@ func test_the_game_fits_the_lens_to_its_camera_each_frame() -> void:
 	)
 	var blur := DioramaLens.focus(distance, rad_to_deg(asin(-forward.y)), camera.fov)
 	assert_almost_eq(attributes.dof_blur_far_distance, blur.x, 1e-2)
+
+
+func test_a_shadow_is_as_soft_at_every_zoom() -> void:
+	var base := 1.8
+	assert_almost_eq(DioramaLens.shadow_blur(base, DioramaLens.BLUR_REACH), base, 0.0001)
+	# the blur counts texels, which are twice as big at twice the reach
+	var near := DioramaLens.shadow_blur(base, 40.0) * 40.0
+	var far := DioramaLens.shadow_blur(base, 120.0) * 120.0
+	assert_almost_eq(near, far, 0.001)

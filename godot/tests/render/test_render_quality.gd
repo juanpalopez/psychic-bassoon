@@ -138,8 +138,7 @@ func test_high_keeps_what_the_scene_set_up() -> void:
 func test_only_the_phone_caps_the_shadow_reach() -> void:
 	assert_eq(RenderQuality.shadow_cap(RenderQuality.Level.HIGH), INF)
 	assert_eq(RenderQuality.shadow_cap(RenderQuality.Level.PHONE), RenderQuality.PHONE_SHADOW_REACH)
-	assert_lt(RenderQuality.PHONE_SHADOW_REACH, 110.0, "short of the 32 by 20 overview")
-	assert_gt(RenderQuality.PHONE_SHADOW_REACH, 42.0, "past the top of the closest view")
+	assert_gt(RenderQuality.PHONE_SHADOW_REACH, 140.0, "past the top of the overview")
 
 
 func test_a_phone_game_keeps_its_shadows_within_the_phone_reach() -> void:

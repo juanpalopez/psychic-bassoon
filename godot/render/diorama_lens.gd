@@ -26,6 +26,13 @@ const HAZE_FULL := 1.25
 ## How far past the screen's top edge the sun's shadows reach, as a share of its distance.
 const SHADOW_MARGIN := 1.1
 
+## The shadow reach (metres) at which the sun's own `shadow_blur` applies. The blur is counted in
+## the shadow map's texels, which grow with the reach, so it is scaled the other way: the same
+## shadow is as soft at every zoom.
+const BLUR_REACH := 45.0
+const BLUR_MOST := 1.6
+const BLUR_META := &"scene_shadow_blur"
+
 ## The farthest the sun's shadows may reach, in metres (a quality level's cap; INF for none).
 var shadow_cap := INF
 
@@ -74,6 +81,11 @@ static func shadow_reach(distance: float, pitch_degrees: float, fov_degrees: flo
 	return distance_at(distance, pitch_degrees, fov_degrees / 2.0) * SHADOW_MARGIN
 
 
+## The sun's blur at a shadow reach, for a blur of `base` at `BLUR_REACH`.
+static func shadow_blur(base: float, reach: float) -> float:
+	return base * clampf(BLUR_REACH / maxf(reach, 1.0), 0.3, BLUR_MOST)
+
+
 ## Fits the depth of field, the haze and the sun's shadows to `camera`, which looks down at the
 ## ground (y = 0).
 func follow(
@@ -100,6 +112,8 @@ func follow(
 		environment.fog_depth_begin = span.x
 		environment.fog_depth_end = span.y
 	if sun != null:
-		sun.directional_shadow_max_distance = minf(
-			shadow_reach(distance, pitch, camera.fov), shadow_cap
-		)
+		var reach := minf(shadow_reach(distance, pitch, camera.fov), shadow_cap)
+		sun.directional_shadow_max_distance = reach
+		if not sun.has_meta(BLUR_META):
+			sun.set_meta(BLUR_META, sun.shadow_blur)
+		sun.shadow_blur = shadow_blur(sun.get_meta(BLUR_META), reach)
