@@ -7,11 +7,12 @@
 ## wants (`PK_Painted` for vertex-colour paper with contact baked in its alpha, `PK_Magic` for
 ## the cool glow, `PK_PencilRing`, ...); props put their colours in the vertex colours on one
 ## `PK_PaperVC` surface, and the towers and units on one `PK_Craft` surface a part (`PK_Glass`
-## for glass, `PK_Sheet` for one covered from the sheet of painted materials). `dress` swaps every imported surface material for its shader, and gives any
-## other surface the plain painted paper in its imported colour, or the magic glow in its
-## emission colour when the model gave it one. Every look is one material shared by every
-## mesh, so the board stays a handful of draw calls. The colours are the shaders' uniforms;
-## this script only passes on what a model asked for.
+## for glass, `PK_Sheet` for one covered from the painted materials of `craft_sheet.png`).
+## `dress` swaps every imported surface material for its shader, and gives any other surface the
+## plain painted paper in its imported colour, or the magic glow in its emission colour when the
+## model gave it one. Every look is one material shared by every mesh, so the board stays a
+## handful of draw calls. The colours are the shaders' uniforms; this script only passes on what
+## a model asked for.
 class_name PaperLook
 extends RefCounted
 
