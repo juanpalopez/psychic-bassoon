@@ -124,3 +124,17 @@ func test_layout_is_a_different_and_shorter_road_than_the_strip() -> void:
 	assert_gt(
 		BalanceBoard.game_for("layout", 1).map.cols, BalanceBoard.game_for("strip", 1).map.cols
 	)
+
+
+func test_layout_names_a_layout_of_the_library() -> void:
+	assert_eq(_args([] as Array[String]).layout, &"")
+	assert_eq(_args(["--layout=valley"] as Array[String]).layout, &"valley")
+	assert_ne(_args(["--layout=nope"] as Array[String]).error, "")
+
+
+func test_a_named_layout_reaches_the_game_the_tool_plays() -> void:
+	var plain := BalanceBoard.game_for("default", 2)
+	var named := BalanceBoard.game_for("default", 2, 0.0, &"valley")
+	assert_eq(named.map.sockets, plain.map.sockets)
+	var layout := BalanceBoard.game_for("layout", 2, 0.0, &"valley")
+	assert_eq(layout.map.sockets, plain.map.sockets)

@@ -5,6 +5,7 @@ extends RefCounted
 
 const STRIP_VALLEY := "--strip-valley"
 const SEED := "--seed="
+const LAYOUT := "--layout="
 const MAX_SEED_LENGTH := 16
 
 
@@ -22,4 +23,14 @@ static func seed_value(args: PackedStringArray) -> Variant:
 			continue
 		var text := arg.trim_prefix(SEED)
 		found = int(text) if text.is_valid_int() and text.length() <= MAX_SEED_LENGTH else null
+	return found
+
+
+## The layout asked for with `--layout=<id>` (the last one wins), or empty for the seed's pick. The
+## sim checks the id against its library.
+static func layout_id(args: PackedStringArray) -> StringName:
+	var found := &""
+	for arg in args:
+		if arg.begins_with(LAYOUT):
+			found = StringName(arg.trim_prefix(LAYOUT))
 	return found
