@@ -8,7 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 | decision | Allow Tripo bodies made from the owner's own art, for heroes and bosses (proposed) | assets | none | |
+| 2026-12-23 | decision | Accept Tripo for models and assets in general, finished in Blender | assets | none | CLAUDE.md, STYLE.md, PLAN.md, docs/REVIEW-CHECKLIST.md |
 | 2026-12-10 | decision | Build the layout library before the segment library; spawn on any edge; lanes per layout | sim | none | |
 | 2026-10-25 | lesson | Run a render test over 30 seeds before trusting the handful it lists | render | none | |
 | 2026-10-25 | lesson | A rule checked per section misses the segment only the stitch makes | sim | none | |
