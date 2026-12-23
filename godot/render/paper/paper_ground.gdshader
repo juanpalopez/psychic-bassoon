@@ -40,7 +40,7 @@ uniform float rock_size = 3.2;
 uniform sampler2D contact_map : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 contact_corner = vec2(0.0);
 uniform vec2 contact_size = vec2(1.0);
-uniform vec3 contact_colour : source_color = vec3(0.50, 0.46, 0.44);
+uniform vec3 contact_colour : source_color = vec3(0.56, 0.55, 0.50);
 uniform vec2 contact_throw = vec2(0.17, 0.0);
 // The card's torn edge, how many metres of it a strip covers, and how thick the card is.
 uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -96,7 +96,8 @@ vec3 grass(vec2 p) {
 float resting_shade(vec2 p) {
 	float close = texture(contact_map, (p - contact_corner) / contact_size).r;
 	float thrown = texture(contact_map, (p - contact_throw - contact_corner) / contact_size).r;
-	return max(smoothstep(0.35, 1.0, close), 0.75 * smoothstep(0.45, 0.95, thrown));
+	// a thin line all round, and a soft shadow only on the side away from the sun
+	return max(0.45 * smoothstep(0.72, 1.0, close), 0.6 * smoothstep(0.7, 1.0, thrown));
 }
 
 // Metres along a wall, on the axis it mostly runs along.

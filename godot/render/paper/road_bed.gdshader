@@ -31,6 +31,7 @@ uniform float curb_shade : hint_range(0.0, 1.0) = 0.45;
 uniform float face_from : hint_range(0.0, 1.0) = 0.98;
 uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float edge_length = 1.7;
+uniform float side_light = 2.2;
 group_uniforms;
 
 const vec3 ROAD_MEAN = vec3(0.790, 0.426, 0.146);
@@ -73,11 +74,13 @@ void fragment() {
 	// the curb's outer face, past its crest: the corrugated edge of the card the road is cut from
 	float down = clamp((across - face_from) / (1.0 - face_from), 0.0, 1.0);
 	float crest = clamp((reach - wear_to) / (face_from - wear_to), 0.0, 1.0);
-	float strip = mix(0.02 + crest * 0.09, mix(0.13, 0.95, down), step(0.001, down));
+	float strip = mix(0.02 + crest * 0.09, mix(0.13, 0.74, down), step(0.001, down));
 	vec3 torn = textureGrad(edge_strip, vec2(UV.x / edge_length, strip),
 			vec2(dFdx(UV.x) / edge_length, 0.0), vec2(dFdy(UV.x) / edge_length, 0.0)).rgb;
 	// a little paler than the strip, as the sun-bleached road is
 	torn = mix(torn, vec3(dot(torn, vec3(0.2126, 0.7152, 0.0722))), 0.2);
+	// the side turns from the sun: lift it, or it draws as a dark line round the road
+	torn *= mix(1.0, side_light, step(0.001, down));
 	colour = mix(colour, torn, border);
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }
