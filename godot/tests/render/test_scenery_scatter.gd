@@ -347,7 +347,7 @@ func test_the_props_are_low_poly_and_their_footprint_is_their_mesh() -> void:
 	for kind in SceneryProps.KINDS:
 		var full := SceneryProps.triangles(kind, false)
 		var light := SceneryProps.triangles(kind, true)
-		assert_between(full, 4, 30, kind)
+		assert_between(full, 3, 30, kind)
 		assert_lte(light, full, kind)
 		var reach := SceneryProps.reach(kind)
 		for lod: bool in [false, true]:

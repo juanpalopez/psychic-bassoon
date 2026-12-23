@@ -111,7 +111,7 @@ const DENSITY := {
 	"shrub": [0.04, 0.2, 0.12, 0.08],
 	"boulder": [0.02, 0.02, 0.6, 0.04],
 	"dirt": [0.015, 0.0, 0.03, 0.6],
-	"grass": [0.35, 0.2, 0.3, 0.4],
+	"grass": [1.0, 0.48, 0.45, 0.34],
 }
 ## Past the board, at full distance, the trees cover `OUTSIDE_COVER` times as much ground and
 ## each is up to `OUTSIDE_TREE_SCALE` times as big, so their count per cell is the table's times

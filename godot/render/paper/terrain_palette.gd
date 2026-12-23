@@ -42,8 +42,8 @@ const SHRUB := Color("5a8634")
 const STONES: Array[Color] = [Color("9b8b78"), Color("a89a86"), Color("8c7b68")]
 const DIRT_PATCH := Color("8c7150")
 const DIRT_PATCH_EDGE := Color("8f8c4c")
-const GRASS_BLADE := Color("5f8a30")
-const GRASS_TIP := Color("a3a052")
+const GRASS_BLADE := Color("6f9438")
+const GRASS_TIP := Color("cdd07a")
 ## The hero's placeholder body and the cyan of its selection ring, target marker and walk line.
 const HERO_BODY := Color(0.95, 0.8, 0.25)
 const HERO_SHADE := Color(0.13, 0.09, 0.06, 0.55)
