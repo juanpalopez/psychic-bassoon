@@ -56,3 +56,16 @@ func _check(length: int, road_width: float, horizontal: bool) -> void:
 			caps[Vector2i(signi(roundi(off.x * 100.0)), signi(roundi(off.y * 100.0)))] = true
 	assert_eq(covering, 0, "nothing above the deck inside its width, " + label)
 	assert_eq(caps.size(), 4, "a capped post at each corner, " + label)
+
+
+## Wear is one plank of each kind, never an end plank, and the same every time.
+func test_each_bridge_has_one_of_each_wear_between_its_end_planks() -> void:
+	for planks in [RoadBedBuilder.LOOKS.PLANKS, RoadBedBuilder.LOOKS.PLANKS + 8]:
+		for map_seed in range(1, 41):
+			var worn := RoadBedBuilder.worn_planks(planks, FIRST, map_seed)
+			assert_eq(worn, RoadBedBuilder.worn_planks(planks, FIRST, map_seed))
+			var kinds := worn.values()
+			kinds.sort()
+			assert_eq(kinds, [1, 2, 3, 4], "planks %d seed %d" % [planks, map_seed])
+			for index: int in worn:
+				assert_between(index, 1, planks - 2)

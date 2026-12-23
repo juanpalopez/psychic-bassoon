@@ -2,6 +2,8 @@
 ## every cell, in chunks, carrying on past the map with no edge in view, and within its budget.
 extends GutTest
 
+const LOOKS := preload("res://render/diorama/diorama_looks.gd")
+
 const RULES := preload("res://content/map_rules.gd")
 const SEEDS: Array[int] = [1, 7920, 15839]
 ## Maps whose river meets the edges hard: seed 22's runs down column 1, beside the edge the
@@ -227,7 +229,12 @@ func test_the_ground_drawn_under_each_cell_is_the_height_the_views_use() -> void
 					# on a bend the cell's centre can lie on the raised curb: foes walk the curve
 					var walked := at if bridged.has(cell) else _on_the_road(lines, at)
 					var bed := _height_at(road, map, walked.x, walked.z)
-					assert_almost_eq(bed, surface, 0.01, "the road bed is under the foes " + label)
+					# over a bridge the sample may fall between two planks, on the dark sheet
+					var under: float = LOOKS.GAP_DEPTH if bridged.has(cell) else 0.01
+					var low := surface - under - 1e-5
+					assert_between(
+						bed, low, surface + 0.01, "the road bed is under the foes " + label
+					)
 					if not map.river.has(cell):
 						assert_almost_eq(_height_at(terraces, map, at.x, at.z), 0.0, 1e-5, label)
 				elif map.river.has(cell):

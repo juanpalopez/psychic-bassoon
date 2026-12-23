@@ -21,7 +21,12 @@ func test_the_old_width_is_the_looks_road_width() -> void:
 
 
 func test_a_wide_band_gets_a_wide_deck_with_its_posts_and_legs_outside_it() -> void:
-	assert_almost_eq(RoadDimensions.deck_width(WIDE), LOOKS.DECK_WIDTH + 1.5, 1e-6)
+	# a wide road's bridge is longer and wider than the road, the old one as it was
+	var wider := LOOKS.DECK_WIDTH + 1.5 + LOOKS.WIDE_DECK_EXTRA
+	assert_almost_eq(RoadDimensions.deck_width(WIDE), wider, 1e-6)
+	assert_gt(RoadDimensions.deck_width(WIDE), WIDE)
+	assert_eq(RoadDimensions.bridge_span(OLD), LOOKS.BRIDGE_SPAN)
+	assert_gt(RoadDimensions.bridge_span(WIDE), LOOKS.BRIDGE_SPAN)
 	assert_gt(RoadDimensions.deck_width(WIDE), WIDE, "the deck covers the whole band")
 	# the posts stand outside the deck's edge by the same margin as on the old bridge
 	var margin := LOOKS.POST_OUT - LOOKS.DECK_WIDTH / 2.0
@@ -58,8 +63,8 @@ func test_the_deck_rect_follows_the_map_width() -> void:
 	var old := RoadBedBuilder.deck_rect(bridge)
 	assert_eq(old, RoadBedBuilder.deck_rect(bridge, OLD))
 	var wide := RoadBedBuilder.deck_rect(bridge, WIDE)
-	assert_almost_eq(wide.size.y - old.size.y, 1.5, 1e-6)
-	assert_eq(wide.size.x, old.size.x, "the span along the road is the same")
+	assert_almost_eq(wide.size.y - old.size.y, 1.5 + LOOKS.WIDE_DECK_EXTRA, 1e-6)
+	assert_almost_eq(wide.size.x - old.size.x, LOOKS.WIDE_SPAN_EXTRA, 1e-6)
 	assert_eq(wide.get_center(), old.get_center())
 	bridge.horizontal = false
 	var upright := RoadBedBuilder.deck_rect(bridge, WIDE)
@@ -76,4 +81,13 @@ func test_the_bridge_mesh_is_as_wide_as_the_maps_road() -> void:
 	var wide := RoadBedBuilder.bridge_mesh(game.map, top).get_aabb()
 	# the board is drawn turned, so the road's across is world x or z: either grows by the growth
 	var grown := maxf(wide.size.x - narrow.size.x, wide.size.z - narrow.size.z)
-	assert_almost_eq(grown, 1.5, 0.05, "the deck and posts spread by the growth")
+	var spread := 1.5 + LOOKS.WIDE_DECK_EXTRA
+	assert_almost_eq(grown, spread, 0.05, "the deck and posts spread by the growth")
+
+
+## A broken plank's notch stays in the deck's margin beside the road, where no foe walks.
+func test_a_broken_plank_never_reaches_into_the_road_where_foes_walk() -> void:
+	for width: float in [OLD, WIDE]:
+		var inner := RoadDimensions.deck_width(width) / 2.0 - RoadDimensions.broken_pull(width)
+		assert_gte(inner, width / 2.0 - LOOKS.BROKEN_INTO - 1e-6, "width %s" % width)
+		assert_gt(inner, FoeSpread.lane_for(width), "past the outermost walker's middle")
