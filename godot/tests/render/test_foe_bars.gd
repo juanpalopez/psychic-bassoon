@@ -19,13 +19,6 @@ func test_the_share_is_hp_over_max_hp_clamped() -> void:
 	assert_eq(FoeBars.share(1.0, 0.0), 0.0)
 
 
-func test_fill_width_shrinks_with_the_share() -> void:
-	assert_eq(FoeBars.fill_width(1.0, 0.8), 0.8)
-	assert_eq(FoeBars.fill_width(0.5, 0.8), 0.4)
-	assert_eq(FoeBars.fill_width(0.0, 0.8), 0.0)
-	assert_eq(FoeBars.fill_width(2.0, 0.8), 0.8, "clamped")
-
-
 func test_the_boss_bar_is_larger() -> void:
 	var small := FoeBars.bar_size("scrapGoblin")
 	var big := FoeBars.bar_size("cardboardGolem")
@@ -63,9 +56,8 @@ func test_all_bars_are_one_multimesh_with_one_quad_each() -> void:
 	assert_eq(bars.multimesh.visible_instance_count, 2, "track and fill share a quad")
 	assert_eq(bars.drawn_colour(0), FoeBars.FOE_COLOUR)
 	assert_eq(bars.bar_count(), 2)
-	var inner := FoeBars.bar_size("scrapGoblin").x - 2.0 * FoeBars.BORDER
-	assert_eq(bars.drawn_fill_width(0), FoeBars.fill_width(0.5, inner))
-	assert_gt(bars.drawn_fill_width(1), 0.0)
+	assert_eq(bars.drawn_share(0), 0.5, "the share the shader fills")
+	assert_eq(bars.drawn_share(1), 0.25)
 	assert_gt(bars.drawn_position(0).y, 2.0, "above the head")
 
 

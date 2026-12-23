@@ -57,7 +57,7 @@ func test_the_hero_and_guards_share_one_multimesh_of_bars() -> void:
 	assert_eq(_bars(view).bar_count(), 3)
 	for i in 3:
 		assert_eq(_bars(view).drawn_colour(i), FoeBars.ALLY_COLOUR, "bar %d is teal" % i)
-	assert_gt(_bars(view).drawn_position(0).y, 2.0, "over the hero's head, first")
+	assert_gt(_bars(view).drawn_position(2).y, 2.0, "over the hero's head, last")
 
 
 func test_a_fallen_guard_and_a_fallen_hero_show_no_bar() -> void:

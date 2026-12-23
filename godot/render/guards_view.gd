@@ -53,11 +53,9 @@ func reset() -> void:
 
 
 ## Shows each guard of the game at its post, adds the new ones and drops the gone, and draws
-## the health bars: the hero's at `hero_head` (world; `Vector3.INF` for none), then the guards'.
+## the health bars: the guards', then the hero's at `hero_head` (world; `Vector3.INF` for none).
 func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
 	_bars.begin()
-	if hero_head.is_finite() and game.hero != null and game.hero.alive:
-		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	var seen := {}
 	for guard in game.guards:
 		seen[guard.id] = true
@@ -93,6 +91,9 @@ func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
 			_shares.erase(id)
 			remove_child(gone)
 			gone.queue_free()
+	# added last, so the guards' bars stay still while the knight steps in to strike
+	if hero_head.is_finite() and game.hero != null and game.hero.alive:
+		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	_bars.finish()
 
 

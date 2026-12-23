@@ -59,6 +59,7 @@ func test_the_hero_bar_is_wired_over_the_hero_and_teal() -> void:
 	var hero: Hero = main.game().hero
 	var feet := BoardSpace.point_to_world(hero.x, hero.y)
 	var ground: float = (main.get_node("Board") as Board).surface_height(hero.cell)
+	assert_eq(bars.drawn_share(0), 1.0, "unhurt")
 	var at := bars.drawn_position(0)
 	assert_almost_eq(at.x, feet.x, 0.5)
 	assert_almost_eq(at.z, feet.z, 0.5)
@@ -83,3 +84,38 @@ func test_two_guards_of_a_tent_show_two_bars_apart_at_the_overview() -> void:
 				var a := _rect(_camera(main), bars, i)
 				var b := _rect(_camera(main), bars, j)
 				assert_false(a.grow(-0.1).intersects(b), "%s: bars %d and %d" % [shape, i, j])
+
+
+func test_a_stacked_bar_moves_up_the_screen() -> void:
+	var main: Node = await _main(SHAPES[0])
+	var rig := main.get_node("CameraRig") as CameraRig
+	var head := Vector3(rig.pan.x, 1.0, rig.pan.y)
+	var bars := FoeBars.new()
+	bars.stacked = true
+	main.add_child(bars)
+	bars.begin()
+	bars.add(head, 0.5, FoeBars.GUARD)
+	bars.add(head, 0.5, FoeBars.GUARD)
+	bars.finish()
+	var camera := _camera(main)
+	assert_lt(_rect(camera, bars, 1).end.y, _rect(camera, bars, 0).position.y, "above it")
+
+
+func test_a_guards_bar_stays_still_when_the_heros_comes_near() -> void:
+	var main: Node = await _main(SHAPES[0])
+	main.set_process(false)
+	var game: GameState = main.game()
+	var socket: Vector2i = game.map.sockets[0]
+	GameTestKit.run(game, [Command.build("guardTent", socket.x, socket.y)])
+	game.guards[0].hp = game.guards[0].max_hp / 4.0
+	var view := main.get_node("Guards") as GuardsView
+	var bars := view.get_node("HealthBars") as FoeBars
+	view.update(game)
+	assert_eq(bars.drawn_share(0), 0.25, "the hurt guard")
+	var before := [bars.drawn_position(0), bars.drawn_position(1)]
+	var head: Vector3 = view.position_of(game.guards[0].id)
+	head += Vector3.UP * GuardsView.BODY_HEIGHT * UnitSize.DRAWN
+	view.update(game, head)
+	assert_eq(bars.bar_count(), 3)
+	assert_eq([bars.drawn_position(0), bars.drawn_position(1)], before)
+	assert_eq(bars.drawn_share(2), 1.0, "the hero's bar is last")

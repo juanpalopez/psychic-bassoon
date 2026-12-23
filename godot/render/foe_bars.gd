@@ -51,7 +51,7 @@ var _screen_rects: Array[Rect2] = []
 var _positions: Array[Vector3] = []
 var _sizes: Array[Vector2] = []
 var _colours: Array[Color] = []
-var _fill_widths: Array[float] = []
+var _data: Array[Color] = []
 
 
 func _init() -> void:
@@ -85,11 +85,6 @@ static func share(hp: float, max_hp: float) -> float:
 	if max_hp <= 0.0:
 		return 0.0
 	return clampf(hp / max_hp, 0.0, 1.0)
-
-
-## The width of the fill for a health share on a bar `full_width` wide.
-static func fill_width(health_share: float, full_width: float) -> float:
-	return full_width * clampf(health_share, 0.0, 1.0)
 
 
 ## The bar's size in cells; a boss gets a larger one.
@@ -128,7 +123,7 @@ func begin() -> void:
 	_positions.clear()
 	_sizes.clear()
 	_colours.clear()
-	_fill_widths.clear()
+	_data.clear()
 
 
 ## Adds a bar over a unit whose head is at `head` (world), `health_share` of its health left.
@@ -142,20 +137,18 @@ func add(head: Vector3, health_share: float, type: String) -> void:
 	var at := head + Vector3(0.0, LIFT + size.y / 2.0, 0.0)
 	if stacked and pixels > 0.0:
 		at = _clear_of_others(at, size * pixels, pixels)
-	var width := fill_width(health_share, size.x - 2.0 * border)
 	var colour := fill_colour(type)
 	multimesh.set_instance_transform(
 		_bars, Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1.0)), at)
 	)
 	multimesh.set_instance_color(_bars, colour)
 	# x is the share filled; y and z are the inset as shares of the quad
-	multimesh.set_instance_custom_data(
-		_bars, Color(clampf(health_share, 0.0, 1.0), border / size.x, border / size.y)
-	)
+	var data := Color(clampf(health_share, 0.0, 1.0), border / size.x, border / size.y)
+	multimesh.set_instance_custom_data(_bars, data)
 	_positions.append(at)
 	_sizes.append(size)
 	_colours.append(colour)
-	_fill_widths.append(width)
+	_data.append(data)
 	_bars += 1
 
 
@@ -210,6 +203,6 @@ func drawn_colour(index: int) -> Color:
 	return _colours[index]
 
 
-## The width of bar `index`'s fill, in cells.
-func drawn_fill_width(index: int) -> float:
-	return _fill_widths[index]
+## The share of bar `index` the shader fills.
+func drawn_share(index: int) -> float:
+	return _data[index].r
