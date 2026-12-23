@@ -60,6 +60,16 @@ func test_the_hero_and_guards_share_one_multimesh_of_bars() -> void:
 	assert_gt(_bars(view).drawn_position(2).y, 2.0, "over the hero's head, last")
 
 
+func test_a_hurt_hero_s_bar_is_drawn_part_full() -> void:
+	var game := GuardKit.game_with_tent()
+	Heroes.place(game, "knightOfCardboard")
+	game.hero.hp = game.hero.max_hp / 2.0
+	var view := _view()
+	view.update(game, Vector3(1, 2, 3))
+	assert_almost_eq(_bars(view).drawn_share(2), 0.5, 1e-6)
+	assert_almost_eq(_bars(view).drawn_share(0), 1.0, 1e-6, "an unhurt guard's stays full")
+
+
 func test_a_fallen_guard_and_a_fallen_hero_show_no_bar() -> void:
 	var game := GuardKit.game_with_tent()
 	Heroes.place(game, "knightOfCardboard")

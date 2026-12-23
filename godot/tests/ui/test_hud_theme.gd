@@ -37,3 +37,37 @@ func test_ui_scripts_hold_no_colours_or_font_sizes() -> void:
 		assert_false(text.contains("add_theme_font_size_override"), file)
 		assert_false(text.contains("add_theme_color_override"), file)
 		assert_false(text.contains("Color("), file)
+
+
+func test_the_corner_cards_are_slim_inside_their_tap_rect() -> void:
+	var theme := load(THEME_PATH) as Theme
+	assert_gte(HudLayout.TAP * 0.54, 44.0, "44 pt on the phone")
+	assert_lt(HudLayout.CARD, HudLayout.TAP)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := theme.get_stylebox(state, "CornerButton") as StyleBoxFlat
+		# negative expand margins draw the card inside the control
+		var width := HudLayout.TAP + box.expand_margin_left + box.expand_margin_right
+		var height := HudLayout.TAP + box.expand_margin_top + box.expand_margin_bottom
+		assert_eq(Vector2(width, height), Vector2.ONE * HudLayout.CARD, state)
+		assert_eq(box.expand_margin_top, -HudLayout.EDGE, "%s: cards line up with the bar" % state)
+	assert_eq(theme.get_type_variation_base("SpeedButton"), &"CornerButton")
+
+
+func test_the_minimap_is_dark_with_a_pale_road_and_a_frame() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var ground := theme.get_color("paper", "Minimap")
+	assert_eq(ground.a, 1.0, "not a pale sheet over the board")
+	assert_lt(ground.get_luminance(), 0.4)
+	assert_gt(theme.get_color("road", "Minimap").get_luminance(), 0.75)
+	assert_gt(theme.get_color("view", "Minimap").get_luminance(), 0.75, "a ring on dark ground")
+	assert_true(theme.has_color("tower", "Minimap"))
+	assert_true(theme.has_stylebox("frame", "Minimap"))
+
+
+func test_the_minimaps_view_ring_stands_out_from_the_road() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var edge := theme.get_color("view_edge", "Minimap")
+	for behind in ["road", "view"]:
+		var one := edge.srgb_to_linear().get_luminance() + 0.05
+		var two := theme.get_color(behind, "Minimap").srgb_to_linear().get_luminance() + 0.05
+		assert_gte(maxf(one, two) / minf(one, two), 4.5, "against the %s" % behind)

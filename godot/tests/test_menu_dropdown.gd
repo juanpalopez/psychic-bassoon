@@ -33,3 +33,12 @@ func test_how_to_play_from_the_menu_closes_it_so_the_tour_gets_the_first_tap() -
 	menu_button.button_pressed = true
 	(main.get_node("Hud/TowerGuide") as Button).pressed.emit()
 	assert_false(menu_button.button_pressed, "the guide closes it too")
+
+
+func test_the_open_menu_button_says_it_closes() -> void:
+	var main := await _main()
+	var menu_button := main.get_node("Hud/MenuButton") as Button
+	for case in [[true, "Close menu"], [false, "Menu"]]:
+		menu_button.button_pressed = case[0]
+		assert_eq(menu_button.tooltip_text, case[1])
+		assert_eq(menu_button.accessibility_name, case[1])
