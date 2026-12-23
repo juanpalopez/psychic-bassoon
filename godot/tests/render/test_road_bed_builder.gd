@@ -313,7 +313,8 @@ func test_the_heartstone_yard_keeps_to_the_road_level() -> void:
 		var sim := _sim(v)
 		var cell := Vector2i(floori(sim.x), floori(sim.y))
 		if block.has_point(cell):
-			assert_lt(v.y, float(map.height_at(cell)) * 0.75 + 0.04, "no yard on the terrace")
+			var most := LOOKS.BED_LIFT + LOOKS.LIP_HEIGHT + EPSILON
+			assert_lt(v.y, float(map.height_at(cell)) * 0.75 + most, "no yard on the terrace")
 
 
 func test_it_stands_on_the_terrain_it_is_given() -> void:

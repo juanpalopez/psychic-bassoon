@@ -205,6 +205,10 @@ func test_the_ground_drawn_under_each_cell_is_the_height_the_views_use() -> void
 		var terraces := _tops(board.diorama.builder("Terraces"), map)
 		var water := _tops(board.diorama.builder("Water"), map)
 		var road := _tops(board.diorama.builder("RoadBeds"), map)
+		var lines := RoadBedBuilder.centrelines(board.diorama.field.routes)
+		var bridged := {}
+		for bridge in map.bridges:
+			bridged[bridge.cell] = true
 		for row in map.rows:
 			for col in map.cols:
 				var cell := Vector2i(col, row)
@@ -213,7 +217,9 @@ func test_the_ground_drawn_under_each_cell_is_the_height_the_views_use() -> void
 				var label := "seed %d %s" % [map_seed, cell]
 				if map.tiles[row][col] == GameMap.Tile.ROAD:
 					assert_almost_eq(surface, Board.ROAD_HEIGHT, 1e-9, label)
-					var bed := _height_at(road, map, at.x, at.z)
+					# on a bend the cell's centre can lie on the raised curb: foes walk the curve
+					var walked := at if bridged.has(cell) else _on_the_road(lines, at)
+					var bed := _height_at(road, map, walked.x, walked.z)
 					assert_almost_eq(bed, surface, 0.01, "the road bed is under the foes " + label)
 					if not map.river.has(cell):
 						assert_almost_eq(_height_at(terraces, map, at.x, at.z), 0.0, 1e-5, label)
@@ -310,6 +316,19 @@ func _on_line(bucket: MeshBucket, x: float, across: bool) -> Array[Vector3]:
 		if absf(off) < 0.05:
 			found.append(at)
 	return found
+
+
+## The point of the drawn road's middle lines nearest a world point.
+func _on_the_road(lines: Array[PackedVector2Array], at: Vector3) -> Vector3:
+	var origin := BoardSpace.point_to_world(0.0, 0.0)
+	var from := Vector2(at.x - origin.x, at.z - origin.z)
+	var best := Vector2.INF
+	for line in lines:
+		for k in line.size() - 1:
+			var point := Geometry2D.get_closest_point_to_segment(from, line[k], line[k + 1])
+			if not best.is_finite() or from.distance_to(point) < from.distance_to(best):
+				best = point
+	return BoardSpace.point_to_world(best.x, best.y)
 
 
 func _top_on(bucket: MeshBucket, point: Vector2) -> float:

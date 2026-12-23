@@ -21,7 +21,7 @@ const GORGE_BED := Color("4a3a2a")
 ## The road bed (#325): sand and its worn edge, the joints between its flagstones and the
 ## paper lip's outer face. `RoadBedBuilder` hands them to `road_bed.gdshader`.
 const ROAD := Color("d2b08a")
-const ROAD_EDGE := Color("a88058")
+const ROAD_EDGE := Color("b98a5a")
 const ROAD_JOINT := Color("b08d67")
 const ROAD_LIP := Color("7d5836")
 ## The bridges: planks, posts, rope and trestle legs.

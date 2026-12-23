@@ -17,9 +17,11 @@ const ROAD_WOBBLE := 0.025
 ## How far along the road the wobble changes its mind, in cells.
 const ROAD_WOBBLE_LENGTH := 1.3
 const BED_LIFT := 0.006
-const LIP_HEIGHT := 0.016
+const LIP_HEIGHT := 0.12
 const LIP_CREST := 0.03
 const LIP_WIDTH := 0.09
+## How wide the curb is painted, from the outer edge in (cells).
+const CURB_WIDTH := 0.16
 const EDGE_LIFT := 0.002
 ## How finely a bed edge is checked for reaching over the water, in cells (#461).
 const BED_DRY_STEP := 0.05
