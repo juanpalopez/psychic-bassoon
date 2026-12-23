@@ -22,7 +22,7 @@ uniform float crumple_tone : hint_range(0.0, 0.5) = 0.13;
 // stay apart, and the light (linear luminance) of the meadow's grass there.
 uniform float keep_tint : hint_range(0.0, 1.0) = 0.4;
 uniform float keep_light : hint_range(0.0, 1.0) = 0.8;
-uniform float grass_light = 0.17;
+uniform float grass_light = 0.14;
 group_uniforms;
 
 group_uniforms card;

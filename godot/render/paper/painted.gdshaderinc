@@ -22,10 +22,10 @@
 uniform sampler2D paper_noise : hint_default_white, filter_linear_mipmap, repeat_enable;
 
 group_uniforms painted_light;
-// The sun's warmth (STYLE.md: sun #ffd9a8), added on the sun-lit side on top of the sun's own
+// The sun's warmth (STYLE.md: sun #ffd6a3), added on the sun-lit side on top of the sun's own
 // colour; other lights keep their colour.
-uniform vec3 light_warm : source_color = vec3(1.0, 0.851, 0.659);
-// The cool of the sky (STYLE.md: sky #b9cbe0) that fills the side the sun does not reach.
+uniform vec3 light_warm : source_color = vec3(1.0, 0.840, 0.640);
+// The soft violet shade (STYLE.md: shade #a391c7) that fills the side the sun does not reach.
 uniform vec3 shade_cool : source_color = vec3(0.640, 0.570, 0.780);
 uniform float warmth : hint_range(0.0, 1.0) = 0.25;
 // How far round the terminator the light wraps: thin card softens there instead of cutting off.
