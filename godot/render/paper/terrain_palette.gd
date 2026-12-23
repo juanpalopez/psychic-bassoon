@@ -26,13 +26,13 @@ const ROAD_JOINT := Color("b08d67")
 const ROAD_LIP := Color("7d5836")
 ## The bridges: mid brown card planks and the shadow between them, the darker side beams and
 ## legs, the posts, the pale caps and rails, and the rope bindings.
-const PLANK := Color("96704a")
+const PLANK := Color("ad845a")
 const PLANK_GAP := Color("3e2a1a")
-const PLANK_DARK := Color("6a4a30")
+const PLANK_DARK := Color("8c623e")
 const PLANK_PALE := Color("d8bd8d")
-const POST := Color("735036")
+const POST := Color("9e6e45")
 const ROPE := Color("d6ba8a")
-const TRESTLE := Color("5e422c")
+const TRESTLE := Color("785234")
 ## The scenery's props (#326): cone pines and their shade, broadleaf crowns and their shade,
 ## trunks, shrubs, boulders (three stones), dirt patches fading to dry grass at the edge, and
 ## grass blades green at the root and dry at the tip.

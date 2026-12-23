@@ -1,6 +1,6 @@
 ## The diorama's `RoadBeds` slot (#325): `RoadBedBuilder`'s road beds and bridges, built from the
 ## field's map and routes on the field's terrain tops. Two meshes, two draw calls, each wearing
-## its own look (the bed its flagstones, the bridges the painted paper).
+## its own look (the bed its flagstones, the bridges grained card).
 @tool
 class_name RoadBedSlot
 extends DioramaBuilder

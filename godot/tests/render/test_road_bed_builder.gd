@@ -435,7 +435,7 @@ func test_the_road_is_two_draw_calls_and_a_few_thousand_triangles() -> void:
 		root.free()
 	gut.p("most triangles: bed %d, bridges %d" % [most_bed, most_bridges])
 	assert_lt(most_bed, 5500, "the bed fits the terrain and road budget")
-	# the layout valley draws two bridges since the fork's second lane (#481): 1,252 at most
+	# the layout valley draws two bridges since the fork's second lane (#481): 1,224 at most
 	assert_lt(most_bridges, 2500, "the bridges fit it too")
 
 

@@ -61,8 +61,8 @@ const GAP_DEPTH := 0.004
 ## the banks, over the road bed's cut ends), of `PLANKS` planks `DECK_WIDTH` across. Its top is
 ## where foes and guards stand on a bridge cell
 ## (`TerrainField.ROAD_HEIGHT` above the banks), so it does not sag. A crossing of several bridge
-## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops at the
-## bridge cell's edges.
+## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops just
+## under the deck's ends.
 const BRIDGE_SPAN := 1.7
 ## The most bridge cells one crossing spans (the deck finds its banks no further out).
 const BRIDGE_MAX_CELLS := 4
