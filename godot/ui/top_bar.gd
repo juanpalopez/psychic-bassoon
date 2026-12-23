@@ -17,9 +17,10 @@ var _texts: Array[String] = ["", "", ""]
 func _ready() -> void:
 	theme_type_variation = &"Chip"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# as tall as the buttons in its row, so the top row lines up
-	custom_minimum_size.y = HudLayout.ROW
+	# as tall as the cards of the corner buttons, so the top row lines up
+	custom_minimum_size.y = HudLayout.CARD
 	var row := HBoxContainer.new()
+	row.theme_type_variation = &"ChipRow"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(row)
 	_add_stat(row, COIN, "Buttons", _buttons)
@@ -27,12 +28,12 @@ func _ready() -> void:
 	_add_stat(row, HEART, "Heartstone health", _heartstone)
 	row.add_child(VSeparator.new())
 	var word := Label.new()
-	word.text = "WAVE"
-	word.theme_type_variation = &"Caption"
+	word.text = "Wave"
+	word.theme_type_variation = &"BarWord"
 	row.add_child(word)
 	_wave.theme_type_variation = &"ChipNumber"
 	row.add_child(_wave)
-	_of_waves.theme_type_variation = &"Caption"
+	_of_waves.theme_type_variation = &"BarSmall"
 	row.add_child(_of_waves)
 
 
@@ -58,7 +59,9 @@ func _add_stat(row: HBoxContainer, icon: Texture2D, label: String, number: Label
 	var picture := TextureRect.new()
 	picture.texture = icon
 	picture.tooltip_text = label
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2.ONE * get_theme_constant(&"icon_size", &"Chip")
 	row.add_child(picture)
 	number.theme_type_variation = &"ChipNumber"
 	row.add_child(number)

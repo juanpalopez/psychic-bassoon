@@ -118,6 +118,8 @@ func _ready() -> void:
 	_menu_button.toggled.connect(
 		func(on: bool) -> void:
 			_menu_button.icon = CLOSE_ICON if on else MENU_ICON
+			_menu_button.tooltip_text = "Close menu" if on else "Menu"
+			_menu_button.accessibility_name = _menu_button.tooltip_text
 			_next_seed.visible = on
 			_sound.visible = on
 			_how_to_play.visible = on

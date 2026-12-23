@@ -27,12 +27,27 @@ const GOLD := Color("#E3A82B")
 const SHORT := Color("#7E1C10")
 const SHADOW := Color(0.08, 0.05, 0.02, 0.45)
 const DIM := Color(0.11, 0.07, 0.04, 0.6)
+const MAP_GROUND := Color("#4C5433")
+const MAP_ROAD := Color("#E6D6AC")
+const MAP_SOCKET := Color("#767F52")
+const MAP_FOE := Color("#E0392B")
+const MAP_HERO := Color("#2F7BE0")
 
 # the paper stack: an edge drawn inside the bottom, then a hard shadow under it
 const EDGE := 4
 const LIFT := 4
 const RADIUS := 8
 const TAG_RADIUS := 6
+
+# the slim top row: a thinner paper stack than the bottom row's buttons
+const CARD_LIP := 3
+const CARD_LIFT := 3
+const BAR_NUMBER_SIZE := 28
+const BAR_WORD_SIZE := 22
+const BAR_SMALL_SIZE := 20
+const BAR_ICON_SIZE := 28
+const CORNER_ICON_SIZE := 28
+const MAP_FRAME := 4
 
 
 func _init() -> void:
@@ -43,6 +58,7 @@ func _init() -> void:
 	theme.default_font_size = 26
 
 	_buttons(theme)
+	_corners(theme)
 	_labels(theme, display, hand)
 	_panels(theme)
 	_tokens(theme, display)
@@ -174,10 +190,43 @@ func _buttons(theme: Theme) -> void:
 	theme.set_stylebox("hover_pressed", "IconButton", square_on)
 	theme.set_stylebox("disabled", "IconButton", square_off)
 
-	# the speed button: just the number, big
-	theme.set_type_variation("SpeedButton", "Button")
+
+## The three buttons of the top-right corner: a small square card drawn at the top of a tap
+## rect that reaches past it (negative expand margins), holding an icon or the speed.
+func _corners(theme: Theme) -> void:
+	theme.set_type_variation("CornerButton", "Button")
+	theme.set_constant("icon_max_width", "CornerButton", CORNER_ICON_SIZE)
+	var normal := _corner(CARDSTOCK, CARD_EDGE, CARD_LIP, CARD_LIFT)
+	var on := _corner(ACTION, ACTION_EDGE, 2, 1)
+	theme.set_stylebox("normal", "CornerButton", normal)
+	theme.set_stylebox("hover", "CornerButton", _corner(NOTE, CARD_EDGE, CARD_LIP, CARD_LIFT))
+	theme.set_stylebox("pressed", "CornerButton", on)
+	theme.set_stylebox("hover_pressed", "CornerButton", on)
+	theme.set_stylebox(
+		"disabled", "CornerButton", _corner(Color(CARDSTOCK, 0.55), Color(CARD_EDGE, 0.55), 3, 0)
+	)
+	var focus := _corner(CARDSTOCK, ACTION, 0, 0)
+	focus.draw_center = false
+	focus.set_border_width_all(3)
+	theme.set_stylebox("focus", "CornerButton", focus)
+
+	# the speed button: just the number
+	theme.set_type_variation("SpeedButton", "CornerButton")
 	theme.set_font("font", "SpeedButton", _weight(load(DISPLAY_FONT) as FontFile, 800))
-	theme.set_font_size("font_size", "SpeedButton", 34)
+	theme.set_font_size("font_size", "SpeedButton", BAR_NUMBER_SIZE)
+
+
+func _corner(fill: Color, edge: Color, lip: int, lift: int) -> StyleBoxFlat:
+	# the card keeps `EDGE` on its right, so the last tap rect ends at the screen's edge
+	var left := HudLayout.TAP - HudLayout.EDGE - HudLayout.CARD
+	var below := HudLayout.TAP - HudLayout.EDGE - HudLayout.CARD
+	var margin := Vector4(left + 4, HudLayout.EDGE + 4, HudLayout.EDGE + 4, below + 4)
+	var box := _box(fill, edge, lip, lift, TAG_RADIUS, margin)
+	box.expand_margin_left = -left
+	box.expand_margin_right = -HudLayout.EDGE
+	box.expand_margin_top = -HudLayout.EDGE
+	box.expand_margin_bottom = -below
+	return box
 
 
 func _labels(theme: Theme, display: FontFile, hand: FontFile) -> void:
@@ -187,7 +236,14 @@ func _labels(theme: Theme, display: FontFile, hand: FontFile) -> void:
 
 	theme.set_type_variation("ChipNumber", "Label")
 	theme.set_font("font", "ChipNumber", _weight(display, 800))
-	theme.set_font_size("font_size", "ChipNumber", 34)
+	theme.set_font_size("font_size", "ChipNumber", BAR_NUMBER_SIZE)
+
+	# the word and the "of 20" beside the stats bar's numbers
+	theme.set_type_variation("BarWord", "Label")
+	theme.set_font_size("font_size", "BarWord", BAR_WORD_SIZE)
+	theme.set_type_variation("BarSmall", "Label")
+	theme.set_font_size("font_size", "BarSmall", BAR_SMALL_SIZE)
+	theme.set_color("font_color", "BarSmall", INK_SOFT)
 
 	theme.set_type_variation("Caption", "Label")
 	theme.set_font_size("font_size", "Caption", 18)
@@ -223,8 +279,13 @@ func _panels(theme: Theme) -> void:
 
 	theme.set_type_variation("Chip", "PanelContainer")
 	theme.set_stylebox(
-		"panel", "Chip", _box(CARDSTOCK, CARD_EDGE, 3, LIFT, TAG_RADIUS, Vector4(18, 6, 22, 6))
+		"panel",
+		"Chip",
+		_box(CARDSTOCK, CARD_EDGE, CARD_LIP, CARD_LIFT, TAG_RADIUS, Vector4(14, 2, 16, 2))
 	)
+	theme.set_constant("icon_size", "Chip", BAR_ICON_SIZE)
+	theme.set_type_variation("ChipRow", "HBoxContainer")
+	theme.set_constant("separation", "ChipRow", 8)
 
 	# the build tray: a strip of kraft paper
 	theme.set_type_variation("Kraft", "PanelContainer")
@@ -255,13 +316,16 @@ func _panels(theme: Theme) -> void:
 	pencil.color = CARD_EDGE.darkened(0.15)
 	pencil.thickness = 2
 	pencil.vertical = true
-	pencil.grow_begin = -10.0
-	pencil.grow_end = -10.0
+	pencil.grow_begin = -8.0
+	pencil.grow_end = -8.0
 	theme.set_stylebox("separator", "VSeparator", pencil)
-	theme.set_constant("separation", "VSeparator", 18)
+	theme.set_constant("separation", "VSeparator", 8)
 
 	theme.set_constant("separation", "HBoxContainer", 12)
 	theme.set_constant("separation", "VBoxContainer", 10)
+	# the corner buttons' tap rects meet; their cards keep the gap
+	theme.set_type_variation("CornerRow", "HBoxContainer")
+	theme.set_constant("separation", "CornerRow", 0)
 
 
 ## The build bar's tower tokens: cardstock buttons (the Button look) with the tower's disc
@@ -290,9 +354,16 @@ func _indicators(theme: Theme) -> void:
 	theme.set_color("hero", "Arrow", ACTION)
 	theme.set_color("edge", "Arrow", NOTE)
 	theme.add_type("Minimap")
-	theme.set_color("paper", "Minimap", Color(NOTE, 0.85))
-	theme.set_color("road", "Minimap", KRAFT)
-	theme.set_color("socket", "Minimap", CARD_EDGE)
-	theme.set_color("foe", "Minimap", SHORT)
-	theme.set_color("hero", "Minimap", ACTION)
-	theme.set_color("view", "Minimap", INK)
+	theme.set_color("paper", "Minimap", MAP_GROUND)
+	theme.set_color("road", "Minimap", MAP_ROAD)
+	theme.set_color("socket", "Minimap", MAP_SOCKET)
+	theme.set_color("tower", "Minimap", GOLD)
+	theme.set_color("foe", "Minimap", MAP_FOE)
+	theme.set_color("hero", "Minimap", MAP_HERO)
+	theme.set_color("hero_edge", "Minimap", NOTE)
+	theme.set_color("view", "Minimap", NOTE)
+	theme.set_color("view_edge", "Minimap", INK)
+	# a thin cream card around the map
+	var frame := _box(CARDSTOCK, CARD_EDGE, 0, CARD_LIFT, TAG_RADIUS, Vector4.ZERO)
+	theme.set_stylebox("frame", "Minimap", frame)
+	theme.set_constant("frame_width", "Minimap", MAP_FRAME)
