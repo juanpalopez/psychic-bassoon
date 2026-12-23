@@ -3,8 +3,9 @@
 class_name RangeRing
 extends MeshInstance3D
 
-## Lift above the tile so the disc does not flicker against it.
-const LIFT := 0.04
+## Lift above the tile: over a socket's disc and inside the cell highlight, so nothing flickers.
+const LIFT := 0.095
+const THICKNESS := 0.01
 const COLOUR := Color(0.2, 0.9, 0.9, 0.25)
 
 
@@ -13,7 +14,7 @@ func _ready() -> void:
 	var disc := CylinderMesh.new()
 	disc.top_radius = 1.0
 	disc.bottom_radius = 1.0
-	disc.height = 0.01
+	disc.height = THICKNESS
 	mesh = disc
 	var material := StandardMaterial3D.new()
 	material.albedo_color = COLOUR

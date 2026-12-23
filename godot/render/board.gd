@@ -28,9 +28,11 @@ const LEVEL_HEIGHTS: Array[float] = [
 	3.0 * TerrainField.TERRACE_STEP,
 	4.0 * TerrainField.TERRACE_STEP,
 ]
+## A socket's disc: how far out it reaches (a share of half its block) and how thick it is.
+const DISC_RADIUS := 0.88
+const DISC_HEIGHT := 0.05
 ## Fallback box colours, used only when a model file is missing; the dark one is also the
 ## back of the foes' health bars.
-const OVERLAY_COLOUR := Color("f4efe0")
 const DESK_COLOUR := Color("1c2b22")
 const SPAWN_COLOUR := Color("c0392b")
 const HEARTSTONE_COLOUR := Color("2ee6d6")
@@ -171,21 +173,14 @@ func _count_cells() -> void:
 				ground_count += 1
 
 
-## The pencil circle on every socket block, centred on the block on top of its terrace.
+## The stitched card disc on every socket block, centred on the block on top of its terrace.
 func _add_socket_overlays() -> void:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	var instance := MultiMeshInstance3D.new()
 	instance.name = "SocketOverlays"
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mesh := PaperLook.dress(ModelLoader.mesh(TERRAIN + "overlay_socket_empty_2x2.glb"))
-	if mesh == null:
-		var box := BoxMesh.new()
-		box.size = Vector3(float(map.footprint), 0.02, float(map.footprint))
-		box.center_offset = Vector3(0.0, 0.01, 0.0)
-		mesh = box
-		instance.material_override = _material(OVERLAY_COLOUR)
-	multimesh.mesh = mesh
+	multimesh.mesh = _socket_disc(DISC_RADIUS * float(map.footprint) / 2.0)
 	multimesh.instance_count = map.sockets.size()
 	for i in map.sockets.size():
 		var anchor := map.sockets[i]
@@ -196,6 +191,21 @@ func _add_socket_overlays() -> void:
 		_socket_transforms.append(tile)
 	instance.multimesh = multimesh
 	_add(instance)
+
+
+## A flat disc standing on the ground, `radius` metres out.
+func _socket_disc(radius: float) -> ArrayMesh:
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = DISC_HEIGHT
+	disc.radial_segments = 28
+	disc.rings = 0
+	disc.cap_bottom = false
+	var tool := SurfaceTool.new()
+	tool.append_from(disc, 0, Transform3D(Basis.IDENTITY, Vector3.UP * DISC_HEIGHT / 2.0))
+	tool.set_material(PaperLook.material("socket_disc"))
+	return tool.commit()
 
 
 func _add_markers() -> void:
