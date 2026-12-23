@@ -609,10 +609,9 @@ func _cap(
 	var under: Array[Vector3] = []
 	for k in 2:
 		var out := _outward(Vector2(i, j) + ends[k], level)
-		# in the middle of a square the centres around can point back over the terrace
-		if ends[k].is_equal_approx(MIDDLE) and out.dot(outward) < 0.0:
-			out = -out
-		outer.append(inner[k] + out * CAP_OUT)
+		# walls that meet in a square's middle face different ways: the rim tapers to a sliver there
+		var jut := CAP_OUT * 0.03 if ends[k].is_equal_approx(MIDDLE) else CAP_OUT
+		outer.append(inner[k] + out * jut)
 		under.append(outer[k] - Vector3(0.0, CAP_DEEP, 0.0))
 	var colour := Color(TerrainPalette.KRAFT.srgb_to_linear(), 1.0)
 	var grass := Vector2(PART_RIM, 0.0)

@@ -48,3 +48,43 @@ func _rim_ends(bucket: MeshBucket) -> Vector2i:
 						if jut.dot(outward) < -ALONG * TerraceBuilder.CAP_OUT:
 							back += 1
 	return Vector2i(checked, back)
+
+
+func test_walls_that_meet_share_one_rim_end() -> void:
+	for map_seed in SEEDS:
+		var map := MapGen.generate_layout_valley(map_seed)
+		var builder := TerraceBuilder.new()
+		var field := TerrainField.from_map(map)
+		builder.prepare(field)
+		var split := 0
+		var past := TerraceBuilder.CARD_CELLS - 1
+		for row in range(-past, map.rows + past):
+			for col in range(-past, map.cols + past):
+				var at := Vector2i(col, row) - field.origin
+				split += _split_ends(builder.square(at.x, at.y))
+		builder.free()
+		assert_eq(split, 0, "rim broken where walls meet, seed %d" % map_seed)
+
+
+## How many rim corners of a square leave an inner point another corner also leaves, but end
+## somewhere else.
+func _split_ends(bucket: MeshBucket) -> int:
+	var ends := {}
+	var split := 0
+	for k in range(0, bucket.vertices.size(), 3):
+		if bucket.parts[k].x != TerraceBuilder.PART_RIM:
+			continue
+		for outer in range(k, k + 3):
+			for inner in range(k, k + 3):
+				var jut := bucket.vertices[outer] - bucket.vertices[inner]
+				# a rim may taper to nothing: any outer corner within reach of an inner one is its own
+				if bucket.parts[outer].y < 0.5 or bucket.parts[inner].y > 0.5:
+					continue
+				if jut.length() > TerraceBuilder.CAP_OUT + 1e-4:
+					continue
+				var from := bucket.vertices[inner].snappedf(1e-4)
+				if not ends.has(from):
+					ends[from] = bucket.vertices[outer]
+				elif ends[from].distance_to(bucket.vertices[outer]) > 1e-4:
+					split += 1
+	return split
