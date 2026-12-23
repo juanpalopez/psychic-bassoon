@@ -26,17 +26,17 @@ group_uniforms painted_light;
 // colour; other lights keep their colour.
 uniform vec3 light_warm : source_color = vec3(1.0, 0.851, 0.659);
 // The cool of the sky (STYLE.md: sky #b9cbe0) that fills the side the sun does not reach.
-uniform vec3 shade_cool : source_color = vec3(0.725, 0.796, 0.878);
+uniform vec3 shade_cool : source_color = vec3(0.640, 0.570, 0.780);
 uniform float warmth : hint_range(0.0, 1.0) = 0.25;
 // How far round the terminator the light wraps: thin card softens there instead of cutting off.
 uniform float wrap : hint_range(0.0, 1.0) = 0.5;
 // How much cool light the shadow side gets from the sun's bounce, as a share of the sun.
-uniform float shade_fill : hint_range(0.0, 1.0) = 0.2;
+uniform float shade_fill : hint_range(0.0, 1.0) = 0.34;
 
 group_uniforms painted_paper;
 // The fine fibre and strands in the paper, and the broad painted wash across a surface.
-uniform float fibre : hint_range(0.0, 0.5) = 0.12;
-uniform float wash : hint_range(0.0, 0.5) = 0.1;
+uniform float fibre : hint_range(0.0, 0.5) = 0.17;
+uniform float wash : hint_range(0.0, 0.5) = 0.16;
 // Baked folds and the cut edge of a sheet seen side on darken towards this colour
 // (STYLE.md: soil lip, deep shade #3e2b1c).
 uniform vec3 fold_colour : source_color = vec3(0.243, 0.169, 0.11);

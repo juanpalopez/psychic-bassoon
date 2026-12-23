@@ -3,7 +3,7 @@ shader_type spatial;
 
 #include "res://render/paper/painted.gdshaderinc"
 
-uniform vec3 card : source_color = vec3(0.660, 0.510, 0.345);
+uniform vec3 card : source_color = vec3(0.690, 0.555, 0.420);
 uniform vec3 card_edge : source_color = vec3(0.420, 0.270, 0.150);
 uniform vec3 thread : source_color = vec3(0.960, 0.900, 0.760);
 // The disc's radius and where the stitches run (metres), and how many there are.

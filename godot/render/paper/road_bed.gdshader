@@ -21,7 +21,7 @@ uniform vec3 lip_colour : source_color;
 uniform float wear_from : hint_range(0.0, 1.0) = 0.7;
 uniform float wear_to : hint_range(0.0, 1.0) = 0.86;
 // Flagstones: their size in cells, how much the joints show, and how much each stone's tone strays.
-uniform float stone_size = 0.62;
+uniform float stone_size = 0.85;
 uniform float joints : hint_range(0.0, 1.0) = 0.6;
 uniform float stone_tone : hint_range(0.0, 0.3) = 0.09;
 group_uniforms;
@@ -89,7 +89,7 @@ void fragment() {
 	vec2 own = hash2(stone + 41.0);
 	float width = fwidth(p.x) + fwidth(p.y);
 	float fade = (1.0 - smoothstep(0.3, 0.9, width)) * (1.0 - smoothstep(wear_from, wear_to, reach));
-	float cut = 0.07 + 0.08 * own.x;
+	float cut = 0.06 + 0.17 * own.x * own.x;
 	float on_stone = smoothstep(cut, cut + 0.02 + width * 0.6, gap);
 	// its shadow on the bed, then the stone with a pale cut edge
 	colour = mix(colour, joint_colour, joints * 0.55 * smoothstep(cut - 0.09, cut, gap) * fade);
