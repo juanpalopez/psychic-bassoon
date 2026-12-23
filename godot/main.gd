@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 	for i in _hold.take_landed_kills():
 		_audio.play_sfx(SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED])
 	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
-	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold)
+	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
 	_guards.update(_game)
 	_sync_hero(game_seconds)
 	if ticks_speed > 0:
@@ -698,6 +698,7 @@ func _after_tick(game: GameState) -> void:
 			_towers.act(event.tower_id, "deploy")
 		elif event.kind == GameEvent.Kind.FOE_LEAKED:
 			_hold.release(event.foe_id)
+			_foes.forget(event.foe_id)
 	_hold.after_tick(game)
 
 
