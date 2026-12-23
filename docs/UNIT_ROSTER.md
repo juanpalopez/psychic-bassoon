@@ -172,15 +172,20 @@ The initial release should allow one directly commanded hero at a time. Addition
 - **Strength:** stabilises a breach, protects guards and clears light groups.
 - **Weakness:** limited reach; must move to the threat; cannot answer distant flyers alone.
 
-### H2 — Camp Cook (established in GDD; implementation status to verify)
+### H2 — Camp Cook (established in GDD; not in the game yet)
 
-**Role:** support/control with a short-range area throw.  
+**Role:** support; makes the nearest towers stronger and keeps guards standing.  
 **Visual:** folded recipe-paper apron/cape, tied ration satchel, oversized matte ladle, cream/kraft/ochre and small blue details; wider silhouette than the Knight, no large shield.
 
-- **Passive — Rations and Morale:** nearby troops heal 2% HP/s and gain +10% damage resistance, per GDD.
-- **Active — Boiling Stew Splash:** target-area burn and 40% slow for 5 s.
-- **Strength:** improves guard staying power and helps a chokepoint hold.
-- **Weakness:** short threat radius and lower direct burst than the Knight.
+The kit is the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-cook-feeds-towers.md`); its numbers are untested starting points.
+
+- **Body:** 380 HP; armour 2; speed 1.5 cells/s; respawn 15 s.
+- **Attack — ladle backhand:** 30 damage every 1.2 s to the held foe, 15 to other ground foes within 0.8 cells.
+- **Passive — Rations and Morale:** guards within 2 cells heal 2% of their maximum HP a second, also while fighting.
+- **Active — Hearty Helping:** the 3 nearest towers within 2.5 cells deal +35% damage for 7 s; 25 s cooldown. Refused unless a tower it would feed has a foe in reach. It does not boost Tier IV actives.
+- **Strength:** makes the best tower cluster decisive for a few seconds and helps a chokepoint hold.
+- **Weakness:** about half the Knight's damage against a single foe, no burst of its own, and little to boost early in a run.
+- **Overlap to avoid:** the proposed Button Press active War Writ also strengthens nearby towers; settle it before either ships.
 - **Design distinction:** do not merge the Camp Cook with the Kitchen Mess Tent; reuse motifs, not silhouette or function.
 
 ### H3 — Foldrunner (proposed)
