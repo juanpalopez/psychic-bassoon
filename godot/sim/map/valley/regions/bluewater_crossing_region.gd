@@ -19,7 +19,7 @@ func socket_range() -> Vector2i:
 func generate(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 	var result := SectionResult.create(slot)
 	var row := slot.entry.y
-	var curve := RoadSpline.build(waypoints(slot, _span(slot.river, row)))
+	var curve := RoadSpline.build(waypoints(slot, _span(slot.crossed, row)))
 	result.road = curve.cells
 	result.road_curve = curve
 	if slot.has_branch():
@@ -30,7 +30,7 @@ func generate(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 	var hero_row := -1
 	if not slot.has_branch():
 		hero_row = _hero_row(slot, rng, row)
-		hero = _row_cells(slot.river, hero_row)
+		hero = _row_cells(slot.crossed, hero_row)
 	var blocked := reserved(slot)
 	for cell in slot.river:
 		result.river.append(cell)
@@ -119,7 +119,7 @@ func extra_problems(slot: ValleyPlan.Slot, result: SectionResult) -> Array[Strin
 		if result.river.any(func(cell: Vector2i) -> bool: return block.has_point(cell)):
 			found.append("a socket sits on the river")
 			break
-	if slot.river.is_empty():
+	if slot.crossed.is_empty():
 		found.append("the region has no river")
 	return found
 
@@ -153,7 +153,7 @@ func _hero_row(slot: ValleyPlan.Slot, rng: Rng, road_row: int) -> int:
 	var edge: int = BLUEWATER.HERO_BRIDGE_EDGE
 	var gap: int = BLUEWATER.HERO_BRIDGE_MIN_ROW_GAP
 	for y in range(slot.rect.position.y + edge, slot.rect.end.y - edge):
-		if absi(y - road_row) >= gap and _span(slot.river, y).y >= 0:
+		if absi(y - road_row) >= gap and _span(slot.crossed, y).y >= 0:
 			rows.append(y)
 	if rows.is_empty():
 		return -1

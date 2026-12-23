@@ -104,6 +104,7 @@ static func _assemble(plan: ValleyPlan, results: Array[SectionResult]) -> GameMa
 	map.cols = plan.cols
 	map.rows = plan.rows
 	map.footprint = RULES.GAME_SOCKET_FOOTPRINT
+	map.river_ends = plan.river_ends.duplicate()
 	for result in results:
 		map.path.append_array(result.road)
 	map.routes = [map.path]

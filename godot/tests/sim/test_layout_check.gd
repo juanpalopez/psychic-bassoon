@@ -134,22 +134,8 @@ func test_spawn_and_heartstone_are_checked() -> void:
 	_says(data, "heartstone: (39, 19) is not on the edge of outer_march")
 
 
-func test_a_layout_has_exactly_one_river_for_now() -> void:
+func test_a_rivers_range_must_fit_its_edge() -> void:
 	var data := _data()
-	var second: Dictionary = data["rivers"][0].duplicate(true)
-	second["id"] = "second_river"
-	data["rivers"].append(second)
-	data["draw"].append("second_river")
-	_says(data, "river: a layout has exactly one river for now, not 2")
-
-
-func test_the_river_runs_from_the_north_edge_to_the_south_edge() -> void:
-	var data := _data()
-	data["rivers"][0]["source"]["edge"] = "west"
-	_says(
-		data, "river river must have its source on the north edge and its mouth on the south edge"
-	)
-	data = _data()
 	data["rivers"][0]["mouth"]["range"] = Vector2i(15, 45)
 	_says(data, "river river: the range (15, 45) does not fit its edge")
 

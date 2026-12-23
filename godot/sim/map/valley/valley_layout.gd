@@ -23,9 +23,13 @@ const SHAPE := preload("res://content/valley/layouts/valley.gd")
 const VALLEY := preload("res://content/valley/valley_rules.gd")
 const ROAD := preload("res://content/valley/road_rules.gd")
 const HALF := 0.5
-## The river's centre line (a spline from the top edge to the bottom edge).
-var river: RoadCurve = null
-## Every cell of the river: the centre line and the cells beside it that make it wide.
+## The layout's rivers in the order of the file: each one's id, centre line (a spline from its
+## source edge to its mouth edge through its waypoints) and cells (the centre line and the cells
+## beside it that make it wide).
+var river_ids: Array[String] = []
+var rivers: Array[RoadCurve] = []
+var river_parts: Array[Array] = []
+## Every cell of every river, in the order of the file (no cell twice).
 var river_cells: Array[Vector2i] = []
 ## The template ids the road is made of, in road order (`RouteComposer`).
 var route_segments: Array[StringName] = []
@@ -224,25 +228,45 @@ func _straight_problems() -> Array[String]:
 	return found
 
 
-## The rows from `first` down where the Crossing can enter: both gate cells dry, the river at
+## The first row a Crossing may be entered on: `GATE_INSET` rows inside the zone before it and
+## `drop` rows from the top of the Crossing.
+static func _first_row(from: Rect2i, crossing: Rect2i, drop: int) -> int:
+	return maxi(from.position.y + LAYOUT.GATE_INSET, crossing.position.y + drop)
+
+
+## The rows where the Crossing can enter: both gate cells dry (in every river), the river `cells`
+## it crosses (those from the left edge of the zone before it to the Crossing's right edge) at
 ## least `APPROACH_STRAIGHT` cells in from the entry and its far side `CROSSING_REACH` plus
-## `CROSSING_BEND_ROOM` cells short of the Ridge's gate column.
-func _crossing_rows(left: int, ridge_x: int, first: int) -> Array[int]:
+## `CROSSING_BEND_ROOM` cells short of the exit's column, inside both zones by `GATE_INSET` and at
+## least `drop` rows from the border the exit is on.
+func _crossing_rows(
+	from: Rect2i, crossing: Rect2i, exit: Vector2i, cells: Array[Vector2i], drop: int
+) -> Array[int]:
 	var straight: int = BluewaterCrossingRegion.BLUEWATER.APPROACH_STRAIGHT
 	var wet := {}
-	var span := {}
 	for cell in river_cells:
 		wet[cell] = true
+	var span := {}
+	for cell in cells:
+		# only the river's stretch the road meets: a river that bends back across the same rows
+		# further on (its other arm) is not the Crossing's
+		if cell.x < from.position.x or cell.x >= crossing.end.x:
+			continue
 		var old: Vector2i = span.get(cell.y, Vector2i(cell.x, cell.x))
 		span[cell.y] = Vector2i(mini(old.x, cell.x), maxi(old.y, cell.x))
+	var left := crossing.position.x
+	var north := exit.y == crossing.position.y
+	var border := crossing.position.y if north else crossing.end.y - 1
 	var rows: Array[int] = []
-	for y in range(first, LAYOUT.ROWS - LAYOUT.GATE_INSET):
+	var low := maxi(from.position.y, crossing.position.y) + LAYOUT.GATE_INSET
+	for y in range(low, mini(from.end.y, crossing.end.y) - LAYOUT.GATE_INSET):
 		var here: Vector2i = span.get(y, Vector2i(-1, -1))
 		if (
-			not wet.has(Vector2i(left - 1, y))
+			absi(y - border) >= drop
+			and not wet.has(Vector2i(left - 1, y))
 			and not wet.has(Vector2i(left, y))
 			and here.x - left >= straight
-			and here.y + LAYOUT.CROSSING_REACH + LAYOUT.CROSSING_BEND_ROOM <= ridge_x
+			and here.y + LAYOUT.CROSSING_REACH + LAYOUT.CROSSING_BEND_ROOM <= exit.x
 		):
 			rows.append(y)
 	return rows
@@ -251,13 +275,13 @@ func _crossing_rows(left: int, ridge_x: int, first: int) -> Array[int]:
 ## The Crossing's road meets the river level on one row, with straight approaches before and
 ## after the wet stretch and the far bank in reach of the exit (the real section draws that road).
 static func _crossing_problems(slot: Slot, cells: Array[Vector2i], row: int) -> Array[String]:
-	var span := BluewaterCrossingRegion._span(slot.river, row)
+	var span := BluewaterCrossingRegion._span(slot.crossed, row)
 	var reach: int = BluewaterCrossingRegion.BLUEWATER.APPROACH_STRAIGHT
 	var found: Array[String] = []
 	var first := -1
 	var last := -1
 	for index in cells.size():
-		if slot.river.has(cells[index]):
+		if slot.crossed.has(cells[index]):
 			first = index if first < 0 else first
 			last = index
 	if span.y < 0 or first < reach or last + reach >= cells.size():
@@ -313,6 +337,8 @@ static func _draw(
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
 	layout.hero_caps.assign(data["tuning"]["hero_caps"])
+	for river: Dictionary in data["rivers"]:
+		layout._add_river(river["id"])
 	layout.hero_start = _zone_index(data, data["tuning"]["hero_start"])
 	if layout.hero_start < 0:
 		push_error("tuning: hero_start %s is not a zone" % data["tuning"]["hero_start"])
@@ -322,42 +348,49 @@ static func _draw(
 	for zone in data["zones"]:
 		rects.append(by_name[zone["name"]])
 	var gates := {}
-	var river_gate := {}
+	var river_gates: Array[Dictionary] = []
 	for gate in data["gates"]:
 		gates[gate["id"]] = gate
 		if not gate.has("range"):
-			river_gate = gate
-	# The river's gate leaves the zone before the river (the Meadow) and enters the Crossing,
-	# whose left edge the river is read from; the fork's lanes run through the zones its two
-	# gates enclose.
-	if river_gate.is_empty():
+			river_gates.append(gate)
+	# A river gate leaves the zone before the river (the Meadow) and enters a Crossing, whose left
+	# edge the river is read from, and it names the river the Crossing is on; the fork's lanes run
+	# through the zones its two gates enclose.
+	if river_gates.is_empty():
 		push_error("gates: the river has no gate without a range")
 		return null
-	var meadow := _zone_index(data, river_gate["from"])
-	var crossing := _zone_index(data, river_gate["to"])
-	if meadow < 0 or crossing < 0:
-		push_error("gates: the river's gate names a zone the layout does not have")
-		return null
+	var meadow_of := {}
+	var crossing_of := {}
+	var river_of := {}
+	for gate in river_gates:
+		meadow_of[gate["id"]] = _zone_index(data, gate["from"])
+		crossing_of[gate["id"]] = _zone_index(data, gate["to"])
+		river_of[crossing_of[gate["id"]]] = gate["river"]
+		if meadow_of[gate["id"]] < 0 or crossing_of[gate["id"]] < 0:
+			push_error("gates: the river's gate names a zone the layout does not have")
+			return null
 	var lane_first := -1
 	var lane_last := -1
+	var fork_gate := ""
 	if fork_rng != null:
 		lane_first = _zone_index(data, gates[data["fork"]["split"]]["to"])
 		lane_last = _zone_index(data, gates[data["fork"]["merge"]]["from"])
 		if lane_first < 0 or lane_last < 0:
 			push_error("fork: a gate names a zone the layout does not have")
 			return null
+		for gate in river_gates:
+			if meadow_of[gate["id"]] == lane_first and crossing_of[gate["id"]] == lane_last:
+				fork_gate = gate["id"]
 	layout.pieces = piece_specs(data)
-	var left := rects[crossing].position.x
-	var ys := [rects[meadow].position.y, rects[crossing].position.y]
 	var entries: Array[Vector2i] = []
 	var exits: Array[Vector2i] = []
 	entries.resize(rects.size())
 	exits.resize(rects.size())
-	var rows: Array[int] = []
-	var dry_rows: Array[int] = []
+	var rows := {}
+	var dry_rows := {}
 	var lower := -1
-	# The layout's draws in order (the cuts, which come first, are drawn above). The Crossing's
-	# gate and the river are the special handling: only where their inputs come from is data.
+	# The layout's draws in order (the cuts, which come first, are drawn above). The Crossings'
+	# gates and the rivers are the special handling: only where their inputs come from is data.
 	for step in data["draw"]:
 		if step == "spawn":
 			entries[0] = LayoutPlaces.edge_cell(data["board"], data["spawn"], rng)
@@ -372,39 +405,56 @@ static func _draw(
 			entries[target] = cells[1]
 		elif gates.has(step):
 			# Crossing: right of the Meadow, on a row where the river leaves room for straight
-			# approaches and for the bank to turn north to the Ridge.
-			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
-			if rows.is_empty():
-				if fork_rng != null:
+			# approaches and for the bank to turn to the exit.
+			var meadow: int = meadow_of[step]
+			var crossing: int = crossing_of[step]
+			var first := _first_row(rects[meadow], rects[crossing], LAYOUT.CROSSING_DROP)
+			var open: Array[int] = rows.get(step, [] as Array[int])
+			if open.is_empty():
+				if step == fork_gate:
 					return null
-				rows.append(first)
-			var y: int = rows[rng.next_int(rows.size())]
+				open = [first] as Array[int]
+			var y: int = open[rng.next_int(open.size())]
+			var left := rects[crossing].position.x
 			exits[meadow] = Vector2i(left - 1, y)
 			entries[crossing] = Vector2i(left, y)
 			# The fork's lower lane: it leaves the Meadow's entry gate and reaches the Crossing on
 			# the row `gap` rows below, from its own stream.
-			if fork_rng != null:
-				lower = y + _gap_below(dry_rows, y, first, fork_rng)
-		elif step == data["rivers"][0]["id"]:
-			# The river is drawn again until the Crossing has a row to enter on.
-			var ridge_x := exits[crossing].x
-			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
+			if step == fork_gate:
+				lower = y + _gap_below(dry_rows[step], y, first, fork_rng)
+		elif layout.river_ids.has(step):
+			# The river is drawn again until each Crossing on it has a row to enter on.
+			var river_spec := _river_named(data, step)
 			for _try in LAYOUT.RIVER_TRIES:
-				layout.river_cells.clear()
-				layout._draw_river(rng, data["rivers"][0])
-				rows = layout._crossing_rows(left, ridge_x, first)
-				var open_rows := rows
-				if fork_rng != null:
-					# The upper lane may enter higher; only the lower one needs the drop to turn
-					# north.
-					open_rows = layout._crossing_rows(
-						left,
-						ridge_x,
-						maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.FORK_UPPER_DROP)
+				layout._draw_river(rng, river_spec)
+				var every := true
+				for gate in river_gates:
+					if gate["river"] != step:
+						continue
+					var id: String = gate["id"]
+					var meadow: int = meadow_of[id]
+					var crossing: int = crossing_of[id]
+					var cells: Array[Vector2i] = layout.river_parts[layout.river_ids.find(step)]
+					rows[id] = layout._crossing_rows(
+						rects[meadow], rects[crossing], exits[crossing], cells, LAYOUT.CROSSING_DROP
 					)
-					rows = _with_lower_row(open_rows, first)
-				if not rows.is_empty():
-					dry_rows = open_rows
+					dry_rows[id] = rows[id]
+					if id == fork_gate:
+						# The upper lane may enter higher; only the lower one needs the drop to
+						# turn north.
+						dry_rows[id] = layout._crossing_rows(
+							rects[meadow],
+							rects[crossing],
+							exits[crossing],
+							cells,
+							LAYOUT.FORK_UPPER_DROP
+						)
+						var first := _first_row(
+							rects[meadow], rects[crossing], LAYOUT.CROSSING_DROP
+						)
+						rows[id] = _with_lower_row(dry_rows[id], first)
+					every = every and not rows[id].is_empty()
+				if every:
 					break
 	for index in rects.size():
 		var slot := Slot.new()
@@ -419,11 +469,15 @@ static func _draw(
 		for cell in layout.river_cells:
 			if slot.rect.has_point(cell):
 				slot.river.append(cell)
+		if river_of.has(index):
+			for cell: Vector2i in layout.river_parts[layout.river_ids.find(river_of[index])]:
+				if slot.rect.has_point(cell):
+					slot.crossed.append(cell)
 		if lower >= 0 and index == lane_first:
 			slot.branch_entry = slot.entry
-			slot.branch_exit = Vector2i(left - 1, lower)
+			slot.branch_exit = Vector2i(rects[lane_last].position.x - 1, lower)
 		elif lower >= 0 and index == lane_last:
-			slot.branch_entry = Vector2i(left, lower)
+			slot.branch_entry = Vector2i(rects[lane_last].position.x, lower)
 			slot.branch_exit = slot.exit
 		layout.slots.append(slot)
 	return layout if RouteComposer.compose(layout, rng) else null
@@ -482,27 +536,61 @@ static func _zone_index(data: Dictionary, name: String) -> int:
 	return -1
 
 
-## Source and mouth (a range each along the north and south edges), with a wobble in between, as
-## a spline; the cells beside the centre line make it wide.
+## The river `id` of a layout file, or an empty dictionary.
+static func _river_named(data: Dictionary, id: String) -> Dictionary:
+	for river: Dictionary in data["rivers"]:
+		if river["id"] == id:
+			return river
+	return {}
+
+
+func _add_river(id: String) -> int:
+	river_ids.append(id)
+	rivers.append(RoadCurve.new())
+	river_parts.append([] as Array[Vector2i])
+	river_ends.append(GameMap.RiverEnd.new())
+	river_ends.append(GameMap.RiverEnd.new())
+	return river_ids.size() - 1
+
+
+## Draws a river (again, when it has been drawn): source and mouth (a range each along an edge),
+## the waypoints it passes and a wobble in between, as a spline (`LayoutRivers`); the cells beside
+## the centre line make it wide, to the right of a leg that runs down and below one that runs
+## across.
 func _draw_river(rng: Rng, spec: Dictionary) -> void:
-	var wobble: int = spec["wobble"]
-	var from := float(LayoutPlaces.between(rng, spec["source"]["range"])) + HALF
-	var to := float(LayoutPlaces.between(rng, spec["mouth"]["range"])) + HALF
-	var points: Array[Vector2] = [Vector2(from, HALF)]
-	var mids: int = spec["mids"]
-	for step in range(1, mids + 1):
-		var t := float(step) / float(mids + 1)
-		var x := from + (to - from) * t + float(rng.next_int(2 * wobble + 1) - wobble)
-		points.append(Vector2(x, float(LAYOUT.ROWS) * t))
-	points.append(Vector2(to, float(LAYOUT.ROWS) - HALF))
-	river = RoadSpline.build(points)
+	var board := Vector2i(LAYOUT.COLS, LAYOUT.ROWS)
+	var points := LayoutRivers.draw(board, spec, rng)
+	var curve := RoadSpline.build(points)
+	var at := river_ids.find(spec["id"])
+	if at < 0:
+		at = _add_river(spec["id"])
+	var cells: Array[Vector2i] = []
 	var seen := {}
-	for cell in river.cells:
-		for dx in int(spec["width"]):
-			var wet := cell + Vector2i(dx, 0)
-			if not seen.has(wet) and wet.x < LAYOUT.COLS:
+	var segment := 0
+	for index in curve.cells.size():
+		while (
+			segment + 1 < curve.segment_starts.size()
+			and curve.segment_starts[segment + 1] <= curve.cell_points[index]
+		):
+			segment += 1
+		var chord := points[segment + 1] - points[segment]
+		var beside := Vector2i.RIGHT if absf(chord.y) >= absf(chord.x) else Vector2i.DOWN
+		for step in int(spec["width"]):
+			var wet := curve.cells[index] + beside * step
+			if not seen.has(wet) and wet.x < LAYOUT.COLS and wet.y < LAYOUT.ROWS:
 				seen[wet] = true
-				river_cells.append(wet)
+				cells.append(wet)
+	rivers[at] = curve
+	river_parts[at] = cells
+	river_ends[2 * at] = LayoutRivers.end_at(points[0], spec["source"]["edge"])
+	river_ends[2 * at + 1] = LayoutRivers.end_at(points[-1], spec["mouth"]["edge"])
+	river_cells.clear()
+	var union := {}
+	for part in river_parts:
+		for cell: Vector2i in part:
+			if not union.has(cell):
+				union[cell] = true
+				river_cells.append(cell)
 
 
 ## The longest straight run of road cells (steps in one direction), for the rule that a region's
