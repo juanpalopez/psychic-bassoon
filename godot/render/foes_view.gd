@@ -67,6 +67,8 @@ var _used := {}
 var _drawn_positions := {}
 var _drawn_scales := {}
 var _drawn_colours := {}
+var _drawn_rows := {}
+var _frame := 0
 ## Per model type: its mesh, the scale that makes it its height and the height of its
 ## lowest point above the origin, so that it can stand on the road.
 var _models := {}
@@ -77,8 +79,8 @@ var _drawn_yaws := {}
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
 var _clips := {}
-## Where each foe with clips was last drawn (`type`, `at`, `yaw`), by id, and the ones that
-## fell: the same plus `since`, the game second they fell.
+## How each foe with clips was last drawn (`type`, `at`, `yaw`, `colour`, `frame`), by id, and
+## the ones that fell: the same plus `age`, the game seconds since.
 var _standing := {}
 var _dying: Array[Dictionary] = []
 # how many of each type's drawn instances are fallen foes
@@ -136,6 +138,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_positions[type] = _filled(Vector3.ZERO)
 		_drawn_scales[type] = _filled(0.0)
 		_drawn_colours[type] = _filled(Color.WHITE)
+		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
 	_bars = FoeBars.new()
 	add_child(_bars)
@@ -191,6 +194,11 @@ func drawn_colour(type: String, index: int) -> Color:
 	return _drawn_colours[type][index]
 
 
+## The pose (a texture row) of instance `index` of a type with clips.
+func drawn_row(type: String, index: int) -> int:
+	return _drawn_rows[type][index]
+
+
 ## Forgets the previous positions (a new game starts: ids are used again).
 func reset() -> void:
 	_tick_seen = -1
@@ -208,12 +216,13 @@ func reset() -> void:
 
 
 ## Eases each walking foe's heading towards the way it walked this tick, and forgets the
-## foes that are gone. A foe at a road corner turns its heading over several ticks, so its
+## foes no longer `drawn`. A foe at a road corner turns its heading over several ticks, so its
 ## spread offset glides round the corner instead of jumping across the road.
-func _ease_headings(game: GameState) -> void:
+func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 	var alive := {}
-	for foe in game.foes:
+	for foe in drawn:
 		alive[foe.id] = true
+	for foe in game.foes:
 		var walked: Vector2 = _current[foe.id] - _previous[foe.id]
 		if walked.length_squared() <= 1e-9:
 			continue
@@ -256,18 +265,16 @@ func _pose_row(clips: FoeClips, foe: Foe) -> int:
 	return clips.row("walk", rounds * clips.seconds("walk"), true)
 
 
-## Draws the fallen: a foe with clips that was drawn last time and is not in `seen` fell.
-func _draw_dying(seen: Dictionary, now: float) -> void:
+## Draws the fallen: a foe with clips that was drawn last time and not in this frame fell.
+func _draw_dying(game_seconds: float) -> void:
+	for i in range(_dying.size() - 1, -1, -1):
+		_dying[i].age += game_seconds
+		if _dying[i].age >= _clips[_dying[i].type].seconds("die") + LIE_SECONDS:
+			_dying.remove_at(i)
 	for id: int in _standing.keys():
-		if not seen.has(id):
-			var fallen: Dictionary = _standing[id]
-			fallen.since = now
-			_dying.append(fallen)
-	_standing = seen
-	_dying = _dying.filter(
-		func(fallen: Dictionary) -> bool:
-			return now - fallen.since < _clips[fallen.type].seconds("die") + LIE_SECONDS
-	)
+		if _standing[id].frame != _frame:
+			_dying.append(_standing[id])
+			_standing.erase(id)
 	_fallen_drawn.clear()
 	for fallen in _dying:
 		var index: int = _used[fallen.type]
@@ -279,17 +286,20 @@ func _draw_dying(seen: Dictionary, now: float) -> void:
 		var scale: float = _models[fallen.type].scale
 		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
 		multimesh.set_instance_transform(index, Transform3D(basis, fallen.at))
-		multimesh.set_instance_color(index, Color.WHITE)
-		var row: int = _clips[fallen.type].row("die", now - fallen.since, false)
+		multimesh.set_instance_color(index, fallen.colour)
+		var row: int = _clips[fallen.type].row("die", fallen.age, false)
+		_drawn_rows[fallen.type][index] = row
 		multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
 
 
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
 ## next, 0 to 1. With a `hold`, a foe shows the health it had until the shot that hit it
-## lands, and a killed foe stands where it fell until then.
-func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
+## lands, and a killed foe stands where it fell until then. `game_seconds` is the game time
+## since the last call: the fallen lie by it, also once a won game ticks no more.
+func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: float = 0.0) -> void:
 	if hold != null:
 		hold.observe(game)
+	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	if game.tick_count != _tick_seen:
 		_tick_seen = game.tick_count
 		var next := {}
@@ -300,13 +310,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
 			before[foe.id] = _current.get(foe.id, next[foe.id])
 		_previous = before
 		_current = next
-		_ease_headings(game)
+		_ease_headings(game, drawn)
 	var blend := clampf(alpha, 0.0, 1.0)
 	for type in _used:
 		_used[type] = 0
-	var with_clips := {}
+	_frame += 1
 	_bars.begin()
-	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
 		if multimesh == null:
@@ -346,12 +355,6 @@ func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
 			head_y = GROUND + lift + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		multimesh.set_instance_transform(index, Transform3D(basis, position))
-		if _clips.has(foe.type):
-			var row := _pose_row(_clips[foe.type], foe)
-			multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
-			with_clips[foe.id] = {
-				"type": foe.type, "at": position, "yaw": _yaws.get(foe.id, DEFAULT_YAW)
-			}
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		var standing := foe.alive or (hold != null and hold.is_ghost(foe.id))
 		var health := FoeBars.share(hp, foe.max_hp)
@@ -360,12 +363,21 @@ func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
 		)
 		var colour := base.darkened(HURT_DARKEN * (1.0 - health))
 		multimesh.set_instance_color(index, colour)
+		if _clips.has(foe.type):
+			var row := _pose_row(_clips[foe.type], foe)
+			multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
+			_drawn_rows[foe.type][index] = row
+			var record: Dictionary = _standing.get_or_add(foe.id, {"type": foe.type, "age": 0.0})
+			record.at = position
+			record.yaw = _drawn_yaws[foe.type][index]
+			record.colour = colour
+			record.frame = _frame
 		_drawn_positions[foe.type][index] = position
 		_drawn_scales[foe.type][index] = scale
 		_drawn_colours[foe.type][index] = colour
 		if FoeBars.is_shown(hp, foe.max_hp, standing):
 			_bars.add(Vector3(position.x, head_y, position.z), health, foe.type)
 	_bars.finish()
-	_draw_dying(with_clips, (game.tick_count + blend) * Game.TICK_SECONDS)
+	_draw_dying(game_seconds)
 	for type in _multimeshes:
 		(_multimeshes[type] as MultiMesh).visible_instance_count = _used[type]

@@ -32,10 +32,6 @@ static func from_file(path: String) -> FoeClips:
 	return made if ready else null
 
 
-func has_clip(clip: String) -> bool:
-	return _first.has(clip)
-
-
 func seconds(clip: String) -> float:
 	return (_count[clip] - 1) / RATE
 
@@ -76,7 +72,10 @@ func _read(root: Node) -> bool:
 	var imported := body.mesh.surface_get_material(0) as BaseMaterial3D
 	var paint := PaperLook.material("painted_clips").duplicate() as ShaderMaterial
 	paint.set_shader_parameter("poses", poses)
-	paint.set_shader_parameter("colour_map", imported.albedo_texture)
+	# the import keeps the embedded map without mipmaps, and a small figure needs them
+	var map := imported.albedo_texture.get_image()
+	map.generate_mipmaps()
+	paint.set_shader_parameter("colour_map", ImageTexture.create_from_image(map))
 	mesh.surface_set_material(0, paint)
 	return true
 
@@ -101,25 +100,18 @@ func _flat_mesh(source: Mesh) -> ArrayMesh:
 		arrays[kind] = from[kind]
 	arrays[Mesh.ARRAY_CUSTOM0] = custom
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(
-		Mesh.PRIMITIVE_TRIANGLES,
-		arrays,
-		[],
-		{},
-		Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	)
+	var format := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
 	return made
 
 
 ## One pose: per bind, the three rows of the matrix that takes a rest vertex to its place.
 func _pose(skeleton: Skeleton3D, skin: Skin, clip: Animation, time: float) -> PackedFloat32Array:
-	var local: Array[Transform3D] = []
-	for bone in skeleton.get_bone_count():
-		local.append(_local(skeleton, clip, bone, time))
 	var placed: Array[Transform3D] = []
 	for bone in skeleton.get_bone_count():
 		var parent := skeleton.get_bone_parent(bone)
-		placed.append(local[bone] if parent < 0 else placed[parent] * local[bone])
+		var local := _local(skeleton, clip, bone, time)
+		placed.append(local if parent < 0 else placed[parent] * local)
 	var turned := Transform3D(Basis(Vector3.UP, TURN), Vector3.ZERO)
 	var out := PackedFloat32Array()
 	for bind in skin.get_bind_count():
