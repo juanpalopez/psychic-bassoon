@@ -2,7 +2,7 @@
 ## framed from further back, and the pan limits are refitted when the map changes.
 extends GutTest
 
-const PITCH := 62.0  # the whole-board view is the most top-down one
+const PITCH := 55.0  # the whole-board view is the most top-down one
 const FOV := 20.0
 const MARGIN := 1.05
 

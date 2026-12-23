@@ -7,7 +7,7 @@ extends Node3D
 const BODY_HEIGHT := 0.7
 const BODY_RADIUS := 0.22
 ## Half the side of the plane the ring and the contact shadow are drawn on.
-const RING_RADIUS := 0.55
+const RING_RADIUS := 0.55 * UnitSize.DRAWN
 ## Just enough above the ground not to flicker against it.
 const RING_LIFT := 0.015
 const MARKER_SIZE := 0.8

@@ -1,7 +1,7 @@
 ## The board camera's yaw: the fit, the drag and the cell size when the view is turned.
 extends GutTest
 
-const PITCH := 62.0
+const PITCH := 55.0
 const FOV := 20.0
 const MARGIN := 1.05
 

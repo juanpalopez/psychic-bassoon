@@ -28,7 +28,7 @@ const COLOURS := {
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
 ## (greybox models by the owner): its file and how tall it stands, in cells. A model is
-## scaled to that height with its feet on the road and faces +Z at yaw 0, wears the painted
+## scaled to that height times `UnitSize.DRAWN` with its feet on the road and faces +Z at yaw 0, wears the painted
 ## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
 ## foe is darkened as it is hurt); a missing file leaves the capsule.
 const MODELS := {
@@ -45,7 +45,7 @@ const DEFAULT_YAW := PI / 2.0
 const HEADING_EASE := 0.2
 ## How far (in cells) a foe with clips walks in one round of its walk clip, so its feet do not
 ## slide whatever its speed, and how far apart in the clip two neighbours are.
-const STRIDE := 0.62
+const STRIDE := 0.62 * UnitSize.DRAWN
 const PHASE_APART := 0.37
 ## Where in the attack clip the blade lands, as a share of the clip.
 const STRIKE_AT := 0.5
@@ -108,12 +108,12 @@ func _init(models: Dictionary = MODELS) -> void:
 			multimesh.use_custom_data = true
 		if mesh != null:
 			var box := mesh.get_aabb()
-			var scale := float(models[type].height) / box.size.y
+			var scale := float(models[type].height) * UnitSize.DRAWN / box.size.y
 			_models[type] = {
 				"mesh": mesh,
 				"scale": scale,
 				"foot": -box.position.y * scale,
-				"height": float(models[type].height),
+				"height": float(models[type].height) * UnitSize.DRAWN,
 			}
 			multimesh.mesh = mesh
 		else:

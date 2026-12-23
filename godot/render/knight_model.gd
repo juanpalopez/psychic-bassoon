@@ -5,7 +5,7 @@ class_name KnightModel
 extends Node3D
 
 const MODEL := "res://assets/models/heroes/knight_of_cardboard.glb"
-const SCALE := 1.3
+const SCALE := 1.3 * UnitSize.DRAWN
 const LOOPS: Array[String] = ["idle", "run", "attack"]
 ## Seconds into the attack clip at which the blade lands; the game's blow falls on that pose.
 const HIT_SECONDS := 11.0 / 24.0
