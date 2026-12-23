@@ -2,29 +2,29 @@
   {
     "name": "game_map drops the layout id",
     "file": "sim/map/map_gen.gd",
-    "old": "generate_layout_valley(s, true, layout_id)",
-    "new": "generate_layout_valley(s, true)",
+    "old": "generate_layout_valley(s, true, layout_id, flip)",
+    "new": "generate_layout_valley(s, true, &\"\", flip)",
     "tests": ["test_layout_picker"]
   },
   {
     "name": "generate_layout_valley drops the id from the pick",
     "file": "sim/map/map_gen.gd",
-    "old": "LayoutPicker.pick(seed, layout_id)",
-    "new": "LayoutPicker.pick(seed)",
+    "old": "LayoutPicker.pick(seed, layout_id, flip)\n",
+    "new": "LayoutPicker.pick(seed, &\"\", flip)\n",
     "tests": ["test_layout_picker"]
   },
   {
     "name": "Game._map_for drops the layout id",
     "file": "sim/game/game.gd",
-    "old": "return MapGen.game_map(seed, layout_id)",
-    "new": "return MapGen.game_map(seed)",
+    "old": "return MapGen.game_map(seed, layout_id, flip)",
+    "new": "return MapGen.game_map(seed, &\"\", flip)",
     "tests": ["test_layout_picker"]
   },
   {
     "name": "create_on_layout_valley drops the layout id",
     "file": "sim/game/game.gd",
-    "old": "MapGen.generate_layout_valley(seed, false, layout_id)",
-    "new": "MapGen.generate_layout_valley(seed, false)",
+    "old": "MapGen.generate_layout_valley(seed, false, layout_id, flip)",
+    "new": "MapGen.generate_layout_valley(seed, false, &\"\", flip)",
     "tests": ["test_layout_picker"]
   },
   {
@@ -61,5 +61,33 @@
     "old": "StringName(recording.get(\"layout\", \"\"))",
     "new": "&\"\"",
     "tests": ["test_replay"]
+  },
+  {
+    "name": "the map forgets its flip",
+    "file": "sim/map/map_gen.gd",
+    "old": "map.flip = picked[\"flip\"]",
+    "new": "map.flip = &\"\"",
+    "tests": ["test_replay"]
+  },
+  {
+    "name": "a fallback board forgets the flip",
+    "file": "sim/map/map_gen.gd",
+    "old": "map.flip = LayoutPicker.pick(seed, layout_id, flip)[\"flip\"]",
+    "new": "map.flip = &\"\"",
+    "tests": ["test_replay"]
+  },
+  {
+    "name": "the replay ignores the flip",
+    "file": "tests/sim/replay_kit.gd",
+    "old": "StringName(recording.get(\"flip\", String(LayoutFlip.OFF)))",
+    "new": "&\"\"",
+    "tests": ["test_replay"]
+  },
+  {
+    "name": "none is read as the seed's pick",
+    "file": "sim/map/valley/layout_picker.gd",
+    "old": "flip = LayoutFlip.NONE\n",
+    "new": "pass\n",
+    "tests": ["test_layout_picker"]
   }
 ]

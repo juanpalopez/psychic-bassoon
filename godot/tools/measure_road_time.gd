@@ -3,7 +3,7 @@
 ## Options: --n= seeds, --from= first seed, --width= road band width in cells (default the drawn
 ## one), --speed= multiplier on every foe's speed in this tool's arithmetic only (the strip valley
 ## reference stays at 1; content is never edited), --layout= a layout id of the library and --flip=
-## x|y|xy (default: the seed's pick).
+## none|x|y|xy (default: the seed's pick).
 extends SceneTree
 
 const FOES := preload("res://content/foes.gd")

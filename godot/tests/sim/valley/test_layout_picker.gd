@@ -171,6 +171,20 @@ func test_a_layout_that_allows_flips_gets_them_from_the_seed_and_the_flag_may_as
 	assert_push_warning_count(1)
 
 
+func test_none_asks_for_no_flip_whatever_the_seed_picks() -> void:
+	var library := {&"toy": TOY_FLIPPABLE}
+	var turned := 0
+	for seed in range(1, 40):
+		if LayoutPicker.pick(seed, &"", &"", [&"toy"], library)["flip"] == &"":
+			continue
+		turned += 1
+		var picked := LayoutPicker.pick(seed, &"", LayoutFlip.OFF, [&"toy"], library)
+		assert_eq(picked["flip"], &"", "seed %d" % seed)
+		assert_eq(picked["data"], TOY_FLIPPABLE, "seed %d" % seed)
+	assert_gt(turned, 0)
+	assert_push_warning_count(0)
+
+
 func test_every_flip_a_layout_allows_stitches_and_passes_the_checks() -> void:
 	for id in LIBRARY.ALL:
 		for flip in LIBRARY.ALL[id].get("mirror", []):

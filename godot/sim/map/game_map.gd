@@ -61,6 +61,10 @@ var seed: int = 0
 ## The layout of the library the map was drawn from (`LayoutPicker`), empty for any other board.
 ## A recording keeps it, so a seed replays on the layout it was played on.
 var layout_id: StringName = &""
+## How that layout was turned over (`LayoutFlip`), empty for not at all. A recording keeps it. A
+## board that fell back from the layout valley keeps the flip that was asked of it, so a replay
+## asks again and falls back the same way.
+var flip: StringName = &""
 ## Board size in cells.
 var cols: int = 0
 var rows: int = 0

@@ -146,6 +146,7 @@ static func generate_layout_valley(
 	)
 	if map != null:
 		map.layout_id = picked["id"]
+		map.flip = picked["flip"]
 	return map
 
 
@@ -153,14 +154,18 @@ static func generate_layout_valley(
 ## else the strip valley, else the route-first map. A builder that gives up warns (never an
 ## error: the checked headless run fails on one) and the next is asked. `Game.create` and the
 ## board both use it. `layout_id` asks for a layout of the library (`--layout=`, a debug flag); the
-## seed picks one when it is empty; `flip` (`--flip=x|y|xy`) turns it over the same way.
+## seed picks one when it is empty; `flip` (`--flip=none|x|y|xy`) turns it over the same way.
 static func game_map(seed: int, layout_id: StringName = &"", flip: StringName = &"") -> GameMap:
 	var builders: Array[Callable] = [
 		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id, flip),
 		func(s: int) -> GameMap: return generate_valley_quietly(s),
 		func(s: int) -> GameMap: return generate(s),
 	]
-	return first_map(seed, builders)
+	var map := first_map(seed, builders)
+	# no layout on the map: the layout valley gave up, maybe because of the flip
+	if map != null and map.layout_id == &"":
+		map.flip = LayoutPicker.pick(seed, layout_id, flip)["flip"]
+	return map
 
 
 ## The strip valley without an error when it gives up (the caller has the route-first map next).

@@ -37,8 +37,8 @@ static func layout_id(args: PackedStringArray) -> StringName:
 	return found
 
 
-## The flip asked for with `--flip=x|y|xy` (the last one wins), or empty for the seed's pick. The
-## sim checks it.
+## The flip asked for with `--flip=none|x|y|xy` (the last one wins), or empty for the seed's pick.
+## The sim checks it.
 static func flip_value(args: PackedStringArray) -> StringName:
 	var found := &""
 	for arg in args:

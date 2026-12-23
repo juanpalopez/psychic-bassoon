@@ -23,9 +23,10 @@ static func play_with(
 	act: Callable,
 	max_waves: int,
 	max_ticks: int = DEFAULT_MAX_TICKS,
-	layout_id: StringName = &""
+	layout_id: StringName = &"",
+	flip: StringName = &""
 ) -> Dictionary:
-	var game := Game.create_on_game_board(map_seed, layout_id)
+	var game := Game.create_on_game_board(map_seed, layout_id, flip)
 	var kills := 0
 	var leaks := 0
 	var rejected := 0

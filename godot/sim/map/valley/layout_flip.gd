@@ -8,6 +8,9 @@ class_name LayoutFlip
 extends RefCounted
 
 const NONE := &""
+## Asked for, not applied: no flip, whatever the seed would pick (an empty ask is the seed's pick).
+## A recording of an unflipped board says this, so it stays unflipped once a layout allows flips.
+const OFF := &"none"
 const X := &"x"
 const Y := &"y"
 const XY := &"xy"

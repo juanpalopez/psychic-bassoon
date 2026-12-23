@@ -3,6 +3,8 @@
 extends GutTest
 
 const GOLDEN_PATH := "res://tests/goldens/replays.json"
+# a seed whose valley draws turned top to bottom
+const FLIPPED_SEED := 2
 
 var _rec: Dictionary
 
@@ -148,3 +150,36 @@ func test_a_recording_names_the_layout_and_the_replay_asks_for_it() -> void:
 	other.layout = "nope"
 	ReplayKit.replay(other)
 	assert_push_warning_count(1)
+
+
+# the valley draws turned top to bottom for this seed, not for every one
+func test_a_recording_keeps_the_flip_of_a_flipped_board() -> void:
+	var rec := ReplayKit.record(FLIPPED_SEED, "mix", 1, &"", &"y")
+	assert_eq(rec.layout, "valley")
+	assert_eq(rec.flip, "y")
+	assert_eq(ReplayKit.replay(rec).final, rec.final)
+	var plain := rec.duplicate(true)
+	plain.flip = "none"
+	assert_ne(ReplayKit.replay(plain).final.hash, rec.final.hash)
+
+
+func test_an_unflipped_recording_says_so_and_one_without_the_field_is_unflipped() -> void:
+	var rec := ReplayKit.record(3, "mix", 1)
+	assert_eq(rec.flip, "none")
+	assert_eq(ReplayKit.replay(rec).final, rec.final)
+	var old := rec.duplicate(true)
+	old.erase("flip")
+	assert_eq(ReplayKit.replay(old).final, rec.final)
+	# the flip the recording names reaches the picker: an unknown one logs its warning
+	var other := rec.duplicate(true)
+	other.flip = "up"
+	ReplayKit.replay(other)
+	assert_push_warning_count(1)
+
+
+# `x` draws no valley for any seed yet (`test_layout_picker` holds that)
+func test_a_forced_flip_that_fell_back_to_the_strip_valley_replays() -> void:
+	var rec := ReplayKit.record(3, "mix", 1, &"", &"x")
+	assert_eq(rec.layout, "", "the strip valley has no layout")
+	assert_eq(rec.flip, "x", "but it was asked for a flip, and the replay must ask again")
+	assert_eq(ReplayKit.replay(rec).final, rec.final)

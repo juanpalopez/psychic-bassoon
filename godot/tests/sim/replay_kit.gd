@@ -16,7 +16,11 @@ const CHECKPOINT_EVERY := 600
 
 ## Plays `map_seed` with the named bot profile for up to `max_waves` waves.
 static func record(
-	map_seed: int, profile_id: String, max_waves: int, layout_id: StringName = &""
+	map_seed: int,
+	profile_id: String,
+	max_waves: int,
+	layout_id: StringName = &"",
+	flip: StringName = &""
 ) -> Dictionary:
 	var bot := ScriptedBot.new(PROFILES.PROFILES[profile_id])
 	var commands := []
@@ -34,7 +38,7 @@ static func record(
 		for i in range(before, game.pending.size()):
 			commands.append(encode(game.tick_count, game.pending[i]))
 	var result := BotRunner.play_with(
-		map_seed, act, max_waves, BotRunner.DEFAULT_MAX_TICKS, layout_id
+		map_seed, act, max_waves, BotRunner.DEFAULT_MAX_TICKS, layout_id, flip
 	)
 	var game: GameState = seen.back()
 	events.fold(game)
@@ -48,6 +52,7 @@ static func record(
 	return {
 		"seed": map_seed,
 		"layout": String(game.map.layout_id),
+		"flip": String(LayoutFlip.OFF if game.map.flip == LayoutFlip.NONE else game.map.flip),
 		"profile": profile_id,
 		"max_waves": max_waves,
 		"outcome": outcome,
@@ -62,8 +67,11 @@ static func record(
 ## checkpoints.
 static func replay(recording: Dictionary) -> Dictionary:
 	# a recording from before the layout library names none: the seed picks, as it did
+	# one from before the flips names none either, and was never flipped
 	var game := Game.create_on_game_board(
-		int(recording.seed), StringName(recording.get("layout", ""))
+		int(recording.seed),
+		StringName(recording.get("layout", "")),
+		StringName(recording.get("flip", String(LayoutFlip.OFF)))
 	)
 	var by_tick := {}
 	for entry in recording.commands:

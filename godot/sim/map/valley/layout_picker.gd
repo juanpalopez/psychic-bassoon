@@ -10,9 +10,9 @@ const LIBRARY := preload("res://content/valley/layout_library.gd")
 
 
 ## The layout `wanted` (the debug flag), or the seed's pick among `on_board` when it is empty or
-## not in the library (that one logs a warning), flipped by `flip_wanted` (`--flip=`) or the seed's
-## pick. Returns `{"id": StringName, "flip": StringName, "data": Dictionary}`, `data` already
-## flipped.
+## not in the library (that one logs a warning), flipped by `flip_wanted` (`--flip=`;
+## `LayoutFlip.OFF` for no flip) or the seed's pick. Returns
+## `{"id": StringName, "flip": StringName, "data": Dictionary}`, `data` already flipped.
 static func pick(
 	seed: int,
 	wanted: StringName = &"",
@@ -32,9 +32,11 @@ static func pick(
 	var options: Array = [LayoutFlip.NONE]
 	options.append_array(library[id].get("mirror", []))
 	var flip: StringName = options[rng.next_int(options.size())]
-	if flip_wanted != &"":
+	if flip_wanted == LayoutFlip.OFF:
+		flip = LayoutFlip.NONE
+	elif flip_wanted != &"":
 		if LayoutFlip.ALL.has(flip_wanted):
 			flip = flip_wanted
 		else:
-			push_warning("flip %s is not x, y or xy, the seed's pick is used" % flip_wanted)
+			push_warning("flip %s is not none, x, y or xy, the seed's pick is used" % flip_wanted)
 	return {"id": id, "flip": flip, "data": LayoutFlip.apply(library[id], flip)}
