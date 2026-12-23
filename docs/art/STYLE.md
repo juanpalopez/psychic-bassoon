@@ -45,15 +45,15 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 
 | Use | sRGB |
 | --- | --- |
-| Grass, lit / dry / shade | `#6f8f3a` / `#a39a52` / `#4a6a2c` |
-| Cliff card (kraft) / dark layer | `#b9773c` / `#5a3418` |
+| Grass, lit / dry / shade | `#637a33` / `#84803f` / `#465c2f` |
+| Cliff card (kraft) / dark layer | `#a0683c` / `#5a3418` |
 | Soil lip, deep shade | `#3e2b1c` |
-| Road light / worn edge | `#d9b98a` / `#b89262` |
+| Road light / worn edge | `#d2b08a` / `#a88058` |
 | Stone | `#9b8b78`, `#a89a86`, `#8c7b68` |
-| Water light / deep | `#7fc4f2` / `#2f6fbf` |
-| Planks / rope | `#b88a55` / `#8a6a45` |
-| Sun / sky | `#ffd9a8` / `#b9cbe0` |
-| Warm haze | `#c7bdb3` |
+| Water light / deep | `#6bb0d6` / `#21598f` |
+| Planks / rope | `#a87648` / `#8a6a45` |
+| Sun / shade | `#ffd6a3` / `#a391c7` (a low golden sun and soft violet shade; owner, 2026-12-23) |
+| Warm haze | `#9e8080` |
 | Magic | cool cyan `#5ff0ff` (#327; it glows against the `#ffd9a8` light) and the Blot's purple (a model's own glow colour) |
 
 ## Materials
