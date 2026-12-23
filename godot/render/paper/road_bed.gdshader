@@ -23,6 +23,9 @@ uniform float wear_to : hint_range(0.0, 1.0) = 0.86;
 // Flagstones: their size in cells, how much the joints show, and how much each stone's tone strays.
 uniform float stone_size = 0.85;
 uniform float joints : hint_range(0.0, 1.0) = 0.6;
+// Where the curb's outer face starts across the bed (the builder sets it), and a flute's width.
+uniform float face_from : hint_range(0.0, 1.0) = 0.98;
+uniform float flute_width = 0.2;
 uniform float stone_tone : hint_range(0.0, 0.3) = 0.09;
 group_uniforms;
 
@@ -96,7 +99,14 @@ void fragment() {
 	vec3 face = road_light * (1.06 + (own.y - 0.5) * 2.0 * stone_tone);
 	face = mix(face * 1.14, face, smoothstep(cut, cut + 0.08 + width, gap));
 	colour = mix(colour, face, on_stone * fade);
-	// the lip's outer face, past its crest
-	colour = mix(colour, lip_colour, smoothstep(0.95, 1.0, across));
+	// the curb's outer face, past its crest: the corrugated edge of the card the road is cut from
+	float down = clamp((across - face_from) / (1.0 - face_from), 0.0, 1.0);
+	float zigzag = abs(fract(UV.x / flute_width) * 2.0 - 1.0);
+	float hole = smoothstep(0.2, 0.36, abs(down - zigzag)) * step(0.12, down);
+	hole = mix(hole, 0.4, smoothstep(0.3, 0.9, fwidth(UV.x) / flute_width));
+	vec3 face_colour = mix(road_edge, lip_colour * 0.45, hole);
+	colour = mix(colour, face_colour, step(0.001, down));
+	// a pale torn line along the crest
+	colour = mix(colour, road_light * 1.15, border * (1.0 - step(0.001, down)) * smoothstep(face_from - 0.022, face_from, reach));
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }
