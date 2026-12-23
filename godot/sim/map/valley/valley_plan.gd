@@ -40,6 +40,9 @@ class Slot:
 	var spine: Array[Vector2] = []
 	## The cells of every river inside the rect, when the layout has one.
 	var river: Array[Vector2i] = []
+	## The cells of the river this section's road crosses (the one its gate names), a Crossing's
+	## own river; empty in any other section.
+	var crossed: Array[Vector2i] = []
 	## The fork's second lane through this section (#481): its first and last cells and its
 	## waypoints, or (-1, -1) and empty when the section has one road. In the first section of the
 	## fork `branch_entry == entry` (the fork); in the last `branch_exit == exit` (the merge).

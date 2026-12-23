@@ -36,12 +36,13 @@ func test_the_valley_has_a_fork_and_a_layout_without_one_is_valid() -> void:
 	assert_eq(LayoutCheck.problems(data), [] as Array[String])
 
 
-func test_exactly_one_gate_follows_the_river() -> void:
+func test_every_gate_without_a_range_is_a_river_gate() -> void:
 	var data := _data()
 	data["gates"][0].erase("range")
 	data["draw"].erase("march_gate")
 	data["draw"].insert(data["draw"].find("river") + 1, "march_gate")
-	_says(data, "gates: 2 gates have no range, a layout has one (the river's)")
+	_says(data, "gate march_gate: needs the river it crosses, one the layout has")
+	_says(data, "gate march_gate: leads into sunken_meadow, which is not a Bluewater Crossing")
 
 
 func test_a_river_needs_its_gate_and_every_layout_needs_a_river() -> void:
