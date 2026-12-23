@@ -1,6 +1,6 @@
 ## A small map of the whole board in the left margin, under the stats chip: the road, the
-## sockets and the towers on them, the foes, the hero and where the camera looks. A tap or a
-## drag on it asks for the camera to go there. It only reads the game.
+## sockets, the foes, the hero and where the camera looks. A tap or a drag on it asks for the
+## camera to go there. It only reads the game.
 class_name Minimap
 extends Control
 
