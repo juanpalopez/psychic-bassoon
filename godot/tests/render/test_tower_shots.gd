@@ -81,3 +81,28 @@ func test_quick_shots_hurry_the_clip_and_idling_does_not() -> void:
 	view.advance(TowerView.AIM_HOLD + 0.1)
 	assert_eq(view.clip(), "idle")
 	assert_eq(player.speed_scale, 1.0)
+
+
+## The exporter once held each pose for five frames of 60, which the tracks' LINEAR flag hides.
+func test_the_spool_guards_clips_move_on_every_frame_of_a_ramp() -> void:
+	var player := StopMotion.player_of(_view(0, "spoolGuard"))
+	var idle := player.get_animation("idle")
+	var turn := _track(idle, "SpoolGuard_Head", Animation.TYPE_ROTATION_3D)
+	var fire := player.get_animation("fire")
+	var draw := _track(fire, "SpoolGuard_Dart", Animation.TYPE_SCALE_3D)
+	for frame in range(1, 8):
+		var before := idle.rotation_track_interpolate(turn, (frame - 1) / 60.0)
+		var after := idle.rotation_track_interpolate(turn, frame / 60.0)
+		assert_gt(rad_to_deg(before.angle_to(after)), 0.2, "the head turns at frame %d" % frame)
+	for frame in range(5, 10):
+		var before := fire.scale_track_interpolate(draw, (frame - 1) / 60.0)
+		var after := fire.scale_track_interpolate(draw, frame / 60.0)
+		assert_gt(after.distance_to(before), 0.05, "the string is drawn at frame %d" % frame)
+
+
+func _track(animation: Animation, part: String, type: Animation.TrackType) -> int:
+	for track in animation.get_track_count():
+		var path := str(animation.track_get_path(track))
+		if path.ends_with(part) and animation.track_get_type(track) == type:
+			return track
+	return -1

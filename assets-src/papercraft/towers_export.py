@@ -124,7 +124,7 @@ def clips_to_nla(objs, key):
                     o.keyframe_insert(ch, frame=f)
             for fc in NS["_fcurves"](ad):
                 for kp in fc.keyframe_points:
-                    kp.interpolation = "CONSTANT"
+                    kp.interpolation = "LINEAR" if key in NS.get("BLENDED_FPS", {}) else "CONSTANT"
             slot = ad.action_slot if hasattr(ad, "action_slot") else None
             ad.action = None
             tr = ad.nla_tracks.new()
@@ -152,7 +152,7 @@ def export_all(only=None):
             continue
         for o in list(sc.objects):
             bpy.data.objects.remove(o, do_unlink=True)
-        sc.render.fps = NS.get("FPS", {}).get(key, 12)
+        sc.render.fps = NS.get("BLENDED_FPS", {}).get(key, 12)
         coll = sc.collection
         objs = NS[build](coll, (0.0, 0.0, 0.0), **kw)
         if kw.get("name"):
