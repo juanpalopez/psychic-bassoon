@@ -17,8 +17,7 @@ var _dragging := false
 var _fitted := Vector2.ZERO
 var _roads: Array[PackedVector2Array] = []
 var _since := 0.0
-# the roads and marks draw on `_marks`, inside `_clip`, so nothing spills onto the frame
-var _clip := Control.new()
+# the roads and marks draw on this clipped child, so nothing spills onto the frame
 var _marks := Control.new()
 
 
@@ -27,11 +26,9 @@ func _init() -> void:
 	# its place reads the frame's width from the theme
 	theme = preload("res://ui/hud_theme.tres")
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_clip.clip_contents = true
-	for layer: Control in [_clip, _marks]:
-		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_clip.add_child(_marks)
-	add_child(_clip)
+	_marks.clip_contents = true
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_marks)
 	_marks.draw.connect(_draw_marks)
 
 
@@ -51,7 +48,6 @@ func bind(game: GameState) -> void:
 			line.append(_pixel(Vector2(route.xs[i], route.ys[i])))
 		_roads.append(line)
 	custom_minimum_size = fitted
-	_clip.size = fitted
 	_marks.size = fitted
 	# the frame is drawn around the map, so its outer edge lines up with the stats bar
 	var at := Vector2(HudLayout.EDGE, HudLayout.EDGE + HudLayout.CARD + HudLayout.GAP)
@@ -84,11 +80,6 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	var at: Vector2 = (event as InputEventMouse).position
 	jump_requested.emit(MinimapMap.to_world(at, _game.map.cols, _game.map.rows, _fitted))
-
-
-## The layer the roads and marks are drawn on.
-func marks_layer() -> Control:
-	return _marks
 
 
 func _draw() -> void:

@@ -39,9 +39,8 @@ func test_the_marks_are_clipped_to_the_maps_ground() -> void:
 	add_child_autofree(main)
 	await get_tree().process_frame
 	var minimap: Minimap = main._minimap
-	var clip := minimap.marks_layer().get_parent() as Control
-	assert_true(clip.clip_contents)
-	assert_eq(clip.size, minimap.size)
-	assert_eq(clip.position, Vector2.ZERO)
-	for layer: Control in [clip, minimap.marks_layer()]:
-		assert_eq(layer.mouse_filter, Control.MOUSE_FILTER_IGNORE, "a tap reaches the minimap")
+	var layer := minimap.get_child(0) as Control
+	assert_true(layer.clip_contents)
+	assert_eq(layer.size, minimap.size)
+	assert_eq(layer.position, Vector2.ZERO)
+	assert_eq(layer.mouse_filter, Control.MOUSE_FILTER_IGNORE, "a tap reaches the minimap")
