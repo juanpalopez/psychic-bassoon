@@ -18,8 +18,11 @@ uniform vec3 sheet_d : source_color = vec3(0.286, 0.400, 0.204);
 uniform float spread = 9.0;
 uniform float crumple = 0.9;
 uniform float crumple_tone : hint_range(0.0, 0.5) = 0.13;
-// How much of the vertex colour's own tint is kept.
-uniform float keep_tint : hint_range(0.0, 1.0) = 0.15;
+// How much of the vertex colour's own hue and light is kept, so a terrace, dirt and rocky ground
+// stay apart, and the light (linear luminance) of the meadow's grass there.
+uniform float keep_tint : hint_range(0.0, 1.0) = 0.4;
+uniform float keep_light : hint_range(0.0, 1.0) = 0.8;
+uniform float grass_light = 0.17;
 group_uniforms;
 
 group_uniforms card;
@@ -100,7 +103,9 @@ vec3 wall(vec3 p, vec3 up, vec3 tint) {
 	card = mix(card, card_light * 1.18, liner * 0.6);
 	// deeper is darker, as the builder's kraft says
 	float light = dot(tint, vec3(0.2126, 0.7152, 0.0722));
-	return card * clamp(0.75 + light * 2.4, 0.6, 1.35);
+	card *= clamp(0.75 + light * 2.4, 0.6, 1.35);
+	// the soil under the grass is darker than any kraft and keeps its own colour
+	return mix(tint, card, smoothstep(0.03, 0.045, light));
 }
 
 void fragment() {
@@ -108,9 +113,10 @@ void fragment() {
 	vec3 colour;
 	if (top) {
 		colour = grass(at_world.xz);
-		vec3 tint = COLOR.rgb / max(dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.02);
+		float own = max(dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.02);
+		colour *= mix(1.0, clamp(own / grass_light, 0.6, 1.5), keep_light);
 		float light = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-		colour = mix(colour, tint * light, keep_tint);
+		colour = mix(colour, COLOR.rgb / own * light, keep_tint);
 	} else {
 		colour = wall(at_world, up_world, COLOR.rgb);
 	}

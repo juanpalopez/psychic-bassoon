@@ -290,6 +290,9 @@ func test_the_terraces_are_built_in_small_chunks_on_the_map_and_coarse_ones_far_
 			material = chunk.material_override
 		assert_eq(chunk.material_override, material, "one shared material")
 	assert_eq(material, board.diorama.terrace_material)
+	assert_eq(material, PaperLook.material("paper_ground"), "the cut-paper ground")
+	var blade := SceneryProps.mesh("grass", false).surface_get_material(0)
+	assert_eq(blade, PaperLook.material("paper_grass"), "grass that sways")
 	assert_eq(near_count, near.size.x * near.size.y / (TerraceBuilder.CHUNK_CELLS ** 2))
 	assert_lte(terraces.chunk_count - near_count, 12, "a few coarse chunks round them")
 	assert_true(near.encloses(Rect2i(Vector2i(-12, -12), size + Vector2i(24, 24))))
