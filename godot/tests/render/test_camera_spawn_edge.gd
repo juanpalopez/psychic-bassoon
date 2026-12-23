@@ -135,19 +135,17 @@ func test_a_spawn_point_a_cell_off_each_edge_opens_on_that_edges_quarter() -> vo
 		var rig := _rig()
 		rig.start_view(spawn, 2.0, _min_pixels())
 		var share: Vector2 = rig.camera().unproject_position(spawn) / size
-		assert_lt((share - want).length(), 0.02, "%s share %s, want %s" % [spawn, share, want])
+		assert_lt((share - want).length(), 0.005, "%s share %s, want %s" % [spawn, share, want])
 
 
 func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
-	# expected shares are the design's quarter and three quarters, not read from the rig; the
-	# across shares are exact at the screen's middle row, the down shares are off by perspective
-	# (the ground's depth is taken at the screen's middle), measured at 0.015 and allowed 0.02
+	# expected shares are the design's quarter and three quarters, not read from the rig
 	var size := Vector2(PHONE_CANVAS)
 	var cases := [
-		[Vector2i(0, 12), Vector2(0.25, 0.5), 0.005],
-		[Vector2i(COLS - 1, 12), Vector2(0.75, 0.5), 0.005],
-		[Vector2i(20, 0), Vector2(0.5, 0.25), 0.02],
-		[Vector2i(20, ROWS - 1), Vector2(0.5, 0.75), 0.02],
+		[Vector2i(0, 12), Vector2(0.25, 0.5)],
+		[Vector2i(COLS - 1, 12), Vector2(0.75, 0.5)],
+		[Vector2i(20, 0), Vector2(0.5, 0.25)],
+		[Vector2i(20, ROWS - 1), Vector2(0.5, 0.75)],
 	]
 	for item in cases:
 		var cell: Vector2i = item[0]
@@ -156,8 +154,27 @@ func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
 		rig.start_view(spawn, 2.0, _min_pixels())
 		var share: Vector2 = rig.camera().unproject_position(spawn) / size
 		var want: Vector2 = item[1]
-		assert_almost_eq(share.x, want.x, 0.02, str(cell))
-		assert_almost_eq(share.y, want.y, 0.02, str(cell))
-		assert_lt(
-			(share - want).length(), item[2] + 0.0, "%s share %s, want %s" % [cell, share, want]
-		)
+		assert_lt((share - want).length(), 0.005, "%s share %s, want %s" % [cell, share, want])
+
+
+func test_the_start_depth_draws_the_spawn_on_its_quarter_at_any_pitch() -> void:
+	var canvas := Vector2(PHONE_CANVAS)
+	var fov := 20.0
+	var distance := 30.0
+	var screen_height := 2.0 * distance * tan(deg_to_rad(fov) / 2.0)
+	var spawn := Vector2(3.0, -2.0)
+	var wants := {CameraRig.Edge.NORTH: 0.25, CameraRig.Edge.SOUTH: 0.75}
+	for pitch in [CameraRig.MIN_PITCH, CameraRig.MAX_PITCH]:
+		for edge in wants:
+			var depth := CameraRig.start_depth(screen_height, pitch, fov, edge)
+			var pan := CameraRig.start_pan_for(
+				spawn, Vector2(0.0, depth), CameraRig.YAW_DEGREES, edge
+			)
+			var eye := (
+				Vector3(pan.x, 0.0, pan.y)
+				+ CameraRig.eye_offset(distance, pitch, CameraRig.YAW_DEGREES)
+			)
+			var basis := CameraRig.view_basis(pitch, CameraRig.YAW_DEGREES)
+			var at := CameraRig.project(Vector3(spawn.x, 0.0, spawn.y), eye, basis, fov, canvas)
+			# the pan is a 32-bit Vector2, so the share is only good to about 1e-6
+			assert_almost_eq(at.y / canvas.y, wants[edge], 1e-4, "%s at %s" % [edge, pitch])
