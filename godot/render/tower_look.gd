@@ -17,3 +17,6 @@ extends Resource
 @export var model_scale := 1.0
 ## Whether the model's Head turns to face what the tower shoots.
 @export var aims := false
+## Whether the clips blend between their keys instead of stepping: a tower that shoots several
+## times a second has no time for steps.
+@export var smooth := false

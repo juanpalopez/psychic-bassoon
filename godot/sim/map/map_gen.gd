@@ -111,33 +111,48 @@ static func generate_valley(seed: int) -> GameMap:
 
 ## The layout valley (#407, #458): six 2D regions the composed road crosses in turn, stitched with
 ## the region classes. Null (with an error, unless `quiet`) when no layout draw passes its checks.
-static func generate_layout_valley(seed: int, quiet: bool = false) -> GameMap:
+## The layout is the library's `layout_id`, or the seed's pick (`LayoutPicker`); `library` (a test's
+## own, empty for the real one) says which layouts exist.
+static func generate_layout_valley(
+	seed: int, quiet: bool = false, layout_id: StringName = &"", library: Dictionary = {}
+) -> GameMap:
+	var picked := (
+		LayoutPicker.pick(seed, layout_id)
+		if library.is_empty()
+		else LayoutPicker.pick(seed, layout_id, library.keys(), library)
+	)
+	var data: Dictionary = picked["data"]
 	var layout := ValleyLayout.generate(
 		seed,
 		ValleyLayout.LAYOUT.COLS,
 		ValleyLayout.LAYOUT.ROWS,
 		ValleyLayout.LAYOUT.FORK_LANES,
-		quiet
+		quiet,
+		data
 	)
 	if layout == null:
 		return null
-	return ValleyStitcher.build(
+	var map := ValleyStitcher.build(
 		seed,
 		ValleyLayout.LAYOUT.COLS,
 		ValleyLayout.LAYOUT.ROWS,
-		ValleyLayout.sections(),
+		ValleyLayout.sections(data),
 		layout,
 		quiet
 	)
+	if map != null:
+		map.layout_id = picked["id"]
+	return map
 
 
 ## The map the game plays on its default board (#458): the layout valley with the composed road,
 ## else the strip valley, else the route-first map. A builder that gives up warns (never an
 ## error: the checked headless run fails on one) and the next is asked. `Game.create` and the
-## board both use it.
-static func game_map(seed: int) -> GameMap:
+## board both use it. `layout_id` asks for a layout of the library (`--layout=`, a debug flag); the
+## seed picks one when it is empty.
+static func game_map(seed: int, layout_id: StringName = &"") -> GameMap:
 	var builders: Array[Callable] = [
-		func(s: int) -> GameMap: return generate_layout_valley(s, true),
+		func(s: int) -> GameMap: return generate_layout_valley(s, true, layout_id),
 		func(s: int) -> GameMap: return generate_valley_quietly(s),
 		func(s: int) -> GameMap: return generate(s),
 	]

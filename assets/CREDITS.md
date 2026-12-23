@@ -15,7 +15,7 @@ The greybox draws primitives, except the owner's models below. When a model is a
 | `models/enemies/ink_shaman.glb` | Original, the owner (greybox Ink Shaman, 306 triangles, static) | Owned by the owner (all rights reserved) | used by FoesView for the Ink Shaman |
 | `models/heroes/knight_of_cardboard.glb` | Original, the owner (Knight of Cardboard, 4,750 triangles, 20 bones, clips idle, run, attack, whirl, fall, rise; body generated with Tripo from the owner's own character art, then low-poly, rig, shield, sword, cape and clips in Blender with Claude; `assets-src/papercraft/unit_knight.py`) | Owned by the owner (all rights reserved) | drawn by `render/knight_model.gd` |
 | `models/heroes/camp_cook.glb` | Original, the owner (papercraft Camp Cook, 1,395 triangles, 3 parts, clips idle, walk, attack, splash, fall, rise; `assets-src/papercraft/unit_camp_cook.py`) | Owned by the owner (all rights reserved) | not used yet (the hero is not in the game) |
-| `models/towers/spool_guard.glb` | Original, the owner (papercraft Spool Guard, 2,036 triangles, 3 parts, clips idle, fire; `assets-src/papercraft/tower_spool_guard.py`) | Owned by the owner (all rights reserved) | drawn by `render/tower_view.gd` |
+| `models/towers/spool_guard.glb` | Original, the owner (papercraft Spool Guard, 2,109 triangles, 3 parts, clips idle, fire, covered from `textures/paper/craft_sheet.png`; `assets-src/papercraft/tower_spool_guard.py`) | Owned by the owner (all rights reserved) | drawn by `render/tower_view.gd` |
 | `models/towers/thimble_mortar.glb` | Original, the owner (papercraft Thimble Mortar, 2,088 triangles, 3 parts, clips idle, fire; `assets-src/papercraft/tower_thimble_mortar.py`) | Owned by the owner (all rights reserved) | drawn by `render/tower_view.gd` |
 | `models/towers/prism_spire.glb` | Original, the owner (papercraft Prism Spire, 1,998 triangles, 3 parts, clips idle, fire; `assets-src/papercraft/tower_prism_spire.py`) | Owned by the owner (all rights reserved) | drawn by `render/tower_view.gd` |
 | `models/towers/guard_tent.glb` | Original, the owner (papercraft Guard Tent, 711 triangles, 3 parts, clips idle, deploy; `assets-src/papercraft/tower_guard_tent.py`) | Owned by the owner (all rights reserved) | drawn by `render/tower_view.gd` |
@@ -59,6 +59,7 @@ Generated with numpy for the papercraft shaders in `render/paper/` (seamless noi
 | File | Source | Licence | Edits |
 | --- | --- | --- | --- |
 | `textures/paper/paper_noise.png` | Original, the owner (seamless paper fibre, blotch, speck and crinkle noise) | Owned by the owner (all rights reserved) | read by `render/paper_look.gd` |
+| `textures/paper/craft_sheet.png` | Original, the owner (wood, thread, card, parchment and paint patches cut from the owner's own Spool Guard concept art; `assets-src/papercraft/craft_sheet.py`) | Owned by the owner (all rights reserved) | drawn by `render/paper/craft_sheet.gdshader` |
 
 ## Fonts
 

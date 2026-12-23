@@ -15,7 +15,9 @@ const CHECKPOINT_EVERY := 600
 
 
 ## Plays `map_seed` with the named bot profile for up to `max_waves` waves.
-static func record(map_seed: int, profile_id: String, max_waves: int) -> Dictionary:
+static func record(
+	map_seed: int, profile_id: String, max_waves: int, layout_id: StringName = &""
+) -> Dictionary:
 	var bot := ScriptedBot.new(PROFILES.PROFILES[profile_id])
 	var commands := []
 	var checkpoints := []
@@ -31,7 +33,9 @@ static func record(map_seed: int, profile_id: String, max_waves: int) -> Diction
 		bot.act(game)
 		for i in range(before, game.pending.size()):
 			commands.append(encode(game.tick_count, game.pending[i]))
-	var result := BotRunner.play_with(map_seed, act, max_waves)
+	var result := BotRunner.play_with(
+		map_seed, act, max_waves, BotRunner.DEFAULT_MAX_TICKS, layout_id
+	)
 	var game: GameState = seen.back()
 	events.fold(game)
 	var outcome := "unfinished"
@@ -43,6 +47,7 @@ static func record(map_seed: int, profile_id: String, max_waves: int) -> Diction
 		outcome = "stopped"
 	return {
 		"seed": map_seed,
+		"layout": String(game.map.layout_id),
 		"profile": profile_id,
 		"max_waves": max_waves,
 		"outcome": outcome,
@@ -56,7 +61,10 @@ static func record(map_seed: int, profile_id: String, max_waves: int) -> Diction
 ## Feeds the recorded commands to a fresh game, no bot, and takes the same
 ## checkpoints.
 static func replay(recording: Dictionary) -> Dictionary:
-	var game := Game.create(int(recording.seed))
+	# a recording from before the layout library names none: the seed picks, as it did
+	var game := Game.create_on_game_board(
+		int(recording.seed), StringName(recording.get("layout", ""))
+	)
 	var by_tick := {}
 	for entry in recording.commands:
 		var tick := int(entry[0])

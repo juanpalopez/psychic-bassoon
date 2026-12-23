@@ -58,6 +58,9 @@ class Fork:
 
 
 var seed: int = 0
+## The layout of the library the map was drawn from (`LayoutPicker`), empty for any other board.
+## A recording keeps it, so a seed replays on the layout it was played on.
+var layout_id: StringName = &""
 ## Board size in cells.
 var cols: int = 0
 var rows: int = 0

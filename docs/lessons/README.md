@@ -10,6 +10,8 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 | lesson | Convert an instance colour from sRGB in a custom shader before writing ALBEDO | render | none | |
 | 2026-12-23 | lesson | Format the changed files, not the whole Godot folder | tooling | none | |
+| 2026-12-23 | decision | Model hard-edged things in Blender and cover them from one sheet cut from the art | assets | none | docs/lessons/2026-12-23-hard-models-in-blender.md |
+| 2026-12-23 | lesson | Make an attack clip shorter than the time between two attacks | render | none | docs/lessons/2026-12-23-shot-clip-shorter-than-its-rate.md |
 | 2026-12-23 | decision | Stay on Godot; close the look gap with art, not a new engine | render | none | PLAN.md |
 | 2026-12-23 | decision | Lower and closer camera, and characters drawn 1.3 times their size | render | none | CLAUDE.md, PLAN.md |
 | 2026-12-23 | decision | Accept Tripo for models and assets in general, finished in Blender | assets | none | CLAUDE.md, STYLE.md, PLAN.md, docs/REVIEW-CHECKLIST.md |
