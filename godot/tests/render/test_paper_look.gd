@@ -18,6 +18,7 @@ const OWN_LIGHT: Array[String] = [
 	"portal_door",
 	"portal_ring",
 	"ground_glow",
+	"ink_spill",
 ]
 
 
