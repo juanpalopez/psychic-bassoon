@@ -17,8 +17,8 @@
 ## constant, and a drag is turned by it so the scene still follows the finger.
 ##
 ## `fit_distance`, `pitch_for`, `closest_distance`, `footprint`, `pan_bounds`, `top_height`,
-## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project`, `start_pan`, `spawn_edge` and
-## `start_pan_for` are plain maths
+## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project`, `start_pan`, `spawn_edge`,
+## `start_depth` and `start_pan_for` are plain maths
 ## so they can be tested; `frame` places the camera for a screen shape and is called again when
 ## the window changes.
 class_name CameraRig
@@ -301,20 +301,40 @@ static func start_pan(spawn: Vector2, ground_width: float, yaw_degrees: float) -
 	return spawn + Vector2(right.x, right.z) * ground_width * (0.5 - START_SPAWN_SHARE)
 
 
-## The edge of a `board` (columns by rows) that a spawn cell is nearest to; a tie goes to the
-## west, so a spawn in a west corner, as on every board today, stays west.
+## The edge of a `board` (columns by rows) that a spawn cell is nearest to. A tie goes to the
+## first of west, north, south, east: a spawn in a west corner, as on every board today, stays
+## west; a corner on the north or south edge of the east side counts as north or south.
 static func spawn_edge(cell: Vector2i, board: Vector2) -> Edge:
+	var order: Array[Edge] = [Edge.WEST, Edge.NORTH, Edge.SOUTH, Edge.EAST]
 	var gaps := {
 		Edge.WEST: float(cell.x),
 		Edge.NORTH: float(cell.y),
 		Edge.SOUTH: board.y - 1.0 - float(cell.y),
 		Edge.EAST: board.x - 1.0 - float(cell.x),
 	}
-	var nearest := Edge.WEST
-	for edge in gaps:
+	var nearest: Edge = order[0]
+	for edge in order:
 		if gaps[edge] < gaps[nearest]:
 			nearest = edge
 	return nearest
+
+
+## The ground depth that `start_pan_for` takes a share of, for a screen showing `screen_height` of
+## ground (measured facing the camera) at its middle. A spawn up or down the screen is further from
+## or nearer to the camera than the middle is, so for a north or south edge the depth is corrected
+## to draw it exactly `START_SPAWN_SHARE` of the way in; across the screen there is no such shift.
+static func start_depth(
+	screen_height: float, pitch_degrees: float, fov_degrees_value: float, edge: Edge
+) -> float:
+	var pitch := deg_to_rad(pitch_degrees)
+	# how far the spawn sits from the screen's middle row, as the slope of its ray off the axis
+	var slope := (1.0 - 2.0 * START_SPAWN_SHARE) * tan(deg_to_rad(fov_degrees_value) / 2.0)
+	var lean := 0.0
+	if edge == Edge.NORTH:
+		lean = -slope
+	elif edge == Edge.SOUTH:
+		lean = slope
+	return screen_height / (sin(pitch) + lean * cos(pitch))
 
 
 ## The pan a run starts at for a spawn on `edge`: the spawn moved inward (across the screen for
@@ -525,15 +545,16 @@ func start_view(spawn: Vector3, side: float, min_pixels: float) -> void:
 	zoom = maxf(centred, START_MIN_ZOOM)
 	var width := 2.0 * _distance() * tan(deg_to_rad(fov_degrees) / 2.0) * _aspect
 	var range := pan_range()
-	# the screen's depth on the ground: its height over the pitch's foreshortening
-	var ground := Vector2(width, width / _aspect / sin(deg_to_rad(pitch_for(zoom))))
 	var board := BoardSpace.size()
-	var cell := Vector2i(
-		int(floor(spawn.x + (board.x - 1.0) / 2.0 + 0.5)),
-		int(floor(spawn.z + (board.y - 1.0) / 2.0 + 0.5))
+	# a spawn point a little off the board still belongs to the cell at the edge it is next to
+	var half := board / 2.0
+	var held := Vector3(
+		clampf(spawn.x, -half.x, half.x - 0.01), 0.0, clampf(spawn.z, -half.y, half.y - 0.01)
 	)
+	var cell := BoardSpace.world_to_cell(held)
 	var edge := spawn_edge(cell, board)
-	pan = start_pan_for(Vector2(spawn.x, spawn.z), ground, YAW_DEGREES, edge)
+	var depth := start_depth(width / _aspect, pitch_for(zoom), fov_degrees, edge)
+	pan = start_pan_for(Vector2(spawn.x, spawn.z), Vector2(width, depth), YAW_DEGREES, edge)
 	pan = pan.clamp(range.position, range.end)
 	_pan_raw = pan
 	_place()
