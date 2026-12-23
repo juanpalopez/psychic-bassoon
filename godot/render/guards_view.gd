@@ -1,10 +1,11 @@
 ## The guards of the Guard Tents, drawn at their posts on the road: the papercraft guard
-## (`assets/models/units/guard.glb`, a capsule when the file is missing) with a health bar
-## over it, facing up the road towards the foes. Its stop-motion clips follow the game: it
-## idles, strikes while it holds a foe, falls flat when it falls (and is hidden once the
-## fall is over) and springs back up when it is raised again. One node per guard, kept
-## between calls, so calling `update` every frame creates no nodes. Guards stand on the main
-## route (`routes[0]`): the game has one route. It only reads the game.
+## (`assets/models/units/guard.glb`, a capsule when the file is missing), facing up the road
+## towards the foes, with a teal health bar over it. The hero's bar is drawn here too, so all
+## of them are one `FoeBars`. Its stop-motion clips follow the game: it idles, strikes while it
+## holds a foe, falls flat when it falls (and is hidden once the fall is over) and springs back
+## up when it is raised again. One node per guard, kept between calls, so calling `update`
+## every frame creates no nodes. Guards stand on the main route (`routes[0]`): the game has one
+## route. It only reads the game.
 class_name GuardsView
 extends Node3D
 
@@ -14,22 +15,26 @@ const MODEL := "res://assets/models/units/guard.glb"
 const GROUND := Board.ROAD_HEIGHT
 const BODY_RADIUS := 0.2
 const BODY_HEIGHT := 0.9
-const BAR_WIDTH := 0.5
-const BAR_THICKNESS := 0.06
-const BAR_GAP := 0.12
 const BODY_COLOUR := Color("9c53c7")
-const BAR_COLOUR := Color("7be07b")
 ## Seconds a fallen guard stays on the ground before it is hidden (the fall clip).
 const FALL_SECONDS := 1.0
 ## How far up the road (cells) a guard looks to face the foes.
 const LOOK_AHEAD := 0.5
 const LOOPS: Array[String] = ["idle", "strike"]
 
+var _bars := FoeBars.new()
+## guard id -> the share of its health left.
+var _shares := {}
 var _nodes := {}
 ## guard id -> what it is doing: "idle", "strike", "fall" or "down".
 var _state := {}
 ## guard id -> seconds left of its fall.
 var _falling := {}
+
+
+func _init() -> void:
+	# internal, so the children are the guards alone
+	add_child(_bars, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Forgets every guard (a new game starts).
@@ -40,10 +45,17 @@ func reset() -> void:
 	_nodes.clear()
 	_state.clear()
 	_falling.clear()
+	_shares.clear()
+	_bars.begin()
+	_bars.finish()
 
 
-## Shows each guard of the game at its post, adds the new ones and drops the gone.
-func update(game: GameState) -> void:
+## Shows each guard of the game at its post, adds the new ones and drops the gone, and draws
+## the health bars: the hero's at `hero_head` (world; `Vector3.INF` for none), then the guards'.
+func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
+	_bars.begin()
+	if hero_head.is_finite() and game.hero != null and game.hero.alive:
+		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	var seen := {}
 	for guard in game.guards:
 		seen[guard.id] = true
@@ -65,17 +77,21 @@ func update(game: GameState) -> void:
 			# the model turns; the root and its health bar stay square to the camera
 			turned.rotation.y = atan2(toward.x, toward.z)
 		_follow(guard, node)
-		var bar := node.get_node("Bar") as Node3D
-		bar.visible = guard.alive
-		bar.scale.x = 0.0 if guard.max_hp <= 0.0 else clampf(guard.hp / guard.max_hp, 0.0, 1.0)
+		var health := FoeBars.share(guard.hp, guard.max_hp)
+		_shares[guard.id] = health
+		if guard.alive:
+			var head := node.position + Vector3.UP * BODY_HEIGHT * UnitSize.DRAWN
+			_bars.add(head, health, FoeBars.GUARD)
 	for id in _nodes.keys():
 		if not seen.has(id):
 			var gone: Node = _nodes[id]
 			_nodes.erase(id)
 			_state.erase(id)
 			_falling.erase(id)
+			_shares.erase(id)
 			remove_child(gone)
 			gone.queue_free()
+	_bars.finish()
 
 
 ## Moves the falls on by `delta` seconds: a guard whose fall is over is hidden.
@@ -116,9 +132,9 @@ func clip_of(guard_id: int) -> String:
 	return player.current_animation if player != null else ""
 
 
-## The bar's length as a share of the full bar.
+## The share of the guard's bar that is filled.
 func health_fraction_of(guard_id: int) -> float:
-	return ((_nodes[guard_id] as Node3D).get_node("Bar") as Node3D).scale.x
+	return _shares[guard_id]
 
 
 ## Turns the game's guard into a clip: strike while it holds a foe, idle otherwise; fall
@@ -181,16 +197,6 @@ func _make() -> Node3D:
 		body.position.y = BODY_HEIGHT / 2.0
 		body.material_override = _flat(BODY_COLOUR)
 		root.add_child(body)
-	var bar := MeshInstance3D.new()
-	bar.name = "Bar"
-	var box := BoxMesh.new()
-	box.size = Vector3(BAR_WIDTH, BAR_THICKNESS, BAR_THICKNESS)
-	bar.mesh = box
-	bar.material_override = _flat(BAR_COLOUR)
-	bar.position.y = BODY_HEIGHT * UnitSize.DRAWN + BAR_GAP
-	# square to the camera, which is turned about the vertical axis
-	bar.rotation.y = deg_to_rad(CameraRig.YAW_DEGREES)
-	root.add_child(bar)
 	return root
 
 

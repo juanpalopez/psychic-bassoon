@@ -33,12 +33,15 @@ func test_the_boss_bar_is_larger() -> void:
 	assert_gt(big.y, small.y)
 
 
-func test_fill_colour_runs_from_low_to_full() -> void:
-	assert_eq(FoeBars.fill_colour(1.0), FoeBars.FULL_COLOUR)
-	assert_eq(FoeBars.fill_colour(0.0), FoeBars.LOW_COLOUR)
-	var mid := FoeBars.fill_colour(0.5)
-	assert_ne(mid, FoeBars.FULL_COLOUR)
-	assert_ne(mid, FoeBars.LOW_COLOUR)
+func test_foes_are_red_and_the_hero_and_guards_teal() -> void:
+	for foe in ["scrapGoblin", "corrugatedOrc", "cardboardGolem"]:
+		assert_eq(FoeBars.fill_colour(foe), FoeBars.FOE_COLOUR, foe)
+	for ally in [FoeBars.HERO, FoeBars.GUARD]:
+		assert_eq(FoeBars.fill_colour(ally), FoeBars.ALLY_COLOUR, ally)
+	assert_gt(FoeBars.FOE_COLOUR.r, FoeBars.FOE_COLOUR.g * 2.0, "red")
+	assert_gt(FoeBars.ALLY_COLOUR.g, FoeBars.ALLY_COLOUR.r * 2.0, "teal")
+	assert_gt(FoeBars.ALLY_COLOUR.b, FoeBars.ALLY_COLOUR.r * 2.0, "teal")
+	assert_lt(FoeBars.TRACK_COLOUR.get_luminance(), 0.2, "a dark track")
 
 
 func test_all_bars_are_one_multimesh_with_a_back_and_a_fill_each() -> void:
@@ -69,15 +72,32 @@ func test_the_fill_keeps_its_left_edge_on_the_bars_left_edge() -> void:
 		assert_almost_eq(left, -inner / 2.0, 1e-6, "bar %d" % i)
 
 
-func test_the_fill_is_tall_enough_to_read_on_a_phone() -> void:
-	# a cell is at least 40 px wide on screen: the fill must be about 4 px tall or more
+func test_a_bar_keeps_a_readable_size_on_screen_at_every_zoom() -> void:
 	var size := FoeBars.bar_size("scrapGoblin")
-	assert_gte((size.y - 2.0 * FoeBars.BORDER) * 40.0, 4.0)
+	# canvas pixels per cell: far past the overview, the overview, mid and the closest zoom
+	for ppc in [10.0, 28.0, 60.0, 110.0, 300.0]:
+		var drawn := FoeBars.drawn_size(size, ppc) * ppc
+		assert_between(drawn.x, FoeBars.MIN_PIXELS.x, FoeBars.MAX_PIXELS.x, "width at %s" % ppc)
+		assert_between(drawn.y, FoeBars.MIN_PIXELS.y, FoeBars.MAX_PIXELS.y, "height at %s" % ppc)
 
 
-func test_the_colour_midway_is_the_middle_of_low_and_full() -> void:
-	var want := FoeBars.LOW_COLOUR.lerp(FoeBars.FULL_COLOUR, 0.5)
-	assert_eq(FoeBars.fill_colour(0.5), want)
+func test_between_the_limits_a_bar_is_its_size_in_the_world() -> void:
+	var size := FoeBars.bar_size("scrapGoblin")
+	var drawn := FoeBars.drawn_size(size, 55.0)
+	assert_almost_eq(drawn.x, size.x, 1e-6)
+	assert_almost_eq(drawn.y, size.y, 1e-6)
+
+
+func test_a_boss_bar_stays_wider_than_a_foes_at_the_limits() -> void:
+	for ppc in [10.0, 300.0]:
+		var foe := FoeBars.drawn_size(FoeBars.bar_size("scrapGoblin"), ppc)
+		var boss := FoeBars.drawn_size(FoeBars.bar_size("cardboardGolem"), ppc)
+		assert_gt(boss.x, foe.x * 1.5, "at %s" % ppc)
+
+
+func test_without_a_camera_a_bar_is_its_size_in_the_world() -> void:
+	var size := FoeBars.bar_size(FoeBars.GUARD)
+	assert_eq(FoeBars.drawn_size(size, 0.0), size)
 
 
 func test_begin_clears_and_extra_bars_are_dropped() -> void:
