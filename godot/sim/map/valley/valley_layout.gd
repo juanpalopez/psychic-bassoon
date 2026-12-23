@@ -23,9 +23,13 @@ const SHAPE := preload("res://content/valley/layouts/valley.gd")
 const VALLEY := preload("res://content/valley/valley_rules.gd")
 const ROAD := preload("res://content/valley/road_rules.gd")
 const HALF := 0.5
-## The river's centre line (a spline from the top edge to the bottom edge).
-var river: RoadCurve = null
-## Every cell of the river: the centre line and the cells beside it that make it wide.
+## The layout's rivers in the order of the file: each one's id, centre line (a spline from its
+## source edge to its mouth edge through its waypoints) and cells (the centre line and the cells
+## beside it that make it wide).
+var river_ids: Array[String] = []
+var rivers: Array[RoadCurve] = []
+var river_parts: Array[Array] = []
+## Every cell of every river, in the order of the file (no cell twice).
 var river_cells: Array[Vector2i] = []
 ## The template ids the road is made of, in road order (`RouteComposer`).
 var route_segments: Array[StringName] = []
@@ -313,6 +317,8 @@ static func _draw(
 	layout.lane_run = LAYOUT.LANE_RUN
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
 	layout.hero_caps.assign(data["tuning"]["hero_caps"])
+	for river: Dictionary in data["rivers"]:
+		layout._add_river(river["id"])
 	layout.hero_start = _zone_index(data, data["tuning"]["hero_start"])
 	if layout.hero_start < 0:
 		push_error("tuning: hero_start %s is not a zone" % data["tuning"]["hero_start"])
@@ -385,13 +391,13 @@ static func _draw(
 			# the row `gap` rows below, from its own stream.
 			if fork_rng != null:
 				lower = y + _gap_below(dry_rows, y, first, fork_rng)
-		elif step == data["rivers"][0]["id"]:
+		elif layout.river_ids.has(step):
 			# The river is drawn again until the Crossing has a row to enter on.
+			var river_spec := _river_named(data, step)
 			var ridge_x := exits[crossing].x
 			var first := maxi(ys[0] + LAYOUT.GATE_INSET, ys[1] + LAYOUT.CROSSING_DROP)
 			for _try in LAYOUT.RIVER_TRIES:
-				layout.river_cells.clear()
-				layout._draw_river(rng, data["rivers"][0])
+				layout._draw_river(rng, river_spec)
 				rows = layout._crossing_rows(left, ridge_x, first)
 				var open_rows := rows
 				if fork_rng != null:
@@ -482,27 +488,61 @@ static func _zone_index(data: Dictionary, name: String) -> int:
 	return -1
 
 
-## Source and mouth (a range each along the north and south edges), with a wobble in between, as
-## a spline; the cells beside the centre line make it wide.
+## The river `id` of a layout file, or an empty dictionary.
+static func _river_named(data: Dictionary, id: String) -> Dictionary:
+	for river: Dictionary in data["rivers"]:
+		if river["id"] == id:
+			return river
+	return {}
+
+
+func _add_river(id: String) -> int:
+	river_ids.append(id)
+	rivers.append(RoadCurve.new())
+	river_parts.append([] as Array[Vector2i])
+	river_ends.append(GameMap.RiverEnd.new())
+	river_ends.append(GameMap.RiverEnd.new())
+	return river_ids.size() - 1
+
+
+## Draws a river (again, when it has been drawn): source and mouth (a range each along an edge),
+## the waypoints it passes and a wobble in between, as a spline (`LayoutRivers`); the cells beside
+## the centre line make it wide, to the right of a leg that runs down and below one that runs
+## across.
 func _draw_river(rng: Rng, spec: Dictionary) -> void:
-	var wobble: int = spec["wobble"]
-	var from := float(LayoutPlaces.between(rng, spec["source"]["range"])) + HALF
-	var to := float(LayoutPlaces.between(rng, spec["mouth"]["range"])) + HALF
-	var points: Array[Vector2] = [Vector2(from, HALF)]
-	var mids: int = spec["mids"]
-	for step in range(1, mids + 1):
-		var t := float(step) / float(mids + 1)
-		var x := from + (to - from) * t + float(rng.next_int(2 * wobble + 1) - wobble)
-		points.append(Vector2(x, float(LAYOUT.ROWS) * t))
-	points.append(Vector2(to, float(LAYOUT.ROWS) - HALF))
-	river = RoadSpline.build(points)
+	var board := Vector2i(LAYOUT.COLS, LAYOUT.ROWS)
+	var points := LayoutRivers.draw(board, spec, rng)
+	var curve := RoadSpline.build(points)
+	var at := river_ids.find(spec["id"])
+	if at < 0:
+		at = _add_river(spec["id"])
+	var cells: Array[Vector2i] = []
 	var seen := {}
-	for cell in river.cells:
-		for dx in int(spec["width"]):
-			var wet := cell + Vector2i(dx, 0)
-			if not seen.has(wet) and wet.x < LAYOUT.COLS:
+	var segment := 0
+	for index in curve.cells.size():
+		while (
+			segment + 1 < curve.segment_starts.size()
+			and curve.segment_starts[segment + 1] <= curve.cell_points[index]
+		):
+			segment += 1
+		var chord := points[segment + 1] - points[segment]
+		var beside := Vector2i.RIGHT if absf(chord.y) >= absf(chord.x) else Vector2i.DOWN
+		for step in int(spec["width"]):
+			var wet := curve.cells[index] + beside * step
+			if not seen.has(wet) and wet.x < LAYOUT.COLS and wet.y < LAYOUT.ROWS:
 				seen[wet] = true
-				river_cells.append(wet)
+				cells.append(wet)
+	rivers[at] = curve
+	river_parts[at] = cells
+	river_ends[2 * at] = LayoutRivers.end_at(points[0], spec["source"]["edge"])
+	river_ends[2 * at + 1] = LayoutRivers.end_at(points[-1], spec["mouth"]["edge"])
+	river_cells.clear()
+	var union := {}
+	for part in river_parts:
+		for cell: Vector2i in part:
+			if not union.has(cell):
+				union[cell] = true
+				river_cells.append(cell)
 
 
 ## The longest straight run of road cells (steps in one direction), for the rule that a region's

@@ -3,7 +3,7 @@
 ##   godot --headless --path godot -s tools/dump_valley_json.gd -- --seed=42 --out=/tmp/valley.json
 ##
 ## Holds the board size, the region rects (road order), each region's spine curve points, the river
-## curve and cells, the main route curve, the feeder route curve (if any), the socket anchors with
+## curves and cells, the main route curve, the feeder route curve (if any), the socket anchors with
 ## their level and tag, the bridges, the hero bridges, the Heartstone rect and the spawn. Curve
 ## points are in cell units (x + 0.5 is the middle of cell x).
 extends SceneTree
@@ -73,7 +73,7 @@ func _dump(layout: ValleyLayout, map: GameMap) -> Dictionary:
 		"cols": map.cols,
 		"rows": map.rows,
 		"regions": regions,
-		"river": _curve(layout.river),
+		"rivers": layout.rivers.map(_curve),
 		"river_cells": layout.river_cells.map(_cell),
 		"main_route": routes[0] if not routes.is_empty() else {},
 		"feeder_route": routes[1] if routes.size() > 1 else {},

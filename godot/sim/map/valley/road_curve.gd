@@ -11,6 +11,9 @@ var ys := PackedFloat64Array()
 var cells: Array[Vector2i] = []
 ## For each road cell, the index of its point, never decreasing along the road.
 var cell_points := PackedInt32Array()
+## The index of the first point of each stretch between two waypoints (a spline fills it; a curve
+## made of cells has none).
+var segment_starts := PackedInt32Array()
 
 
 ## The curve that joins the centres of these cells with straight lines (a road with no spline).

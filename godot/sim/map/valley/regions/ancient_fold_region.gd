@@ -18,6 +18,9 @@ func generate(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 		var result := SectionResult.create(slot)
 		result.road = curve.cells
 		result.road_curve = curve
+		for cell in slot.river:
+			result.river.append(cell)
+			result.set_walkable(cell, false)
 		if not _add_feeder(slot, rng, result):
 			continue
 		_place_sockets(slot, rng, result)
@@ -117,6 +120,8 @@ func _feeder_problems(
 ## The merge blocks first, then one beside each bend they leave bare, then the rest.
 func _place_sockets(slot: ValleyPlan.Slot, rng: Rng, result: SectionResult) -> void:
 	var blocked := reserved(slot)
+	for cell in slot.river:
+		blocked.append(Rect2i(cell, Vector2i.ONE))
 	for cell in result.feeder:
 		blocked.append(Rect2i(cell, Vector2i.ONE))
 	var near: Array[Vector2i] = []
