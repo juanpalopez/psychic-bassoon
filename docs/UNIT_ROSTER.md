@@ -16,7 +16,7 @@ This is the detailed roster companion to [`docs/GDD.md`](GDD.md). It expands the
 |---|---:|---|
 | Tower families | 8 | 5 established; 3 proposed |
 | Tier-IV specialisations | 16 | 10 established in the GDD; 6 proposed |
-| Heroes | 4 | Knight and Camp Cook established in GDD; Foldrunner and Lantern Scribe proposed |
+| Heroes | 4 | Knight, Camp Cook and Lantern Scribe approved; Foldrunner proposed |
 | Enemy archetypes | 12 | 5 established; 7 proposed |
 | Bosses | 3 | Cardboard Golem established; The Binder and Inkheart Colossus proposed |
 | Global craft spells | 3 | GDD-defined; keep distinct from tower/hero actives |
@@ -199,16 +199,21 @@ The kit is the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-coo
 - **Weakness:** fragile, limited boss damage without tower support.
 - **Unlock:** later progression, after hero movement and collision are stable.
 
-### H4 — Lantern Scribe (proposed)
+### H4 — Lantern Scribe (approved; not in the game yet)
 
-**Role:** ranged support and dispel specialist.  
-**Visual:** cream/navy layered scroll robes, quill-like staff, cyan lantern crystal and offset paper collar. Use cyan friendly magic, never the Blot's purple as the dominant light.
+**Role:** wizard who attacks from afar, hits flyers and answers the Ink Shaman.  
+**Visual:** a big cream paper scroll carried crosswise on the back, a flat navy cap, a short navy coat with blue and gold trim, visible boots, and a straight staff with a large square cyan lantern. No hood, long robe, beard or pointed hat, and no violet.
 
-- **Passive — Clear Script:** weakens the duration of nearby enemy buffs.
-- **Active — Unblot the Page:** removes eligible non-boss shields/buffs and applies a brief area slow.
-- **Strength:** counters Ink Shaman/Acolyte formations.
-- **Weakness:** low durability and low raw damage.
-- **Unlock:** later content; use the shared status/dispel system rather than special-case logic.
+The kit is the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-lantern-scribe-wizard.md`); its numbers are untested starting points.
+
+- **Body:** 180 HP; armour 0; speed 1.5 cells/s; respawn 15 s.
+- **Attack — magic bolt:** 28 damage every 1 s; range 2.5 cells; hits flyers. The Scribe holds no foe.
+- **Passive — Clear Script:** the Ink Shaman's heal and speed do not work on foes within 2 cells.
+- **Active — Lantern Flare:** 50 magic damage within 2 cells, and flyers there are pinned for 3 s; 18 s cooldown. Bosses are not pinned.
+- **Strength:** the only hero that reaches Razor Moths and breaks up Shaman formations.
+- **Weakness:** fragile, and cannot stop a foe that breaks through.
+- **Overlap to avoid:** the Prism Spire's beam, the Quillwatch's marks, the Eraser's stripping and the Glue Trap's slow.
+- **Unlock:** built after the Camp Cook has been played.
 
 ## Enemies
 
@@ -237,6 +242,19 @@ All numbers are draft starting points. New behaviour may require shared systems 
 | Paperwing Bomber | 90 HP; 0.95 cells/s; 0 armour; 14 Buttons; 2 leak | Heavy flyer; drops a telegraphed temporary ink hazard; counter with anti-air |
 | The Binder | 1,500 HP; 0.32 cells/s; 5 armour; 160 Buttons; 8 leak | Un-blockable summoner boss; summons capped goblin groups; counter with focused damage and area coverage |
 | Inkheart Colossus | 3,000 HP; 0.28 cells/s; 2 armour; 20% magic resistance; 250 Buttons; 10 leak | Proposed final boss; phases at 70% and 35% HP, telegraphed ink hazard and capped adds, brief exposed-core damage window |
+
+### Captains (approved; not in the game yet)
+
+The owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-foe-captains.md`). Numbers are untested starting points, before wave scaling. Both can be blocked and stand 1.25 times as tall as their group.
+
+| Captain | HP | Speed | Armour | Reward | Leak | Blow | First wave |
+|---|---:|---:|---:|---:|---:|---|---:|
+| Orc Warchief | 260 | 0.5 | 6 | 35 | 3 | 20 per 1.8 s | 13 |
+| Goblin Boss | 90 | 1.6 | 0 | 15 | 2 | 6 per 0.9 s | 6 |
+
+- **Orc Warchief — Shield Plant:** stops and plants its shield; orcs within 1.5 cells gain +4 armour for 5 s; 12 s cooldown. Counter with magic damage. Visual: a torn rust and ochre back banner and a double-width shield.
+- **Goblin Boss — Horn Charge:** goblins within 2 cells run 50% faster for 3 s and cannot be newly held; 10 s cooldown. Counter with splash and slows. Visual: one huge curled card horn held above the head.
+- **Rules:** a 1 s wind-up; a freeze or a hero's hold stops the skill; its effect ends the instant the captain dies; speed takes the stronger of horn and Shaman, never the sum; at most one captain a wave, replacing a rolled foe, never in a Golem wave.
 
 ### Threat/counter principles
 
@@ -308,7 +326,7 @@ Keep simulation content data-first with stable IDs independent of display names.
 
 **Phase D — tactical towers:** Quillwatch Beacon and Briar Loom; implement marks/control in shared status code first.
 
-**Phase E — long-term content:** Button Press, Foldrunner, Lantern Scribe and Inkheart Colossus.
+**Phase E — long-term content:** Button Press, Foldrunner and Inkheart Colossus. The approved captains (#634, #635) and the Lantern Scribe (#636) come after the Camp Cook.
 
 ### Asset acceptance checklist
 
