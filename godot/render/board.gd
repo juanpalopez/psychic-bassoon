@@ -169,6 +169,10 @@ func _add_landmarks() -> void:
 	var standing: Array[SceneryScatter.Placement] = []
 	landmarks.build(diorama.field, scenery.placements if scenery != null else standing)
 	_add(landmarks)
+	var banners := Banners.new()
+	banners.name = "Banners"
+	banners.build(diorama.field)
+	_add(banners)
 
 
 func _count_cells() -> void:
