@@ -24,6 +24,7 @@ const SLOTS: Array[String] = ["Terraces", "Water", "RoadBeds", "Scatter"]
 
 ## The material of the terraces and the road beds, and of the water.
 var ground_material: Material = PaperLook.material("painted")
+var terrace_material: Material = PaperLook.material("paper_ground")
 var water_material: Material = PaperLook.material("water")
 ## The field of the last build, or null before the first.
 var field: TerrainField
@@ -90,5 +91,6 @@ func surface_count() -> int:
 func _build_slot(slot: String) -> void:
 	var part: DioramaBuilder = _builders[slot]
 	if "material" in part:
-		part.set("material", water_material if slot == "Water" else ground_material)
+		var own := {"Water": water_material, "Terraces": terrace_material}
+		part.set("material", own.get(slot, ground_material))
 	part.build(field)

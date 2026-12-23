@@ -58,7 +58,10 @@ func count(mesh: Mesh, instances: int) -> void:
 
 ## A surface from flat arrays of triangle corners (no index): positions, normals and colours.
 static func triangles_mesh(
-	vertices: PackedVector3Array, normals: PackedVector3Array, colours: PackedColorArray
+	vertices: PackedVector3Array,
+	normals: PackedVector3Array,
+	colours: PackedColorArray,
+	uvs: PackedVector2Array = PackedVector2Array()
 ) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if vertices.is_empty():
@@ -68,5 +71,7 @@ static func triangles_mesh(
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
+	if not uvs.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

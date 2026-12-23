@@ -143,7 +143,7 @@ Only one directly controlled hero should be active at a time in the initial rele
 - **Knight of Cardboard:** frontline defender; passive **Rally Cry** buffs nearby allies; active **Blade Whirl** deals close-range area damage (15 s GDD cooldown).
 - **Camp Cook:** support hero that makes towers stronger; attacks with the ladle; passive **Rations and Morale** heals nearby guards, also while they fight; active **Hearty Helping** throws a bowl of stew to the nearest towers, which deal more damage for a few seconds (owner, 2026-12-23).
 - **Foldrunner** *(proposed):** mobile hunter; passive **Roadwise** improves movement around the route and reduces some ground-control penalties; active **Severing Dash** cuts through a target line.
-- **Lantern Scribe** *(proposed):** ranged support/dispel; passive **Clear Script** weakens nearby enemy buffs; active **Unblot the Page** removes eligible shields/buffs and briefly slows enemies in an area.
+- **Lantern Scribe:** a young wizard who attacks from afar and hits flyers but holds no foe; passive **Clear Script** stops the Ink Shaman's aura near the hero; active **Lantern Flare** damages foes around the hero and pins flyers there (owner, 2026-12-23).
 
 Exact hero stats and detailed effects are listed in `docs/UNIT_ROSTER.md`. Hero progression should improve abilities and add broad visible paper/armour components, not simply scale the model.
 
@@ -165,6 +165,10 @@ The enemy roster expands from five established archetypes to twelve. Established
 | Paperwing Bomber *(proposed)* | Heavier flyer that drops a telegraphed ink hazard |
 | The Binder *(proposed)* | Summoner boss with capped adds and a readable support effect |
 | Inkheart Colossus *(proposed)* | Multi-phase final boss and full-roster test |
+
+### Captains
+
+A captain is a mid-size leader that walks with its group and has one clear skill, announced by a wind-up, a ring on the ground and a sound (owner, 2026-12-23). The **Orc Warchief** plants its shield and gives nearby orcs armour (**Shield Plant**). The **Goblin Boss** blows a huge horn, and nearby goblins run faster and cannot be newly held (**Horn Charge**). A hero that holds a captain stops the skill, and the effect ends when the captain dies. There is at most one captain a wave, never beside the Cardboard Golem. Captains are variants of their group's foe, so they do not count among the twelve archetypes. Numbers are in `docs/UNIT_ROSTER.md`.
 
 ### Wave principles
 

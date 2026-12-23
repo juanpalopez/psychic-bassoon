@@ -157,16 +157,18 @@ static func bed_mesh(map: GameMap, routes: Array[Route], height_fn: Callable) ->
 		_yard(
 			ribbon, yard, ground + LOOKS.BED_LIFT - LOOKS.JOIN_DROP, ground, lines, map.road_width
 		)
-	return ribbon.commit(bed_material())
+	return ribbon.commit(bed_material(map.road_width))
 
 
 ## The road bed's material: `road_bed.gdshader` in the diorama's palette.
-static func bed_material() -> ShaderMaterial:
+static func bed_material(road_width: float = LOOKS.ROAD_WIDTH) -> ShaderMaterial:
 	var made := PaperLook.material("road_bed")
 	made.set_shader_parameter("road_light", TerrainPalette.ROAD)
 	made.set_shader_parameter("road_edge", TerrainPalette.ROAD_EDGE)
 	made.set_shader_parameter("joint_colour", TerrainPalette.ROAD_JOINT)
 	made.set_shader_parameter("lip_colour", TerrainPalette.ROAD_LIP)
+	made.set_shader_parameter("face_from", 1.0 - LOOKS.LIP_CREST / (road_width / 2.0))
+	made.set_shader_parameter("wear_to", 1.0 - LOOKS.CURB_WIDTH / (road_width / 2.0))
 	return made
 
 
@@ -400,6 +402,8 @@ static func _ribbon(
 	var open_reach := half + LOOKS.ROAD_WOBBLE
 	var first := ribbon.vertex_count()
 	var count := piece.size()
+	var beds := PackedFloat64Array()
+	var cramped: Array[Vector2i] = []  # (row, crest vertex) where a curb has no room
 	for k in count:
 		var p := piece[k]
 		if k > 0:
@@ -430,6 +434,12 @@ static func _ribbon(
 		]
 		var open_left := _opens(p + left * across[1], others, yard, open_reach)
 		var open_right := _opens(p + left * across[4], others, yard, open_reach)
+		beds.append(bed)
+		var clear := half - LOOKS.LIP_WIDTH
+		if _stands_in(p, left, across[1], across[2], piece, others, clear):
+			cramped.append(Vector2i(k, 1))
+		if _stands_in(p, left, across[4], across[3], piece, others, clear):
+			cramped.append(Vector2i(k, 4))
 		var heights: Array[float] = [
 			bed if open_left else ground + LOOKS.EDGE_LIFT,
 			bed if open_left else bed + LOOKS.LIP_HEIGHT,
@@ -441,6 +451,12 @@ static func _ribbon(
 		for j in 6:
 			var width: float = widths[0] if across[j] > 0.0 else widths[1]
 			ribbon.add(_world(p + left * across[j], heights[j]), Vector2(along, across[j] / width))
+	# no curb where it would stand in the road: beside the river the bed is cut short, and on a
+	# tight bend the ribbon's inner edge folds over it. The rows either side lie flat too, or the
+	# curb's slope would run across the road to the flat one.
+	for spot in cramped:
+		for k in range(maxi(spot.x - 1, 0), mini(spot.x + 2, count)):
+			ribbon.lower(first + k * 6 + spot.y, beds[k])
 	for k in count - 1:
 		for j in 5:
 			var a := first + k * 6 + j
@@ -485,6 +501,26 @@ static func _opens(
 	if crest.distance_to(Vector2(yard.x, yard.y)) < yard.z:
 		return true
 	return _distance_to_lines(crest, others) < reach
+
+
+## True when the curb over the cross section at `p` would stand in the road: its crest (`crest`
+## out along `left`) within `clear` of a road's middle line, its own or another's, or the foot of
+## its inner slope (`inner` out) a lip's width nearer still.
+static func _stands_in(
+	p: Vector2,
+	left: Vector2,
+	crest: float,
+	inner: float,
+	own: PackedVector2Array,
+	others: Array[PackedVector2Array],
+	clear: float
+) -> bool:
+	var top := p + left * crest
+	var foot := p + left * inner
+	if minf(_distance_to_line(top, own), _distance_to_lines(top, others)) < clear:
+		return true
+	var near := minf(_distance_to_line(foot, own), _distance_to_lines(foot, others))
+	return near < clear - LOOKS.LIP_WIDTH
 
 
 static func _distance_to_lines(point: Vector2, lines: Array[PackedVector2Array]) -> float:
@@ -690,6 +726,10 @@ class Ribbon:
 	func add(at: Vector3, uv: Vector2) -> void:
 		_vertices.append(at)
 		_uvs.append(uv)
+
+	## Brings a vertex down to `height`.
+	func lower(vertex: int, height: float) -> void:
+		_vertices[vertex].y = minf(_vertices[vertex].y, height)
 
 	## A triangle of three vertices, wound to face up (clockwise seen from above).
 	func triangle(a: int, b: int, c: int) -> void:

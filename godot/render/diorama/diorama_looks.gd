@@ -17,9 +17,11 @@ const ROAD_WOBBLE := 0.025
 ## How far along the road the wobble changes its mind, in cells.
 const ROAD_WOBBLE_LENGTH := 1.3
 const BED_LIFT := 0.006
-const LIP_HEIGHT := 0.016
+const LIP_HEIGHT := 0.12
 const LIP_CREST := 0.03
 const LIP_WIDTH := 0.09
+## How wide the curb is painted, from the outer edge in (cells).
+const CURB_WIDTH := 0.16
 const EDGE_LIFT := 0.002
 ## How finely a bed edge is checked for reaching over the water, in cells (#461).
 const BED_DRY_STEP := 0.05
@@ -111,7 +113,7 @@ const DENSITY := {
 	"shrub": [0.04, 0.2, 0.12, 0.08],
 	"boulder": [0.02, 0.02, 0.6, 0.04],
 	"dirt": [0.015, 0.0, 0.03, 0.6],
-	"grass": [0.35, 0.2, 0.3, 0.4],
+	"grass": [1.0, 0.48, 0.45, 0.34],
 }
 ## Past the board, at full distance, the trees cover `OUTSIDE_COVER` times as much ground and
 ## each is up to `OUTSIDE_TREE_SCALE` times as big, so their count per cell is the table's times

@@ -8,7 +8,7 @@ extends DioramaBuilder
 ## How far the sheet runs in under a bank, in cells.
 const UNDER_BANK := 0.45
 ## The foam starts this far from a cell's middle toward a bank and is full at the sheet's edge.
-const FOAM_FROM := 0.5
+const FOAM_FROM := 0.32
 ## The pieces under the banks lie this much (or twice this) under the cell's own square.
 const STRIP_DROP := 0.003
 

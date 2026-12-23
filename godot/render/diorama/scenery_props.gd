@@ -13,7 +13,7 @@ extends RefCounted
 
 const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 const KINDS: Array[String] = ["pine", "broadleaf", "shrub", "boulder", "dirt", "grass"]
-## The props flat on the ground, which cast no shadow (a blade of grass carries both its faces).
+## The props flat on the ground, which cast no shadow (a blade of grass is one two-sided triangle).
 const GROUND_COVER: Array[String] = ["dirt", "grass"]
 
 static var _meshes := {}
@@ -40,7 +40,7 @@ static func mesh(kind: String, light: bool) -> ArrayMesh:
 			_grass(facets)
 		_:
 			push_error("no scenery prop called %s" % kind)
-	var made := facets.commit(PaperLook.material("painted"))
+	var made := facets.commit(PaperLook.material("paper_grass" if kind == "grass" else "painted"))
 	_meshes[key] = made
 	return made
 
@@ -230,15 +230,14 @@ static func _grass(facets: FacetMesh) -> void:
 	for blade in 3:
 		var angle := TAU * float(blade) / 3.0 + 0.4
 		var out := Vector3(cos(angle), 0.0, sin(angle))
-		var across := Vector3(-out.z, 0.0, out.x) * 0.045
+		var across := Vector3(-out.z, 0.0, out.x) * 0.065
 		var root := out * 0.03
-		var tip := out * 0.1 + Vector3(0.0, 0.22 + 0.04 * float(blade), 0.0)
+		var tip := out * 0.1 + Vector3(0.0, 0.22 + 0.07 * float(blade), 0.0)
 		var corners: Array[Vector3] = [root - across, root + across, tip]
 		var colours: Array[Color] = [
 			TerrainPalette.GRASS_BLADE, TerrainPalette.GRASS_BLADE, TerrainPalette.GRASS_TIP
 		]
 		var side := across.cross(Vector3.UP).normalized() * 0.05
-		facets.shaded_triangle(corners, colours, root + side)
 		facets.shaded_triangle(corners, colours, root - side)
 
 
