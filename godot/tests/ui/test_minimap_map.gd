@@ -58,3 +58,9 @@ func test_a_jump_on_the_layout_valley_centres_the_tapped_cell() -> void:
 	BoardSpace.reset()
 	assert_almost_eq(jump.x, centre.x, 0.0001)
 	assert_almost_eq(jump.y, centre.z, 0.0001)
+
+
+func test_a_socket_block_covers_its_cells() -> void:
+	var rect := MinimapMap.block(Vector2i(16, 10), 2, 32, 20, SIZE)
+	assert_eq(rect.position, SIZE / 2.0)
+	assert_eq(rect.size, Vector2(20.0, 20.0))

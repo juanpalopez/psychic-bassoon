@@ -406,9 +406,11 @@ func test_a_long_frame_counts_no_more_game_time_than_the_clock_runs() -> void:
 	assert_string_contains((main.get_node("Hud/LaunchWave") as Button).text, "Wave 2 in 3")
 
 
-## Every control in a corner row is one row tall and sits the same distance from the edges, on
-## the base canvas and on a wide phone.
+## The bottom row is one row tall; the top row is slim cards inside their tap rects, all at the
+## same distance from the edges, on the base canvas and on a wide phone.
 func test_the_corner_rows_line_up() -> void:
+	# how far a corner button's tap rect reaches past its card, on each side
+	var side := (HudLayout.TAP - HudLayout.CARD) / 2.0
 	for case in [
 		[Vector2i(1280, 720), ""], [Vector2i(1558, 720), ""], [Vector2i(1280, 720), "Paused"]
 	]:
@@ -419,15 +421,18 @@ func test_the_corner_rows_line_up() -> void:
 		for top in ["TopBar", "MenuButton", "SpeedBar"]:
 			var rect: Rect2 = rects[top]
 			assert_eq(rect.position.y, HudLayout.EDGE, "%s top at %s" % [top, size])
-			assert_eq(rect.size.y, HudLayout.ROW, "%s height at %s" % [top, size])
+		assert_eq((rects["TopBar"] as Rect2).size.y, HudLayout.CARD, "slim bar at %s" % [size])
+		for top in ["MenuButton", "SpeedBar"]:
+			assert_eq((rects[top] as Rect2).size.y, HudLayout.TAP, "%s tap at %s" % [top, size])
 		for bottom in ["AutoWave", "LaunchWave"]:
 			var rect: Rect2 = rects[bottom]
 			assert_eq(rect.end.y, height - HudLayout.EDGE, "%s bottom at %s" % [bottom, size])
 			assert_eq(rect.size.y, HudLayout.ROW, "%s height at %s" % [bottom, size])
 		assert_eq((rects["TopBar"] as Rect2).position.x, HudLayout.EDGE, "chip from the left")
 		assert_eq((rects["AutoWave"] as Rect2).position.x, HudLayout.EDGE, "Auto from the left")
-		assert_eq((rects["SpeedBar"] as Rect2).end.x, width - HudLayout.EDGE, "flush right")
+		var speed: Rect2 = rects["SpeedBar"]
+		assert_eq(speed.end.x - side, width - HudLayout.EDGE, "the last card is flush right")
 		var menu: Rect2 = rects["MenuButton"]
-		assert_eq((rects["SpeedBar"] as Rect2).position.x - menu.end.x, HudLayout.GAP)
+		assert_eq(speed.position.x, menu.end.x, "tap rects meet, the cards keep the gap")
 		var auto: Rect2 = rects["AutoWave"]
 		assert_eq((rects["LaunchWave"] as Rect2).position.x - auto.end.x, HudLayout.GAP)

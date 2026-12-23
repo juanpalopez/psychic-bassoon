@@ -7,7 +7,7 @@ extends HBoxContainer
 signal speed_chosen(speed: int)
 signal pause_toggled
 
-const SQUARE := Vector2(88.0, 88.0)
+const SQUARE := Vector2(HudLayout.TAP, HudLayout.TAP)
 const PAUSE_ICON := preload("res://assets/icons/pause.svg")
 const PLAY_ICON := preload("res://assets/icons/play.svg")
 
@@ -17,15 +17,15 @@ var _speed := GameSpeed.SPEEDS[0]
 
 
 func _ready() -> void:
-	_pause = _add_button("Pause", &"IconButton")
+	theme_type_variation = &"CornerRow"
+	_pause = _add_button("", &"CornerButton")
 	_pause.icon = PAUSE_ICON
-	_pause.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	_pause.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pause.tooltip_text = "Pause"
+	_name(_pause, "Pause")
 	_pause.pressed.connect(func() -> void: pause_toggled.emit())
 	_cycle = _add_button("%dx" % _speed, &"SpeedButton")
 	_cycle.toggle_mode = false
-	_cycle.tooltip_text = "Game speed"
+	_name(_cycle, "Game speed")
 	_cycle.pressed.connect(func() -> void: speed_chosen.emit(next_speed()))
 
 
@@ -47,8 +47,7 @@ func show_speed(speed: GameSpeed) -> void:
 	_speed = speed.speed
 	_pause.button_pressed = speed.paused
 	_pause.icon = PLAY_ICON if speed.paused else PAUSE_ICON
-	# a short caption, so the square stays 88 px wide and its row keeps its gaps
-	_pause.text = "Play" if speed.paused else "Pause"
+	_name(_pause, "Play" if speed.paused else "Pause")
 	_cycle.text = "%dx" % _speed
 
 
@@ -57,6 +56,12 @@ func active_labels() -> Array[String]:
 	var result: Array[String] = []
 	result.append("Pause" if _pause.button_pressed else _cycle.text)
 	return result
+
+
+## An icon says nothing to a screen reader or a hovering mouse: give it its word.
+func _name(button: Button, word: String) -> void:
+	button.tooltip_text = word
+	button.accessibility_name = word
 
 
 func _add_button(text: String, variation: StringName) -> Button:

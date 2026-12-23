@@ -15,6 +15,12 @@ static func to_pixel(sim: Vector2, cols: int, rows: int, size: Vector2) -> Vecto
 	return sim / Vector2(float(cols), float(rows)) * size
 
 
+## The pixels a socket block of `footprint` cells anchored at `anchor` covers.
+static func block(anchor: Vector2i, footprint: int, cols: int, rows: int, size: Vector2) -> Rect2:
+	var at := to_pixel(Vector2(anchor), cols, rows, size)
+	return Rect2(at, to_pixel(Vector2(footprint, footprint), cols, rows, size))
+
+
 ## The world point (x and z on the ground) under a pixel of the minimap, held to the board.
 ## It agrees with `BoardSpace.point_to_world`.
 static func to_world(pixel: Vector2, cols: int, rows: int, size: Vector2) -> Vector2:

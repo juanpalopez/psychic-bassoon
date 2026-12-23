@@ -1,6 +1,6 @@
 ## A small map of the whole board in the left margin, under the stats chip: the road, the
-## sockets, the foes, the hero and where the camera looks. A tap or a drag on it asks for the
-## camera to go there. It only reads the game.
+## sockets and the towers on them, the foes, the hero and where the camera looks. A tap or a
+## drag on it asks for the camera to go there. It only reads the game.
 class_name Minimap
 extends Control
 
@@ -40,10 +40,13 @@ func bind(game: GameState) -> void:
 			line.append(_pixel(Vector2(route.xs[i], route.ys[i])))
 		_roads.append(line)
 	custom_minimum_size = fitted
-	offset_left = HudLayout.EDGE
-	offset_right = HudLayout.EDGE + fitted.x
-	offset_top = HudLayout.TOP_CLEAR
-	offset_bottom = HudLayout.TOP_CLEAR + fitted.y
+	# the frame is drawn around the map, so its outer edge lines up with the stats bar
+	var at := Vector2(HudLayout.EDGE, HudLayout.EDGE + HudLayout.CARD + HudLayout.GAP)
+	at += Vector2.ONE * _frame_width()
+	offset_left = at.x
+	offset_right = at.x + fitted.x
+	offset_top = at.y
+	offset_bottom = at.y + fitted.y
 	queue_redraw()
 
 
@@ -73,18 +76,23 @@ func _draw() -> void:
 	if _game == null:
 		return
 	var map := _game.map
-	draw_rect(Rect2(Vector2.ZERO, _fitted), get_theme_color(&"paper", &"Minimap"))
+	var ground := Rect2(Vector2.ZERO, _fitted)
+	draw_style_box(get_theme_stylebox(&"frame", &"Minimap"), ground.grow(_frame_width()))
+	draw_rect(ground, get_theme_color(&"paper", &"Minimap"))
 	var road := get_theme_color(&"road", &"Minimap")
 	for line in _roads:
 		draw_polyline(line, road, RULES.MINIMAP_ROAD_WIDTH, true)
-	var block := Vector2(map.footprint, map.footprint) / Vector2(map.cols, map.rows) * _fitted
 	for anchor in map.sockets:
-		draw_rect(Rect2(_pixel(Vector2(anchor)), block), get_theme_color(&"socket", &"Minimap"))
+		_block(anchor, &"socket")
+	for tower in _game.towers:
+		_block(Vector2i(tower.col, tower.row), &"tower")
 	for foe in _game.foes:
 		if foe.alive:
 			_dot(Vector2(foe.x, foe.y), RULES.MINIMAP_FOE_DOT, &"foe")
 	if _game.hero != null:
-		_dot(Vector2(_game.hero.x, _game.hero.y), RULES.MINIMAP_HERO_DOT, &"hero")
+		var hero := Vector2(_game.hero.x, _game.hero.y)
+		_dot(hero, RULES.MINIMAP_HERO_DOT + RULES.MINIMAP_HERO_EDGE, &"hero_edge")
+		_dot(hero, RULES.MINIMAP_HERO_DOT, &"hero")
 	var seen := MinimapMap.to_pixel(
 		view_at + Vector2(map.cols, map.rows) / 2.0, map.cols, map.rows, _fitted
 	)
@@ -95,6 +103,17 @@ func _draw() -> void:
 
 func _pixel(sim: Vector2) -> Vector2:
 	return MinimapMap.to_pixel(sim, _game.map.cols, _game.map.rows, _fitted)
+
+
+func _frame_width() -> float:
+	return float(get_theme_constant(&"frame_width", &"Minimap"))
+
+
+## One socket block, a pixel short on each side so neighbours stay apart.
+func _block(anchor: Vector2i, colour: StringName) -> void:
+	var map := _game.map
+	var rect := MinimapMap.block(anchor, map.footprint, map.cols, map.rows, _fitted)
+	draw_rect(rect.grow(-1.0), get_theme_color(colour, &"Minimap"))
 
 
 func _dot(sim: Vector2, radius: float, colour: StringName) -> void:

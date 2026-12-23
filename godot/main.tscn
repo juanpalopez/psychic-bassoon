@@ -124,21 +124,20 @@ script = ExtResource("15_guards")
 
 [node name="MenuButton" type="Button" parent="Hud"]
 theme = ExtResource("10_theme")
-theme_type_variation = &"IconButton"
+theme_type_variation = &"CornerButton"
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -302.0
+offset_left = -253.0
 offset_top = 14.0
-offset_right = -214.0
-offset_bottom = 102.0
+offset_right = -169.0
+offset_bottom = 98.0
 grow_horizontal = 0
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(84, 84)
 tooltip_text = "Menu"
+accessibility_name = "Menu"
 toggle_mode = true
-text = "Menu"
 icon = ExtResource("16_menu_icon")
 icon_alignment = 1
-vertical_icon_alignment = 0
 
 [node name="NextSeed" type="Button" parent="Hud"]
 visible = false
@@ -283,10 +282,10 @@ script = ExtResource("11_top")
 theme = ExtResource("10_theme")
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -202.0
+offset_left = -169.0
 offset_top = 14.0
-offset_right = -14.0
-offset_bottom = 102.0
+offset_right = -1.0
+offset_bottom = 98.0
 grow_horizontal = 0
 script = ExtResource("12_speed")
 
