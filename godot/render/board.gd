@@ -30,7 +30,7 @@ const LEVEL_HEIGHTS: Array[float] = [
 ]
 ## A socket's disc: how far out it reaches (a share of half its block) and how thick it is.
 const DISC_RADIUS := 0.88
-const DISC_HEIGHT := 0.05
+const DISC_HEIGHT := 0.1
 ## Fallback box colours, used only when a model file is missing; the dark one is also the
 ## back of the foes' health bars.
 const DESK_COLOUR := Color("1c2b22")
@@ -204,7 +204,10 @@ func _socket_disc(radius: float) -> ArrayMesh:
 	disc.cap_bottom = false
 	var tool := SurfaceTool.new()
 	tool.append_from(disc, 0, Transform3D(Basis.IDENTITY, Vector3.UP * DISC_HEIGHT / 2.0))
-	tool.set_material(PaperLook.material("socket_disc"))
+	var look := PaperLook.material("socket_disc")
+	look.set_shader_parameter("radius", radius)
+	look.set_shader_parameter("height", DISC_HEIGHT)
+	tool.set_material(look)
 	return tool.commit()
 
 

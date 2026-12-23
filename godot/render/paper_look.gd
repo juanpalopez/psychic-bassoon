@@ -19,14 +19,26 @@ extends RefCounted
 const SHADERS := "res://render/paper/"
 const NOISE := preload("res://assets/textures/paper/paper_noise.png")
 const SHEET := preload("res://assets/textures/paper/craft_sheet.png")
+## The torn edge of a sheet of card, on the curbs, the cliffs' rims and the sockets.
+const CARD_EDGE := preload("res://assets/textures/paper/card_edge.webp")
 ## The painted tiles a shader reads besides, by shader and uniform.
 const TILES := {
 	"paper_ground":
 	{
 		"grass_tile": preload("res://assets/textures/paper/grass.webp"),
 		"rock_tile": preload("res://assets/textures/paper/rock.webp"),
+		"edge_strip": CARD_EDGE,
 	},
-	"road_bed": {"road_tile": preload("res://assets/textures/paper/road.webp")},
+	"socket_disc":
+	{
+		"disc_top": preload("res://assets/textures/paper/socket.webp"),
+		"edge_strip": CARD_EDGE,
+	},
+	"road_bed":
+	{
+		"road_tile": preload("res://assets/textures/paper/road.webp"),
+		"edge_strip": CARD_EDGE,
+	},
 }
 ## The shader that each Blender material name asks for (matched on the start of the name).
 const LOOKS := {

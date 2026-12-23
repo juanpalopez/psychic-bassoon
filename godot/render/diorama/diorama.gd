@@ -43,6 +43,7 @@ func _init() -> void:
 ## game's `routes`); without them the field makes them from the map's cells.
 func build(map: GameMap, routes: Array[Route] = []) -> void:
 	field = TerrainField.from_map(map, routes)
+	ContactShade.apply(field)
 	for slot in SLOTS:
 		_build_slot(slot)
 

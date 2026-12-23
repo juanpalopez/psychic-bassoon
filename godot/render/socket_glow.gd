@@ -3,7 +3,8 @@
 class_name SocketGlow
 extends Node3D
 
-const LIFT := 0.06
+## Clear of the socket's disc (`Board.DISC_HEIGHT`).
+const LIFT := 0.12
 const INNER := 0.78
 const OUTER := 0.95
 # a 3D unshaded material cannot read the HUD theme, so the glow keeps its colour here

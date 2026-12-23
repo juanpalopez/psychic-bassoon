@@ -1,15 +1,22 @@
-// A socket: a round disc of thick card with a stitched edge, on which a tower is built.
+// A socket: a round disc of pressed cork on layered card, stitched round its edge, with the
+// crown pressed into its middle (paper/socket.webp), on which a tower is built. The crown stands
+// upright on the screen, whichever way the camera turns the board.
 shader_type spatial;
 
 #include "res://render/paper/painted.gdshaderinc"
 
-uniform vec3 card : source_color = vec3(0.690, 0.555, 0.420);
-uniform vec3 card_edge : source_color = vec3(0.420, 0.270, 0.150);
-uniform vec3 thread : source_color = vec3(0.960, 0.900, 0.760);
-// The disc's radius and where the stitches run (metres), and how many there are.
+uniform sampler2D disc_top : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+// The torn edge of the card, and how many times it goes round the disc.
+uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float edge_turns = 3.0;
+// The disc's radius and height (metres), which the board sets, and how bright the cork is.
 uniform float radius = 0.88;
-uniform float stitch_at = 0.74;
-uniform float stitches = 26.0;
+uniform float height = 0.1;
+uniform float brightness = 0.86;
+uniform float fade : hint_range(0.0, 1.0) = 0.3;
+uniform float depth = 1.3;
+
+const float CORK_LIGHT = 0.42;
 
 varying vec3 place;
 
@@ -19,17 +26,17 @@ void vertex() {
 }
 
 void fragment() {
-	float out_from = length(place.xz);
-	float turn = atan(place.z, place.x) / TAU * stitches;
-	float soft = fwidth(out_from);
-	float dash = smoothstep(0.2, 0.24, abs(fract(turn) - 0.5));
-	float line = 1.0 - smoothstep(0.016, 0.016 + soft, abs(out_from - stitch_at));
-	float dent = 1.0 - smoothstep(0.02, 0.06 + soft, abs(out_from - stitch_at));
-	vec3 colour = card * (1.0 - 0.15 * dent);
-	colour = mix(colour, thread, line * dash);
-	colour = mix(colour, card * 1.12, smoothstep(radius - 0.035, radius - 0.02, out_from));
-	// the side of the card shows its layers
-	float upright = step(0.0001, 0.05 - place.y);
-	colour = mix(colour, card_edge * (1.0 + 0.5 * step(0.5, fract(place.y * 45.0))), upright);
+	// across the screen and toward the camera, on the ground
+	vec2 right = normalize(INV_VIEW_MATRIX[0].xz);
+	vec2 at = vec2(dot(place.xz, right), dot(place.xz, vec2(-right.y, right.x))) / radius;
+	vec3 top = texture(disc_top, at * 0.496 + 0.5).rgb;
+	// the pressed lines deeper and the cork paler than painted, so the crown reads from afar
+	float light = dot(top, vec3(0.2126, 0.7152, 0.0722));
+	top = mix(top, vec3(light), fade) * pow(light / CORK_LIGHT, depth) * brightness;
+	// the side of the disc shows the card's torn layers, darkest at its foot
+	float turn = atan(place.z, place.x) / TAU * edge_turns;
+	float down = clamp(1.0 - place.y / height, 0.0, 1.0);
+	vec3 side = textureLod(edge_strip, vec2(turn, mix(0.12, 0.9, down)), 1.0).rgb;
+	vec3 colour = mix(top, side, step(0.002, height - place.y));
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }
