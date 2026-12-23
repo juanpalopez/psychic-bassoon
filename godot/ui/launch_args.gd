@@ -34,3 +34,15 @@ static func layout_id(args: PackedStringArray) -> StringName:
 		if arg.begins_with(LAYOUT):
 			found = StringName(arg.trim_prefix(LAYOUT))
 	return found
+
+
+## The value of a phone-check flag: the text after `--name=`, "" for a bare `--name`, or null
+## when it is not there (the last one wins).
+static func value(args: PackedStringArray, flag: String) -> Variant:
+	var found: Variant = null
+	for arg in args:
+		if arg == "--" + flag:
+			found = ""
+		elif arg.begins_with("--%s=" % flag):
+			found = arg.trim_prefix("--%s=" % flag)
+	return found

@@ -25,3 +25,12 @@ func test_layout_is_read_or_empty() -> void:
 	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--layout=a", "--layout=b"])), &"b")
 	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--seed=1"])), &"")
 	assert_eq(LaunchArgs.layout_id(PackedStringArray(["--layout="])), &"")
+
+
+func test_the_phone_check_flags_are_read_natively() -> void:
+	var args := PackedStringArray(["--stress=80", "--fps"])
+	assert_eq(StressParams.foes(LaunchArgs.value(args, "stress")), 80)
+	assert_true(StressParams.fps_on(LaunchArgs.value(args, "fps")))
+	assert_null(LaunchArgs.value(args, "tour"))
+	assert_null(LaunchArgs.value(PackedStringArray(["--stressed=5"]), "stress"))
+	assert_false(StressParams.fps_on(LaunchArgs.value(PackedStringArray(["--fps=0"]), "fps")))

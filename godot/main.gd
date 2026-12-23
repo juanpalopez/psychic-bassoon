@@ -667,7 +667,8 @@ func _before_tick(game: GameState) -> void:
 	_hold.before_tick(game)
 
 
-## Turns on the phone check from the page: `?stress=80` and `?fps`.
+## Turns on the phone check: `--stress=80` and `--fps` after `--`, or `?stress=80` and `?fps`
+## on a page.
 func _read_phone_check_params() -> void:
 	_stress_foes = StressParams.foes(_url_param("stress"))
 	if StressParams.fps_on(_url_param("fps")):
@@ -744,7 +745,7 @@ func _tour_param() -> String:
 ## or the game is not on the web.
 func _url_param(param_name: String) -> Variant:
 	if not OS.has_feature("web"):
-		return null
+		return LaunchArgs.value(OS.get_cmdline_user_args(), param_name)
 	return JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s')" % param_name)
 
 
