@@ -95,6 +95,8 @@ The GDD sets the direction and few numbers. These need a decision or a number be
 
 **Decision (owner, 2026-10-10):** build the game in Godot 4 instead of Three.js, for more freedom: a real editor for scenes, terrain, lighting and particles; animation and skeleton tools for foes; a UI toolkit; and a path to a native iOS app. Web in a phone browser comes first, native iOS later; Android is optional and not planned.
 
+**Confirmed (owner, 2026-12-23):** stay on Godot. The same frame looked nearly equal in Unreal 5.9, so the gap to the target look is art content (`docs/lessons/2026-12-23-stay-on-godot.md`).
+
 **What carries over:** the seeded PRNG, the road generator, the game state, commands and tick, the docs, tickets and review process, and the Blender sources. The prototype's lore, names and balance numbers are a starting point only (see the GDD adoption below).
 
 **What is rewritten:** the simulation (TypeScript to GDScript), the renderer, the HUD, the tests and the build pipeline. The Three.js game was removed from the tree (tag `web-three-final` keeps it).
