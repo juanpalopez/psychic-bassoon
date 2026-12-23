@@ -54,35 +54,52 @@ const HEART_YARD_MARGIN := 0.1
 const BED_CUT_ACROSS := 1.0
 
 ## The bridges: a flat deck `BRIDGE_SPAN` cells long centred on the bridge cell (its ends rest on
-## the banks, over the road bed's cut ends), of `PLANKS` planks `DECK_WIDTH` across (an odd count,
-## so one lies over the cell's middle). Its top is where foes and guards stand on a bridge cell
+## the banks, over the road bed's cut ends), of `PLANKS` planks `DECK_WIDTH` across. Its top is
+## where foes and guards stand on a bridge cell
 ## (`TerrainField.ROAD_HEIGHT` above the banks), so it does not sag. A crossing of several bridge
 ## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops at the
 ## bridge cell's edges.
 const BRIDGE_SPAN := 1.7
 ## The most bridge cells one crossing spans (the deck finds its banks no further out).
 const BRIDGE_MAX_CELLS := 4
-const PLANKS := 11
+const PLANKS := 7
 const DECK_WIDTH := 0.96
-const PLANK_THICKNESS := 0.035
-const PLANK_FILL := 0.82
-## Posts at the four corners, standing `POST_HEIGHT` above the deck, `POST_OUT` across from the
-## middle; a hand rope runs between each side's posts, sagging `ROPE_SAG`, with `HANGERS` thin
-## ropes down to the deck's edge.
+const PLANK_THICKNESS := 0.05
+const PLANK_FILL := 0.9
+## How far a plank's corner strays along the road (cells), so its edges are not ruled.
+const PLANK_JITTER := 0.045
+## `POST_SIZE` and `POST_OUT` give the bridge's footprint (`RoadBedBuilder.deck_rect`), which the
+## drawn posts, rails and beams keep to (within a twentieth of a cell).
 const POST_SIZE := 0.075
-const POST_HEIGHT := 0.46
 const POST_OUT := 0.53
-const ROPE_THICKNESS := 0.026
-const ROPE_SAG := 0.1
-const ROPE_SEGMENTS := 6
-const HANGERS := 4
-const HANGER_THICKNESS := 0.014
-## Under a deck more than `TRESTLE_MIN_DROP` above the ground at the bridge cell (a gorge), two
-## trestle bents stand at these shares of the span, with legs `TRESTLE_OUT` across from the middle.
+## Posts at the four corners, their caps' inner faces on the deck's edge: from `POST_DROP` under the
+## deck to `POST_RISE` over it, with a pyramid cap and rope bindings (at these shares of the
+## rise) as wide as `CAP_WIDTH`, on legs `LEG_WIDTH` across.
+const POST_WIDTH := 0.125
+const POST_RISE := 0.34
+const POST_DROP := 0.16
+const CAP_WIDTH := 0.135
+const CAP_HEIGHT := 0.08
+const BINDING_AT: Array[float] = [0.28, 0.82]
+const BINDING_HEIGHT := 0.04
+const LEG_WIDTH := 0.1
+## Along each side, a flat rail `RAIL_HEIGHT` over the deck (its middle) on balusters about
+## `BALUSTER_PITCH` apart, and a beam along the plank ends, its top `SIDE_BEAM_SINK` under theirs,
+## `SIDE_BEAM_OUT` out from the deck's edge.
+const RAIL_HEIGHT := 0.22
+const RAIL_WIDTH := 0.07
+const BALUSTER_WIDTH := 0.055
+const BALUSTER_PITCH := 0.24
+const SIDE_BEAM_OUT := 0.03
+const SIDE_BEAM_SINK := 0.015
+const SIDE_BEAM_WIDTH := 0.1
+const SIDE_BEAM_HEIGHT := 0.09
+## Under a deck more than `TRESTLE_MIN_DROP` above the ground at the bridge cell (a gorge), square
+## legs stand in pairs at these shares of the span, `TRESTLE_OUT` across from the middle.
 const TRESTLE_MIN_DROP := 0.3
 const TRESTLE_AT: Array[float] = [0.32, 0.68]
 const TRESTLE_OUT := 0.36
-const TRESTLE_SIZE := 0.07
+const TRESTLE_SIZE := 0.11
 
 ## How far a plank's tone may stray from the plank colour (a share either way).
 const PLANK_TONE := 0.1

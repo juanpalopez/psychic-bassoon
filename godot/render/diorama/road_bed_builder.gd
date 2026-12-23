@@ -8,7 +8,7 @@
 ## main road; the lips of both beds open there, and the main road ends on a round flagstone yard
 ## under the Heartstone. Over each of `map.bridges` the bed stops; the bridge cells of one
 ## crossing (a bridge per wet road cell, so a river two cells wide has two side by side) carry
-## one plank-and-rope bridge from bank to bank (with trestle legs where the ground under it is a
+## one plank bridge with rails from bank to bank (with square legs where the ground under it is a
 ## gorge).
 ##
 ## `build` returns a node with two meshes, so two draw calls: the bed (one surface for every
@@ -172,7 +172,7 @@ static func bed_material(road_width: float = LOOKS.ROAD_WIDTH) -> ShaderMaterial
 	return made
 
 
-## The bridges, one surface of faceted planks, posts and ropes in the painted paper the ground
+## The bridges, one surface of faceted planks, posts and rails in the painted paper the ground
 ## and the props share (`painted.gdshader`, its colours linear in the vertex colours).
 static func bridge_mesh(map: GameMap, height_fn: Callable) -> ArrayMesh:
 	var mesh := FacetMesh.new()
@@ -584,9 +584,10 @@ static func _world(at: Vector2, height: float) -> Vector3:
 	return Vector3(world.x, height, world.z)
 
 
-## One bridge over a crossing's cells (`run`, in order along the road): planks across the span,
-## a post at each corner on the banks, a hand rope along each side with thin hangers to the deck,
-## and trestle legs under each cell over a gorge.
+## One bridge over a crossing's cells (`run`, in order along the road): chunky planks across the
+## span on two side beams, a capped and rope-bound post at each corner on the banks, a flat rail
+## on short balusters along each side, and square legs under each cell over a gorge. Everything
+## above the deck stands outside its width, so it never covers the foes.
 static func _bridge(
 	mesh: FacetMesh, run: Array, map_seed: int, road_width: float, height_fn: Callable
 ) -> void:
@@ -599,110 +600,105 @@ static func _bridge(
 	var top := deck_top(first, height_fn)
 	var cell := first.cell
 	var deck := RoadDimensions.deck_width(road_width)
-	var along_3 := _direction(axis)
-	var across_3 := _direction(across)
-	var flat := Basis(along_3, Vector3.UP, across_3)
-	# planks: a little apart, each its own tone, length and slight turn, about as many to a cell
-	# as on a one-cell bridge
+	# planks: a little apart, each its own tone and length, its ends not quite square; about as
+	# many to a cell as on a one-cell bridge
 	var planks := int(floor(float(LOOKS.PLANKS) * span / LOOKS.BRIDGE_SPAN + 0.5))
 	var pitch := span / float(planks)
 	for k in planks:
-		var s := (float(k) + 0.5) / float(planks)
-		var at := centre + axis * (s - 0.5) * span
-		var y := top - LOOKS.PLANK_THICKNESS / 2.0
+		var at := centre + axis * ((float(k) + 0.5) * pitch - span / 2.0)
 		var tone := (CellHash.of(cell.x, cell.y, k, map_seed + SALT_PLANK) - 0.5) * 2.0
 		var colour := TerrainPalette.PLANK.darkened(maxf(0.0, -tone) * LOOKS.PLANK_TONE)
 		colour = colour.lightened(maxf(0.0, tone) * LOOKS.PLANK_TONE)
-		var turn := (CellHash.of(k, cell.x, cell.y, map_seed + SALT_PLANK + 1) - 0.5) * 0.08
-		var length := deck * (0.96 + 0.06 * CellHash.of(k, cell.y, cell.x, map_seed))
-		var basis := Basis(Vector3.UP, turn) * flat
-		var size := Vector3(pitch * LOOKS.PLANK_FILL, LOOKS.PLANK_THICKNESS, length)
-		mesh.box(_world(at, y), basis, size, colour)
-	# two ropes under the plank ends, pulled taut
+		var length := deck * (0.97 + 0.04 * CellHash.of(k, cell.y, cell.x, map_seed))
+		var corners: Array[Vector2] = []
+		for c in 4:
+			var end := -1.0 if c == 0 or c == 3 else 1.0
+			var side := -1.0 if c < 2 else 1.0
+			var jitter := CellHash.of(k, c, cell.x + cell.y, map_seed + SALT_PLANK + 1) - 0.5
+			var shift := end * pitch * LOOKS.PLANK_FILL / 2.0 + jitter * LOOKS.PLANK_JITTER
+			# clamped, so an end plank does not run past the span
+			var along := clampf((at - centre).dot(axis) + shift, -span / 2.0, span / 2.0)
+			corners.append(centre + axis * along + across * side * length / 2.0)
+		_plank(mesh, corners, top, colour)
+	var under := top - LOOKS.PLANK_THICKNESS
+	var post_across := deck / 2.0 + LOOKS.CAP_WIDTH / 2.0
+	var rail := top + LOOKS.RAIL_HEIGHT
+	var ledge := top - LOOKS.SIDE_BEAM_SINK
+	# the rail runs from post to post, on balusters spread evenly between them
+	var reach := span / 2.0 - LOOKS.POST_WIDTH
+	var balusters := int(floor(reach * 2.0 / LOOKS.BALUSTER_PITCH))
 	for side: float in [-1.0, 1.0]:
-		var under := across * side * (deck / 2.0 - 0.06)
-		_rope(mesh, centre + under, axis, span, top - LOOKS.PLANK_THICKNESS, 0.0)
-	# posts on the banks and the hand ropes between them
-	for side: float in [-1.0, 1.0]:
-		var out := across * side * RoadDimensions.post_out(road_width)
+		var beam_out := across * side * (deck / 2.0 + LOOKS.SIDE_BEAM_OUT)
+		var beam_at := _world(centre + beam_out, ledge - LOOKS.SIDE_BEAM_HEIGHT / 2.0)
+		var size := Vector3(span, LOOKS.SIDE_BEAM_HEIGHT, LOOKS.SIDE_BEAM_WIDTH)
+		var turned := Basis(_direction(axis), Vector3.UP, _direction(across))
+		mesh.box(beam_at, turned, size, TerrainPalette.PLANK_DARK, false)
+		var out := across * side * post_across
+		var rail_size := Vector3(reach * 2.0, LOOKS.RAIL_WIDTH, LOOKS.RAIL_WIDTH)
+		mesh.box(_world(centre + out, rail), turned, rail_size, TerrainPalette.PLANK_PALE, false)
+		for k in balusters:
+			var s := (float(k) + 0.5) / float(balusters)
+			var foot := centre + out + axis * (s - 0.5) * reach * 2.0
+			var from := _world(foot, ledge)
+			var to := _world(foot, rail - LOOKS.RAIL_WIDTH / 2.0)
+			mesh.beam(from, to, LOOKS.BALUSTER_WIDTH, TerrainPalette.POST)
 		for end: float in [-1.0, 1.0]:
-			var foot := centre + axis * end * span / 2.0 + out
-			var bank := float(height_fn.call(Vector2i(floori(foot.x), floori(foot.y))))
-			var low := minf(bank, top) - 0.05
-			var high := top + LOOKS.POST_HEIGHT
-			var size := Vector3(LOOKS.POST_SIZE, high - low, LOOKS.POST_SIZE)
-			mesh.box(_world(foot, (low + high) / 2.0), flat, size, TerrainPalette.POST, false)
-		var rail := top + LOOKS.POST_HEIGHT - 0.04
-		_rope(mesh, centre + out, axis, span, rail, LOOKS.ROPE_SAG)
-		var hangers := LOOKS.HANGERS * run.size()
-		for h in hangers:
-			var s := (float(h) + 1.0) / float(hangers + 1)
-			var at := centre + axis * (s - 0.5) * span
-			var from := _world(at + out, rail - _sag(s, LOOKS.ROPE_SAG))
-			var edge := at + across * side * (deck / 2.0 - 0.02)
-			var to := _world(edge, top)
-			mesh.beam(from, to, LOOKS.HANGER_THICKNESS, TerrainPalette.ROPE)
+			var foot := centre + out + axis * end * (span - LOOKS.POST_WIDTH) / 2.0
+			_post(mesh, foot, top, height_fn)
 	for bridge: GameMap.Bridge in run:
 		var floor_y := float(height_fn.call(bridge.cell))
 		if top - floor_y > LOOKS.TRESTLE_MIN_DROP:
 			var middle := Vector2(bridge.cell) + Vector2(0.5, 0.5)
-			_trestles(
-				mesh,
-				middle,
-				axis,
-				across,
-				top,
-				floor_y,
-				flat,
-				RoadDimensions.trestle_out(road_width)
-			)
+			for s: float in LOOKS.TRESTLE_AT:
+				for side: float in [-1.0, 1.0]:
+					var foot := middle + axis * (s - 0.5) * LOOKS.BRIDGE_SPAN
+					foot += across * side * RoadDimensions.trestle_out(road_width)
+					var from := _world(foot, floor_y)
+					var to := _world(foot, under)
+					mesh.beam(from, to, LOOKS.TRESTLE_SIZE, TerrainPalette.TRESTLE)
 
 
-## A rope from one end of the span to the other along `axis`, starting `height` up and sagging
-## by `sag` in the middle.
-static func _rope(
-	mesh: FacetMesh, middle: Vector2, axis: Vector2, span: float, height: float, sag: float
-) -> void:
-	var previous := Vector3.ZERO
-	for k in LOOKS.ROPE_SEGMENTS + 1:
-		var s := float(k) / float(LOOKS.ROPE_SEGMENTS)
-		var at := _world(middle + axis * (s - 0.5) * span, height - _sag(s, sag))
-		if k > 0:
-			mesh.beam(previous, at, LOOKS.ROPE_THICKNESS, TerrainPalette.ROPE)
-		previous = at
+## One plank from its four corners in sim cells (round its edge), its flat top at `top`; the
+## underside is left out.
+static func _plank(mesh: FacetMesh, corners: Array[Vector2], top: float, colour: Color) -> void:
+	var middle := (corners[0] + corners[1] + corners[2] + corners[3]) / 4.0
+	var low := top - LOOKS.PLANK_THICKNESS
+	var centre := _world(middle, (top + low) / 2.0)
+	var high: Array[Vector3] = []
+	var base: Array[Vector3] = []
+	for corner in corners:
+		high.append(_world(corner, top))
+		base.append(_world(corner, low))
+	mesh.quad(high[0], high[1], high[2], high[3], colour, centre)
+	for k in 4:
+		var next := (k + 1) % 4
+		mesh.quad(high[k], high[next], base[next], base[k], colour.darkened(0.3), centre)
 
 
-## The legs and braces under a deck that stands over a gorge.
-static func _trestles(
-	mesh: FacetMesh,
-	centre: Vector2,
-	axis: Vector2,
-	across: Vector2,
-	top: float,
-	floor_y: float,
-	flat: Basis,
-	out: float
-) -> void:
-	for s: float in LOOKS.TRESTLE_AT:
-		var at := centre + axis * (s - 0.5) * LOOKS.BRIDGE_SPAN
-		var under := top - LOOKS.PLANK_THICKNESS
-		var legs: Array[Vector3] = []
-		for side: float in [-1.0, 1.0]:
-			var foot := at + across * side * out
-			var height := under - floor_y
-			var size := Vector3(LOOKS.TRESTLE_SIZE, height, LOOKS.TRESTLE_SIZE)
-			mesh.box(
-				_world(foot, floor_y + height / 2.0), flat, size, TerrainPalette.TRESTLE, false
-			)
-			legs.append(_world(foot, floor_y))
-			legs.append(_world(foot, under))
-		mesh.beam(legs[0], legs[3], LOOKS.TRESTLE_SIZE * 0.6, TerrainPalette.TRESTLE)
-		mesh.beam(legs[1], legs[2], LOOKS.TRESTLE_SIZE * 0.6, TerrainPalette.TRESTLE)
-
-
-## How far a sagging line hangs below its ends a share `s` of the way along.
-static func _sag(s: float, sag: float) -> float:
-	return sag * 4.0 * s * (1.0 - s)
+## A corner post: a thick square block with a pale pyramid cap and two rope bindings, on a
+## thinner leg where the ground is further down.
+static func _post(mesh: FacetMesh, at: Vector2, top: float, height_fn: Callable) -> void:
+	var bank := float(height_fn.call(Vector2i(floori(at.x), floori(at.y))))
+	var low := minf(bank, top) - 0.05
+	var foot := maxf(low, top - LOOKS.POST_DROP)
+	var head := top + LOOKS.POST_RISE
+	var half := LOOKS.CAP_WIDTH / 2.0
+	mesh.beam(_world(at, foot), _world(at, head), LOOKS.POST_WIDTH, TerrainPalette.POST)
+	if low < foot:
+		mesh.beam(_world(at, low), _world(at, foot), LOOKS.LEG_WIDTH, TerrainPalette.TRESTLE)
+	for share: float in LOOKS.BINDING_AT:
+		var y := top + share * LOOKS.POST_RISE
+		var from := _world(at, y - LOOKS.BINDING_HEIGHT / 2.0)
+		var to := _world(at, y + LOOKS.BINDING_HEIGHT / 2.0)
+		mesh.beam(from, to, LOOKS.CAP_WIDTH, TerrainPalette.ROPE)
+	var ring: Array[Vector3] = []
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		ring.append(_world(at + corner * half, head))
+	var tip := _world(at, head + LOOKS.CAP_HEIGHT)
+	for k in 4:
+		mesh.triangle(
+			ring[k], ring[(k + 1) % 4], tip, TerrainPalette.PLANK_PALE, _world(at, head - half)
+		)
 
 
 ## A direction in sim cells as a world direction on the ground.
