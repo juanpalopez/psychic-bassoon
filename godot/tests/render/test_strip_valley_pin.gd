@@ -14,8 +14,8 @@ const PINS := {
 		"7e244bee1d1a4dc7cc92a5e7088146a3afa2fac9f0783ae6dc784e2f7fb4e5ec",
 		1500,
 		"d7089cd942e95133461e74624e7f183135fc4c976f8ce5c341dfa68c445942fb",
-		2047,
-		15777,
+		2078,
+		16159,
 	],
 	259:
 	[
@@ -23,8 +23,8 @@ const PINS := {
 		"aa64a426314b4c68a7a1d7a805f6aaaa5f6d23364db1b08ad399f9f07e49875c",
 		1500,
 		"8a243dbb4a2bae3bf36acd624c0c8a97cb35eaa6291c0b48590d72f5bc097237",
-		2176,
-		16069,
+		2193,
+		16275,
 	],
 }
 
