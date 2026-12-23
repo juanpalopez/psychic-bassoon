@@ -123,7 +123,8 @@ func test_the_whole_board_keeps_to_its_share_of_the_draw_calls() -> void:
 	# scatter (#326) takes 18 of them (10 casting), in four chunks so that a close view culls
 	# about half of it. The sectioned valley draws two or three more than the old maps (57 at most),
 	# and the layout valley (the game board since #458: two crossings, two lanes) up to 69, with 32
-	# in the shadow map. The portals and the crystals (#621) add to both counts.
+	# in the shadow map. The two portals (stones, door, ring and light each) and the crystals (#621)
+	# add ten, five of them casting; with them the owner's iPhone 15 Pro held 60 fps with 80 foes.
 	for map_seed in SEEDS:
 		var counts := {"drawn": 0, "shadows": 0}
 		_surfaces(_board(map_seed), counts)

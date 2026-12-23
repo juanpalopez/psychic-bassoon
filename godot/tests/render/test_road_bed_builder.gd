@@ -278,9 +278,9 @@ func test_the_feeder_is_drawn_to_its_join_and_no_further() -> void:
 			drawn += feeder[k].distance_to(feeder[k + 1])
 		var to_join := second.cumulative[second.cell_points[map.feeder_length]]
 		assert_between(drawn, to_join - 0.5, to_join + 3.0, "seed %d" % map_seed)
-		# both roads come out of the haze, past the diorama's margin
+		# both roads start just off the board, behind the portal's stones (#621)
 		for line in lines:
-			assert_gte(_out(map, line[0]), float(TerrainField.MARGIN), "seed %d" % map_seed)
+			assert_between(_out(map, line[0]), 0.5, 2.0, "seed %d" % map_seed)
 
 
 func test_the_lips_open_where_the_feeder_joins_and_round_the_heartstone() -> void:

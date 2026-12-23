@@ -51,7 +51,12 @@ const TOWARD_CAMERA := Vector2(0.5, 0.866)
 ## Past the map the gorge widens: one cell either side from this far out, two from the next.
 const GORGE_WIDE_FROM := 3
 const GORGE_WIDER_FROM := 14
-## A road leaving the map keeps the floor this many cells either side, and a low bank beyond.
+## Behind a road's start the floor carries on this many cells, for the portal to stand on, and
+## the hill behind it then rises at least this many levels within as many cells more, so the
+## portal stands against a cliff (not on the camera's side, where a hill would hide it).
+const LEAD_LENGTH := 2
+const LEAD_HILL := 3
+## The floor there is this many cells wide either side, with a low bank beyond.
 const LEAD_FLOOR := 1
 const LEAD_BANK := 2
 ## How a cell's outline is kept: sockets, then the Heartstone, then the road keep their square
@@ -264,7 +269,8 @@ func _lay_hills() -> void:
 			_put(cell, clampi(level, 0, HILL_MAX_LEVEL))
 
 
-## The valley floor carried on along each road that starts at an edge of the map.
+## The valley floor carried on a little behind each road that starts at an edge of the map, and
+## the hill that closes it.
 func _lay_leads() -> void:
 	leads.clear()
 	lead_directions.clear()
@@ -279,7 +285,7 @@ func _lay_leads() -> void:
 		if out == Vector2i.ZERO:
 			continue
 		var cells: Array[Vector2i] = []
-		for step in range(1, MARGIN + 1):
+		for step in range(1, LEAD_LENGTH + 1):
 			cells.append(start + out * step)
 		leads.append(cells)
 		lead_directions.append(out)
@@ -293,6 +299,18 @@ func _lay_leads() -> void:
 					_put(bank, 0, GUARD_ROAD if k == 0 else GUARD_NONE)
 				else:
 					_put(bank, mini(level_at(bank), 1))
+		if Vector2(out).dot(TOWARD_CAMERA) <= 0.0:
+			_raise_hill(start + out * LEAD_LENGTH, out)
+
+
+## The hill behind the floor that ends at `foot`: a terrace higher with each cell further `out`.
+func _raise_hill(foot: Vector2i, out: Vector2i) -> void:
+	var side := Vector2i(out.y, out.x)
+	for step in range(1, LEAD_HILL + 1):
+		for k in range(-LEAD_BANK, LEAD_BANK + 1):
+			var cell := foot + out * step + side * k
+			if has_cell(cell) and not map.in_bounds(cell) and level_at(cell) >= 0:
+				_put(cell, maxi(level_at(cell), step))
 
 
 ## The way route `index` comes in from its start, as the road bed draws it: along the first step of
