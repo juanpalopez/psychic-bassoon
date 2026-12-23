@@ -17,6 +17,9 @@ var _dragging := false
 var _fitted := Vector2.ZERO
 var _roads: Array[PackedVector2Array] = []
 var _since := 0.0
+# the roads and marks draw on `_marks`, inside `_clip`, so nothing spills onto the frame
+var _clip := Control.new()
+var _marks := Control.new()
 
 
 func _init() -> void:
@@ -24,6 +27,12 @@ func _init() -> void:
 	# its place reads the frame's width from the theme
 	theme = preload("res://ui/hud_theme.tres")
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_clip.clip_contents = true
+	for layer: Control in [_clip, _marks]:
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clip.add_child(_marks)
+	add_child(_clip)
+	_marks.draw.connect(_draw_marks)
 
 
 func _ready() -> void:
@@ -42,6 +51,8 @@ func bind(game: GameState) -> void:
 			line.append(_pixel(Vector2(route.xs[i], route.ys[i])))
 		_roads.append(line)
 	custom_minimum_size = fitted
+	_clip.size = fitted
+	_marks.size = fitted
 	# the frame is drawn around the map, so its outer edge lines up with the stats bar
 	var at := Vector2(HudLayout.EDGE, HudLayout.EDGE + HudLayout.CARD + HudLayout.GAP)
 	at += Vector2.ONE * _frame_width()
@@ -50,6 +61,7 @@ func bind(game: GameState) -> void:
 	offset_top = at.y
 	offset_bottom = at.y + fitted.y
 	queue_redraw()
+	_marks.queue_redraw()
 
 
 ## Draws again with the game as it is now, at most `MINIMAP_REFRESH` apart.
@@ -58,7 +70,7 @@ func refresh(view: Vector2, delta: float) -> void:
 	_since += delta
 	if _since >= RULES.MINIMAP_REFRESH:
 		_since = 0.0
-		queue_redraw()
+		_marks.queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -74,33 +86,34 @@ func _gui_input(event: InputEvent) -> void:
 	jump_requested.emit(MinimapMap.to_world(at, _game.map.cols, _game.map.rows, _fitted))
 
 
+## The layer the roads and marks are drawn on.
+func marks_layer() -> Control:
+	return _marks
+
+
 func _draw() -> void:
 	if _game == null:
 		return
-	var map := _game.map
 	var ground := Rect2(Vector2.ZERO, _fitted)
 	draw_style_box(get_theme_stylebox(&"frame", &"Minimap"), ground.grow(_frame_width()))
 	draw_rect(ground, get_theme_color(&"paper", &"Minimap"))
+
+
+func _draw_marks() -> void:
+	if _game == null:
+		return
 	var road := get_theme_color(&"road", &"Minimap")
 	for line in _roads:
-		draw_polyline(line, road, RULES.MINIMAP_ROAD_WIDTH, true)
-	for anchor in map.sockets:
-		_block(anchor, &"socket")
-	for tower in _game.towers:
-		_block(Vector2i(tower.col, tower.row), &"tower")
-	for foe in _game.foes:
-		if foe.alive:
-			_dot(Vector2(foe.x, foe.y), RULES.MINIMAP_FOE_DOT, &"foe")
-	if _game.hero != null:
-		var hero := Vector2(_game.hero.x, _game.hero.y)
-		_dot(hero, RULES.MINIMAP_HERO_DOT + RULES.MINIMAP_HERO_EDGE, &"hero_edge")
-		_dot(hero, RULES.MINIMAP_HERO_DOT, &"hero")
-	var seen := MinimapMap.to_pixel(
-		view_at + Vector2(map.cols, map.rows) / 2.0, map.cols, map.rows, _fitted
-	)
-	var ring := get_theme_color(&"view", &"Minimap")
-	var points := RULES.MINIMAP_RING_POINTS
-	draw_arc(seen, RULES.MINIMAP_VIEW_RADIUS, 0.0, TAU, points, ring, RULES.MINIMAP_VIEW_WIDTH)
+		_marks.draw_polyline(line, road, RULES.MINIMAP_ROAD_WIDTH, true)
+	for mark in MinimapMap.marks(_game, _fitted, view_at):
+		var colour := get_theme_color(mark.colour, &"Minimap")
+		if mark.has("rect"):
+			_marks.draw_rect(mark.rect, colour)
+		elif mark.has("width"):
+			var points := RULES.MINIMAP_RING_POINTS
+			_marks.draw_arc(mark.at, mark.radius, 0.0, TAU, points, colour, mark.width)
+		else:
+			_marks.draw_circle(mark.at, mark.radius, colour)
 
 
 func _pixel(sim: Vector2) -> Vector2:
@@ -109,14 +122,3 @@ func _pixel(sim: Vector2) -> Vector2:
 
 func _frame_width() -> float:
 	return float(get_theme_constant(&"frame_width", &"Minimap"))
-
-
-## One socket block, a pixel short on each side so neighbours stay apart.
-func _block(anchor: Vector2i, colour: StringName) -> void:
-	var map := _game.map
-	var rect := MinimapMap.block(anchor, map.footprint, map.cols, map.rows, _fitted)
-	draw_rect(rect.grow(-1.0), get_theme_color(colour, &"Minimap"))
-
-
-func _dot(sim: Vector2, radius: float, colour: StringName) -> void:
-	draw_circle(_pixel(sim), radius, get_theme_color(colour, &"Minimap"))

@@ -11,8 +11,10 @@ const ROW := 88.0
 ## Height of the stats bar and side of the card a corner button draws: slim, since only the
 ## corner buttons take a tap.
 const CARD := 58.0
-## Side of a corner button's tap rect, around its card: at least 44 pt on an 844x390 phone.
-const TAP := 84.0
+## Side of a corner button's tap rect, from the screen's top edge down: at least 44 pt on a
+## 375 pt tall phone. Its card sits `EDGE` below the top and `EDGE` in from the right of the
+## rect, and the menu's dropdown starts under the rect.
+const TAP := 88.0
 ## Space between two controls in a row, and between a row and what floats beside it.
 const GAP := 12.0
 ## The top row and the gap under it: where floating pieces may start.

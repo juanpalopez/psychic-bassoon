@@ -218,13 +218,15 @@ func _corners(theme: Theme) -> void:
 
 
 func _corner(fill: Color, edge: Color, lip: int, lift: int) -> StyleBoxFlat:
-	var side := (HudLayout.TAP - HudLayout.CARD) / 2.0
-	var below := HudLayout.TAP - HudLayout.CARD
+	# the card keeps `EDGE` on its right, so the last tap rect ends at the screen's edge
+	var left := HudLayout.TAP - HudLayout.EDGE - HudLayout.CARD
+	var below := HudLayout.TAP - HudLayout.EDGE - HudLayout.CARD
 	# the content sits in the card, not in the whole tap rect
-	var margin := Vector4(side + 4, 4, side + 4, below + 4)
+	var margin := Vector4(left + 4, HudLayout.EDGE + 4, HudLayout.EDGE + 4, below + 4)
 	var box := _box(fill, edge, lip, lift, TAG_RADIUS, margin)
-	box.expand_margin_left = -side
-	box.expand_margin_right = -side
+	box.expand_margin_left = -left
+	box.expand_margin_right = -HudLayout.EDGE
+	box.expand_margin_top = -HudLayout.EDGE
 	box.expand_margin_bottom = -below
 	return box
 
@@ -362,6 +364,8 @@ func _indicators(theme: Theme) -> void:
 	theme.set_color("hero", "Minimap", MAP_HERO)
 	theme.set_color("hero_edge", "Minimap", NOTE)
 	theme.set_color("view", "Minimap", NOTE)
+	# a dark edge under the cream ring, so it stands out on the pale road too
+	theme.set_color("view_edge", "Minimap", INK)
 	# a thin cream card around the map
 	var frame := _box(CARDSTOCK, CARD_EDGE, 0, CARD_LIFT, TAG_RADIUS, Vector4.ZERO)
 	theme.set_stylebox("frame", "Minimap", frame)

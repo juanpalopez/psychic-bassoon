@@ -32,3 +32,16 @@ func test_the_frames_outer_edge_lines_up_with_the_stats_bar_in_every_game() -> v
 	assert_eq(minimap.offset_left - frame, HudLayout.EDGE, "the first game")
 	main._start(main.game().seed + 1)
 	assert_eq(minimap.offset_left - frame, HudLayout.EDGE, "a new game")
+
+
+func test_the_marks_are_clipped_to_the_maps_ground() -> void:
+	var main := MAIN_SCENE.instantiate()
+	add_child_autofree(main)
+	await get_tree().process_frame
+	var minimap: Minimap = main._minimap
+	var clip := minimap.marks_layer().get_parent() as Control
+	assert_true(clip.clip_contents)
+	assert_eq(clip.size, minimap.size)
+	assert_eq(clip.position, Vector2.ZERO)
+	for layer: Control in [clip, minimap.marks_layer()]:
+		assert_eq(layer.mouse_filter, Control.MOUSE_FILTER_IGNORE, "a tap reaches the minimap")

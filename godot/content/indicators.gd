@@ -22,6 +22,8 @@ const MINIMAP_HERO_DOT := 5.0
 const MINIMAP_HERO_EDGE := 1.5
 const MINIMAP_ROAD_WIDTH := 8.0
 const MINIMAP_VIEW_WIDTH := 1.5
+## The dark edge on each side of the view ring.
+const MINIMAP_VIEW_EDGE := 1.0
 const MINIMAP_VIEW_RADIUS := 9.0
 ## Seconds between two redraws of the minimap.
 const MINIMAP_REFRESH := 0.1

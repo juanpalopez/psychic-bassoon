@@ -409,8 +409,6 @@ func test_a_long_frame_counts_no_more_game_time_than_the_clock_runs() -> void:
 ## The bottom row is one row tall; the top row is slim cards inside their tap rects, all at the
 ## same distance from the edges, on the base canvas and on a wide phone.
 func test_the_corner_rows_line_up() -> void:
-	# how far a corner button's tap rect reaches past its card, on each side
-	var side := (HudLayout.TAP - HudLayout.CARD) / 2.0
 	for case in [
 		[Vector2i(1280, 720), ""], [Vector2i(1558, 720), ""], [Vector2i(1280, 720), "Paused"]
 	]:
@@ -418,9 +416,10 @@ func test_the_corner_rows_line_up() -> void:
 		var rects := await _hud_rects(size.x, size.y, case[1])
 		var width := float(size.x)
 		var height := float(size.y)
-		for top in ["TopBar", "MenuButton", "SpeedBar"]:
-			var rect: Rect2 = rects[top]
-			assert_eq(rect.position.y, HudLayout.EDGE, "%s top at %s" % [top, size])
+		assert_eq((rects["TopBar"] as Rect2).position.y, HudLayout.EDGE, "bar top at %s" % [size])
+		for top in ["MenuButton", "SpeedBar"]:
+			# a corner button's tap rect starts at the screen's edge; its card is drawn lower
+			assert_eq((rects[top] as Rect2).position.y, 0.0, "%s top at %s" % [top, size])
 		assert_eq((rects["TopBar"] as Rect2).size.y, HudLayout.CARD, "slim bar at %s" % [size])
 		for top in ["MenuButton", "SpeedBar"]:
 			assert_eq((rects[top] as Rect2).size.y, HudLayout.TAP, "%s tap at %s" % [top, size])
@@ -431,7 +430,7 @@ func test_the_corner_rows_line_up() -> void:
 		assert_eq((rects["TopBar"] as Rect2).position.x, HudLayout.EDGE, "chip from the left")
 		assert_eq((rects["AutoWave"] as Rect2).position.x, HudLayout.EDGE, "Auto from the left")
 		var speed: Rect2 = rects["SpeedBar"]
-		assert_eq(speed.end.x - side, width - HudLayout.EDGE, "the last card is flush right")
+		assert_eq(speed.end.x, width, "the last card sits EDGE inside the tap rect, on the screen")
 		var menu: Rect2 = rects["MenuButton"]
 		assert_eq(speed.position.x, menu.end.x, "tap rects meet, the cards keep the gap")
 		var auto: Rect2 = rects["AutoWave"]

@@ -64,3 +64,40 @@ func test_a_socket_block_covers_its_cells() -> void:
 	var rect := MinimapMap.block(Vector2i(16, 10), 2, 32, 20, SIZE)
 	assert_eq(rect.position, SIZE / 2.0)
 	assert_eq(rect.size, Vector2(20.0, 20.0))
+
+
+func _marks_of(marks: Array[Dictionary], colour: StringName) -> Array[Dictionary]:
+	return marks.filter(func(mark: Dictionary) -> bool: return mark.colour == colour)
+
+
+func test_the_marks_hold_a_block_for_every_socket_and_tower() -> void:
+	var game := Game.create(3)
+	var socket: Vector2i = game.map.sockets[0]
+	GameTestKit.run(game, [Command.build("spoolGuard", socket.x, socket.y)])
+	var marks := MinimapMap.marks(game, SIZE, Vector2.ZERO)
+	assert_eq(_marks_of(marks, &"socket").size(), game.map.sockets.size())
+	var towers := _marks_of(marks, &"tower")
+	assert_eq(towers.size(), 1)
+	var block := MinimapMap.block(socket, game.map.footprint, game.map.cols, game.map.rows, SIZE)
+	assert_eq(towers[0].rect, block.grow(-1.0))
+
+
+func test_the_hero_has_a_rim_under_it() -> void:
+	var game := Game.create(3)
+	var marks := MinimapMap.marks(game, SIZE, Vector2.ZERO)
+	var rim := _marks_of(marks, &"hero_edge")
+	var hero := _marks_of(marks, &"hero")
+	assert_eq([rim.size(), hero.size()], [1, 1])
+	assert_eq(rim[0].at, hero[0].at)
+	assert_gt(rim[0].radius, hero[0].radius)
+	assert_lt(marks.find(rim[0]), marks.find(hero[0]), "drawn first, so under the dot")
+
+
+func test_the_view_ring_is_drawn_last_over_a_dark_edge() -> void:
+	var game := Game.create(3)
+	var marks := MinimapMap.marks(game, SIZE, Vector2.ZERO)
+	var ring: Dictionary = marks[-1]
+	var edge: Dictionary = marks[-2]
+	assert_eq([edge.colour, ring.colour], [&"view_edge", &"view"])
+	assert_eq(ring.at, SIZE / 2.0, "the world origin is the middle of the board")
+	assert_gt(edge.width, ring.width)

@@ -49,7 +49,7 @@ func test_the_corner_cards_are_slim_inside_their_tap_rect() -> void:
 		var width := HudLayout.TAP + box.expand_margin_left + box.expand_margin_right
 		var height := HudLayout.TAP + box.expand_margin_top + box.expand_margin_bottom
 		assert_eq(Vector2(width, height), Vector2.ONE * HudLayout.CARD, state)
-		assert_eq(box.expand_margin_top, 0.0, "%s: cards line up at the top" % state)
+		assert_eq(box.expand_margin_top, -HudLayout.EDGE, "%s: cards line up with the bar" % state)
 	assert_eq(theme.get_type_variation_base("SpeedButton"), &"CornerButton")
 
 
@@ -62,3 +62,12 @@ func test_the_minimap_is_dark_with_a_pale_road_and_a_frame() -> void:
 	assert_gt(theme.get_color("view", "Minimap").get_luminance(), 0.75, "a ring on dark ground")
 	assert_true(theme.has_color("tower", "Minimap"))
 	assert_true(theme.has_stylebox("frame", "Minimap"))
+
+
+func test_the_minimaps_view_ring_stands_out_from_the_road() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var edge := theme.get_color("view_edge", "Minimap")
+	for behind in ["road", "view"]:
+		var one := edge.srgb_to_linear().get_luminance() + 0.05
+		var two := theme.get_color(behind, "Minimap").srgb_to_linear().get_luminance() + 0.05
+		assert_gte(maxf(one, two) / minf(one, two), 4.5, "against the %s" % behind)
