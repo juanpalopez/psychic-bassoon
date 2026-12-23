@@ -8,6 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | decision | The Camp Cook makes towers stronger instead of throwing damaging stew | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-23 | decision | Model hard-edged things in Blender and cover them from one sheet cut from the art | assets | none | docs/lessons/2026-12-23-hard-models-in-blender.md |
 | 2026-12-23 | lesson | Make an attack clip shorter than the time between two attacks | render | none | docs/lessons/2026-12-23-shot-clip-shorter-than-its-rate.md |
 | 2026-12-23 | decision | Stay on Godot; close the look gap with art, not a new engine | render | none | PLAN.md |

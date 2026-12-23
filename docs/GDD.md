@@ -141,7 +141,7 @@ The full expanded tower specification—including role matrix, current simulatio
 Only one directly controlled hero should be active at a time in the initial release. Other heroes are selectable/unlockable choices, not four independently commanded units. This keeps movement and active skills practical on mobile.
 
 - **Knight of Cardboard:** frontline defender; passive **Rally Cry** buffs nearby allies; active **Blade Whirl** deals close-range area damage (15 s GDD cooldown).
-- **Camp Cook:** support/control hero; passive **Rations and Morale** heals nearby troops and grants a small damage-resistance bonus; active **Boiling Stew Splash** burns and slows enemies.
+- **Camp Cook:** support hero that makes towers stronger; attacks with the ladle; passive **Rations and Morale** heals nearby guards, also while they fight; active **Hearty Helping** throws a bowl of stew to the nearest towers, which deal more damage for a few seconds (owner, 2026-12-23).
 - **Foldrunner** *(proposed):** mobile hunter; passive **Roadwise** improves movement around the route and reduces some ground-control penalties; active **Severing Dash** cuts through a target line.
 - **Lantern Scribe** *(proposed):** ranged support/dispel; passive **Clear Script** weakens nearby enemy buffs; active **Unblot the Page** removes eligible shields/buffs and briefly slows enemies in an area.
 
