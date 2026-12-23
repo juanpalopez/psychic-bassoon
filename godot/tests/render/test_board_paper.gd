@@ -123,7 +123,7 @@ func test_the_whole_board_keeps_to_its_share_of_the_draw_calls() -> void:
 	# scatter (#326) takes 18 of them (10 casting), in four chunks so that a close view culls
 	# about half of it. The sectioned valley draws two or three more than the old maps (57 at most),
 	# and the layout valley (the game board since #458: two crossings, two lanes) up to 69, with 32
-	# in the shadow map.
+	# in the shadow map. The portals and the crystals (#621) add to both counts.
 	for map_seed in SEEDS:
 		var counts := {"drawn": 0, "shadows": 0}
 		_surfaces(_board(map_seed), counts)
@@ -133,5 +133,5 @@ func test_the_whole_board_keeps_to_its_share_of_the_draw_calls() -> void:
 				% [map_seed, counts["drawn"], counts["shadows"]]
 			)
 		)
-		assert_lte(counts["drawn"], 70, "seed %d: surfaces drawn" % map_seed)
-		assert_lte(counts["shadows"], 32, "seed %d: surfaces in the shadow map" % map_seed)
+		assert_lte(counts["drawn"], 80, "seed %d: surfaces drawn" % map_seed)
+		assert_lte(counts["shadows"], 39, "seed %d: surfaces in the shadow map" % map_seed)

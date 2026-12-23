@@ -156,6 +156,16 @@ func _draw(source: GameMap, routes: Array[Route] = []) -> void:
 	_count_cells()
 	_add_socket_overlays()
 	_add_markers()
+	_add_landmarks()
+
+
+func _add_landmarks() -> void:
+	var landmarks := Landmarks.new()
+	landmarks.name = "Landmarks"
+	var scenery := diorama.builder("Scatter") as ScenerySlot
+	var standing: Array[SceneryScatter.Placement] = []
+	landmarks.build(diorama.field, scenery.placements if scenery != null else standing)
+	_add(landmarks)
 
 
 func _count_cells() -> void:
