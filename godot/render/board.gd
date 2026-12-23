@@ -28,12 +28,11 @@ const LEVEL_HEIGHTS: Array[float] = [
 	3.0 * TerrainField.TERRACE_STEP,
 	4.0 * TerrainField.TERRACE_STEP,
 ]
-## Fallback box colours, used only when a model file is missing; the dark one is also the
-## back of the foes' health bars.
 ## A socket's disc: how far out it reaches (a share of half its block) and how thick it is.
 const DISC_RADIUS := 0.88
 const DISC_HEIGHT := 0.05
-const OVERLAY_COLOUR := Color("f4efe0")
+## Fallback box colours, used only when a model file is missing; the dark one is also the
+## back of the foes' health bars.
 const DESK_COLOUR := Color("1c2b22")
 const SPAWN_COLOUR := Color("c0392b")
 const HEARTSTONE_COLOUR := Color("2ee6d6")

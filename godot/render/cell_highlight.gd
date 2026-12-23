@@ -3,7 +3,8 @@ class_name CellHighlight
 extends Node3D
 
 const SIZE := Vector3(1.0, 0.04, 1.0)
-const LIFT := 0.03
+## High enough that the box clears a socket's disc (`Board.DISC_HEIGHT`).
+const LIFT := 0.085
 
 var _mesh: MeshInstance3D
 var _material: StandardMaterial3D

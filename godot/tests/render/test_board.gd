@@ -86,9 +86,11 @@ func test_rebuilding_leaves_no_stale_children_and_keeps_foreign_ones() -> void:
 func test_things_standing_on_the_board_use_the_boards_heights() -> void:
 	assert_eq(FoesView.GROUND, Board.ROAD_HEIGHT)
 	assert_eq(GuardsView.GROUND, Board.ROAD_HEIGHT)
-	# the highlight and the range ring float above the etched overlay, never in its plane
-	var overlay := ModelLoader.mesh(Board.TERRAIN + "overlay_socket_empty_2x2.glb")
-	assert_gt(CellHighlight.LIFT, overlay.get_aabb().end.y)
+	# the highlight and the range ring float above the socket's disc, never in its plane
+	var overlays := _board(1).get_node("SocketOverlays") as MultiMeshInstance3D
+	var disc_top := overlays.multimesh.mesh.get_aabb().end.y
+	assert_gt(CellHighlight.LIFT - CellHighlight.SIZE.y / 2.0, disc_top)
+	assert_gt(RangeRing.LIFT - RangeRing.THICKNESS / 2.0, disc_top)
 	assert_gt(RangeRing.LIFT, CellHighlight.LIFT)
 
 
