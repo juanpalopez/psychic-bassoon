@@ -334,7 +334,9 @@ func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 	if hero == null or not hero.alive:
 		_hero_selected = false
 		return false
-	var on_hero := HeroPick.hits_hero(position, _hero_on_screen(hero), tap_pixels())
+	var on_hero := HeroPick.hits_hero(
+		position, _hero_on_screen(hero, 0.0), _hero_on_screen(hero, 1.0), tap_pixels()
+	)
 	var walkable := cell != BoardSpace.NO_CELL and _game.hero_graph.is_open(cell)
 	match HeroPick.resolve(on_hero, _hero_selected, walkable):
 		HeroPick.Action.SELECT:
@@ -351,10 +353,10 @@ func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 	return true
 
 
-## Where the hero's body is drawn on screen.
-func _hero_on_screen(hero: Hero) -> Vector2:
+## Where the hero is drawn on screen, `share` of the way from its feet (0) to its head (1).
+func _hero_on_screen(hero: Hero, share: float = 0.5) -> Vector2:
 	var at := BoardSpace.point_to_world(hero.x, hero.y)
-	at.y = _board.surface_height(hero.cell) + HeroView.BODY_HEIGHT / 2.0
+	at.y = _board.surface_height(hero.cell) + KnightModel.SCALE * share
 	at += _hero_view.drawn_offset()
 	return _camera.unproject_position(at)
 

@@ -84,20 +84,20 @@ func _add_light(world: Node3D) -> void:
 func _add_camera(world: Node3D, game: GameState, view: String) -> void:
 	var target := Vector2(_map.cols, _map.rows) / 2.0
 	var distance := 95.0
-	var pitch := 62.0
+	var pitch := CameraRig.MAX_PITCH
 	if view == "bridge" and not _map.bridges.is_empty():
 		target = Vector2(_map.bridges[0].cell) + Vector2(0.5, 0.5)
 		distance = 16.0
-		pitch = 56.0
+		pitch = CameraRig.MIN_PITCH
 	elif view == "join" and game.routes.size() > 1:
 		var lines := RoadBedBuilder.centrelines(game.routes)
 		target = lines[1][lines[1].size() - 1]
 		distance = 16.0
-		pitch = 56.0
+		pitch = CameraRig.MIN_PITCH
 	elif view == "heart":
 		target = Vector2(_map.heartstone.position) + Vector2(_map.heartstone.size) / 2.0
 		distance = 16.0
-		pitch = 56.0
+		pitch = CameraRig.MIN_PITCH
 	var camera := Camera3D.new()
 	camera.fov = 20.0
 	camera.far = 400.0

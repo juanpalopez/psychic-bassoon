@@ -1,9 +1,9 @@
 ## The board camera: it pans across the 32x20 valley, and lets the player pan and zoom.
 ##
 ## The view is one number, `zoom`, from 0 (the overview: the whole map in view, looking down
-## at 62 degrees) to 1 (close, looking in at 56 degrees, cells about 100 px wide
-## on the 720 px canvas); a pinch or the mouse wheel moves it. The pitch barely changes:
-## a steep, nearly top-down view keeps units and sockets readable at every zoom. A one-finger drag
+## at 55 degrees) to 1 (close, looking in at 40 degrees, cells about 150 px wide
+## on the 720 px canvas); a pinch or the mouse wheel moves it. The steeper view shows the board,
+## the lower one shows the characters' faces and bodies. A one-finger drag
 ## pans, within the map plus `SCENERY_MARGIN` and rubber-banding back after release. The field of
 ## view is about 20 degrees, landscape.
 ##
