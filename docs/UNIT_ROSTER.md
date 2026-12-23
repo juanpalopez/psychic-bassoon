@@ -278,7 +278,7 @@ These are distinct from tower and hero abilities. Later HUD concepts show **Ice 
 
 ## 20-wave introduction outline
 
-This is a curriculum proposal, not a final spawn schedule. Final counts/timing need simulation and difficulty testing.
+This is a curriculum proposal, not a final spawn schedule; the waves the game plays, and when each foe first appears, are in `godot/content/waves.gd` and differ from it. Final counts/timing need simulation and difficulty testing.
 
 | Wave | Lesson | Composition idea |
 |---:|---|---|
@@ -287,14 +287,14 @@ This is a curriculum proposal, not a final spawn schedule. Final counts/timing n
 | 3 | First armour check | Goblins + one Corrugated Orc |
 | 4 | Anti-air | First Razor Moth with ground escort |
 | 5 | Support priority | Ink Shaman behind Goblins |
-| 6 | Reaction timing | Tackrunners in a small pack |
+| 6 | Reaction timing | Tackrunners in a small pack, or the first Goblin Boss |
 | 7 | Ground hazard | Glue Ooze with Orcs |
 | 8 | Shield support | Ink Acolyte protected by common foes |
 | 9 | Damage-type trade-off | Waxbound Beetle and ordinary foes |
 | 10 | First boss exam | Cardboard Golem with small escort |
 | 11 | Air pressure | Paperwing Bomber + Razor Moths |
 | 12 | Layered support | Shaman + Acolyte + Orcs, low counts |
-| 13 | Speed versus armour | Tackrunners ahead of Orcs |
+| 13 | Speed versus armour | Tackrunners ahead of Orcs, or the first Orc Warchief |
 | 14 | Control and crowding | Goblins + Ooze + Shaman |
 | 15 | Summoning boss | The Binder, if campaign-unlocked |
 | 16 | Combined roles | Armour, support and limited flyers |

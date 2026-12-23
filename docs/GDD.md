@@ -168,7 +168,7 @@ The enemy roster expands from five established archetypes to twelve. Established
 
 ### Captains
 
-A captain is a mid-size leader that walks with its group and has one clear skill, announced by a wind-up, a ring on the ground and a sound (owner, 2026-12-23). The **Orc Warchief** plants its shield and gives nearby orcs armour (**Shield Plant**). The **Goblin Boss** blows a huge horn, and nearby goblins run faster and cannot be newly held (**Horn Charge**). A hero that holds a captain stops the skill, and the effect ends when the captain dies. There is at most one captain a wave, never beside the Cardboard Golem. Numbers are in `docs/UNIT_ROSTER.md`.
+A captain is a mid-size leader that walks with its group and has one clear skill, announced by a wind-up, a ring on the ground and a sound (owner, 2026-12-23). The **Orc Warchief** plants its shield and gives nearby orcs armour (**Shield Plant**). The **Goblin Boss** blows a huge horn, and nearby goblins run faster and cannot be newly held (**Horn Charge**). A hero that holds a captain stops the skill, and the effect ends when the captain dies. There is at most one captain a wave, never beside the Cardboard Golem. Captains are variants of their group's foe, so they do not count among the twelve archetypes. Numbers are in `docs/UNIT_ROSTER.md`.
 
 ### Wave principles
 
