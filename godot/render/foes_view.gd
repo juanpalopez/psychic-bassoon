@@ -28,7 +28,8 @@ const COLOURS := {
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
 ## (greybox models by the owner): its file and how tall it stands, in cells. A model is
-## scaled to that height times `UnitSize.DRAWN` with its feet on the road and faces +Z at yaw 0, wears the painted
+## scaled to that height times `UnitSize.DRAWN`
+## with its feet on the road and faces +Z at yaw 0, wears the painted
 ## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
 ## foe is darkened as it is hurt); a missing file leaves the capsule.
 const MODELS := {
