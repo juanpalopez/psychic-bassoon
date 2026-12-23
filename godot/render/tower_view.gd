@@ -15,15 +15,20 @@ const TIER_GROWTH := 0.12
 const LOOPS: Array[String] = ["idle"]
 ## Seconds a tower keeps its aim after a shot before it idles (and looks round) again.
 const AIM_HOLD := 1.5
+## A shot that comes before the last one's clip is over plays faster, up to this many times.
+const MOST_HURRY := 4.0
 
 var tower_id := -1
 
 var _height := 0.0
 var _has_model := false
 var _aims := false
+var _smooth := false
 var _player: AnimationPlayer
 var _aim: Node3D
 var _aim_left := 0.0
+# seconds since the last shot
+var _since_shot := INF
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _pips: Node3D = $Pips
@@ -60,10 +65,11 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		_height = ModelLoader.bounds(look.model_path).end.y * scale
 		_body.mesh = null
 		_aims = look.aims
+		_smooth = look.smooth
 		_aim = StopMotion.part(model, "_Aim")
 		_player = StopMotion.player_of(model)
 		if _player != null:
-			StopMotion.prepare(_player, LOOPS)
+			StopMotion.prepare(_player, LOOPS, look.smooth)
 			_play("idle")
 	else:
 		if model != null:
@@ -93,6 +99,17 @@ func fire(target: Vector3) -> void:
 		_aim.rotation.y = atan2(local.x, local.z)
 	_aim_left = AIM_HOLD
 	act("fire")
+	if _player != null and _player.has_animation("fire"):
+		var length := _player.get_animation("fire").length
+		# a stepped clip keeps its own time, as stop-motion does
+		_player.speed_scale = hurry(length, _since_shot) if _smooth else 1.0
+	_since_shot = 0.0
+
+
+## How fast a shot's clip of `length` seconds plays when shots come every `gap` seconds: fast
+## enough to end before the next one.
+static func hurry(length: float, gap: float) -> float:
+	return clampf(length / maxf(gap, 0.001), 1.0, MOST_HURRY)
 
 
 ## Plays the model's `clip` from its start, when the model has it.
@@ -131,6 +148,7 @@ func advance(delta: float) -> void:
 	if _player == null:
 		return
 	_aim_left = maxf(_aim_left - delta, 0.0)
+	_since_shot += delta
 	if not _player.is_playing() and _aim_left <= 0.0:
 		_play("idle")
 
@@ -141,6 +159,7 @@ func _process(delta: float) -> void:
 
 func _play(clip_name: String) -> void:
 	if _player.has_animation(clip_name):
+		_player.speed_scale = 1.0
 		_player.play(clip_name)
 
 

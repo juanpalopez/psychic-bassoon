@@ -92,21 +92,25 @@ func test_every_tower_idles_and_has_its_action_clip() -> void:
 		assert_eq(player.get_animation(ACTIONS[id]).loop_mode, Animation.LOOP_NONE, id)
 
 
-func test_the_clips_step_like_stop_motion() -> void:
+func test_the_clips_step_like_stop_motion_unless_the_look_is_smooth() -> void:
 	for id in TOWERS.TOWER_IDS:
+		var smooth := TowerLooks.for_type(id).smooth
+		var between := Animation.INTERPOLATION_LINEAR if smooth else Animation.INTERPOLATION_NEAREST
 		var player := StopMotion.player_of(_view(0, id))
 		for clip in player.get_animation_list():
 			var animation := player.get_animation(clip)
 			for track in animation.get_track_count():
 				assert_eq(
 					animation.track_get_interpolation_type(track),
-					Animation.INTERPOLATION_NEAREST,
+					between,
 					"%s %s track %d" % [id, clip, track]
 				)
 
 
-func test_the_clips_are_keyed_twelve_times_a_second() -> void:
+func test_the_stepped_clips_are_keyed_twelve_times_a_second() -> void:
 	for id in TOWERS.TOWER_IDS:
+		if TowerLooks.for_type(id).smooth:
+			continue
 		var player := StopMotion.player_of(_view(0, id))
 		for clip in player.get_animation_list():
 			var animation := player.get_animation(clip)
