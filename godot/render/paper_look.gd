@@ -7,7 +7,7 @@
 ## wants (`PK_Painted` for vertex-colour paper with contact baked in its alpha, `PK_Magic` for
 ## the cool glow, `PK_PencilRing`, ...); props put their colours in the vertex colours on one
 ## `PK_PaperVC` surface, and the towers and units on one `PK_Craft` surface a part (`PK_Glass`
-## for glass). `dress` swaps every imported surface material for its shader, and gives any
+## for glass, `PK_Sheet` for one covered from the sheet of painted materials). `dress` swaps every imported surface material for its shader, and gives any
 ## other surface the plain painted paper in its imported colour, or the magic glow in its
 ## emission colour when the model gave it one. Every look is one material shared by every
 ## mesh, so the board stays a handful of draw calls. The colours are the shaders' uniforms;
@@ -17,12 +17,14 @@ extends RefCounted
 
 const SHADERS := "res://render/paper/"
 const NOISE := preload("res://assets/textures/paper/paper_noise.png")
+const SHEET := preload("res://assets/textures/paper/craft_sheet.png")
 ## The shader that each Blender material name asks for (matched on the start of the name).
 const LOOKS := {
 	"PK_PencilRing": "pencil_ring",
 	"PK_BlotInk": "blot_ink",
 	"PK_PaperVC": "paper_vc",
 	"PK_Craft": "craft_vc",
+	"PK_Sheet": "craft_sheet",
 	"PK_Glass": "glass",
 	"PK_Painted": "painted",
 	"PK_Magic": "painted_magic",
@@ -38,6 +40,8 @@ static func material(look: String) -> ShaderMaterial:
 		var made := ShaderMaterial.new()
 		made.shader = load(SHADERS + look + ".gdshader")
 		made.set_shader_parameter("paper_noise", NOISE)
+		if look == "craft_sheet":
+			made.set_shader_parameter("sheet", SHEET)
 		_materials[look] = made
 	return _materials[look]
 
