@@ -1,9 +1,9 @@
 ## The board camera: it pans across the 32x20 valley, and lets the player pan and zoom.
 ##
 ## The view is one number, `zoom`, from 0 (the overview: the whole map in view, looking down
-## at 62 degrees) to 1 (close, looking in at 56 degrees, cells about 100 px wide
-## on the 720 px canvas); a pinch or the mouse wheel moves it. The pitch barely changes:
-## a steep, nearly top-down view keeps units and sockets readable at every zoom. A one-finger drag
+## at 55 degrees) to 1 (close, looking in at 40 degrees, cells about 150 px wide
+## on the 720 px canvas); a pinch or the mouse wheel moves it. The steeper view shows the board,
+## the lower one shows the characters' faces and bodies. A one-finger drag
 ## pans, within the map plus `SCENERY_MARGIN` and rubber-banding back after release. The field of
 ## view is about 20 degrees, landscape.
 ##
@@ -17,8 +17,8 @@
 ## constant, and a drag is turned by it so the scene still follows the finger.
 ##
 ## `fit_distance`, `pitch_for`, `closest_distance`, `footprint`, `pan_bounds`, `top_height`,
-## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project`, `start_pan`, `spawn_edge` and
-## `start_pan_for` are plain maths
+## `ground_drag`, `rubber`, `view_basis`, `eye_offset`, `project`, `start_pan`, `spawn_edge`,
+## `start_depth` and `start_pan_for` are plain maths
 ## so they can be tested; `frame` places the camera for a screen shape and is called again when
 ## the window changes.
 class_name CameraRig
@@ -46,10 +46,10 @@ const SCENERY_MARGIN := 2.0
 ## The zoom at which the pans are fully open; below it they narrow toward 0 (the whole board).
 const PAN_RAMP_ZOOM := 0.5
 ## The pitch (degrees below the horizon) zoomed out and zoomed in.
-const MAX_PITCH := 62.0
-const MIN_PITCH := 56.0
+const MAX_PITCH := 55.0
+const MIN_PITCH := 40.0
 ## How wide a cell is, in pixels of the 720 px canvas, at the closest zoom.
-const CLOSEST_CELL_PIXELS := 100.0
+const CLOSEST_CELL_PIXELS := 150.0
 ## Overscroll that gets through while dragging past the edge (the rest is damped).
 const RUBBER := 0.35
 ## No pinch centre given: the zoom does not move the view.
@@ -65,7 +65,7 @@ const FLY_SECONDS := 0.35
 ## Where the spawn sits at the start of a run: this share of the screen width from the left.
 const START_SPAWN_SHARE := 0.25
 ## A run never starts further out than this zoom, so even a big screen starts on the spawn side.
-const START_MIN_ZOOM := 0.4
+const START_MIN_ZOOM := 0.65
 ## Halvings in the search for the zoom that draws a socket big enough (2^-24 of the zoom range).
 const ZOOM_SEARCH_STEPS := 24
 
@@ -151,7 +151,7 @@ static func fit_distance(
 	return distance
 
 
-## The pitch for a zoom: 62 degrees zoomed out, 56 degrees zoomed in.
+## The pitch for a zoom: 55 degrees zoomed out, 40 degrees zoomed in.
 static func pitch_for(zoom_value: float) -> float:
 	return lerpf(MAX_PITCH, MIN_PITCH, clampf(zoom_value, 0.0, 1.0))
 
@@ -301,20 +301,40 @@ static func start_pan(spawn: Vector2, ground_width: float, yaw_degrees: float) -
 	return spawn + Vector2(right.x, right.z) * ground_width * (0.5 - START_SPAWN_SHARE)
 
 
-## The edge of a `board` (columns by rows) that a spawn cell is nearest to; a tie goes to the
-## west, so a spawn in a west corner, as on every board today, stays west.
+## The edge of a `board` (columns by rows) that a spawn cell is nearest to. A tie goes to the
+## first of west, north, south, east: a spawn in a west corner, as on every board today, stays
+## west; a corner on the north or south edge of the east side counts as north or south.
 static func spawn_edge(cell: Vector2i, board: Vector2) -> Edge:
+	var order: Array[Edge] = [Edge.WEST, Edge.NORTH, Edge.SOUTH, Edge.EAST]
 	var gaps := {
 		Edge.WEST: float(cell.x),
 		Edge.NORTH: float(cell.y),
 		Edge.SOUTH: board.y - 1.0 - float(cell.y),
 		Edge.EAST: board.x - 1.0 - float(cell.x),
 	}
-	var nearest := Edge.WEST
-	for edge in gaps:
+	var nearest: Edge = order[0]
+	for edge in order:
 		if gaps[edge] < gaps[nearest]:
 			nearest = edge
 	return nearest
+
+
+## The ground depth that `start_pan_for` takes a share of, for a screen showing `screen_height` of
+## ground (measured facing the camera) at its middle. A spawn up or down the screen is further from
+## or nearer to the camera than the middle is, so for a north or south edge the depth is corrected
+## to draw it exactly `START_SPAWN_SHARE` of the way in; across the screen there is no such shift.
+static func start_depth(
+	screen_height: float, pitch_degrees: float, fov_degrees_value: float, edge: Edge
+) -> float:
+	var pitch := deg_to_rad(pitch_degrees)
+	# how far the spawn sits from the screen's middle row, as the slope of its ray off the axis
+	var slope := (1.0 - 2.0 * START_SPAWN_SHARE) * tan(deg_to_rad(fov_degrees_value) / 2.0)
+	var lean := 0.0
+	if edge == Edge.NORTH:
+		lean = -slope
+	elif edge == Edge.SOUTH:
+		lean = slope
+	return screen_height / (sin(pitch) + lean * cos(pitch))
 
 
 ## The pan a run starts at for a spawn on `edge`: the spawn moved inward (across the screen for
@@ -525,15 +545,16 @@ func start_view(spawn: Vector3, side: float, min_pixels: float) -> void:
 	zoom = maxf(centred, START_MIN_ZOOM)
 	var width := 2.0 * _distance() * tan(deg_to_rad(fov_degrees) / 2.0) * _aspect
 	var range := pan_range()
-	# the screen's depth on the ground: its height over the pitch's foreshortening
-	var ground := Vector2(width, width / _aspect / sin(deg_to_rad(pitch_for(zoom))))
 	var board := BoardSpace.size()
-	var cell := Vector2i(
-		int(floor(spawn.x + (board.x - 1.0) / 2.0 + 0.5)),
-		int(floor(spawn.z + (board.y - 1.0) / 2.0 + 0.5))
+	# a spawn point a little off the board still belongs to the cell at the edge it is next to
+	var half := board / 2.0
+	var held := Vector3(
+		clampf(spawn.x, -half.x, half.x - 0.01), 0.0, clampf(spawn.z, -half.y, half.y - 0.01)
 	)
+	var cell := BoardSpace.world_to_cell(held)
 	var edge := spawn_edge(cell, board)
-	pan = start_pan_for(Vector2(spawn.x, spawn.z), ground, YAW_DEGREES, edge)
+	var depth := start_depth(width / _aspect, pitch_for(zoom), fov_degrees, edge)
+	pan = start_pan_for(Vector2(spawn.x, spawn.z), Vector2(width, depth), YAW_DEGREES, edge)
 	pan = pan.clamp(range.position, range.end)
 	_pan_raw = pan
 	_place()

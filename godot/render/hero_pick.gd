@@ -8,9 +8,11 @@ enum Action { NONE, SELECT, DESELECT, MOVE }
 
 
 ## Whether a tap landed on the hero: within half of the least tap target (`tap_pixels`, 44 pt in
-## canvas pixels) of where the hero is drawn, so the hero is a 44 pt target however small it is.
-static func hits_hero(tap: Vector2, hero_on_screen: Vector2, tap_pixels: float) -> bool:
-	return tap.distance_to(hero_on_screen) <= tap_pixels / 2.0
+## canvas pixels) of the line from its `feet` to its `head` on screen, so the hero is a 44 pt
+## target however small it is and all of it can be tapped however big it is.
+static func hits_hero(tap: Vector2, feet: Vector2, head: Vector2, tap_pixels: float) -> bool:
+	var nearest := Geometry2D.get_closest_point_to_segment(tap, feet, head)
+	return tap.distance_to(nearest) <= tap_pixels / 2.0
 
 
 ## What to do with a tap. `on_hero`: the tap hit the hero (false for a fallen one);

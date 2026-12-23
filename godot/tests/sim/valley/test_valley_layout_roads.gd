@@ -21,7 +21,7 @@ func test_the_layout_turns_the_lane_rule_on() -> void:
 func test_a_crossing_without_room_for_straight_approaches_fails_the_layout() -> void:
 	var layout := _layout(42)
 	var crossing := layout.slots[ValleyLayout.Region.BLUEWATER_CROSSING]
-	crossing.river.append(Vector2i(crossing.entry.x + 1, crossing.entry.y))
+	crossing.crossed.append(Vector2i(crossing.entry.x + 1, crossing.entry.y))
 	assert_gt(layout.problems().size(), 0)
 
 

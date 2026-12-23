@@ -46,6 +46,7 @@ const GRASS_BLADE := Color("5f8a30")
 const GRASS_TIP := Color("a3a052")
 ## The hero's placeholder body and the cyan of its selection ring, target marker and walk line.
 const HERO_BODY := Color(0.95, 0.8, 0.25)
+const HERO_SHADE := Color(0.13, 0.09, 0.06, 0.55)
 const HERO_RING := Color(0.2, 0.9, 0.9, 0.8)
 const HERO_TARGET := Color(0.2, 0.9, 0.9, 0.5)
 const HERO_PATH := Color(0.2, 0.9, 0.9, 0.9)

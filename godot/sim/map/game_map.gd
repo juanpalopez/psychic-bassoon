@@ -33,6 +33,14 @@ class Bridge:
 	var on_branch: bool = false
 
 
+## One end of a river on the board's edge (#588): the edge cell it starts or stops on and the unit
+## step off the board from it (north is (0, -1)), the way the river runs on past the map.
+class RiverEnd:
+	extends RefCounted
+	var cell := Vector2i.ZERO
+	var out := Vector2i.ZERO
+
+
 ## Where a route leaves the main road and where it rejoins it, a fork of the road (#481). The
 ## branch's route is `path[0..fork_index]` + its own cells + `path[merge_index..]`.
 class Fork:
@@ -114,8 +122,12 @@ var regions: Array[PackedByteArray] = []
 ## from the one before (it never flows back up); empty when the map has no river. It crosses a
 ## road only on a bridge, head on: the two cells before and after a bridge are in line with it,
 ## so it steps down across a road running left to right and sideways across one running up or
-## down. It keeps off the sockets, the inside cell of every road turn and the Heartstone.
+## down. It keeps off the sockets, the inside cell of every road turn and the Heartstone. On the
+## layout valley the cells are in the order of the sections, and `river_ends` has the real ends.
 var river: Array[Vector2i] = []
+## Each river of a layout valley (#588): its source then its mouth, rivers in layout order. Empty
+## on the strip valley and the route-first map.
+var river_ends: Array[RiverEnd] = []
 ## The bridges where the road crosses the river, in the river's order (empty without a river,
 ## at least one with one).
 var bridges: Array[Bridge] = []

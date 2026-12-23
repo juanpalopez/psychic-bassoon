@@ -103,3 +103,78 @@ func test_the_start_view_shows_the_spawn_on_each_edge_with_the_heartstone_inside
 				assert_lt(at.y, middle.y, where)
 			CameraRig.Edge.SOUTH:
 				assert_gt(at.y, middle.y, where)
+
+
+func test_a_tie_between_edges_goes_to_west_then_north_then_south_then_east() -> void:
+	var board := Vector2(COLS, ROWS)
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, 0), board), CameraRig.Edge.WEST, "NW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(0, ROWS - 1), board), CameraRig.Edge.WEST, "SW corner")
+	assert_eq(CameraRig.spawn_edge(Vector2i(COLS - 1, 0), board), CameraRig.Edge.NORTH, "NE corner")
+	assert_eq(
+		CameraRig.spawn_edge(Vector2i(COLS - 1, ROWS - 1), board), CameraRig.Edge.SOUTH, "SE corner"
+	)
+	# nearer to one edge than another by a cell: no tie, the nearer wins
+	assert_eq(CameraRig.spawn_edge(Vector2i(2, 1), board), CameraRig.Edge.NORTH)
+	assert_eq(CameraRig.spawn_edge(Vector2i(1, 2), board), CameraRig.Edge.WEST)
+
+
+func test_a_spawn_point_a_cell_off_each_edge_opens_on_that_edges_quarter() -> void:
+	# the sim's spawn point can sit outside the board; without holding it on the board
+	# `world_to_cell` answers NO_CELL, which would read as west for every edge
+	var size := Vector2(PHONE_CANVAS)
+	var half := Vector2(COLS, ROWS) / 2.0
+	var cases := [
+		[Vector3(-half.x - 1.0, 0.0, 0.5), Vector2(0.25, 0.5)],
+		[Vector3(half.x + 1.0, 0.0, 0.5), Vector2(0.75, 0.5)],
+		[Vector3(0.5, 0.0, -half.y - 1.0), Vector2(0.5, 0.25)],
+		[Vector3(0.5, 0.0, half.y + 1.0), Vector2(0.5, 0.75)],
+	]
+	for item in cases:
+		var spawn: Vector3 = item[0]
+		var want: Vector2 = item[1]
+		var rig := _rig()
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		assert_lt((share - want).length(), 0.005, "%s share %s, want %s" % [spawn, share, want])
+
+
+func test_the_spawn_lands_a_quarter_of_the_way_in_on_every_edge() -> void:
+	# expected shares are the design's quarter and three quarters, not read from the rig
+	var size := Vector2(PHONE_CANVAS)
+	var cases := [
+		[Vector2i(0, 12), Vector2(0.25, 0.5)],
+		[Vector2i(COLS - 1, 12), Vector2(0.75, 0.5)],
+		[Vector2i(20, 0), Vector2(0.5, 0.25)],
+		[Vector2i(20, ROWS - 1), Vector2(0.5, 0.75)],
+	]
+	for item in cases:
+		var cell: Vector2i = item[0]
+		var rig := _rig()
+		var spawn := BoardSpace.cell_to_world(cell.x, cell.y)
+		rig.start_view(spawn, 2.0, _min_pixels())
+		var share: Vector2 = rig.camera().unproject_position(spawn) / size
+		var want: Vector2 = item[1]
+		assert_lt((share - want).length(), 0.005, "%s share %s, want %s" % [cell, share, want])
+
+
+func test_the_start_depth_draws_the_spawn_on_its_quarter_at_any_pitch() -> void:
+	var canvas := Vector2(PHONE_CANVAS)
+	var fov := 20.0
+	var distance := 30.0
+	var screen_height := 2.0 * distance * tan(deg_to_rad(fov) / 2.0)
+	var spawn := Vector2(3.0, -2.0)
+	var wants := {CameraRig.Edge.NORTH: 0.25, CameraRig.Edge.SOUTH: 0.75}
+	for pitch in [CameraRig.MIN_PITCH, CameraRig.MAX_PITCH]:
+		for edge in wants:
+			var depth := CameraRig.start_depth(screen_height, pitch, fov, edge)
+			var pan := CameraRig.start_pan_for(
+				spawn, Vector2(0.0, depth), CameraRig.YAW_DEGREES, edge
+			)
+			var eye := (
+				Vector3(pan.x, 0.0, pan.y)
+				+ CameraRig.eye_offset(distance, pitch, CameraRig.YAW_DEGREES)
+			)
+			var basis := CameraRig.view_basis(pitch, CameraRig.YAW_DEGREES)
+			var at := CameraRig.project(Vector3(spawn.x, 0.0, spawn.y), eye, basis, fov, canvas)
+			# the pan is a 32-bit Vector2, so the share is only good to about 1e-6
+			assert_almost_eq(at.y / canvas.y, wants[edge], 1e-4, "%s at %s" % [edge, pitch])

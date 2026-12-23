@@ -1,7 +1,7 @@
 ## The camera rig must fit the whole board for any landscape screen.
 extends GutTest
 
-const PITCH := 62.0  # the whole-board view is the most top-down one
+const PITCH := 55.0  # the whole-board view is the most top-down one
 const FOV := 20.0
 const MARGIN := 1.05
 
@@ -90,12 +90,12 @@ func test_the_rig_aims_the_camera_down_at_the_board() -> void:
 	assert_almost_eq(to_origin.dot(forward), 1.0, 1e-6)
 
 
-func test_pitch_runs_from_62_degrees_zoomed_out_to_56_zoomed_in() -> void:
-	assert_eq(CameraRig.pitch_for(0.0), 62.0)
-	assert_eq(CameraRig.pitch_for(1.0), 56.0)
-	assert_almost_eq(CameraRig.pitch_for(0.5), 59.0, 1e-9)
-	assert_eq(CameraRig.pitch_for(-3.0), 62.0)
-	assert_eq(CameraRig.pitch_for(9.0), 56.0)
+func test_pitch_runs_from_55_degrees_zoomed_out_to_40_zoomed_in() -> void:
+	assert_eq(CameraRig.pitch_for(0.0), 55.0)
+	assert_eq(CameraRig.pitch_for(1.0), 40.0)
+	assert_almost_eq(CameraRig.pitch_for(0.5), 47.5, 1e-9)
+	assert_eq(CameraRig.pitch_for(-3.0), 55.0)
+	assert_eq(CameraRig.pitch_for(9.0), 40.0)
 
 
 func test_the_closest_view_is_never_further_than_the_fit_and_shows_big_cells() -> void:
@@ -103,8 +103,8 @@ func test_the_closest_view_is_never_further_than_the_fit_and_shows_big_cells() -
 	# a tall canvas: cells reach the target size before the fit distance
 	var close := CameraRig.closest_distance(FOV, 720.0, fit)
 	assert_lt(close, fit)
-	# 100 px per cell on a 720 px canvas
-	assert_almost_eq(720.0 / (2.0 * close * tan(deg_to_rad(FOV) / 2.0)), 100.0, 1e-6)
+	# 150 px per cell on a 720 px canvas
+	assert_almost_eq(720.0 / (2.0 * close * tan(deg_to_rad(FOV) / 2.0)), 150.0, 1e-6)
 	# a canvas so tall that cells are already bigger than that when the board
 	# fits: there is nothing to zoom into, so the limit yields to the fit
 	assert_eq(CameraRig.closest_distance(FOV, 100000.0, fit), fit)

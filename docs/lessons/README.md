@@ -8,6 +8,9 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | decision | Stay on Godot; close the look gap with art, not a new engine | render | none | PLAN.md |
+| 2026-12-23 | decision | Lower and closer camera, and characters drawn 1.3 times their size | render | none | CLAUDE.md, PLAN.md |
+| 2026-12-23 | decision | Accept Tripo for models and assets in general, finished in Blender | assets | none | CLAUDE.md, STYLE.md, PLAN.md, docs/REVIEW-CHECKLIST.md |
 | 2026-12-10 | decision | Build the layout library before the segment library; spawn on any edge; lanes per layout | sim | none | |
 | 2026-10-25 | lesson | Run a render test over 30 seeds before trusting the handful it lists | render | none | |
 | 2026-10-25 | lesson | A rule checked per section misses the segment only the stitch makes | sim | none | |
@@ -91,3 +94,4 @@ Promote a lesson when it has happened twice, or when one failure was costly. Pic
 5. **mcp / plugin**: an MCP server when the task needs a tool that talks to an outside system (the board, a build farm, a device), and a plugin only when several skills, hooks, agents and servers ship together.
 6. Fill in `promoted-to`, update the index row, and use the commit type `ci`, `docs` or `chore`, referencing the lesson file.
 | 2026-10-25 | lesson | Test a HUD control inside its real node tree, not only its pure functions | ui | checklist | docs/REVIEW-CHECKLIST.md |
+| 2026-12-13 | lesson | Do not read the first and last river cell as the river's ends | render | none | docs/lessons/2026-12-13-river-cells-not-in-flow-order.md |

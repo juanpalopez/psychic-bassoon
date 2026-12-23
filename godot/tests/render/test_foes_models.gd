@@ -77,7 +77,7 @@ func test_the_model_is_scaled_to_its_height_and_stands_with_its_feet_on_the_road
 	view.update(_game_with([_foe(0, "scrapGoblin", 4.5, 3.5)] as Array[Foe], 1), 1.0)
 	var aabb := view.mesh_of("scrapGoblin").get_aabb()
 	var scale := view.drawn_scale("scrapGoblin", 0)
-	assert_almost_eq(scale * aabb.size.y, float(MODELS.scrapGoblin.height), 1e-6)
+	assert_almost_eq(scale * aabb.size.y, float(MODELS.scrapGoblin.height) * UnitSize.DRAWN, 1e-6)
 	# the lowest point of the model is at the road's surface
 	assert_almost_eq(
 		view.drawn_position("scrapGoblin", 0).y + aabb.position.y * scale, FoesView.GROUND, 1e-6

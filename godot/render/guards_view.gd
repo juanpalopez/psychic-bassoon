@@ -163,6 +163,7 @@ func _make() -> Node3D:
 	var model := packed.instantiate() as Node3D if packed != null else null
 	if model != null:
 		model.name = "Model"
+		model.scale *= UnitSize.DRAWN
 		StopMotion.dress(model)
 		StopMotion.cast_shadows(model, "")
 		root.add_child(model)
@@ -186,7 +187,7 @@ func _make() -> Node3D:
 	box.size = Vector3(BAR_WIDTH, BAR_THICKNESS, BAR_THICKNESS)
 	bar.mesh = box
 	bar.material_override = _flat(BAR_COLOUR)
-	bar.position.y = BODY_HEIGHT + BAR_GAP
+	bar.position.y = BODY_HEIGHT * UnitSize.DRAWN + BAR_GAP
 	# square to the camera, which is turned about the vertical axis
 	bar.rotation.y = deg_to_rad(CameraRig.YAW_DEGREES)
 	root.add_child(bar)

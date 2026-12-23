@@ -28,7 +28,8 @@ const COLOURS := {
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
 ## (greybox models by the owner): its file and how tall it stands, in cells. A model is
-## scaled to that height with its feet on the road and faces +Z at yaw 0, wears the painted
+## scaled to that height times `UnitSize.DRAWN`
+## with its feet on the road and faces +Z at yaw 0, wears the painted
 ## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
 ## foe is darkened as it is hurt); a missing file leaves the capsule.
 const MODELS := {
@@ -43,6 +44,16 @@ const DEFAULT_YAW := PI / 2.0
 
 ## How much of the way to a new heading a foe turns each tick (a corner takes a few ticks).
 const HEADING_EASE := 0.2
+## How far (in cells) a foe with clips walks in one round of its walk clip, so its feet do not
+## slide whatever its speed, and how far apart in the clip two neighbours are.
+const STRIDE := 0.62 * UnitSize.DRAWN
+const PHASE_APART := 0.37
+## Where in the attack clip the blade lands, as a share of the clip.
+const STRIKE_AT := 0.5
+## Seconds a fallen foe lies there after its death clip.
+const LIE_SECONDS := 0.5
+## The clips reach past the rest pose by up to this much (metres), for the culling.
+const CLIP_MARGIN := 1.0
 
 ## Whether foes are moved by their `FoeSpread` offset (tests turn it off to read sim points).
 var spread_enabled := true
@@ -57,6 +68,8 @@ var _used := {}
 var _drawn_positions := {}
 var _drawn_scales := {}
 var _drawn_colours := {}
+var _drawn_rows := {}
+var _frame := 0
 ## Per model type: its mesh, the scale that makes it its height and the height of its
 ## lowest point above the origin, so that it can stand on the road.
 var _models := {}
@@ -65,6 +78,14 @@ var _yaws := {}
 var _drawn_yaws := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
+## Per foe type with clips: its `FoeClips`.
+var _clips := {}
+## How each foe with clips was last drawn (`type`, `at`, `yaw`, `colour`, `frame`), by id, and
+## the ones that fell: the same plus `age`, the game seconds since.
+var _standing := {}
+var _dying: Array[Dictionary] = []
+# how many of each type's drawn instances are fallen foes
+var _fallen_drawn := {}
 ## The health bars over the hurt foes (one MultiMesh for all of them).
 var _bars: FoeBars
 
@@ -76,19 +97,24 @@ func _init(models: Dictionary = MODELS) -> void:
 		multimesh.use_colors = true
 		# a flying foe hovers, so its looks leave out the darkening at the foot
 		var grounded: bool = not FOES.DEFS[type].get("flying", false)
+		var clips: FoeClips = FoeClips.from_file(models[type].path) if models.has(type) else null
 		var mesh := (
 			PaperLook.dress(ModelLoader.mesh(models[type].path), grounded)
 			if models.has(type)
 			else null
 		)
+		if clips != null:
+			_clips[type] = clips
+			mesh = clips.mesh
+			multimesh.use_custom_data = true
 		if mesh != null:
 			var box := mesh.get_aabb()
-			var scale := float(models[type].height) / box.size.y
+			var scale := float(models[type].height) * UnitSize.DRAWN / box.size.y
 			_models[type] = {
 				"mesh": mesh,
 				"scale": scale,
 				"foot": -box.position.y * scale,
-				"height": float(models[type].height),
+				"height": float(models[type].height) * UnitSize.DRAWN,
 			}
 			multimesh.mesh = mesh
 		else:
@@ -101,6 +127,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		var instance := MultiMeshInstance3D.new()
 		instance.name = type
 		instance.multimesh = multimesh
+		instance.extra_cull_margin = CLIP_MARGIN if clips != null else 0.0
 		if mesh == null:
 			var material := StandardMaterial3D.new()
 			material.vertex_color_use_as_albedo = true
@@ -112,6 +139,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_positions[type] = _filled(Vector3.ZERO)
 		_drawn_scales[type] = _filled(0.0)
 		_drawn_colours[type] = _filled(Color.WHITE)
+		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
 	_bars = FoeBars.new()
 	add_child(_bars)
@@ -145,11 +173,11 @@ func bar_count() -> int:
 	return _bars.bar_count()
 
 
-## How many foes of this type are drawn right now.
+## How many living foes of this type are drawn right now (the fallen are `dying_count`).
 func visible_count(type: String) -> int:
 	if not _multimeshes.has(type):
 		return 0
-	return (_multimeshes[type] as MultiMesh).visible_instance_count
+	return (_multimeshes[type] as MultiMesh).visible_instance_count - _fallen_drawn.get(type, 0)
 
 
 ## Where instance `index` of a type was last drawn (world position).
@@ -167,6 +195,11 @@ func drawn_colour(type: String, index: int) -> Color:
 	return _drawn_colours[type][index]
 
 
+## The pose (a texture row) of instance `index` of a type with clips.
+func drawn_row(type: String, index: int) -> int:
+	return _drawn_rows[type][index]
+
+
 ## Forgets the previous positions (a new game starts: ids are used again).
 func reset() -> void:
 	_tick_seen = -1
@@ -174,6 +207,9 @@ func reset() -> void:
 	_current.clear()
 	_yaws.clear()
 	_headings.clear()
+	_standing.clear()
+	_dying.clear()
+	_fallen_drawn.clear()
 	_bars.begin()
 	_bars.finish()
 	for type in _multimeshes:
@@ -181,12 +217,13 @@ func reset() -> void:
 
 
 ## Eases each walking foe's heading towards the way it walked this tick, and forgets the
-## foes that are gone. A foe at a road corner turns its heading over several ticks, so its
+## foes no longer `drawn`. A foe at a road corner turns its heading over several ticks, so its
 ## spread offset glides round the corner instead of jumping across the road.
-func _ease_headings(game: GameState) -> void:
+func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 	var alive := {}
-	for foe in game.foes:
+	for foe in drawn:
 		alive[foe.id] = true
+	for foe in game.foes:
 		var walked: Vector2 = _current[foe.id] - _previous[foe.id]
 		if walked.length_squared() <= 1e-9:
 			continue
@@ -209,12 +246,61 @@ func _ease_headings(game: GameState) -> void:
 			_yaws.erase(id)
 
 
+## A foe that got through to the Heartstone is gone without a fall.
+func forget(foe_id: int) -> void:
+	_standing.erase(foe_id)
+
+
+## How many fallen foes are playing their death clip.
+func dying_count() -> int:
+	return _dying.size()
+
+
+## The texture row that poses `foe`: it strikes in step with its blows while it is held, and
+## walks by the distance it has covered (so a slowed foe steps slower and a frozen one stops).
+func _pose_row(clips: FoeClips, foe: Foe) -> int:
+	if foe.engaged_guard_id != -1 and foe.attack_interval > 0.0:
+		var waited := 1.0 - clampf(foe.attack_cooldown / foe.attack_interval, 0.0, 1.0)
+		return clips.row("attack", (STRIKE_AT + waited) * clips.seconds("attack"), true)
+	var rounds := foe.distance / STRIDE + foe.id * PHASE_APART
+	return clips.row("walk", rounds * clips.seconds("walk"), true)
+
+
+## Draws the fallen: a foe with clips that was drawn last time and not in this frame fell.
+func _draw_dying(game_seconds: float) -> void:
+	for i in range(_dying.size() - 1, -1, -1):
+		_dying[i].age += game_seconds
+		if _dying[i].age >= _clips[_dying[i].type].seconds("die") + LIE_SECONDS:
+			_dying.remove_at(i)
+	for id: int in _standing.keys():
+		if _standing[id].frame != _frame:
+			_dying.append(_standing[id])
+			_standing.erase(id)
+	_fallen_drawn.clear()
+	for fallen in _dying:
+		var index: int = _used[fallen.type]
+		if index >= MAX_PER_TYPE:
+			continue
+		_used[fallen.type] = index + 1
+		_fallen_drawn[fallen.type] = _fallen_drawn.get(fallen.type, 0) + 1
+		var multimesh: MultiMesh = _multimeshes[fallen.type]
+		var scale: float = _models[fallen.type].scale
+		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
+		multimesh.set_instance_transform(index, Transform3D(basis, fallen.at))
+		multimesh.set_instance_color(index, fallen.colour)
+		var row: int = _clips[fallen.type].row("die", fallen.age, false)
+		_drawn_rows[fallen.type][index] = row
+		multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
+
+
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
 ## next, 0 to 1. With a `hold`, a foe shows the health it had until the shot that hit it
-## lands, and a killed foe stands where it fell until then.
-func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
+## lands, and a killed foe stands where it fell until then. `game_seconds` is the game time
+## since the last call: the fallen lie by it, also once a won game ticks no more.
+func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: float = 0.0) -> void:
 	if hold != null:
 		hold.observe(game)
+	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	if game.tick_count != _tick_seen:
 		_tick_seen = game.tick_count
 		var next := {}
@@ -225,12 +311,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
 			before[foe.id] = _current.get(foe.id, next[foe.id])
 		_previous = before
 		_current = next
-		_ease_headings(game)
+		_ease_headings(game, drawn)
 	var blend := clampf(alpha, 0.0, 1.0)
 	for type in _used:
 		_used[type] = 0
+	_frame += 1
 	_bars.begin()
-	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
 		if multimesh == null:
@@ -278,11 +364,21 @@ func update(game: GameState, alpha: float, hold: HitHold = null) -> void:
 		)
 		var colour := base.darkened(HURT_DARKEN * (1.0 - health))
 		multimesh.set_instance_color(index, colour)
+		if _clips.has(foe.type):
+			var row := _pose_row(_clips[foe.type], foe)
+			multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
+			_drawn_rows[foe.type][index] = row
+			var record: Dictionary = _standing.get_or_add(foe.id, {"type": foe.type, "age": 0.0})
+			record.at = position
+			record.yaw = _drawn_yaws[foe.type][index]
+			record.colour = colour
+			record.frame = _frame
 		_drawn_positions[foe.type][index] = position
 		_drawn_scales[foe.type][index] = scale
 		_drawn_colours[foe.type][index] = colour
 		if FoeBars.is_shown(hp, foe.max_hp, standing):
 			_bars.add(Vector3(position.x, head_y, position.z), health, foe.type)
 	_bars.finish()
+	_draw_dying(game_seconds)
 	for type in _multimeshes:
 		(_multimeshes[type] as MultiMesh).visible_instance_count = _used[type]
