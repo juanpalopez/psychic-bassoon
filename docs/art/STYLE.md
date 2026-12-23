@@ -16,7 +16,8 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 ## The world (environments)
 
 - **Shape.** The terrain is a valley in terraces: grassy shelves stepped down to the road, canyon walls cut as stacked layers of corrugated card with a dark soil lip, and a river in a gorge. Each top is one crumpled sheet of green paper (`paper_ground.gdshader`; owner, 2026-12-23). The faces are faceted and low-poly (big triangles, flat-shaded within a facet, soft between facets through vertex colour). The world carries on past the playable area and fades into haze. There is no edge, rim or plinth.
-- **Road.** Packed earth and flagstones in warm sand and tan, a little lower than the grass, with a darker worn edge. It curves through corners and over the terraces. Bridges are plank-and-rope or plank-and-trestle in kraft and tan, with room for the guards who hold them.
+- **Road.** Cut-paper cobbles in warm sand and tan on a bed of darker card, a little lower than the grass, with a darker torn edge. It curves through corners and over the terraces. Bridges are plank-and-rope or plank-and-trestle in kraft and tan, with room for the guards who hold them.
+- **River and sockets.** The river is strips of blue paper sliding downstream, with torn white paper at the banks. A socket is a round disc of thick card with a stitched edge (owner, 2026-12-23).
 - **Scatter.** Forest patches of faceted cone pines and round broadleaf trees, grey-brown boulders split into facets, dirt patches and grass tufts that sway as gusts cross the field (`breeze.gdshaderinc`, 12 poses a second). It is dense outside the play area and sparse beside the road. Props never cover a socket, the road or a bridge.
 - **Water.** Light-to-deep blue with a soft sheen and white foam where it breaks. It is the one surface allowed to be glossy.
 
