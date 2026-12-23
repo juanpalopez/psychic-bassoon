@@ -20,7 +20,7 @@ const FOE_SIZE := Vector2(0.7, 0.11)
 const BOSS_SIZE := Vector2(1.5, 0.17)
 const ALLY_SIZE := Vector2(0.6, 0.11)
 ## The canvas pixels a foe's bar is held between; other bars scale them by their size.
-const MIN_PIXELS := Vector2(26.0, 6.0)
+const MIN_PIXELS := Vector2(26.0, 7.0)
 const MAX_PIXELS := Vector2(48.0, 9.0)
 ## The outline round the track, in canvas pixels.
 const OUTLINE_PIXELS := 1.5

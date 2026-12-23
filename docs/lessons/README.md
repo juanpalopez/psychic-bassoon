@@ -8,6 +8,8 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | lesson | Convert an instance colour from sRGB in a custom shader before writing ALBEDO | render | none | |
+| 2026-12-23 | lesson | Format the changed files, not the whole Godot folder | tooling | none | |
 | 2026-12-23 | decision | Stay on Godot; close the look gap with art, not a new engine | render | none | PLAN.md |
 | 2026-12-23 | decision | Lower and closer camera, and characters drawn 1.3 times their size | render | none | CLAUDE.md, PLAN.md |
 | 2026-12-23 | decision | Accept Tripo for models and assets in general, finished in Blender | assets | none | CLAUDE.md, STYLE.md, PLAN.md, docs/REVIEW-CHECKLIST.md |

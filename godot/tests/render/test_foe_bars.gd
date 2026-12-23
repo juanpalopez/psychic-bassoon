@@ -75,21 +75,25 @@ func test_the_fill_keeps_its_left_edge_on_the_bars_left_edge() -> void:
 func test_a_bar_keeps_a_readable_size_on_screen_at_every_zoom() -> void:
 	var size := FoeBars.bar_size("scrapGoblin")
 	# canvas pixels per cell: far past the overview, the overview, mid and the closest zoom
-	for ppc in [10.0, 28.0, 60.0, 110.0, 300.0]:
+	for ppc: float in [10.0, 28.0, 60.0, 110.0, 300.0]:
 		var drawn := FoeBars.drawn_size(size, ppc) * ppc
 		assert_between(drawn.x, FoeBars.MIN_PIXELS.x, FoeBars.MAX_PIXELS.x, "width at %s" % ppc)
 		assert_between(drawn.y, FoeBars.MIN_PIXELS.y, FoeBars.MAX_PIXELS.y, "height at %s" % ppc)
 
 
+func test_the_fill_is_tall_enough_to_read_at_the_smallest_size() -> void:
+	assert_gte(FoeBars.MIN_PIXELS.y - 2.0 * FoeBars.OUTLINE_PIXELS, 4.0)
+
+
 func test_between_the_limits_a_bar_is_its_size_in_the_world() -> void:
 	var size := FoeBars.bar_size("scrapGoblin")
-	var drawn := FoeBars.drawn_size(size, 55.0)
+	var drawn := FoeBars.drawn_size(size, 66.0)
 	assert_almost_eq(drawn.x, size.x, 1e-6)
 	assert_almost_eq(drawn.y, size.y, 1e-6)
 
 
 func test_a_boss_bar_stays_wider_than_a_foes_at_the_limits() -> void:
-	for ppc in [10.0, 300.0]:
+	for ppc: float in [10.0, 300.0]:
 		var foe := FoeBars.drawn_size(FoeBars.bar_size("scrapGoblin"), ppc)
 		var boss := FoeBars.drawn_size(FoeBars.bar_size("cardboardGolem"), ppc)
 		assert_gt(boss.x, foe.x * 1.5, "at %s" % ppc)
