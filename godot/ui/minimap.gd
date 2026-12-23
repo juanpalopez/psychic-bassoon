@@ -20,11 +20,13 @@ var _since := 0.0
 
 
 func _init() -> void:
+	# here, not in `_ready`: the first game is bound before the minimap enters the tree, and
+	# its place reads the frame's width from the theme
+	theme = preload("res://ui/hud_theme.tres")
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 
 
 func _ready() -> void:
-	theme = preload("res://ui/hud_theme.tres")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
