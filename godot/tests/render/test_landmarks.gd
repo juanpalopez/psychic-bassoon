@@ -72,12 +72,7 @@ func test_every_way_in_gets_one_portal_and_reduced_motion_holds_it_still() -> vo
 		starts[route[0]] = true
 	var portals := marks.find_children("Portal*", "MeshInstance3D", false, false)
 	assert_eq(portals.size(), starts.size())
-	var doors := 0
-	for portal: MeshInstance3D in portals:
-		assert_null(portal.get_node_or_null("Sparks"))
-		for k in portal.mesh.get_surface_count():
-			var look := portal.get_surface_override_material(k) as ShaderMaterial
-			if look != null and look.shader.resource_path.ends_with("portal_door.gdshader"):
-				doors += 1
-				assert_eq(look.get_shader_parameter("motion"), 0.0)
-	assert_eq(doors, portals.size())
+	for portal in portals:
+		var ring := portal.get_node("Ring") as MeshInstance3D
+		var look := (ring.mesh as QuadMesh).material as ShaderMaterial
+		assert_eq(look.get_shader_parameter("motion"), 0.0)

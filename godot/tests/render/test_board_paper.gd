@@ -134,4 +134,4 @@ func test_the_whole_board_keeps_to_its_share_of_the_draw_calls() -> void:
 			)
 		)
 		assert_lte(counts["drawn"], 80, "seed %d: surfaces drawn" % map_seed)
-		assert_lte(counts["shadows"], 39, "seed %d: surfaces in the shadow map" % map_seed)
+		assert_lte(counts["shadows"], 37, "seed %d: surfaces in the shadow map" % map_seed)

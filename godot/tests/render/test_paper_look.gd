@@ -16,8 +16,8 @@ const OWN_LIGHT: Array[String] = [
 	"hero_foot",
 	# the Blot's magic is light or wet ink, not paper (#621)
 	"portal_door",
+	"portal_ring",
 	"ground_glow",
-	"sparks",
 ]
 
 
