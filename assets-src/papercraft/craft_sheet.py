@@ -75,6 +75,15 @@ def make(art, out):
     sheet[y:y + h, x:x + w] = np.where(on[..., None], card, dark)
     x, y, w, h = TILES["dark"]
     sheet[y:y + h, x:x + w] = (0.16, 0.09, 0.055)
+    # each tile's edge runs on into the gaps, so a smaller mipmap does not darken it
+    done = np.zeros((SIZE, SIZE), bool)
+    for x, y, w, h in TILES.values():
+        done[y:y + h, x:x + w] = True
+    while not done.all():
+        for step, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+            near = np.roll(done, step, axis) & ~done
+            sheet[near] = np.roll(sheet, step, axis)[near]
+            done |= near
     im = bpy.data.images.new("sheet", SIZE, SIZE)
     im.pixels = np.dstack([np.clip(sheet, 0, 1), np.ones((SIZE, SIZE))])[::-1].astype(np.float32).ravel()
     im.filepath_raw = out; im.file_format = "PNG"; im.save()

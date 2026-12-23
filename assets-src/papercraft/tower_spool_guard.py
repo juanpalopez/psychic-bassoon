@@ -280,19 +280,23 @@ def build_spool_guard(c, at):
     return {"SpoolGuard_Base": base, "SpoolGuard_Head": head, "SpoolGuard_Dart": dart}
 
 
+# the frame rate its clips are keyed at (towers_export.py; 12 for a tower not named)
+FPS = {"spool_guard": 60}
+
+
 def anim_spool_guard():
     T = "spool_guard"
-    # it shoots 3 to 4.5 times a second, so a shot is 0.3 s (3.6 frames of 12 a second) and the
-    # game blends between these keys (TowerLook.smooth) and hurries the clip at a faster rate
-    CLIPS[T] = [("idle", 24, True), ("fire", 3.6, False)]
-    track(T, "idle", "SpoolGuard_Head", [(f, None, (0, 0, 11.0 * math.sin(math.tau * f / 24)), None) for f in range(24)])
+    # it shoots 3 to 4.5 times a second, so a shot is 0.2 s and the game blends between these keys
+    # (TowerLook.smooth). They are frames of 60 a second (FPS): the exporter keeps whole frames only
+    CLIPS[T] = [("idle", 120, True), ("fire", 12, False)]
+    track(T, "idle", "SpoolGuard_Head", [(f * 5, None, (0, 0, 11.0 * math.sin(math.tau * f / 24)), None) for f in range(24)])
     track(T, "idle", "SpoolGuard_Dart", [(0, None, None, None)])
     # fire: the string snaps straight (the game draws the dart in flight), the head kicks back,
     # then the string is drawn again with a new dart on it
     track(T, "fire", "SpoolGuard_Dart", [
-        (0, None, None, None), (0.4, None, None, (1, 0.06, 1)), (1.2, None, None, (1, 0.06, 1)),
-        (2.0, None, None, (1, 0.4, 1)), (2.8, None, None, (1, 0.9, 1)), (3.2, None, None, (1, 1.03, 1)),
-        (3.6, None, None, None)])
+        (0, None, None, None), (1, None, None, (1, 0.06, 1)), (4, None, None, (1, 0.06, 1)),
+        (7, None, None, (1, 0.4, 1)), (9, None, None, (1, 0.9, 1)), (11, None, None, (1, 1.03, 1)),
+        (12, None, None, None)])
     track(T, "fire", "SpoolGuard_Head", [
-        (0, None, None, None), (0.4, (0, 0.10, 0), (3, 0, 0), None), (1.2, (0, 0.06, 0), (1.5, 0, 0), None),
-        (2.4, (0, 0.01, 0), None, None), (3.2, None, None, None)])
+        (0, None, None, None), (1, (0, 0.10, 0), (3, 0, 0), None), (4, (0, 0.06, 0), (1.5, 0, 0), None),
+        (8, (0, 0.01, 0), None, None), (11, None, None, None), (12, None, None, None)])

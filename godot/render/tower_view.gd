@@ -23,6 +23,7 @@ var tower_id := -1
 var _height := 0.0
 var _has_model := false
 var _aims := false
+var _smooth := false
 var _player: AnimationPlayer
 var _aim: Node3D
 var _aim_left := 0.0
@@ -64,6 +65,7 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		_height = ModelLoader.bounds(look.model_path).end.y * scale
 		_body.mesh = null
 		_aims = look.aims
+		_smooth = look.smooth
 		_aim = StopMotion.part(model, "_Aim")
 		_player = StopMotion.player_of(model)
 		if _player != null:
@@ -99,7 +101,8 @@ func fire(target: Vector3) -> void:
 	act("fire")
 	if _player != null and _player.has_animation("fire"):
 		var length := _player.get_animation("fire").length
-		_player.speed_scale = hurry(length, _since_shot)
+		# a stepped clip keeps its own time, as stop-motion does
+		_player.speed_scale = hurry(length, _since_shot) if _smooth else 1.0
 	_since_shot = 0.0
 
 

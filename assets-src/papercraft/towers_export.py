@@ -152,6 +152,7 @@ def export_all(only=None):
             continue
         for o in list(sc.objects):
             bpy.data.objects.remove(o, do_unlink=True)
+        sc.render.fps = NS.get("FPS", {}).get(key, 12)
         coll = sc.collection
         objs = NS[build](coll, (0.0, 0.0, 0.0), **kw)
         if kw.get("name"):
