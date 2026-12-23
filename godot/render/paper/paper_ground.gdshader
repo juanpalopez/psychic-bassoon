@@ -1,5 +1,6 @@
 // The terraces as cut paper (owner's target, 2026-12-23): each top is one crumpled sheet of green
-// paper, the walls are stacked corrugated card, its flutes showing under each layer.
+// paper on corrugated card, torn along its edge, over cliffs of tall folded slabs of brown paper.
+// UV says what a face is part of (TerraceBuilder.PART_*).
 // The builder's vertex colour still tints it (terrace, dry and shaded grass, the depth of a
 // wall) and its alpha is the baked contact. Nothing reads the screen; the light is the painted
 // paper's (painted.gdshaderinc).
@@ -9,11 +10,12 @@ shader_type spatial;
 #include "res://render/paper/breeze.gdshaderinc"
 
 group_uniforms sheet;
-// The sheet's greens, from its lit parts to its shaded ones.
+// The sheet's greens, from its lit parts to its shaded ones, and the pale card in a torn edge.
 uniform vec3 sheet_a : source_color = vec3(0.345, 0.447, 0.184);
 uniform vec3 sheet_b : source_color = vec3(0.384, 0.478, 0.196);
 uniform vec3 sheet_c : source_color = vec3(0.427, 0.502, 0.212);
 uniform vec3 sheet_d : source_color = vec3(0.314, 0.420, 0.180);
+uniform vec3 torn : source_color = vec3(0.780, 0.690, 0.330);
 // How broad its shapes are and how wide a crumpled facet is (metres), and how much one shows.
 uniform float spread = 9.0;
 uniform float crumple = 0.9;
@@ -25,13 +27,16 @@ uniform float keep_light : hint_range(0.0, 1.0) = 0.8;
 uniform float grass_light = 0.14;
 group_uniforms;
 
-group_uniforms card;
-uniform vec3 card_light : source_color = vec3(0.620, 0.430, 0.285);
-uniform vec3 card_dark : source_color = vec3(0.230, 0.140, 0.095);
-// One layer of card (metres), the share of it that shows its flutes, and a flute's width.
-uniform float layer_height = 0.375;
-uniform float flute_share : hint_range(0.0, 1.0) = 0.34;
-uniform float flute_width = 0.15;
+group_uniforms cliff;
+uniform vec3 card_light : source_color = vec3(0.780, 0.560, 0.330);
+uniform vec3 card_dark : source_color = vec3(0.200, 0.110, 0.070);
+uniform vec3 rock_light : source_color = vec3(0.700, 0.500, 0.345);
+uniform vec3 rock_dark : source_color = vec3(0.480, 0.330, 0.235);
+// A flute's and a slab's width and how thick the card is (metres), and how far slabs turn.
+uniform float flute_width = 0.2;
+uniform float slab_width = 0.75;
+uniform float cap_deep = 0.15;
+uniform float slab_lean : hint_range(0.0, 1.0) = 0.45;
 group_uniforms;
 
 varying vec3 at_world;
@@ -84,41 +89,67 @@ vec3 grass(vec2 p) {
 	return colour * (1.0 + 0.09 * gust_at(p, breeze_time()));
 }
 
-vec3 wall(vec3 p, vec3 up, vec3 tint) {
-	vec2 side = normalize(vec2(-up.z, up.x) + vec2(1e-5, 0.0));
-	float along = dot(p.xz, side);
-	float height = p.y / layer_height;
-	float down = 1.0 - fract(height);
-	float soft = fwidth(height) + 0.01;
-	// the flutes: a zigzag web between two liners
-	float in_flutes = 1.0 - smoothstep(flute_share, flute_share + soft, down);
+// Metres along a wall, on the axis it mostly runs along.
+float along_wall(vec3 p, vec3 up) {
+	return abs(up.x) > abs(up.z) ? p.z : p.x;
+}
+
+// The torn rim, `out_by` 0 at the grass and 1 at its edge: green paper torn back to pale card.
+vec3 torn_rim(vec2 p, float out_by, vec3 green) {
+	float tear = 0.35 + 0.5 * (smooth_noise(p * 7.0) - 0.5) + 0.3 * (smooth_noise(p * 23.0) - 0.5);
+	return mix(green, torn, smoothstep(tear, tear + 0.12, out_by));
+}
+
+// The thickness of the card, `down` 0 to 1: a zigzag web between two liners.
+vec3 card_edge(float along, float down) {
 	float zigzag = abs(fract(along / flute_width) * 2.0 - 1.0);
-	float web = abs(down / flute_share - zigzag);
+	float web = abs((down - 0.14) / 0.72 - zigzag);
 	float fine = fwidth(along) / flute_width;
-	float hole = smoothstep(0.16, 0.34, web) * (1.0 - smoothstep(0.25, 0.8, fine));
-	hole = mix(hole, 0.45, smoothstep(0.25, 0.8, fine));
-	float liner = 1.0 - smoothstep(0.05, 0.05 + soft, min(down, abs(down - flute_share)));
-	vec3 card = card_light * (0.92 + 0.12 * hash(vec2(floor(height), 2.0)));
-	card = mix(card, card_dark, in_flutes * hole * 0.9);
-	card = mix(card, card_light * 1.18, liner * 0.6);
-	// deeper is darker, as the builder's kraft says
-	float light = dot(tint, vec3(0.2126, 0.7152, 0.0722));
-	card *= clamp(0.75 + light * 2.4, 0.6, 1.35);
-	// the soil under the grass is darker than any kraft and keeps its own colour
-	return mix(tint, card, smoothstep(0.03, 0.045, light));
+	float hole = smoothstep(0.2, 0.36, web) * step(0.14, down) * step(down, 0.86);
+	hole = mix(hole, 0.4, smoothstep(0.3, 0.9, fine));
+	return mix(card_light, card_dark, hole * 0.88) * (down < 0.14 ? 1.18 : 1.0);
+}
+
+// The rock: tall slabs of folded brown paper, each its own tone, a pale crease between two.
+// `lean` is how far this slab turns to one side.
+vec3 rock(float along, float down, vec3 tint, out float lean) {
+	float bent = along + (smooth_noise(vec2(along * 0.9, down * 0.8)) - 0.5) * 0.7;
+	float slab = floor(bent / slab_width);
+	float within = fract(bent / slab_width);
+	float cut = 0.3 + 0.4 * hash(vec2(slab, 5.1));
+	// a slanted fold splits a slab in two
+	float side = step(cut + (hash(vec2(slab, 8.3)) - 0.5) * 0.5 * down, within);
+	float own = hash(vec2(slab * 2.0 + side, 2.7));
+	lean = own * 2.0 - 1.0;
+	float soft = fwidth(bent) / slab_width;
+	float crease = 1.0 - smoothstep(0.012, 0.03 + soft, min(within, 1.0 - within));
+	vec3 colour = mix(rock_dark, rock_light, 0.25 + 0.6 * own);
+	colour = mix(colour, rock_light * 1.2, crease * 0.35 * (1.0 - smoothstep(0.1, 0.4, soft)));
+	// in the shade of the card above, and darker toward the foot, as the builder's kraft says
+	colour *= mix(0.55, 1.0, smoothstep(cap_deep * 0.8, cap_deep * 3.0, down));
+	return colour * clamp(0.75 + dot(tint, vec3(0.2126, 0.7152, 0.0722)) * 2.8, 0.7, 1.3);
 }
 
 void fragment() {
-	bool top = up_world.y > 0.6;
-	vec3 colour;
-	if (top) {
+	int part = int(UV.x + 0.5);
+	vec3 colour = COLOR.rgb;
+	if (part <= 1) {
 		colour = grass(at_world.xz);
-		float own = max(dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.02);
-		colour *= mix(1.0, clamp(own / grass_light, 0.6, 1.5), keep_light);
-		float light = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-		colour = mix(colour, COLOR.rgb / own * light, keep_tint);
+		if (part == 1) {
+			colour = torn_rim(at_world.xz, UV.y, colour);
+		} else {
+			float own = max(dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.02);
+			colour *= mix(1.0, clamp(own / grass_light, 0.6, 1.5), keep_light);
+			float light = dot(colour, vec3(0.2126, 0.7152, 0.0722));
+			colour = mix(colour, COLOR.rgb / own * light, keep_tint);
+		}
+	} else if (part == 2) {
+		colour = card_edge(along_wall(at_world, up_world), UV.y);
 	} else {
-		colour = wall(at_world, up_world, COLOR.rgb);
+		float lean;
+		colour = rock(along_wall(at_world, up_world), UV.y, COLOR.rgb, lean);
+		vec3 side = normalize(vec3(-up_world.z, 0.35 * lean, up_world.x));
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(side * lean * slab_lean, 0.0)).xyz);
 	}
 	PAINTED_PAPER(colour, COLOR.a, 0.0)
 }

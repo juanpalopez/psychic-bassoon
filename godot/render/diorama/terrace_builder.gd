@@ -1,6 +1,6 @@
-## The terraces of the diorama: faceted grassy tops at each level of the field, and corrugated
-## card cliffs with a dark soil lip down to the level below (`assets-src/diorama_lookdev`,
-## `terraces2` and `wall_strip`), meshed in chunks so the camera culls what it does not see: small
+## The terraces of the diorama: grassy tops at each level of the field, each a sheet of
+## corrugated card with a torn rim, on cliffs of folded brown paper down to the
+## level below, meshed in chunks so the camera culls what it does not see: small
 ## square chunks aligned to the map's cells over the map and the country near it, where the
 ## camera works, and one coarse chunk per side and corner out in the haze.
 ##
@@ -39,13 +39,21 @@ const GUARD_EPSILON := 0.02
 ## An outline crossing this close to the middle (a share of the way to the corner) is drawn
 ## through the middle itself, so a guarded corner is square and leaves no sliver of wall.
 const MIDDLE_SNAP := 0.06
-## The soil lip under the grass, in metres, and how far down a wall sinks into the level below.
-const LIP := 0.08
+## How far down a wall sinks into the level below, in metres.
 const SINK := 0.03
-## The corrugation: wall corners pushed up to `RIDGE` metres out of line (the lip less), by a
+## The torn edge of the card under the grass: how far it juts past the cliff and how thick it is
+## (metres), and how far round a point its way out is read (cells).
+const CAP_OUT := 0.07
+const CAP_DEEP := 0.15
+const OUTWARD_REACH := 1.6
+## What a face is part of, in its mesh's UV.x for `paper_ground.gdshader`: a top, the torn rim
+## (UV.y 0 at the grass to 1), the card's edge (0 to 1 down) or the rock (metres down).
+const PART_RIM := 1.0
+const PART_CAP := 2.0
+const PART_ROCK := 3.0
+## The corrugation: wall corners pushed up to `RIDGE` metres out of line (at the foot), by a
 ## noise this many metres between lattice points, so neighbouring facets catch the light apart.
 const RIDGE := 0.06
-const LIP_RIDGE := 0.35
 const RIDGE_SPACING := 0.45
 ## The contact shading at the foot of a cliff (1 less this much) and on a wall's foot.
 const FOOT_SHADE := 0.4
@@ -68,6 +76,8 @@ const MERGE_TIERS: Array[int] = [8, 4, 2]
 const MERGE_KEEP := 3
 ## From this many cells past the map the cliffs are plainer.
 const FAR_CELLS := 10
+## From this many cells past the map a cliff has no torn card edge, which is too fine to see there.
+const CARD_CELLS := 4
 const CORNERS: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 const MIDDLE := Vector2(0.5, 0.5)
 
@@ -207,10 +217,14 @@ func _block(bi: int, bj: int, tier: int, done: PackedByteArray) -> void:
 ## Whether the square from field cell (i, j) lies `FAR_CELLS` or more past the map, out in the
 ## haze, where its cliffs are drawn plainer (no lip strip, no lean).
 func _is_far(i: int, j: int) -> bool:
+	return _past(i, j) >= FAR_CELLS
+
+
+## How many cells past the map the square from field cell (i, j) lies (0 or less on the map).
+func _past(i: int, j: int) -> int:
 	var cell := _field.origin + Vector2i(i, j)
 	var map := _field.map
-	var past := maxi(maxi(-cell.x, cell.x + 1 - map.cols), maxi(-cell.y, cell.y + 1 - map.rows))
-	return past >= FAR_CELLS
+	return maxi(maxi(-cell.x, cell.x + 1 - map.cols), maxi(-cell.y, cell.y + 1 - map.rows))
 
 
 ## The chunk that holds the square whose first corner is `cell` (map cells) on a map of `size`:
@@ -399,8 +413,6 @@ func _square(i: int, j: int, bucket: MeshBucket) -> void:
 					j,
 					bucket,
 					[crossings[0], crossings[1], outside],
-					nodes,
-					levels,
 					Vector2i(level, steps[s - 1]),
 					far
 				)
@@ -520,18 +532,10 @@ static func _terrace_shade(colour: Color, level: int) -> Color:
 
 
 ## A cliff from level `span.x` down to level `span.y`, along the outline between the first two
-## of `ends` (points of the square), facing away from the third: stacked layers of corrugated
-## kraft, one a terrace, each under a dark soil band (the top one under the grass edge), the card
-## darkening toward the foot.
+## of `ends` (points of the square), facing away from the third: rock in one face, darkening
+## toward the foot, under the torn edge of the card the grass is glued on.
 func _wall(
-	i: int,
-	j: int,
-	bucket: MeshBucket,
-	ends: Array[Vector2],
-	nodes: PackedInt32Array,
-	levels: PackedInt32Array,
-	span: Vector2i,
-	far: bool
+	i: int, j: int, bucket: MeshBucket, ends: Array[Vector2], span: Vector2i, far: bool
 ) -> void:
 	var a := ends[0]
 	var b := ends[1]
@@ -551,58 +555,90 @@ func _wall(
 	for point in points:
 		var fibre := _field.noise(point.x * 3.0, point.z * 3.0, 1.0, SALT_KRAFT)
 		kraft.append(TerrainPalette.KRAFT * (0.82 + 0.3 * fibre))
-	var lip_grass := TerrainPalette.LIP_GRASS.srgb_to_linear()
-	var grass_a := _top_colour(nodes, levels, a, span.x)
-	var grass_b := _top_colour(nodes, levels, b, span.x)
-	var soil := Color(TerrainPalette.SOIL.srgb_to_linear(), 0.85)
-	var upper: Array[Vector3] = [
-		points[0] + Vector3(0.0, top, 0.0), points[1] + Vector3(0.0, top, 0.0)
-	]
-	var upper_colours: Array[Color] = [
-		Color(grass_a.lerp(lip_grass, 0.5), grass_a.a),
-		Color(grass_b.lerp(lip_grass, 0.5), grass_b.a)
-	]
-	var level := span.x
-	while level > span.y:
-		# out in the haze a cliff is one face from top to foot
-		var below := span.y if far else level - 1
-		var layer_top := TerrainField.level_height(level)
-		var foot_y := TerrainField.level_height(below) - (SINK if below == span.y else 0.0)
-		var lips: Array[Vector3] = []
-		var feet: Array[Vector3] = []
-		var kraft_top: Array[Color] = []
-		var kraft_foot: Array[Color] = []
-		for k in 2:
-			lips.append(points[k] + ridges[k] * LIP_RIDGE + Vector3(0.0, layer_top - LIP, 0.0))
-			feet.append(points[k] + ridges[k] + Vector3(0.0, foot_y, 0.0))
-			kraft_top.append(
-				Color(_kraft(kraft[k], top - layer_top + LIP, below).srgb_to_linear(), 0.95)
-			)
-			var foot_shade := 1.0 - WALL_FOOT_SHADE if below == span.y else 0.9
-			kraft_foot.append(
-				Color(_kraft(kraft[k], top - foot_y, below).srgb_to_linear(), foot_shade)
-			)
-		if level == span.x and not far:
-			# the top layer: the grass edge over the soil lip, then the card
-			bucket.facet(
-				upper[0], upper[1], lips[1], outward, upper_colours[0], upper_colours[1], soil
-			)
-			bucket.facet(upper[0], lips[1], lips[0], outward, upper_colours[0], soil, soil)
-			bucket.facet(
-				lips[0], lips[1], feet[1], outward, kraft_top[0], kraft_top[1], kraft_foot[1]
-			)
-			bucket.facet(
-				lips[0], feet[1], feet[0], outward, kraft_top[0], kraft_foot[1], kraft_foot[0]
-			)
-		else:
-			# a layer under it (or any layer far out in the haze): one face, dark at its seam
-			var seam: Array[Color] = [soil, soil]
-			if level == span.x:
-				seam = upper_colours
-			bucket.facet(upper[0], upper[1], feet[1], outward, seam[0], seam[1], kraft_foot[1])
-			bucket.facet(upper[0], feet[1], feet[0], outward, seam[0], kraft_foot[1], kraft_foot[0])
-		upper = feet
-		level = below
+	var foot_y := TerrainField.level_height(span.y) - SINK
+	var drop := top - foot_y
+	var rock_top: Array[Vector3] = []
+	var feet: Array[Vector3] = []
+	var rock_colour: Array[Color] = []
+	var foot_colour: Array[Color] = []
+	for k in 2:
+		rock_top.append(points[k] + Vector3(0.0, top, 0.0))
+		feet.append(points[k] + ridges[k] + Vector3(0.0, foot_y, 0.0))
+		rock_colour.append(Color(_kraft(kraft[k], 0.0, span.y).srgb_to_linear(), 0.95))
+		var shade := 1.0 - WALL_FOOT_SHADE
+		foot_colour.append(Color(_kraft(kraft[k], drop, span.y).srgb_to_linear(), shade))
+	# the rock: one face from the grass to the foot, its slabs drawn in the shader
+	var head := Vector2(PART_ROCK, 0.0)
+	var foot := Vector2(PART_ROCK, drop)
+	bucket.facet(
+		rock_top[0],
+		rock_top[1],
+		feet[1],
+		outward,
+		rock_colour[0],
+		rock_colour[1],
+		foot_colour[1],
+		[head, head, foot]
+	)
+	bucket.facet(
+		rock_top[0],
+		feet[1],
+		feet[0],
+		outward,
+		rock_colour[0],
+		foot_colour[1],
+		foot_colour[0],
+		[head, foot, foot]
+	)
+	if _past(i, j) < CARD_CELLS:
+		_cap(i, j, bucket, ends, rock_top, span.x, outward)
+
+
+## The edge of the sheet of card the grass is glued on: a torn rim that juts `CAP_OUT` past the
+## cliff and the sheet's thickness, corrugated, hanging `CAP_DEEP` from it.
+func _cap(
+	i: int,
+	j: int,
+	bucket: MeshBucket,
+	ends: Array[Vector2],
+	inner: Array[Vector3],
+	level: int,
+	outward: Vector3
+) -> void:
+	var outer: Array[Vector3] = []
+	var under: Array[Vector3] = []
+	for k in 2:
+		outer.append(inner[k] + _outward(Vector2(i, j) + ends[k], level) * CAP_OUT)
+		under.append(outer[k] - Vector3(0.0, CAP_DEEP, 0.0))
+	var colour := Color(TerrainPalette.KRAFT.srgb_to_linear(), 1.0)
+	var grass := Vector2(PART_RIM, 0.0)
+	var torn := Vector2(PART_RIM, 1.0)
+	var high := Vector2(PART_CAP, 0.0)
+	var low := Vector2(PART_CAP, 1.0)
+	bucket.tri(
+		inner[0], inner[1], outer[1], Vector3.UP, colour, colour, colour, [grass, grass, torn]
+	)
+	bucket.tri(
+		inner[0], outer[1], outer[0], Vector3.UP, colour, colour, colour, [grass, torn, torn]
+	)
+	bucket.facet(outer[0], outer[1], under[1], outward, colour, colour, colour, [high, high, low])
+	bucket.facet(outer[0], under[1], under[0], outward, colour, colour, colour, [high, low, low])
+
+
+## Which way is off the terrace at a point (in field cells, from the first centre): away from
+## the centres near it that stand on `level` or higher. It reads only the point, so the squares
+## either side of a shared edge agree and the rim has no gap.
+func _outward(at: Vector2, level: int) -> Vector3:
+	var away := Vector2.ZERO
+	var first := Vector2i(floori(at.x), floori(at.y))
+	for j in range(first.y - 1, first.y + 3):
+		for i in range(first.x - 1, first.x + 3):
+			var to := Vector2(i, j) - at
+			var weight := maxf(0.0, OUTWARD_REACH - to.length())
+			var node := clampi(j, 0, _h - 1) * _w + clampi(i, 0, _w - 1)
+			away += to * weight * weight * (-1.0 if _field.levels[node] >= level else 1.0)
+	away = away.normalized()
+	return Vector3(away.x, 0.0, away.y)
 
 
 ## The kraft of a wall `drop` metres under its top: darker the deeper, and darkest in the gorge.
