@@ -13,6 +13,7 @@ const OWN_LIGHT: Array[String] = [
 	"prism_beam",
 	"foe_bar",
 	"water",
+	"waterfall",
 	"hero_foot",
 	# the Blot's magic is light or wet ink, not paper (#621)
 	"portal_door",

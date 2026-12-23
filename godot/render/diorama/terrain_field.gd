@@ -49,7 +49,7 @@ const HILL_TERRACES := 3
 ## The ground direction from the map toward the camera (it sits to +x and +z, `CameraRig`).
 const TOWARD_CAMERA := Vector2(0.5, 0.866)
 ## Past the map the gorge widens: one cell either side from this far out, two from the next.
-const GORGE_WIDE_FROM := 3
+const GORGE_WIDE_FROM := 1
 const GORGE_WIDER_FROM := 14
 ## Behind a road's start the floor carries on this many cells, for the portal to stand on, and
 ## the hill behind it then rises at least this many levels within as many cells more, so the
@@ -59,6 +59,11 @@ const LEAD_HILL := 3
 ## The floor there is this many cells wide either side, with a low bank beyond.
 const LEAD_FLOOR := 1
 const LEAD_BANK := 2
+## The waterfall where the river comes in: how far past the map's edge, how many terraces it
+## drops, and how far its banks rise with it.
+const FALL_PAST := 3
+const FALL_LEVELS := 3
+const FALL_BANK := 2
 ## How a cell's outline is kept: sockets, then the Heartstone, then the road keep their square
 ## outline (no wobble, no chamfered corner) against anything with a lower guard.
 const GUARD_NONE := 0
@@ -86,6 +91,10 @@ var guards := PackedByteArray()
 ## The river's cells from the far edge of the field to the near one (map coordinates): the
 ## map's river, carried on past both edges. Empty when the map has none.
 var river: Array[Vector2i] = []
+## The gorge cells over the waterfall, where the river comes in (cell -> true), and the way out
+## of the map there; empty and zero when the river comes in from the camera's side.
+var high_water := {}
+var fall_out := Vector2i.ZERO
 ## For each road that leaves the map at an edge: the cells it carries on through past the map,
 ## outward from the edge cell (map coordinates). Each item is an `Array[Vector2i]`.
 var leads: Array = []
@@ -150,6 +159,11 @@ func top_at(cell: Vector2i) -> float:
 	return level_height(level_at(cell))
 
 
+## How high the water lies in a gorge cell: a terrace or two up over the waterfall.
+func water_at(cell: Vector2i) -> float:
+	return WATER_HEIGHT + (level_height(FALL_LEVELS) if high_water.has(cell) else 0.0)
+
+
 ## What stands on a cell stands this high: the road's top on a road cell (the bridges too),
 ## the water on a river cell, and the terrace top anywhere else (a socket block's included).
 ## Towers, foes, guards, the highlight and the tap picking all read it.
@@ -157,7 +171,7 @@ func surface_height(cell: Vector2i) -> float:
 	if map.in_bounds(cell) and map.tiles[cell.y][cell.x] == GameMap.Tile.ROAD:
 		return ROAD_HEIGHT
 	if is_gorge(cell):
-		return WATER_HEIGHT
+		return water_at(cell)
 	return top_at(cell)
 
 
@@ -328,6 +342,46 @@ func _entering(index: int, fallback: Vector2i) -> Vector2i:
 	return Vector2i(0, 1 if step.y > 0.0 else -1)
 
 
+## Lifts the river's upper course into a waterfall, `FALL_PAST` cells past the map's edge, and
+## its banks with it.
+func _raise_river(out: Vector2i) -> void:
+	high_water.clear()
+	fall_out = Vector2i.ZERO
+	if out == Vector2i.ZERO or Vector2(out).dot(TOWARD_CAMERA) >= 0.0:
+		return
+	fall_out = out
+	var banks: Array[Vector2i] = []
+	# the floor a portal stands on stays down
+	var floors := {}
+	for lead: Array in leads:
+		for cell: Vector2i in lead:
+			for x in range(-LEAD_FLOOR, LEAD_FLOOR + 1):
+				for y in range(-LEAD_FLOOR, LEAD_FLOOR + 1):
+					floors[cell + Vector2i(x, y)] = true
+	for index in levels.size():
+		var cell := origin + Vector2i(index % size.x, index / size.x)
+		# the banks rise from a cell before the fall, so the sheet hangs between them
+		if _past(cell, out) < FALL_PAST - 1:
+			continue
+		if is_gorge(cell) and _past(cell, out) >= FALL_PAST:
+			high_water[cell] = true
+		for y in range(-FALL_BANK, FALL_BANK + 1):
+			for x in range(-FALL_BANK, FALL_BANK + 1):
+				if is_gorge(cell + Vector2i(x, y)) and not is_gorge(cell):
+					banks.append(cell)
+	for cell in banks:
+		if floors.has(cell):
+			continue
+		_put(cell, maxi(level_at(cell), FALL_LEVELS))
+
+
+## How far a cell is past the one edge of the map that `out` leaves by.
+func _past(cell: Vector2i, out: Vector2i) -> int:
+	if out.x != 0:
+		return -cell.x if out.x < 0 else cell.x - (map.cols - 1)
+	return -cell.y if out.y < 0 else cell.y - (map.rows - 1)
+
+
 ## The way out of the map from an edge cell, away from the road's next cell; zero when the
 ## cell is not on an edge.
 func _outward(start: Vector2i, inward: Vector2i) -> Vector2i:
@@ -366,16 +420,29 @@ func _lay_river() -> void:
 	river.append_array(after)
 	_carve_gorge(before, out_first)
 	_carve_gorge(after, out_last)
+	_raise_river(out_first)
 
 
 ## The two ends the river runs on from, as [first cell, its way out, last cell, its way out]:
-## the map's first and last river cells, each leaving by the edge it stands on, else up and down
-## as before. The stitcher stores the cells zone by zone, so on today's game board these are
-## often not the river's ends (a probe of seeds 1 to 40: mid-map in most) and the way out is the
-## fallback; this one place is where a list of true ends with their directions (#588) plugs in.
+## the river cells on the board's edge, the highest up the board and the one furthest from it
+## (the stitcher stores the cells zone by zone, so the list's own ends are often mid-map). A
+## river with no cell on an edge runs on up and down from its list's ends.
 func _river_ends() -> Array[Vector2i]:
 	var first: Vector2i = map.river[0]
 	var last: Vector2i = map.river[map.river.size() - 1]
+	var edge := map.river.filter(
+		func(cell: Vector2i) -> bool:
+			return RiverLead.exit_direction(cell, map.cols, map.rows) != Vector2i.ZERO
+	)
+	if not edge.is_empty():
+		first = edge[0]
+		for cell: Vector2i in edge:
+			if cell.y < first.y:
+				first = cell
+		last = first
+		for cell: Vector2i in edge:
+			if (cell - first).length_squared() > (last - first).length_squared():
+				last = cell
 	var out_first := RiverLead.exit_direction(first, map.cols, map.rows)
 	var out_last := RiverLead.exit_direction(last, map.cols, map.rows)
 	return [
