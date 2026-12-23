@@ -19,6 +19,15 @@ extends RefCounted
 const SHADERS := "res://render/paper/"
 const NOISE := preload("res://assets/textures/paper/paper_noise.png")
 const SHEET := preload("res://assets/textures/paper/craft_sheet.png")
+## The painted tiles a shader reads besides, by shader and uniform.
+const TILES := {
+	"paper_ground":
+	{
+		"grass_tile": preload("res://assets/textures/paper/grass.webp"),
+		"rock_tile": preload("res://assets/textures/paper/rock.webp"),
+	},
+	"road_bed": {"road_tile": preload("res://assets/textures/paper/road.webp")},
+}
 ## The shader that each Blender material name asks for (matched on the start of the name).
 const LOOKS := {
 	"PK_PencilRing": "pencil_ring",
@@ -43,6 +52,9 @@ static func material(look: String) -> ShaderMaterial:
 		made.set_shader_parameter("paper_noise", NOISE)
 		if look == "craft_sheet":
 			made.set_shader_parameter("sheet", SHEET)
+		var tiles: Dictionary = TILES.get(look, {})
+		for uniform: String in tiles:
+			made.set_shader_parameter(uniform, tiles[uniform])
 		_materials[look] = made
 	return _materials[look]
 
