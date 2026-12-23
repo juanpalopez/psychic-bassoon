@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold)
 	_guards.update(_game)
-	_sync_hero()
+	_sync_hero(game_seconds)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
 	_shots.show_beams(_game, _board.surface_height)
@@ -355,14 +355,16 @@ func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 func _hero_on_screen(hero: Hero) -> Vector2:
 	var at := BoardSpace.point_to_world(hero.x, hero.y)
 	at.y = _board.surface_height(hero.cell) + HeroView.BODY_HEIGHT / 2.0
+	at += _hero_view.drawn_offset()
 	return _camera.unproject_position(at)
 
 
 ## Draws the hero; a hero that fell is no longer selected.
-func _sync_hero() -> void:
+func _sync_hero(game_seconds: float) -> void:
 	if _game.hero == null or not _game.hero.alive:
 		_hero_selected = false
-	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected)
+	var foe := Melee.held_foe(_game, _game.hero) if _game.hero != null else null
+	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds)
 
 
 ## Whether the hero is selected.
@@ -667,6 +669,7 @@ func _count_foes() -> int:
 
 ## Reads what the tick reported: a refused command becomes a short message.
 func _after_tick(game: GameState) -> void:
+	var met := -1
 	for event in game.events:
 		# a kill whose shot is still flying snaps when the shot lands (see _process)
 		var held := event.kind == GameEvent.Kind.FOE_KILLED and _hold.hold_kill(event.foe_id)
@@ -674,6 +677,11 @@ func _after_tick(game: GameState) -> void:
 			_audio.play_sfx(SoundMap.sfx_for(event, game))
 		_crow.deliver(CrowAlerts.text_for(event))
 		_tell_intro(event)
+		# a foe the hero fells in one blow is met and gone in the same tick
+		if event.kind == GameEvent.Kind.HERO_ENGAGED:
+			met = event.foe_id
+		elif event.kind == GameEvent.Kind.FOE_KILLED and event.foe_id == met:
+			_hero_view.strike_down(Vector2(event.x, event.y))
 		if event.kind == GameEvent.Kind.COMMAND_REJECTED:
 			_show_message(RejectText.of(event.reason))
 		elif event.kind == GameEvent.Kind.TOWER_FIRED:
