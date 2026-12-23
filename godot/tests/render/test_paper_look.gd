@@ -5,8 +5,11 @@ extends GutTest
 
 const INCLUDE := '#include "res://render/paper/painted.gdshaderinc"'
 ## The looks allowed their own light: wet ink, glass and the river's water may shine
-## (STYLE.md: only water and magic shine), and the unshaded beam and bars have no light at all.
-const OWN_LIGHT: Array[String] = ["blot_ink", "glass", "prism_beam", "foe_bar", "water"]
+## (STYLE.md: only water and magic shine), and the unshaded beam, bars and hero ring have no
+## light at all.
+const OWN_LIGHT: Array[String] = [
+	"blot_ink", "glass", "prism_beam", "foe_bar", "water", "hero_foot"
+]
 
 
 func _code(look: String) -> String:

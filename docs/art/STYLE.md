@@ -30,7 +30,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
   - Ink Shaman: purple and hooded, with a cool magic glow.
   - Razor Moth: origami, with crisp folded wings.
   - Knight of Cardboard (the hero): blue.
-- **Movement.** Characters and projectiles step at 12 fps like stop-motion, while the camera moves smoothly at 60.
+- **Movement.** Characters and projectiles step at 12 fps like stop-motion (the Knight at 24; owner, 2026-12-23), while the camera moves smoothly at 60.
 - **Towers.** Towers keep their spool, tent, prism, thimble and kitchen forms, rebuilt in the same chunky card language. Each tier adds a visible part.
 
 ## Light, colour and atmosphere
@@ -78,7 +78,7 @@ The light and post live in `main.tscn` (#95): the warm sun with soft shadows, th
 - `docs/art/diorama/mock-24x16.jpg`: the look-dev mock (24x16 cells, before the owner chose 32x20). It shows the game on `main` at the time, then the mock zoomed out, at the game camera, and close in on the rope bridge.
 - `docs/art/diorama/mock-early.jpg`: the first look-dev pass (terraces and cliffs).
 - `assets-src/diorama_lookdev/`: the Blender script that built the mock (`diorama_lookdev.py`), the mock board (`board_large.py` and `board_large.json`) and the post pass (`post.py`, numpy). It covers marching-squares terraces, corrugated walls with a soil lip, road beds forced flat, and bridges along the road polyline over gorge spans. The post pass reads a multilayer EXR and applies depth fog, height fog, glow, ACES, the grade and a depth-based tilt-shift. Its values are the starting point for #95 and #327.
-- The owner's character references (the green goblin, the blue knight, the foe sheet) are kept by the owner and are not in the repo. Never trace them or use them as input to a generator; model from them by eye.
+- The owner's character references (the green goblin, the blue knight, the foe sheet) are kept by the owner and are not in the repo. They may be used as input to Tripo (owner, 2026-12-23, `docs/lessons/2026-12-23-tripo-for-assets.md`); keep them, and the raw generated models, out of the public repo unless the owner says otherwise.
 
 ## Roster companion
 
