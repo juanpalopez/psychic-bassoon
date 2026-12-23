@@ -76,7 +76,13 @@ func _tops(builder: DioramaBuilder, map: GameMap) -> Dictionary:
 			continue
 		var mesh := (child as MeshInstance3D).mesh
 		var faces := mesh.get_faces()
+		var parts := PackedVector2Array()
+		if builder is TerraceBuilder:
+			parts = (mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 		for k in range(0, faces.size(), 3):
+			# a cliff's torn rim lies over the lower ground beside it: it is no ground of its own
+			if not parts.is_empty() and parts[k].x == TerraceBuilder.PART_RIM:
+				continue
 			var a := faces[k]
 			var b := faces[k + 1]
 			var c := faces[k + 2]
@@ -309,13 +315,27 @@ func test_the_terraces_are_built_in_small_chunks_on_the_map_and_coarse_ones_far_
 func _on_line(bucket: MeshBucket, x: float, across: bool) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	for k in bucket.vertices.size():
-		if absf(bucket.normals[k].y) > 0.5:
+		if bucket.parts[k].x != TerraceBuilder.PART_ROCK:
 			continue
 		var at := bucket.vertices[k]
 		var off := (at.x if across else at.z) - x
 		if absf(off) < 0.05:
 			found.append(at)
 	return found
+
+
+## Where the card's edge over a wall that ends at `spot` ends, `CAP_OUT` away from it: the highest
+## one (a square with a terrace between the two has a lower one of its own), or INF for none.
+func _top_cap(bucket: MeshBucket, spot: Vector3) -> Vector3:
+	var top := Vector3.INF
+	for k in bucket.vertices.size():
+		if bucket.parts[k].x != TerraceBuilder.PART_CAP:
+			continue
+		var at := bucket.vertices[k]
+		var out := Vector2(at.x - spot.x, at.z - spot.z).length()
+		if absf(out - TerraceBuilder.CAP_OUT) < 1e-4 and (not top.is_finite() or at.y > top.y):
+			top = at
+	return top
 
 
 ## The point of the drawn road's middle lines nearest a world point.
@@ -334,7 +354,8 @@ func _on_the_road(lines: Array[PackedVector2Array], at: Vector3) -> Vector3:
 func _top_on(bucket: MeshBucket, point: Vector2) -> float:
 	var best := -INF
 	for k in range(0, bucket.vertices.size(), 3):
-		if bucket.normals[k].y < 0.9:
+		# the torn rim lies over the next square's lower ground, on purpose
+		if bucket.normals[k].y < 0.9 or bucket.parts[k].x == TerraceBuilder.PART_RIM:
 			continue
 		var a := bucket.vertices[k]
 		var b := bucket.vertices[k + 1]
@@ -409,6 +430,20 @@ func test_squares_meet_their_neighbours_with_no_seam() -> void:
 					other = Vector2(minf(other.x, end.y), maxf(other.y, end.y))
 				assert_almost_eq(heights.x, other.x, 1e-5, "wall feet, seed %d %s" % [map_seed, at])
 				assert_almost_eq(heights.y, other.y, 1e-5, "wall tops, seed %d %s" % [map_seed, at])
+				# the card's torn edge juts out from that same spot, to the same point on both
+				# sides (further out than `CARD_CELLS` there is none)
+				var cell: Vector2i = at + field.origin
+				var haze := TerraceBuilder.CARD_CELLS - 2
+				if not Rect2i(0, 0, map.cols, map.rows).grow(haze).has_point(cell):
+					continue
+				var cap_here := _top_cap(here, spot)
+				var cap_there := _top_cap(there, spot)
+				assert_true(cap_here.is_finite(), "a cap on the wall, seed %d" % map_seed)
+				assert_lt(
+					cap_here.distance_to(cap_there),
+					1e-4,
+					"the caps end apart, seed %d %s" % [map_seed, at]
+				)
 		assert_eq(seams, 0, "seed %d" % map_seed)
 		builder.free()
 
@@ -460,10 +495,11 @@ func test_every_cliff_faces_the_lower_ground() -> void:
 		for child in board.diorama.builder("Terraces").get_children():
 			var arrays := ((child as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var parts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 			for k in range(0, vertices.size(), 3):
 				var normal := normals[k]
-				if absf(normal.y) > 0.5:
+				if parts[k].x != TerraceBuilder.PART_ROCK:
 					continue
 				var high := maxf(vertices[k].y, maxf(vertices[k + 1].y, vertices[k + 2].y))
 				var middle := (vertices[k] + vertices[k + 1] + vertices[k + 2]) / 3.0
@@ -478,28 +514,20 @@ func test_every_cliff_faces_the_lower_ground() -> void:
 				if behind < high - 0.01 or ahead > high - 0.05:
 					wrong += 1
 		gut.p("seed %d: %d of %d cliff faces not facing down" % [map_seed, wrong, checked])
-		assert_gt(checked, 1000)
+		assert_gt(checked, 500)
 		assert_eq(wrong, 0, "seed %d" % map_seed)
 
 
-func test_the_cliffs_have_walls_and_a_soil_lip() -> void:
+func test_the_cliffs_are_rock_under_a_torn_edge_of_card() -> void:
 	var board := _board(1)
-	var walls := 0
-	var soil := 0
+	var faces := {}
 	for child in board.diorama.builder("Terraces").get_children():
 		var arrays := ((child as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-		for k in normals.size():
-			if absf(normals[k].y) < 0.5:
-				walls += 1
-				var want := TerrainPalette.SOIL.srgb_to_linear()
-				var got := colours[k]
-				# vertex colours are stored at 8 bits a channel
-				if absf(got.r - want.r) + absf(got.g - want.g) + absf(got.b - want.b) < 0.02:
-					soil += 1
-	assert_gt(walls, 1000)
-	assert_gt(soil, 100)
+		var parts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		for k in range(0, parts.size(), 3):
+			faces[parts[k].x] = int(faces.get(parts[k].x, 0)) + 1
+	for part: float in [TerraceBuilder.PART_RIM, TerraceBuilder.PART_CAP, TerraceBuilder.PART_ROCK]:
+		assert_gt(int(faces.get(part, 0)), 1000, "part %s" % part)
 
 
 func test_a_bridge_over_the_river_has_its_gorge_and_its_deck_either_way_round() -> void:
