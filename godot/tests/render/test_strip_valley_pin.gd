@@ -2,7 +2,7 @@
 ## #461): its road bed and bridges are pinned by a hash of their vertices (to a ten thousandth of
 ## a cell, so a last-bit difference in a float function on another platform does not move it),
 ## and its scatter by the count of its props and their triangles. Whoever changes the bed's default
-## branch (`RoadBedBuilder._thin`, the ribbon, the clip at a bridge) or the scatter must change
+## branch (`RoadBedBuilder._thin`, `RoadUnion`, `RoadCurbs`) or the scatter must change
 ## these on purpose, in a reviewed render change. Seed 259 has a second bridge, on the feeder.
 extends GutTest
 
@@ -10,8 +10,8 @@ extends GutTest
 const PINS := {
 	1:
 	[
-		9780,
-		"02a74af66a120fd9a1f3f98600fba30d9a134eea177e2a2456e5939953616b51",
+		7008,
+		"b6684e0578aa2ef0a161efca83142b0b9ce0d358ffe001351e5adba3ee6afd1a",
 		1008,
 		"cf7c7f2ed4d0c13698608a312c02a6d701692c7e149434c318c47070425041d1",
 		2159,
@@ -19,8 +19,8 @@ const PINS := {
 	],
 	259:
 	[
-		10860,
-		"933fc557593e5c03387fe7e8d5cffd34f94b7ce8ce8bae8ca30f811d90040946",
+		7323,
+		"b0051ba42a4086ad76b52521de662224123215f03b4f0269b66f4936225782e8",
 		1008,
 		"2af1982acf8e821049f5f51969929e9f73311908d6a64df1693a071cecd3d988",
 		2287,
