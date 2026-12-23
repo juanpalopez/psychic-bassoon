@@ -599,7 +599,7 @@ def river(mb, pts, width, z):
         R.append(mb.v((p.x - n.x * w / 2, p.y - n.y * w / 2, z)))
     for i in range(len(pts) - 1):
         def c(k):
-            return lerpc(srgb("#7fc4f2"), srgb("#2f6fbf"), 0.5 + 0.5 * math.sin(k * 1.7))
+            return lerpc(srgb("#6bb0d6"), srgb("#21598f"), 0.5 + 0.5 * math.sin(k * 1.7))
         mb.f([L[i], L[i + 1], R[i + 1], R[i]], [c(i), c(i + 1), c(i + 2), c(i + 3)])
 
 
