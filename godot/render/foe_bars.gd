@@ -1,6 +1,7 @@
-## Health bars over units: one MultiMesh for all the bars of one view (a dark outlined track and
-## a fill per bar, two instances of one camera-facing quad), so they cost one draw call. The
-## foes' view has one and the guards' view another, for the guards and the hero.
+## Health bars over units: one MultiMesh for all the bars of one view, so they cost one draw
+## call. A bar is one camera-facing quad on which the shader draws the outline, the dark track
+## and the fill, so no bar's fill can draw over a neighbour's track. The foes' view has one and
+## the guards' view another, for the guards and the hero.
 ##
 ## A foe's bar is red and shows only while it is hurt (the board stays clear); the hero's and
 ## the guards' are teal. A bar keeps a readable size on screen: its size in the world is held
@@ -24,25 +25,33 @@ const MIN_PIXELS := Vector2(26.0, 7.0)
 const MAX_PIXELS := Vector2(48.0, 9.0)
 ## The outline round the track, in canvas pixels.
 const OUTLINE_PIXELS := 1.5
+## Canvas pixels left between two stacked bars.
+const STACK_GAP := 1.0
 const BOSS_TYPES: Array[String] = ["cardboardGolem"]
 ## How far above a foe's head the bar's centre floats, in cells.
 const LIFT := 0.2
 ## The fill's inset inside the track (cells), when there is no camera to count pixels with.
 const BORDER := 0.015
-## How far towards the camera the fill sits, so it is not hidden by the back.
-const FILL_NEAR := 0.03
 const TRACK_COLOUR := Color("2b211c")
-const FOE_COLOUR := Color("e5362a")
+const OUTLINE_COLOUR := Color("d8c7a3")
+const FOE_COLOUR := Color("ff5c4d")
 const ALLY_COLOUR := Color("27bfc4")
 
+## Whether a bar that would cover an earlier one on screen moves up above it.
+var stacked := false
+
 var _bars := 0
-# canvas pixels per cell at one unit of depth, and the camera it was read from
+# the camera this frame's bars are sized for, its view transform, and the canvas pixels per
+# cell at one unit of depth
 var _camera: Camera3D
+var _to_view := Transform3D.IDENTITY
 var _pixels_at_one := 0.0
+var _screen_rects: Array[Rect2] = []
 # what was last written, kept so a headless test can read it back
 var _positions: Array[Vector3] = []
+var _sizes: Array[Vector2] = []
+var _colours: Array[Color] = []
 var _fill_widths: Array[float] = []
-var _fill_shifts: Array[float] = []
 
 
 func _init() -> void:
@@ -51,13 +60,15 @@ func _init() -> void:
 	quad.size = Vector2.ONE
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
+	material.set_shader_parameter("track_colour", TRACK_COLOUR)
+	material.set_shader_parameter("outline_colour", OUTLINE_COLOUR)
 	quad.material = material
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
 	multimesh.use_custom_data = true
 	multimesh.mesh = quad
-	multimesh.instance_count = MAX_BARS * 2
+	multimesh.instance_count = MAX_BARS
 	multimesh.visible_instance_count = 0
 	# a bar must not be culled by the unit quad's box when the foe is at the screen edge
 	custom_aabb = AABB(Vector3(-100, -10, -100), Vector3(200, 40, 200))
@@ -112,9 +123,12 @@ func begin() -> void:
 	if _camera != null:
 		var half := tan(deg_to_rad(_camera.fov) / 2.0)
 		_pixels_at_one = get_viewport().get_visible_rect().size.y / (2.0 * half)
+		_to_view = _camera.global_transform.affine_inverse()
+	_screen_rects.clear()
 	_positions.clear()
+	_sizes.clear()
+	_colours.clear()
 	_fill_widths.clear()
-	_fill_shifts.clear()
 
 
 ## Adds a bar over a unit whose head is at `head` (world), `health_share` of its health left.
@@ -126,40 +140,54 @@ func add(head: Vector3, health_share: float, type: String) -> void:
 	var size := drawn_size(bar_size(type), pixels)
 	var border := BORDER if pixels <= 0.0 else OUTLINE_PIXELS / pixels
 	var at := head + Vector3(0.0, LIFT + size.y / 2.0, 0.0)
-	var inner := size.x - 2.0 * border
-	var width := fill_width(health_share, inner)
-	var back := _bars * 2
+	if stacked and pixels > 0.0:
+		at = _clear_of_others(at, size * pixels, pixels)
+	var width := fill_width(health_share, size.x - 2.0 * border)
+	var colour := fill_colour(type)
 	multimesh.set_instance_transform(
-		back, Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1.0)), at)
+		_bars, Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1.0)), at)
 	)
-	multimesh.set_instance_color(back, TRACK_COLOUR)
-	# y 0 marks the track; z and w are the outline as shares of the quad
-	multimesh.set_instance_custom_data(back, Color(0.0, 0.0, border / size.x, border / size.y))
-	var fill_height := maxf(size.y - 2.0 * border, 0.01)
-	multimesh.set_instance_transform(
-		back + 1, Transform3D(Basis.from_scale(Vector3(maxf(width, 0.0001), fill_height, 1.0)), at)
+	multimesh.set_instance_color(_bars, colour)
+	# x is the share filled; y and z are the inset as shares of the quad
+	multimesh.set_instance_custom_data(
+		_bars, Color(clampf(health_share, 0.0, 1.0), border / size.x, border / size.y)
 	)
-	multimesh.set_instance_color(back + 1, fill_colour(type))
-	# slide the fill so its left edge stays on the bar's left edge
-	var shift := -(inner - width) / 2.0
-	multimesh.set_instance_custom_data(back + 1, Color(shift, FILL_NEAR, 0.0, 0.0))
-	_fill_shifts.append(shift)
 	_positions.append(at)
+	_sizes.append(size)
+	_colours.append(colour)
 	_fill_widths.append(width)
 	_bars += 1
+
+
+## Where a bar `drawn` pixels big goes so that it covers none of the earlier ones: up the
+## screen from `at`, a bar at a time.
+func _clear_of_others(at: Vector3, drawn: Vector2, pixels: float) -> Vector3:
+	var up := _camera.global_transform.basis.y
+	var rect := Rect2(_camera.unproject_position(at) - drawn / 2.0, drawn)
+	var moved := true
+	while moved:
+		moved = false
+		for other in _screen_rects:
+			if rect.intersects(other):
+				var rise := rect.end.y - other.position.y + STACK_GAP
+				at += up * (rise / pixels)
+				rect.position.y -= rise
+				moved = true
+	_screen_rects.append(rect)
+	return at
 
 
 ## Canvas pixels a cell covers at `at`, or 0 without a camera.
 func _pixels_per_cell(at: Vector3) -> float:
 	if _camera == null:
 		return 0.0
-	var depth := -(_camera.global_transform.affine_inverse() * at).z
+	var depth := -(_to_view * at).z
 	return 0.0 if depth <= 0.0 else _pixels_at_one / depth
 
 
 ## Ends a frame: draws the bars added since `begin`.
 func finish() -> void:
-	multimesh.visible_instance_count = _bars * 2
+	multimesh.visible_instance_count = _bars
 
 
 ## How many bars are drawn.
@@ -172,11 +200,16 @@ func drawn_position(index: int) -> Vector3:
 	return _positions[index]
 
 
+## The size bar `index` is drawn at, in cells.
+func drawn_size_of(index: int) -> Vector2:
+	return _sizes[index]
+
+
+## The fill colour written for bar `index`.
+func drawn_colour(index: int) -> Color:
+	return _colours[index]
+
+
 ## The width of bar `index`'s fill, in cells.
 func drawn_fill_width(index: int) -> float:
 	return _fill_widths[index]
-
-
-## How far bar `index`'s fill is slid along the bar from its centre, in cells.
-func drawn_fill_shift(index: int) -> float:
-	return _fill_shifts[index]

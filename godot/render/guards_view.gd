@@ -35,6 +35,8 @@ var _falling := {}
 func _init() -> void:
 	# internal, so the children are the guards alone
 	add_child(_bars, false, Node.INTERNAL_MODE_BACK)
+	# a tent's guards stand closer than their bars are wide at the overview
+	_bars.stacked = true
 
 
 ## Forgets every guard (a new game starts).

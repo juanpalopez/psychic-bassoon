@@ -1,12 +1,11 @@
-// A health bar quad that always faces the camera. Each bar is two instances of one quad
-// (a dark track and a coloured fill); the instance colour is the bar's colour.
-// INSTANCE_CUSTOM.x shifts the quad sideways on the screen (so the fill stays on the
-// bar's left edge) and .y moves it towards the camera (so the fill is not hidden by the track).
-// The track (.y is 0) also draws its own thin outline, .z and .w wide as shares of the quad.
+// A health bar quad that always faces the camera: one instance is one bar. It draws a thin
+// outline, the dark track inside it and the fill from the left. The instance colour is the
+// fill's; INSTANCE_CUSTOM.x is the share filled, .y and .z the outline as shares of the quad.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque, fog_disabled;
 
-uniform vec3 outline_colour : source_color = vec3(0.07, 0.05, 0.04);
+uniform vec3 track_colour : source_color;
+uniform vec3 outline_colour : source_color;
 varying flat vec4 custom;
 
 // instance colours arrive as sRGB
@@ -21,13 +20,12 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * facing;
 	MODELVIEW_MATRIX[0] *= size.x;
 	MODELVIEW_MATRIX[1] *= size.y;
-	MODELVIEW_MATRIX[3].x += INSTANCE_CUSTOM.x;
-	MODELVIEW_MATRIX[3].z += INSTANCE_CUSTOM.y;
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 
 void fragment() {
 	vec2 edge = min(UV, 1.0 - UV);
-	bool outline = custom.y == 0.0 && (edge.x < custom.z || edge.y < custom.w);
-	ALBEDO = outline ? outline_colour : linear(COLOR.rgb);
+	bool outline = edge.x < custom.y || edge.y < custom.z;
+	bool filled = UV.x < custom.y + custom.x * (1.0 - 2.0 * custom.y);
+	ALBEDO = outline ? outline_colour : (filled ? linear(COLOR.rgb) : track_colour);
 }

@@ -55,6 +55,8 @@ func test_the_hero_and_guards_share_one_multimesh_of_bars() -> void:
 	Heroes.place(game, "knightOfCardboard")
 	view.update(game, Vector3(1, 2, 3))
 	assert_eq(_bars(view).bar_count(), 3)
+	for i in 3:
+		assert_eq(_bars(view).drawn_colour(i), FoeBars.ALLY_COLOUR, "bar %d is teal" % i)
 	assert_gt(_bars(view).drawn_position(0).y, 2.0, "over the hero's head, first")
 
 

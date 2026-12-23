@@ -33,6 +33,13 @@ func test_the_boss_bar_is_larger() -> void:
 	assert_gt(big.y, small.y)
 
 
+## The WCAG contrast ratio of two sRGB colours, the lighter first or second.
+func _contrast(a: Color, b: Color) -> float:
+	var one := a.srgb_to_linear().get_luminance() + 0.05
+	var two := b.srgb_to_linear().get_luminance() + 0.05
+	return maxf(one, two) / minf(one, two)
+
+
 func test_foes_are_red_and_the_hero_and_guards_teal() -> void:
 	for foe in ["scrapGoblin", "corrugatedOrc", "cardboardGolem"]:
 		assert_eq(FoeBars.fill_colour(foe), FoeBars.FOE_COLOUR, foe)
@@ -41,35 +48,25 @@ func test_foes_are_red_and_the_hero_and_guards_teal() -> void:
 	assert_gt(FoeBars.FOE_COLOUR.r, FoeBars.FOE_COLOUR.g * 2.0, "red")
 	assert_gt(FoeBars.ALLY_COLOUR.g, FoeBars.ALLY_COLOUR.r * 2.0, "teal")
 	assert_gt(FoeBars.ALLY_COLOUR.b, FoeBars.ALLY_COLOUR.r * 2.0, "teal")
-	assert_lt(FoeBars.TRACK_COLOUR.get_luminance(), 0.2, "a dark track")
+	for fill in [FoeBars.FOE_COLOUR, FoeBars.ALLY_COLOUR]:
+		assert_gte(_contrast(fill, FoeBars.TRACK_COLOUR), 4.5, "%s on the track" % fill)
+	assert_gte(_contrast(FoeBars.OUTLINE_COLOUR, FoeBars.TRACK_COLOUR), 4.5, "a seen outline")
 
 
-func test_all_bars_are_one_multimesh_with_a_back_and_a_fill_each() -> void:
+func test_all_bars_are_one_multimesh_with_one_quad_each() -> void:
 	var bars := FoeBars.new()
 	add_child_autofree(bars)
 	bars.begin()
 	bars.add(Vector3(1, 2, 3), 0.5, "scrapGoblin")
 	bars.add(Vector3(4, 2, 3), 0.25, "cardboardGolem")
 	bars.finish()
-	assert_eq(bars.multimesh.visible_instance_count, 4)
+	assert_eq(bars.multimesh.visible_instance_count, 2, "track and fill share a quad")
+	assert_eq(bars.drawn_colour(0), FoeBars.FOE_COLOUR)
 	assert_eq(bars.bar_count(), 2)
 	var inner := FoeBars.bar_size("scrapGoblin").x - 2.0 * FoeBars.BORDER
 	assert_eq(bars.drawn_fill_width(0), FoeBars.fill_width(0.5, inner))
 	assert_gt(bars.drawn_fill_width(1), 0.0)
 	assert_gt(bars.drawn_position(0).y, 2.0, "above the head")
-
-
-func test_the_fill_keeps_its_left_edge_on_the_bars_left_edge() -> void:
-	var bars := FoeBars.new()
-	add_child_autofree(bars)
-	bars.begin()
-	for health in [1.0, 0.6, 0.1]:
-		bars.add(Vector3.ZERO, health, "scrapGoblin")
-	bars.finish()
-	var inner := FoeBars.bar_size("scrapGoblin").x - 2.0 * FoeBars.BORDER
-	for i in 3:
-		var left := bars.drawn_fill_shift(i) - bars.drawn_fill_width(i) / 2.0
-		assert_almost_eq(left, -inner / 2.0, 1e-6, "bar %d" % i)
 
 
 func test_a_bar_keeps_a_readable_size_on_screen_at_every_zoom() -> void:
