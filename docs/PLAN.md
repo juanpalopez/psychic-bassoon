@@ -38,7 +38,7 @@ Visual references: [unit roster](art/roster/roster-overview.svg) · [Folded Vall
 
 **Towers.** The five established tower families are Spool Guard, Thimble Mortar, Prism Spire, Guard Tent and Kitchen Mess Tent. The proposed expansion adds Quillwatch Beacon (mark/focus fire), Briar Loom (road control) and Button Press (capped economy). Tiers I–III improve core stats; Tier IV branches into two specialisations, each with an active and passive ability. Detailed skills and current-versus-proposed values live in `docs/UNIT_ROSTER.md`.
 
-**Heroes.** Knight of Cardboard and Camp Cook are GDD-defined. the Lantern Scribe is approved and comes after the Camp Cook, and the Foldrunner is a proposed later hero. The initial release should directly command one hero at a time to preserve mobile clarity.
+**Heroes.** Knight of Cardboard and Camp Cook are GDD-defined. The Lantern Scribe is approved and comes after the Camp Cook, and the Foldrunner is a proposed later hero. The initial release should directly command one hero at a time to preserve mobile clarity.
 
 **Enemies.** Five established archetypes are Scrap Goblin, Corrugated Orc, Ink Shaman, Razor Moth and Cardboard Golem. Proposed additions are Tackrunner, Glue Ooze, Ink Acolyte, Waxbound Beetle, Paperwing Bomber, The Binder and Inkheart Colossus. Proposed stats are draft values only.
 
