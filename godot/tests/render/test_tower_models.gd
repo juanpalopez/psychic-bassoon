@@ -92,21 +92,50 @@ func test_every_tower_idles_and_has_its_action_clip() -> void:
 		assert_eq(player.get_animation(ACTIONS[id]).loop_mode, Animation.LOOP_NONE, id)
 
 
-func test_the_clips_step_like_stop_motion() -> void:
+func test_the_clips_step_like_stop_motion_unless_the_look_is_smooth() -> void:
 	for id in TOWERS.TOWER_IDS:
+		var smooth := TowerLooks.for_type(id).smooth
+		var between := Animation.INTERPOLATION_LINEAR if smooth else Animation.INTERPOLATION_NEAREST
 		var player := StopMotion.player_of(_view(0, id))
 		for clip in player.get_animation_list():
 			var animation := player.get_animation(clip)
 			for track in animation.get_track_count():
 				assert_eq(
 					animation.track_get_interpolation_type(track),
-					Animation.INTERPOLATION_NEAREST,
+					between,
 					"%s %s track %d" % [id, clip, track]
 				)
 
 
-func test_the_clips_are_keyed_twelve_times_a_second() -> void:
+func test_a_shot_is_over_before_the_next_one() -> void:
+	var length := StopMotion.player_of(_view(0, "spoolGuard")).get_animation("fire").length
+	var slowest: float = TOWERS.DEFS.spoolGuard.rate[0]
+	assert_lte(length, 1.0 / slowest, "a tier 1 shot plays out at its own speed")
+	for rate: float in TOWERS.DEFS.spoolGuard.rate:
+		assert_lte(length / TowerView.hurry(length, 1.0 / rate), 1.0 / rate + 1e-4)
+	assert_eq(TowerView.hurry(length, INF), 1.0, "the first shot is not hurried")
+	assert_eq(TowerView.hurry(length, 0.0), TowerView.MOST_HURRY)
+
+
+func test_quick_shots_hurry_the_clip_and_idling_does_not() -> void:
+	var view := _view(0, "spoolGuard")
+	var player := StopMotion.player_of(view)
+	var target := view.global_position + Vector3(3, 0, 0)
+	view.fire(target)
+	assert_eq(player.speed_scale, 1.0)
+	view.advance(0.15)
+	view.fire(target)
+	assert_almost_eq(player.speed_scale, player.get_animation("fire").length / 0.15, 1e-3)
+	player.advance(2.0)
+	view.advance(TowerView.AIM_HOLD + 0.1)
+	assert_eq(view.clip(), "idle")
+	assert_eq(player.speed_scale, 1.0)
+
+
+func test_the_stepped_clips_are_keyed_twelve_times_a_second() -> void:
 	for id in TOWERS.TOWER_IDS:
+		if TowerLooks.for_type(id).smooth:
+			continue
 		var player := StopMotion.player_of(_view(0, id))
 		for clip in player.get_animation_list():
 			var animation := player.get_animation(clip)

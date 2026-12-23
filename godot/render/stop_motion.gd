@@ -17,12 +17,14 @@ static func player_of(node: Node) -> AnimationPlayer:
 	return null
 
 
-## Makes every track of `player`'s clips step, and the clips named in `loops` loop.
-static func prepare(player: AnimationPlayer, loops: Array[String]) -> void:
+## Makes every track of `player`'s clips step (or blend, when `smooth`), and the clips named in
+## `loops` loop.
+static func prepare(player: AnimationPlayer, loops: Array[String], smooth: bool = false) -> void:
+	var between := Animation.INTERPOLATION_LINEAR if smooth else Animation.INTERPOLATION_NEAREST
 	for clip in player.get_animation_list():
 		var animation := player.get_animation(clip)
 		for track in animation.get_track_count():
-			animation.track_set_interpolation_type(track, Animation.INTERPOLATION_NEAREST)
+			animation.track_set_interpolation_type(track, between)
 		animation.loop_mode = Animation.LOOP_LINEAR if loops.has(clip) else Animation.LOOP_NONE
 
 
