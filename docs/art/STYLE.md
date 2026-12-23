@@ -16,7 +16,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 ## The world (environments)
 
 - **Shape.** The terrain is a valley in terraces: grassy shelves stepped down to the road, canyon walls folded from tall slabs of brown paper under one torn edge of corrugated card (owner, 2026-12-23), and a river in a gorge. Each top is one sheet of green paper under painted paper blades (`paper_ground.gdshader`; owner, 2026-12-23). The grass, road and rock come from painted tiles with mipmaps, so they do not shimmer far away; the palette still sets their colour (`tile_tone.gdshaderinc`). The faces are faceted and low-poly (big triangles, flat-shaded within a facet, soft between facets through vertex colour). The world carries on past the playable area and fades into haze. There is no edge, rim or plinth.
-- **Road.** Painted flagstones of card on warm sand, with their own contact shade, between two raised curbs of corrugated card (owner, 2026-12-23). It curves through corners and over the terraces. Bridges are plank-and-rope or plank-and-trestle in kraft and tan, with room for the guards who hold them.
+- **Road.** Painted flagstones of card on warm sand, with their own contact shade, between two raised curbs of corrugated card (owner, 2026-12-23). It curves through corners and over the terraces. Bridges are chunky card planks on side beams, with capped and rope-bound corner posts, a pale rail on short balusters and square legs over the gorge, with room for the guards who hold them.
 - **River and sockets.** The river is strips of blue paper sliding downstream, with torn white paper at the banks. A socket is a round disc of thick card with a stitched edge (owner, 2026-12-23).
 - **Scatter.** Forest patches of faceted cone pines and round broadleaf trees, grey-brown boulders split into facets, dirt patches and grass tufts that sway as gusts cross the field (`breeze.gdshaderinc`, 12 poses a second). It is dense outside the play area and sparse beside the road. Props never cover a socket, the road or a bridge.
 - **Water.** Light-to-deep blue with a soft sheen and white foam where it breaks. It is the one surface allowed to be glossy.
@@ -51,7 +51,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 | Road light / worn edge | `#d2b08a` / `#a88058` |
 | Stone | `#9b8b78`, `#a89a86`, `#8c7b68` |
 | Water light / deep | `#6bb0d6` / `#21598f` |
-| Planks / rope | `#a87648` / `#8a6a45` |
+| Planks / rope | `#bf7b3c` / `#cfa368` |
 | Sun / shade | `#ffd6a3` / `#a391c7` (a low golden sun and soft violet shade; owner, 2026-12-23) |
 | Warm haze | `#9e8080` |
 | Magic | cool cyan `#5ff0ff` (#327; it glows against the `#ffd6a3` light) and the Blot's purple (a model's own glow colour) |
