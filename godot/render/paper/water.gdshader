@@ -5,9 +5,9 @@
 shader_type spatial;
 
 uniform sampler2D paper_noise : hint_default_white, filter_linear_mipmap, repeat_enable;
-// STYLE.md: water light #7fc4f2 and deep #2f6fbf.
-uniform vec3 water_light : source_color = vec3(0.498, 0.769, 0.949);
-uniform vec3 water_deep : source_color = vec3(0.184, 0.435, 0.749);
+// STYLE.md: water light #6bb0d6 and deep #21598f.
+uniform vec3 water_light : source_color = vec3(0.420, 0.690, 0.840);
+uniform vec3 water_deep : source_color = vec3(0.130, 0.350, 0.560);
 uniform vec3 foam_colour : source_color = vec3(0.933, 0.965, 0.984);
 // Metres a second the ripples drift downstream (+z), and how glossy the open water is.
 uniform float flow = 0.35;

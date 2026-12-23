@@ -4,7 +4,7 @@ extends GutTest
 const MAIN_SCENE := preload("res://main.tscn")
 ## The sun's yaw in the scene before the camera was turned (degrees).
 const SUN_YAW_BEFORE := -121.5
-const SUN_PITCH := -42.0
+const SUN_PITCH := -36.0
 
 
 ## The signed angle (degrees) from where the camera looks over the ground to where the light

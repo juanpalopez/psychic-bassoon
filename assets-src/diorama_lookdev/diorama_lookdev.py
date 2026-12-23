@@ -599,7 +599,7 @@ def river(mb, pts, width, z):
         R.append(mb.v((p.x - n.x * w / 2, p.y - n.y * w / 2, z)))
     for i in range(len(pts) - 1):
         def c(k):
-            return lerpc(srgb("#7fc4f2"), srgb("#2f6fbf"), 0.5 + 0.5 * math.sin(k * 1.7))
+            return lerpc(srgb("#6bb0d6"), srgb("#21598f"), 0.5 + 0.5 * math.sin(k * 1.7))
         mb.f([L[i], L[i + 1], R[i + 1], R[i]], [c(i), c(i + 1), c(i + 2), c(i + 3)])
 
 
@@ -868,7 +868,7 @@ def light_and_camera(pitch=36.0, yaw=30.0, fov=36.0, dist=36.0, target=(-1.5, 3.
             bpy.data.objects.remove(o, do_unlink=True)
     sun_d = bpy.data.lights.new("Sun", "SUN")
     sun_d.energy = 4.6
-    sun_d.color = srgb("#ffd9a8")
+    sun_d.color = srgb("#ffd6a3")
     sun_d.angle = math.radians(3.0)
     sun = bpy.data.objects.new("Sun", sun_d)
     sun.rotation_euler = (math.radians(sun_tilt), 0.0, math.radians(sun_turn))
@@ -877,7 +877,7 @@ def light_and_camera(pitch=36.0, yaw=30.0, fov=36.0, dist=36.0, target=(-1.5, 3.
     sc.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = (*srgb("#b9cbe0"), 1.0)
+    bg.inputs[0].default_value = (*srgb("#a391c7"), 1.0)
     bg.inputs[1].default_value = sky
     cam_d = bpy.data.cameras.new("GameCam")
     cam_d.sensor_fit = "VERTICAL"

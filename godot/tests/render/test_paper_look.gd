@@ -52,10 +52,10 @@ func test_the_painted_light_is_matte_and_has_no_hard_bands() -> void:
 
 func test_the_painted_colours_are_shader_uniforms_with_the_style_palette() -> void:
 	var code := (load(PaperLook.SHADERS + "painted.gdshaderinc") as ShaderInclude).code
-	# sun #ffd9a8, sky #b9cbe0, soil lip deep shade #3e2b1c (docs/art/STYLE.md)
+	# sun #ffd6a3, shade #a391c7, soil lip deep shade #3e2b1c (docs/art/STYLE.md)
 	for uniform in [
-		"light_warm : source_color = vec3(1.0, 0.851, 0.659)",
-		"shade_cool : source_color = vec3(0.725, 0.796, 0.878)",
+		"light_warm : source_color = vec3(1.0, 0.840, 0.640)",
+		"shade_cool : source_color = vec3(0.640, 0.570, 0.780)",
 		"fold_colour : source_color = vec3(0.243, 0.169, 0.11)",
 	]:
 		assert_true(code.contains("uniform vec3 " + uniform), uniform)

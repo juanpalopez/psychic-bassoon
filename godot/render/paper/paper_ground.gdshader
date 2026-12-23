@@ -10,10 +10,10 @@ shader_type spatial;
 
 group_uniforms sheet;
 // The sheet's greens, from its lit parts to its shaded ones.
-uniform vec3 sheet_a : source_color = vec3(0.337, 0.447, 0.196);
-uniform vec3 sheet_b : source_color = vec3(0.404, 0.510, 0.216);
-uniform vec3 sheet_c : source_color = vec3(0.482, 0.561, 0.251);
-uniform vec3 sheet_d : source_color = vec3(0.286, 0.400, 0.204);
+uniform vec3 sheet_a : source_color = vec3(0.345, 0.447, 0.184);
+uniform vec3 sheet_b : source_color = vec3(0.384, 0.478, 0.196);
+uniform vec3 sheet_c : source_color = vec3(0.427, 0.502, 0.212);
+uniform vec3 sheet_d : source_color = vec3(0.314, 0.420, 0.180);
 // How broad its shapes are and how wide a crumpled facet is (metres), and how much one shows.
 uniform float spread = 9.0;
 uniform float crumple = 0.9;
@@ -22,12 +22,12 @@ uniform float crumple_tone : hint_range(0.0, 0.5) = 0.13;
 // stay apart, and the light (linear luminance) of the meadow's grass there.
 uniform float keep_tint : hint_range(0.0, 1.0) = 0.4;
 uniform float keep_light : hint_range(0.0, 1.0) = 0.8;
-uniform float grass_light = 0.17;
+uniform float grass_light = 0.14;
 group_uniforms;
 
 group_uniforms card;
-uniform vec3 card_light : source_color = vec3(0.725, 0.510, 0.310);
-uniform vec3 card_dark : source_color = vec3(0.300, 0.180, 0.095);
+uniform vec3 card_light : source_color = vec3(0.620, 0.430, 0.285);
+uniform vec3 card_dark : source_color = vec3(0.230, 0.140, 0.095);
 // One layer of card (metres), the share of it that shows its flutes, and a flute's width.
 uniform float layer_height = 0.375;
 uniform float flute_share : hint_range(0.0, 1.0) = 0.34;
