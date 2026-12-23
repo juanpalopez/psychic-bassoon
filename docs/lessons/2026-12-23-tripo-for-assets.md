@@ -12,7 +12,8 @@ AI mesh generators were ruled out on 2026-10-13 (Meshy: not good enough), and ST
 
 ## Decision
 - **Tripo is accepted for models and assets in general** (owner, 2026-12-23: "starting now we accept tripo, we will be using for models and assets in general"), foes included. The owner's own art may be its input. CLAUDE.md, STYLE.md, PLAN.md, the review checklist and `assets/CREDITS.md` now say so.
-- What does not change: the triangle and texture budgets, the asset size budget, a CREDITS row (it names Tripo), and no third-party characters, brands or likenesses as a reference.
+- **Budgets are flexible** (owner, same day: "we will be flexible with budget"): unit triangles, textures and the asset size are targets, and a PR that goes over says why. 60 fps with 80 foes on the owner's phone stays the hard limit.
+- What does not change: a CREDITS row (it names Tripo), and no third-party characters, brands or likenesses as a reference.
 - The Knight's clips play at 24 poses a second; other characters keep 12.
 
 ## Alternatives considered
