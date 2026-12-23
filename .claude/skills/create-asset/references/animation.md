@@ -1,0 +1,49 @@
+# Animation that looks natural
+
+The world is stop-motion paper, but stiff is not a style. Plain sine swings and symmetric poses read as a robot. These rules fix the usual causes.
+
+## Before keying
+
+Write one line of character for the motion ("tired heavy worker who leans into every step") and get the numbers from content: speed, attack interval, blockable, flying.
+
+- **Feet must not slide.** Stride length × scale × steps per second equals the speed in the game. `FoesView` already plays the walk by distance travelled, so slows and speed-ups fit; what must match is the stride length of the clip and the view's stride constant for that unit.
+- The blow lands when the sim deals damage. Wind-up and recovery fit inside the attack interval.
+
+## Every clip
+
+1. **Weight first.** Hips move over the standing foot, drop on contact and rise when passing. Shoulders turn against the hips.
+2. **Contact, down, passing, up:** key these four poses for each leg. Heel meets the ground first, toe leaves last. Do not drive legs with one sine.
+3. **Overlap.** Hood, ears, cape, skirt, satchel and head follow the body two to four frames late and settle after it. Nothing starts and stops on the same frame.
+4. **Uneven timing.** Slow in, fast through, slow out. Hold the wind-up and the hit a little longer than feels right.
+5. **Break the mirror.** One arm swings wider, the head tilts, the weapon hand hangs lower.
+6. **Arcs, not lines,** for hands, head and weapon.
+7. **Loops close:** first and last frame match in pose and speed.
+8. Key at 24 frames a second. The low playback rate for crowds is a constant in `FoeClips`; judge the motion at the rate the game plays.
+
+By type: a swarm foe scurries (quick short steps, bobbing head); a bruiser drops his weight on each step and the plates settle after; a caster glides with trailing robes; a flyer folds wings fast on the down beat, the body rises and sinks against them; a boss is slow with long holds.
+
+## Death
+
+Every foe and hero has one, and it is part of the design, not a fall-over at the end.
+
+- Three beats: **hit** (2 to 4 frames, away from the blow), **losing it** (stagger, knees, wings crumple; 8 to 14 frames), **settle** (weight lands, one small bounce, loose parts settle last).
+- It is a paper death that fits the unit: the Goblin folds up and its hood drops over it; the Orc's plates come apart; the Shaman runs out as ink and the empty robe sinks; the Moth crumples and spirals down; the Golem bursts at the seams, because the sim lets Goblins out there.
+- No blood, no gore.
+- Readable from far away within half a second: the silhouette goes from tall to flat, so a player knows that target is done.
+- Total 0.7 to 1.2 s for a crowd foe, up to 2.5 s for a boss. Bodies leave soon after; a crowd of corpses costs frames and hides the road.
+- A hero falls and stays down (`fall`), and later gets up (`rise`): `rise` starts on the last pose of `fall`. Falling is dignified, on one knee first.
+
+## What the crowd view can and cannot do
+
+- Bones move and turn; they do not scale. Two bones per vertex, one mesh, one map. Nothing pulses or glows alone: swing it or paint it bright.
+- To make something appear (a puddle, a goblin inside a crate), model it, park it under the ground on its own bone and move it up.
+- One walk clip plays per stride length walked, and the game board halves foe speed. Give slow foes long clips with evenly moving feet; a hold in a walk makes the feet slide.
+- The blow of an attack clip sits at half of the clip.
+- The lowest point of the rest pose stands on the road. A flyer's height lives in its root bone.
+- A foe that content says cannot be blocked, or does no damage, never plays an attack.
+
+## Checks
+
+- Contact sheet of every second frame, from the side and from the game's camera, plus a GIF at the game's playback rate.
+- Printed numbers: foot slip over a stride, lowest point (nothing under the ground), item overlaps with the body (0 wanted), worst edge stretch.
+- In-game capture walking, fighting and dying, then the motion critique (step 7).
