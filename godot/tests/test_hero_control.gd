@@ -37,6 +37,14 @@ func test_a_tap_on_the_hero_selects_it() -> void:
 	assert_true(main.hero_selected())
 
 
+func test_a_tap_on_the_knights_head_selects_it_at_the_closest_zoom() -> void:
+	var main := await _main()
+	var hero: Hero = main.game().hero
+	main._rig.show_point(BoardSpace.point_to_world(hero.x, hero.y), 1.0)
+	main._on_tap(main._hero_on_screen(hero, 1.0))
+	assert_true(main.hero_selected())
+
+
 func test_a_tap_on_a_walkable_cell_sends_the_selected_hero_by_command() -> void:
 	var main := await _main()
 	var game: GameState = main.game()

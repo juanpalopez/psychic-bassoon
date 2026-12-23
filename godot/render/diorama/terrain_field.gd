@@ -15,8 +15,9 @@ class_name TerrainField
 extends RefCounted
 
 ## Metres from one terrace to the next, for every view (the socket rises included). Three
-## quarters of a metre shows the kraft cliffs from the 56 to 62 degree camera (half a metre read
-## as thin lines), and a bank beside the road (one terrace) hides less than half a cell of it.
+## quarters of a metre shows the kraft cliffs from the 40 to 55 degree camera (half a metre read
+## as thin lines from the older, steeper one), and a bank in front of the road (one terrace)
+## hides about half a cell of it zoomed out and less than a cell at the closest zoom.
 const TERRACE_STEP := 0.75
 ## Cells of country past each edge of the map (the overview of the 40 by 24 map on a tall phone
 ## sees about 34 past it, plus the rubber band: #480).

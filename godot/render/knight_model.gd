@@ -5,7 +5,8 @@ class_name KnightModel
 extends Node3D
 
 const MODEL := "res://assets/models/heroes/knight_of_cardboard.glb"
-const SCALE := 1.3
+## The model is one metre tall, so this is also how tall he stands.
+const SCALE := 1.3 * UnitSize.DRAWN
 const LOOPS: Array[String] = ["idle", "run", "attack"]
 ## Seconds into the attack clip at which the blade lands; the game's blow falls on that pose.
 const HIT_SECONDS := 11.0 / 24.0
@@ -14,7 +15,7 @@ const TURN_SPEED := 14.0
 const MIN_STEP := 1e-4
 ## The game lets the hero strike across the road band; the knight steps in to this many cells
 ## from the foe, at this speed (cells a second), so the blade reaches it. Drawing only.
-const STAND_OFF := 0.9
+const STAND_OFF := 0.9 * UnitSize.DRAWN
 const STEP_IN_SPEED := 7.0
 ## A foe felled in one blow is gone the tick it is met: the swing starts this long before the
 ## blade lands, and a second such foe within the first moment of a swing shares it.

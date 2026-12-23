@@ -1,9 +1,9 @@
 ## The board camera: it pans across the 32x20 valley, and lets the player pan and zoom.
 ##
 ## The view is one number, `zoom`, from 0 (the overview: the whole map in view, looking down
-## at 62 degrees) to 1 (close, looking in at 56 degrees, cells about 100 px wide
-## on the 720 px canvas); a pinch or the mouse wheel moves it. The pitch barely changes:
-## a steep, nearly top-down view keeps units and sockets readable at every zoom. A one-finger drag
+## at 55 degrees) to 1 (close, looking in at 40 degrees, cells about 150 px wide
+## on the 720 px canvas); a pinch or the mouse wheel moves it. The steeper view shows the board,
+## the lower one shows the characters' faces and bodies. A one-finger drag
 ## pans, within the map plus `SCENERY_MARGIN` and rubber-banding back after release. The field of
 ## view is about 20 degrees, landscape.
 ##
@@ -46,10 +46,10 @@ const SCENERY_MARGIN := 2.0
 ## The zoom at which the pans are fully open; below it they narrow toward 0 (the whole board).
 const PAN_RAMP_ZOOM := 0.5
 ## The pitch (degrees below the horizon) zoomed out and zoomed in.
-const MAX_PITCH := 62.0
-const MIN_PITCH := 56.0
+const MAX_PITCH := 55.0
+const MIN_PITCH := 40.0
 ## How wide a cell is, in pixels of the 720 px canvas, at the closest zoom.
-const CLOSEST_CELL_PIXELS := 100.0
+const CLOSEST_CELL_PIXELS := 150.0
 ## Overscroll that gets through while dragging past the edge (the rest is damped).
 const RUBBER := 0.35
 ## No pinch centre given: the zoom does not move the view.
@@ -65,7 +65,7 @@ const FLY_SECONDS := 0.35
 ## Where the spawn sits at the start of a run: this share of the screen width from the left.
 const START_SPAWN_SHARE := 0.25
 ## A run never starts further out than this zoom, so even a big screen starts on the spawn side.
-const START_MIN_ZOOM := 0.4
+const START_MIN_ZOOM := 0.65
 ## Halvings in the search for the zoom that draws a socket big enough (2^-24 of the zoom range).
 const ZOOM_SEARCH_STEPS := 24
 
@@ -151,7 +151,7 @@ static func fit_distance(
 	return distance
 
 
-## The pitch for a zoom: 62 degrees zoomed out, 56 degrees zoomed in.
+## The pitch for a zoom: 55 degrees zoomed out, 40 degrees zoomed in.
 static func pitch_for(zoom_value: float) -> float:
 	return lerpf(MAX_PITCH, MIN_PITCH, clampf(zoom_value, 0.0, 1.0))
 
