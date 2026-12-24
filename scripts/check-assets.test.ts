@@ -63,15 +63,37 @@ describe('check-assets script', () => {
     expect(run().status).toBe(0);
   });
 
-  it('fails over the 12 MB budget', () => {
+  it('says nothing below the 16 MB target', () => {
     writeFileSync(
       join(assets, 'models', 'kit', 'big.glb'),
-      randomFillSync(Buffer.alloc(12_500_000))
+      Buffer.alloc(15_500_000)
+    );
+    writeFileSync(credits, '| `models/kit/big.glb` | Kenney | CC0 | none |\n');
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.output).not.toContain('over the size target');
+  });
+
+  it('only warns over the 16 MB target', () => {
+    writeFileSync(
+      join(assets, 'models', 'kit', 'big.glb'),
+      Buffer.alloc(16_500_000)
+    );
+    writeFileSync(credits, '| `models/kit/big.glb` | Kenney | CC0 | none |\n');
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.output).toContain('over the size target');
+  });
+
+  it('fails over the 32 MB ceiling', () => {
+    writeFileSync(
+      join(assets, 'models', 'kit', 'big.glb'),
+      Buffer.alloc(32_500_000)
     );
     writeFileSync(credits, '| `models/kit/big.glb` | Kenney | CC0 | none |\n');
     const result = run();
     expect(result.status).toBe(1);
-    expect(result.output).toContain('Asset size budget exceeded');
+    expect(result.output).toContain('Asset size ceiling exceeded');
   });
 
   it('fails when the credits file is missing', () => {

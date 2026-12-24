@@ -7,9 +7,10 @@ import {
 } from 'node:fs';
 import {join, relative, sep} from 'node:path';
 
-// Raised from 6 MB for the three full-length music tracks, and from 9 MB for the textured,
-// animated characters (budgets are targets: docs/lessons/2026-12-23-tripo-for-assets.md).
-const MAX_ASSET_BYTES = 12_000_000;
+// The target is a warning (budgets are targets: docs/lessons/2026-12-23-tripo-for-assets.md).
+// Only the ceiling fails: it catches a raw model or a wav added by mistake.
+const TARGET_ASSET_BYTES = 16_000_000;
+const MAX_ASSET_BYTES = 32_000_000;
 // Placeholders and OS junk that is never shipped on purpose, and the `.import`
 // file Godot writes next to each asset it imports (it belongs to the credited file).
 const IGNORED = new Set(['.gitkeep', '.DS_Store', 'Thumbs.db']);
@@ -86,10 +87,12 @@ for (const [, path, rest] of rows) {
 const total = files.reduce((sum, file) => sum + statSync(file).size, 0);
 const mb = bytes => `${(bytes / 1_000_000).toFixed(2)} MB`;
 console.log(
-  `Assets: ${mb(total)} in ${files.length} files (budget ${mb(MAX_ASSET_BYTES)})`
+  `Assets: ${mb(total)} in ${files.length} files (target ${mb(TARGET_ASSET_BYTES)}, ceiling ${mb(MAX_ASSET_BYTES)})`
 );
 if (total > MAX_ASSET_BYTES) {
-  errors.push('Asset size budget exceeded.');
+  errors.push('Asset size ceiling exceeded.');
+} else if (total > TARGET_ASSET_BYTES) {
+  console.warn('Assets are over the size target: say why in the PR.');
 }
 
 if (errors.length > 0) {
