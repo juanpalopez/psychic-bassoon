@@ -46,3 +46,12 @@ Voices are wordless (owner, 2026-12-24), and a tower has none.
 ## Critique (2026-12-24)
 
 The `character-designer` agent asked for changes: the thimble shape, the rest angle, a loader that can reach, the clip at 2x and 3x speed, and the sounds. All are in the text above, with one difference. It wanted no thimble sound at all, because a falling guard already has a thimble clink. The GDD names muted thimble clinks for the mortar, so a dull low knock stays under the shot.
+
+## Sheet (2026-12-24)
+
+First sheet drawn with the ElevenLabs image tool (trial agreed by the owner), waiting for Gate A. Where the sheet and this brief differ, the brief holds:
+
+- The barrel is too straight and reads a little as a pot. It narrows to 75 percent and ends in a dome, with the dimples in regular rows.
+- In FIRE the barrel leans the wrong way. The ball leaves away from the spoon.
+- The spoon hangs from the cheek in the small views. It belongs on its own post.
+- Level II shows one strap instead of two, and the crown of level III stands too high.
