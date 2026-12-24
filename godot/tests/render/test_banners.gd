@@ -42,3 +42,28 @@ func test_a_banner_looks_away_from_its_cliff_and_hangs_under_the_lip() -> void:
 		assert_almost_eq(looks.x, float(spot.down.x), 0.001)
 		assert_almost_eq(looks.z, float(spot.down.y), 0.001)
 		assert_lt(stand.origin.y, field.top_at(spot.cell))
+
+
+## The review of #647: a banner reached into socket blocks, over the gorge and into the ground at
+## its foot, on seeds the four above never met.
+func test_on_many_maps_a_banner_keeps_out_of_sockets_the_river_and_the_ground() -> void:
+	var mesh := ModelLoader.mesh(Banners.MODEL)
+	for map_seed in range(1, 101):
+		var field := _field(map_seed)
+		var map := field.map
+		var spots := Banners.choose(field)
+		assert_between(spots.size(), 1, Banners.MOST, "seed %d" % map_seed)
+		var wrong: Array[String] = []
+		for spot in spots:
+			var side := Vector2i(spot.down.y, spot.down.x)
+			var bottom := (Banners.hang(field, spot) * mesh.get_aabb()).position.y
+			for k in range(-1, 2):
+				var foot := spot.cell + side * k + spot.down
+				if field.is_gorge(foot):
+					wrong.append("gorge %s" % foot)
+				for anchor in map.sockets:
+					if Rect2i(anchor, Vector2i.ONE * map.footprint).has_point(foot):
+						wrong.append("socket %s" % foot)
+				if bottom < field.surface_height(foot):
+					wrong.append("sunk %s" % foot)
+		assert_eq(wrong, [] as Array[String], "seed %d" % map_seed)

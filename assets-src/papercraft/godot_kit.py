@@ -204,7 +204,8 @@ p.cyl(Vector((-1.45, 0.10, bz)) + ax * 0.55, ax, 0.30, 0.13, 0.14, 12, glass, ca
 p.cyl(Vector((-1.45, 0.10, bz)) - ax * 0.0 + ax * 0.08, ax, 0.305, 0.305, 0.36, 12, p.m("Paper_Label"), cap0=False, cap1=False)
 p.bm.normal_update()
 p.cyl((-1.25, 0.62, -0.12), (0, 0, 1), 0.14, 0.14, 0.16, 10, p.m("Paper_Cap"))
-p.export("terrain/blot_spawn.glb", smooth=True)
+# Not exported since the portal replaced it (#621). Still built, so that the random stream of the
+# models after it does not change.
 
 # ---------- decor ----------
 mat("Paper_Green", (0.44, 0.70, 0.36)); mat("Paper_GreenDark", (0.31, 0.56, 0.29)); mat("Paper_Kraft", (0.72, 0.56, 0.38))

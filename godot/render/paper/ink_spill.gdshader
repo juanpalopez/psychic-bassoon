@@ -1,5 +1,5 @@
 // The Blot's ink seeping out of its door onto the road: a wet, nearly black pool whose torn
-// edge creeps, with violet light caught in slow veins and along the rim. One flat quad, its x
+// edge creeps, with violet light caught in slow veins and along the rim. A flat ribbon, its x
 // running from the door (0) down the road (1). `motion` 0 holds it still.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, shadows_disabled;
@@ -10,7 +10,7 @@ uniform vec3 ink : source_color = vec3(0.10, 0.03, 0.17);
 uniform vec3 vein : source_color = vec3(0.60, 0.20, 1.0);
 uniform vec3 rim_light : source_color = vec3(0.85, 0.50, 1.0);
 uniform float energy = 1.5;
-// The quad's length and width (metres).
+// The ribbon's length and width (metres).
 uniform vec2 size = vec2(4.0, 2.0);
 uniform float motion : hint_range(0.0, 1.0) = 1.0;
 
