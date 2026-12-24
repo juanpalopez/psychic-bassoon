@@ -50,9 +50,9 @@ static func outline(
 		region.append_array(Geometry2D.offset_polygon(outer, -NOSE * SCALE, Geometry2D.JOIN_ROUND))
 	for hole in holes:
 		for grown in Geometry2D.offset_polygon(hole, NOSE * SCALE, Geometry2D.JOIN_ROUND):
-			_subtract(region, grown)
+			subtract(region, grown)
 	for cut in cuts:
-		_subtract(region, larger * _corners(cut))
+		subtract(region, larger * corners(cut))
 	var loops: Array[PackedVector2Array] = []
 	for loop in region:
 		var thin := larger.affine_inverse() * _simplified(loop)
@@ -73,18 +73,18 @@ static func _uncovered(
 			var left: Array[PackedVector2Array] = []
 			for hole in holes:
 				var parts := Geometry2D.clip_polygons(hole, solid)
-				var was := absf(_area(hole))
+				var was := absf(area(hole))
 				# a solid strictly inside comes back as a clockwise part, and changes nothing until
 				# the pass after its neighbour has opened the hole to it
 				var now := 0.0
 				for part in parts:
 					if not Geometry2D.is_polygon_clockwise(part):
-						now += absf(_area(part))
+						now += absf(area(part))
 						left.append(part)
 				again = again or was - now > CRUMB * SCALE * SCALE
 			holes = left
 	var crumb := CRUMB * SCALE * SCALE
-	return holes.filter(func(hole: PackedVector2Array) -> bool: return absf(_area(hole)) > crumb)
+	return holes.filter(func(hole: PackedVector2Array) -> bool: return absf(area(hole)) > crumb)
 
 
 ## `line` cut into pieces of at most `PIECE`, each starting where the one before ends.
@@ -136,7 +136,7 @@ static func _add(
 
 ## Takes `shape` out of `region` (outers and holes together): the holes it touches join it, and
 ## what it leaves wholly inside an outer becomes a new hole.
-static func _subtract(region: Array[PackedVector2Array], shape: PackedVector2Array) -> void:
+static func subtract(region: Array[PackedVector2Array], shape: PackedVector2Array) -> void:
 	var taken := shape
 	var k := 0
 	while k < region.size():
@@ -159,7 +159,7 @@ static func _subtract(region: Array[PackedVector2Array], shape: PackedVector2Arr
 	region.assign(result)
 
 
-static func _corners(rect: Rect2) -> PackedVector2Array:
+static func corners(rect: Rect2) -> PackedVector2Array:
 	return PackedVector2Array(
 		[
 			rect.position,
@@ -170,7 +170,7 @@ static func _corners(rect: Rect2) -> PackedVector2Array:
 	)
 
 
-static func _area(loop: PackedVector2Array) -> float:
+static func area(loop: PackedVector2Array) -> float:
 	var sum := 0.0
 	for i in loop.size():
 		sum += loop[i].cross(loop[(i + 1) % loop.size()])
