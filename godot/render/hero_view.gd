@@ -56,15 +56,21 @@ func _init() -> void:
 
 ## Puts the hero where the game has it (`surface_height` takes a cell and gives the top of its
 ## tile), the ring on when it is `selected`, and the target and the walk ahead of it. `foe` is
-## the foe it holds, or null; `game_seconds` is the game time since the last call.
+## the foe it holds, or null; `game_seconds` is the game time since the last call; `foe_seen`
+## is where that foe is drawn (cells), if it is not where the game has it.
 func sync(
-	hero: Hero, surface_height: Callable, selected: bool, foe: Foe = null, game_seconds: float = 0.0
+	hero: Hero,
+	surface_height: Callable,
+	selected: bool,
+	foe: Foe = null,
+	game_seconds: float = 0.0,
+	foe_seen := Vector2.INF
 ) -> void:
 	visible = hero != null and (hero.alive or _knight.loaded())
 	if not visible:
 		_hide_walk()
 		return
-	_knight.show_hero(hero, foe, game_seconds)
+	_knight.show_hero(hero, foe, game_seconds, foe_seen)
 	var at := BoardSpace.point_to_world(hero.x, hero.y)
 	at.y = float(surface_height.call(hero.cell))
 	position = at
