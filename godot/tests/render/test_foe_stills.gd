@@ -3,9 +3,9 @@ extends GutTest
 
 const MODELS := preload("res://render/foes_view.gd").MODELS
 ## Per foe: the fewest and most triangles its model may have.
-const TRIANGLES := {"inkShaman": Vector2i(800, 1400)}
+const TRIANGLES := {"inkShaman": Vector2i(800, 1400), "cardboardGolem": Vector2i(3000, 5000)}
 ## The width of each one's painted map (the unit tickets' texture budgets).
-const MAP_WIDTH := {"inkShaman": 512}
+const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024}
 ## How far a model's middle may sit from its own origin, in model units: the view turns and
 ## places it by that origin, so a model exported off it walks beside the road.
 const OFF_CENTRE := 0.2
@@ -79,11 +79,13 @@ func test_each_still_is_exported_with_its_feet_on_its_origin() -> void:
 func test_a_still_on_the_ground_stands_on_the_road() -> void:
 	var view := _view()
 	var game := Game.create(42, 16, 11)
-	FoeSpawner.spawn(game, "inkShaman", 1, 0)
+	for type: String in ["inkShaman", "cardboardGolem"]:
+		FoeSpawner.spawn(game, type, 1, 0)
 	view.update(game, 0.0)
-	var scale := view.drawn_scale("inkShaman", 0)
-	var low := view.mesh_of("inkShaman").get_aabb().position.y * scale
-	assert_almost_eq(view.drawn_position("inkShaman", 0).y + low, FoesView.GROUND, 1e-5)
+	for type: String in ["inkShaman", "cardboardGolem"]:
+		var scale := view.drawn_scale(type, 0)
+		var low := view.mesh_of(type).get_aabb().position.y * scale
+		assert_almost_eq(view.drawn_position(type, 0).y + low, FoesView.GROUND, 1e-5, type)
 
 
 ## Yaw 0 looks along +Z, so the right hand, which holds the glowing bottle, is at -X.
@@ -92,6 +94,13 @@ func test_the_shaman_faces_z_with_its_bottle_in_the_right_hand() -> void:
 	var box := view.mesh_of("inkShaman").get_aabb()
 	assert_gt(box.size.x, box.size.z, "wider than deep")
 	assert_lt(_glow_centre(view, "inkShaman").x, -0.2)
+
+
+## The eyes are the golem's only light, so they show which way it faces.
+func test_the_golem_looks_along_z() -> void:
+	var eyes := _glow_centre(_view(), "cardboardGolem")
+	assert_gt(eyes.z, 0.05)
+	assert_almost_eq(eyes.x, 0.0, 0.05)
 
 
 ## A headless run draws nothing, so the glow and the hurt tint are read from the shader.
