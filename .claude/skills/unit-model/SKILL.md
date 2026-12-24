@@ -1,4 +1,17 @@
+---
+name: unit-model
+description: Build the still model of a unit, tower or prop for Kingdom of the Fold in Blender, with its card surface from Tripo - choosing the tool, separate rigid pieces, baking, triangle targets. Use it for step 6 of create-asset, or whenever someone asks to model, retopologise, texture, bake or fix the shape of an asset for this game, or to use Tripo for one.
+---
+
 # Models and textures
+
+Read `create-asset` first when you come here directly: its shared rules (public repo, signed URLs, credits, never overwrite approved files), its gates and the meaning of `<art>` apply to this step.
+
+Step 6 of `create-asset`. The master pictures (gate C) are approved before you start, and for a unit or tower with moving parts the greybox (gate B) too. A static prop has no greybox: skip the next two points.
+
+- **Take the joints from the greybox:** same joint positions, limb lengths and grip points. Its clips are then the start of step 7, and a different skeleton throws that work away.
+- Card has thickness that boxes may not have. Check forearm against sword guard, arm against chest and skirt against thigh on the still model in the greybox's hardest poses.
+- Show the still model beside the master before the full animation: moving a model that the owner does not like is wasted work.
 
 ## Which tool
 
@@ -14,7 +27,7 @@ Upload with an image grant, submit once with a stable `idempotency_key`, poll un
 - One closed mesh per rigid piece (head, chest, waist, hips, upper arm, forearm, fist, thigh, shin, foot, each plate, belt, shield, weapon), named, with its origin at the joint and its parent set. A welded body stretches at the joints: that is why the Knight's run and fall look wrong.
 - Take the outline from the master pictures and compare silhouettes in front, side and back view; about 95 per cent overlap is reachable at game size.
 - Never decimate thin card. Rebuild it from its outline and bake the surface.
-- Look at the model from the game's camera, 60 degrees above: a shoulder plate without a top face reads as an open box.
+- Look at the model from the game's camera, 40 to 55 degrees above: a shoulder plate without a top face reads as an open box.
 - Give eyes, stains and torn edges more room in the atlas than flat card.
 - After you copy a new GLB into the project, reimport it, or Godot shows the old one.
 
