@@ -3,16 +3,17 @@
 Type: tower. Slow ground splash, cannot hit flyers. 0.7 / 0.8 / 0.95 shots a second at levels I / II / III, range 2.8 / 3.1 / 3.5 cells, blast 0.95 / 1.15 / 1.35 cells. Stands on a 2x2 socket. Replaces the model of October 2026.
 
 - **Reads as:** a fat grey thimble tipped back in a wide card cradle, with a big round mouth. Squat and heavy, where the Spool Guard is a round drum with a wide bow and the Prism Spire is a thin column.
-- **Paper idea:** a sewing thimble as big as a cannon, held in a cradle folded from one thick box flap, and loaded by a lolly-stick spoon that flips crumpled paper balls into its mouth.
+- **Paper idea:** a sewing thimble as big as a cannon that spins on a giant shirt button and rocks back like a seesaw to catch its next paper ball from a matchbox.
 - **From above:** the round mouth with its thick pale rim, dark inside with a cream ball in it, held between two pale corrugated edges. From behind, the domed end and its dimples. These carry the design; the sides of the base hardly show.
 - **Barrel:** unmistakably a thimble: dull grey card, matt, no metal shine, as wide at the mouth as it is long, narrowing to 75 percent at the back and closed by a shallow dome. Pressed dimples, few and large: three rows of about eight, each an eighth of the barrel wide, and more on the dome. The rim is a raised rolled ring, a seventh of the mouth wide, a shade lighter.
 - **Rest angle:** 55 degrees above level, so that the rim shows at least as a crescent from every heading.
-- **Cradle:** two thick kraft cheeks with rounded tops that end below the rim, corrugated cut edge outward, on a low turntable. A pencil axle runs through both cheeks and the barrel; its ends stick out. The barrel is as wide as the cradle allows, because grey has to dominate.
-- **Base:** a low, square card plinth with only slightly cut corners. Large cuts would make it look round, like the Spool Guard's drum.
-- **Loader:** a lolly-stick spoon on a chunky post at axle height behind the barrel, with a real bowl and a handle at least a sixth of the barrel wide. An open tray beside it holds three paper balls, each a third of the mouth wide. Post, spoon and tray stand on the turntable, so they turn with the barrel.
-- **Friend's mark:** a small kingdom-blue pennant, a quarter of the barrel wide, on a pin at the rear corner of the cradle.
+- **Turning:** the base never moves. On it lies a dark round collar, and on the collar a big cream shirt button, almost as wide as the base. Everything above stands on the button, inside its edge, and turns with it; nothing else touches the base. The turning circle has a radius of 0.79, or 0.98 at the size of level III, inside the socket's half width of 1.
+- **Cradle:** two thick wooden cheeks with rounded tops, bound with red thread, standing on the button. The barrel hangs between them on two short pencil stubs that do not cross its inside. The cheeks end below the rim, because grey has to dominate.
+- **Base:** a low, square plank box with four corner posts and a sewn cream patch with the blue crown, like the Spool Guard's. Square, so it does not look like the Spool Guard's drum.
+- **Loader:** no spoon (owner, 2026-12-24). Two arms rise from the back of the cheeks and carry a short trough across behind the barrel. A blue matchbox closes its higher end and feeds it. The lowest ball waits behind the middle of the barrel at a small card gate.
+- **Friend's mark:** the crown patch, the matchbox, and a small blue pennant on the left arm.
 - **Height:** at rest nothing rises above the rim. The game takes the point where the ball leaves, and the place of the level pips, from the top of the model.
-- **Tiers:** every level is 12 percent bigger, as today, and adds one part that shows from above. I: barrel, cradle, spoon. II: two narrow blue straps over the barrel. III: gold card crown teeth behind the pale rim, not over it, and a second tray of balls. Grey stays the main colour, or it starts to look like the blue and gold rings of the Prism Spire. The game cannot show parts by level yet; that is a small change in `TowerView`, in its own PR.
+- **Tiers:** every level is 12 percent bigger, as today, and adds one part that shows from above. I: as above. II: a narrow blue band round the barrel that leaves the dimples visible. III: a low gold card crown behind the rim. The game cannot show parts by level yet; that is a small change in `TowerView`, in its own PR.
 - **Colours:** thimble `#8d8f8c`, dimples `#6c6f6d`, rim `#c3c2b8`, cradle kraft `#a0683c`, corrugated edge `#e2bd85`, wood `#ad845a`, balls cream `#efe6cf`, blue `#2f5596`, gold `#d9a441` (level III only).
 - **Attitude:** a grumpy old cannon that takes its time and is proud of every shot.
 
@@ -21,12 +22,12 @@ Type: tower. Slow ground splash, cannot hit flyers. 0.7 / 0.8 / 0.95 shots a sec
 The sim tells the game about a shot at the moment it is fired, not before. So the wind-up cannot come before the shot: the tower rests ready to fire, the ball leaves on the first frame, and the slow part is the recoil and the reload. Level III fires every 1.05 s, and every 0.92 s near the Knight (Rally Cry), so fire and reload together take at most 0.88 s (21 frames at 24 a second).
 
 - **Idle (loop, 4 s):** loaded, at the rest angle. The barrel settles on its axle as if breathing, the pennant follows late, and once in a loop the cradle turns a few degrees and back, looking for work. That turn needs its own part under the aim pivot, which no clip moves.
-- **Fire (frames 0 to 7):** the ball is gone on frame 0. The barrel kicks down and back into the cradle and holds for two frames; the cheeks spread a little, the plinth stays still, and the pennant whips forward.
-- **Reload (frames 7 to 21):** 7 to 11 the barrel swings up to vertical and no further; 11 to 14 the spoon flips over the rear rim; 14 to 16 the ball is seen falling in; 16 to 19 the barrel drops back and the spoon returns; 19 to 21 one small bounce. Ends on the rest pose.
+- **Fire (frames 0 to 4):** the ball is gone on frame 0. The barrel kicks down and back into the cradle, the cheeks rock a little, and the base stays still.
+- **Reload (frames 4 to 21):** 4 to 10 the barrel rocks backward until its mouth faces the trough; the gate drops and 10 to 13 the ball rolls in, while the next one rolls out of the matchbox; 13 to 17 the barrel swings forward again; 17 to 21 it overshoots a little and settles. Ends on the rest pose.
 - **At 2x and 3x speed** shots come every 0.3 to 0.7 s. The game speeds up only the clips that blend, so today a stepped clip would restart before the reload is seen. This clip has to be hurried too, with its poses still held: a small change in `TowerView`.
-- **Aim:** the turntable turns to the target; no clip moves it.
+- **Aim:** the button and everything on it turn to the target; no clip moves that pivot.
 - **Hit, death:** none. Towers are not attacked.
-- **Open, to be tried in boxes:** how the ball gets in. A: the spoon behind the barrel, as above. B: the barrel tips forward and scoops a ball from a tray in front. C: a paper chute at the back drops a ball in from above. A is the first choice; its weak point is that the spoon is thin seen from far away.
+- **Tried in boxes** (`docs/art/greybox/thimble-mortar-mechanism.jpg`): over the whole shot the barrel touches neither cradle, trough, gate nor button.
 
 ## Sound
 
@@ -45,13 +46,11 @@ Voices are wordless (owner, 2026-12-24), and a tower has none.
 
 ## Critique (2026-12-24)
 
-The `character-designer` agent asked for changes: the thimble shape, the rest angle, a loader that can reach, the clip at 2x and 3x speed, and the sounds. All are in the text above, with one difference. It wanted no thimble sound at all, because a falling guard already has a thimble clink. The GDD names muted thimble clinks for the mortar, so a dull low knock stays under the shot.
+The `character-designer` agent asked for changes to the first brief: the thimble shape, the rest angle, a loader that can reach, the clip at 2x and 3x speed, and the sounds. It has not seen the loader above, which replaced the spoon after the owner's notes. One finding was turned down: it wanted no thimble sound at all, because a falling guard already has a thimble clink. The GDD names muted thimble clinks for the mortar, so a dull low knock stays under the shot.
 
 ## Sheet (2026-12-24)
 
-First sheet drawn with the ElevenLabs image tool (trial agreed by the owner), waiting for Gate A. Where the sheet and this brief differ, the brief holds:
+Third sheet, in the layout of the owner's Knight sheets, drawn with the ElevenLabs image tool (trial agreed by the owner); waiting for Gate A. Where the sheet and this brief differ, the brief holds:
 
-- The barrel is too straight and reads a little as a pot. It narrows to 75 percent and ends in a dome, with the dimples in regular rows.
-- In FIRE the barrel leans the wrong way. The ball leaves away from the spoon.
-- The spoon hangs from the cheek in the small views. It belongs on its own post.
-- Level II shows one strap instead of two, and the crown of level III stands too high.
+- In SIDE, LAUNCH and level III the barrel leans backward. At rest and in a shot it leans to the front; only the reload leans back.
+- Most views leave out the ball in the barrel.
