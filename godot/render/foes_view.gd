@@ -27,10 +27,10 @@ const COLOURS := {
 }
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
-## (greybox models by the owner): its file and how tall it stands, in cells. A model is
+## (the owner's models): its file and how tall it stands, in cells. A model is
 ## scaled to that height times `UnitSize.DRAWN`
 ## with its feet on the road and faces +Z at yaw 0, wears the painted
-## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
+## paper of `PaperLook` in its colour map or its materials' colours (the instance colour multiplies it, so the
 ## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips also
 ## has its `stride`, the cells one round of its walk was keyed for (its speed on the game board
 ## times the seconds of the clip), so its feet do not slide.
@@ -40,7 +40,7 @@ const MODELS := {
 	"corrugatedOrc":
 	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
-	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.0},
+	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
 	"razorMoth": {"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.8},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
@@ -112,8 +112,8 @@ func _init(models: Dictionary = MODELS) -> void:
 		var grounded: bool = not FOES.DEFS[type].get("flying", false)
 		var clips: FoeClips = FoeClips.from_file(models[type].path) if models.has(type) else null
 		var mesh := (
-			PaperLook.dress(ModelLoader.mesh(models[type].path), grounded)
-			if models.has(type)
+			PaperLook.dress_mapped(ModelLoader.mesh(models[type].path), grounded)
+			if models.has(type) and clips == null
 			else null
 		)
 		if clips != null:

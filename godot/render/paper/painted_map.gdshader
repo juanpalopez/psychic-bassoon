@@ -1,4 +1,4 @@
-// A model with its colours in one painted map (the Knight): the matte painted paper of
+// A model with its colours in one painted map (the Knight, the foes with no clips yet): the matte painted paper of
 // painted.gdshaderinc, so it takes the sun and the cool fill like the rest of the valley.
 shader_type spatial;
 
@@ -17,7 +17,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 paint = texture(colour_map, UV).rgb * lift;
+	// the instance colour darkens a hurt foe
+	vec3 paint = texture(colour_map, UV).rgb * lift * COLOR.rgb;
 	PAINTED_PAPER(paint, 1.0, 0.0)
-	EMISSION = paint * glow;
+	// a model marks what glows in its vertex alpha: 1 is card, less shines more
+	EMISSION = paint * (glow + 1.0 - COLOR.a);
 }
