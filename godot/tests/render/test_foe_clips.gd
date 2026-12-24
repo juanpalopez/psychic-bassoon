@@ -2,6 +2,7 @@
 extends GutTest
 
 const GOBLIN := "res://assets/models/enemies/scrap_goblin.glb"
+const ORC := "res://assets/models/enemies/corrugated_orc.glb"
 const SEED := 42
 const FOES := preload("res://content/foes.gd")
 const LAYOUT := preload("res://content/valley/layout_rules.gd")
@@ -27,7 +28,7 @@ func test_the_model_has_its_clips_one_after_another() -> void:
 
 
 func test_a_model_without_a_skeleton_has_no_clips() -> void:
-	assert_null(FoeClips.from_file("res://assets/models/enemies/corrugated_orc.glb"))
+	assert_null(FoeClips.from_file("res://assets/models/enemies/ink_shaman.glb"))
 	assert_null(FoeClips.from_file("res://no/such.glb"))
 
 
@@ -255,12 +256,80 @@ func test_a_dead_goblin_ends_flat_on_the_road_and_soon_goes() -> void:
 
 
 ## Poses are held, so an import at another rate would show an earlier one at the blow.
-func test_the_goblin_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
-	var config := ConfigFile.new()
-	assert_eq(config.load(GOBLIN + ".import"), OK)
-	assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
-	# the frames each clip is keyed at in `unit_goblin.py`
-	var clips := FoeClips.from_file(GOBLIN)
-	var keyed := {"walk": 16, "attack": 20, "hit": 8, "die": 20}
-	for clip: String in keyed:
-		assert_almost_eq(clips.seconds(clip) * FoeClips.RATE, float(keyed[clip]), 0.001, clip)
+func test_foes_are_imported_at_the_rate_their_poses_are_baked_at() -> void:
+	# the frames each clip is keyed at in Blender
+	var keyed := {
+		GOBLIN: {"walk": 16, "attack": 20, "hit": 8, "die": 20},
+		ORC: {"walk": 48, "attack": 40, "hit": 10, "die": 30},
+	}
+	for model: String in keyed:
+		var config := ConfigFile.new()
+		assert_eq(config.load(model + ".import"), OK)
+		assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
+		var clips := FoeClips.from_file(model)
+		for clip: String in keyed[model]:
+			var frames := clips.seconds(clip) * FoeClips.RATE
+			assert_almost_eq(frames, float(keyed[model][clip]), 0.001, model + " " + clip)
+
+
+## A model metre of the orc is this many cells on the board.
+func _orc_scale(clips: FoeClips) -> float:
+	return (
+		float(FoesView.MODELS["corrugatedOrc"].height)
+		* UnitSize.DRAWN
+		/ clips.mesh.get_aabb().size.y
+	)
+
+
+func test_the_orc_has_its_clips_and_walks_at_its_pace() -> void:
+	var clips := FoeClips.from_file(ORC)
+	assert_not_null(clips)
+	for clip: String in ["walk", "attack", "hit", "die"]:
+		assert_gt(clips.seconds(clip), 0.2, clip)
+	var speed: float = FOES.DEFS["corrugatedOrc"].speed * LAYOUT.FOE_PACE
+	var stride: float = FoesView.MODELS["corrugatedOrc"].stride
+	assert_almost_eq(stride / speed, clips.seconds("walk"), 0.05)
+	assert_almost_eq(clips.seconds("attack"), FOES.DEFS["corrugatedOrc"].attack_interval, 0.1)
+
+
+func test_the_orcs_soles_do_not_slide() -> void:
+	var clips := FoeClips.from_file(ORC)
+	var frames := int(round(clips.seconds("walk") * FoeClips.RATE))
+	var travel: float = FoesView.MODELS["corrugatedOrc"].stride / frames / _orc_scale(clips)
+	var drifts: Array[float] = []
+	var before := _frame(clips, "walk", 0)
+	for frame in range(1, frames + 1):
+		var now := _frame(clips, "walk", frame)
+		for v in now.size():
+			if before[v].y < 0.006 and now[v].y < 0.006:
+				drifts.append(absf(now[v].z - before[v].z + travel))
+		before = now
+	drifts.sort()
+	assert_gt(drifts.size(), frames, "a sole is on the road most of the walk")
+	assert_lt(drifts[drifts.size() / 2], travel * 0.1, "median slip a frame, model metres")
+
+
+func test_a_dead_orc_ends_low_on_the_road_and_soon_goes() -> void:
+	var clips := FoeClips.from_file(ORC)
+	var frames := int(round(clips.seconds("die") * FoeClips.RATE))
+	var standing := _height(_frame(clips, "die", 0))
+	assert_lt(_height(_frame(clips, "die", frames)), 0.75 * standing)
+	for frame in frames + 1:
+		for at in _frame(clips, "die", frame):
+			# the fall as approved dips 2.5 cm of a 1 m model at frame 17, inside the road
+			assert_gt(at.y, -0.03, "nothing under the road at frame %d" % frame)
+	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.6)
+
+
+func test_the_orcs_blow_lands_where_the_view_expects_it() -> void:
+	var clips := FoeClips.from_file(ORC)
+	var frames := int(round(clips.seconds("attack") * FoeClips.RATE))
+	var reach: Array[float] = []
+	for frame in frames:
+		var ahead := -INF
+		for at in _frame(clips, "attack", frame):
+			ahead = maxf(ahead, at.z)
+		reach.append(ahead)
+	var strike := int(round(FoesView.STRIKE_AT * frames))
+	assert_gt(reach[strike], reach.max() - 0.05)
+	assert_lt(reach[strike - 1], reach[strike] - 0.15, "and it got there fast")

@@ -37,7 +37,8 @@ const FALLBACK_COLOUR := Color("cccccc")
 const MODELS := {
 	"scrapGoblin":
 	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
-	"corrugatedOrc": {"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2},
+	"corrugatedOrc":
+	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.0},
 	"razorMoth": {"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.8},
@@ -65,6 +66,8 @@ var hero_offset := Vector2.ZERO
 var _looks := {}
 ## Where each foe was last drawn, by id.
 var _spots := {}
+## foe id -> the frame its spot is of. Entries are kept, so a frame allocates nothing.
+var _spot_frames := {}
 
 var _multimeshes := {}
 var _tick_seen := -1
@@ -225,6 +228,7 @@ func reset() -> void:
 	_yaws.clear()
 	_looks.clear()
 	_spots.clear()
+	_spot_frames.clear()
 	_headings.clear()
 	_standing.clear()
 	_dying.clear()
@@ -262,6 +266,11 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 		if not alive.has(id):
 			_headings.erase(id)
 	_flinch.keep(alive)
+	if _spots.size() > alive.size():
+		for id in _spots.keys():
+			if not alive.has(id):
+				_spots.erase(id)
+				_spot_frames.erase(id)
 	for id in _yaws.keys():
 		if not alive.has(id):
 			_yaws.erase(id)
@@ -274,7 +283,7 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 
 ## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
 func drawn_at(foe_id: int) -> Vector3:
-	return _spots.get(foe_id, Vector3.INF)
+	return _spots[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
 
 
 ## Turns each held foe towards its holder (a chasing one to the hero), and each released one
@@ -383,7 +392,6 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 	for type in _used:
 		_used[type] = 0
 	_frame += 1
-	_spots.clear()
 	_bars.begin()
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
@@ -424,6 +432,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			head_y = GROUND + lift + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		_spots[foe.id] = position
+		_spot_frames[foe.id] = _frame
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		# only foes with clips react, and none is left leaning on the board of an ended game
 		if _clips.has(foe.type):
