@@ -63,6 +63,17 @@ describe('check-assets script', () => {
     expect(run().status).toBe(0);
   });
 
+  it('says nothing below the 16 MB target', () => {
+    writeFileSync(
+      join(assets, 'models', 'kit', 'big.glb'),
+      Buffer.alloc(15_500_000)
+    );
+    writeFileSync(credits, '| `models/kit/big.glb` | Kenney | CC0 | none |\n');
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.output).not.toContain('over the size target');
+  });
+
   it('only warns over the 16 MB target', () => {
     writeFileSync(
       join(assets, 'models', 'kit', 'big.glb'),
