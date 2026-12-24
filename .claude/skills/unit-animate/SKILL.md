@@ -18,6 +18,7 @@ Plain boxes at the sheet's proportions, one box per piece, with the real joints.
 3. **Key every clip** the type needs, deaths included, not only the walk.
 4. **Offer two or three options** where the pose is open, such as how a sword is carried in a run.
 5. **Check, critique, show.** Run the checks below, let the `character-designer` agent see the final frames, fix, then send the owner the videos.
+6. **Print the cue sheet** (`unit-sound`): the frame and second of every foot down, contact, release, reload and landing. The rough sounds go on these times, and the owner hears them at Gate B with the motion.
 
 Keep the scripts and the joint positions in `<art>/<id>/greybox/`: steps 6 and 7 start from them.
 
@@ -35,7 +36,7 @@ A check that your own script satisfies by construction proves nothing: an item p
 
 ## Rig and clips (step 7)
 
-Move the approved greybox clips to the real model, then fix what the real shapes change. Do not invent new motion here: the owner approved the greybox. A motion that has to change goes back to the owner with the reason.
+Move the approved greybox clips to the real model, then fix what the real shapes change. Do not invent new motion here: the owner approved the greybox. A motion that has to change goes back to the owner with the reason. Measure the cue sheet again on the final clips, because the sounds are made to it.
 
 ## Critique in motion (step 8)
 

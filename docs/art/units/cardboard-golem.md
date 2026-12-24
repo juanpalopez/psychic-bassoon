@@ -13,3 +13,19 @@ Type: boss. 850 hp, 0.42 cells a second, armour 6, cannot be blocked, lets out f
 - **Attack:** none. Nothing can hold it and neither guards nor the hero fight it, so the clip would never play.
 - **Hit:** a crate flap opens and shuts; no step back.
 - **Death (2 to 2.5 s):** the crate flaps burst open in the first two or three poses, because the Goblins appear at that moment; then it trembles, the tape snaps and the boxes fall outward to both sides into a heap lower than a Goblin.
+
+## Sound
+
+Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner, 2026-12-24).
+
+| Moment | Sound | Cue | How often |
+| --- | --- | --- | --- |
+| Appears | a stack of boxes takes one deep step, tape creaks | spawn | once a boss wave |
+| Walk | a padded box thud with a little sub-bass, a creak between steps | each foot or knuckle down | slow, one Golem at a time |
+| Hit | a crate flap claps, quietly | flap shuts | open: only if the game plays the hit clip, and then at most once a second |
+| Death | flaps burst open, tape snaps, boxes tumble outward and settle | burst in the first three poses, then the tremble, the tape, the heap (2 to 2.5 s) | once a boss wave |
+
+- **Voice:** a deep, hollow box groan when it appears and as it breaks; nothing in between.
+- **Silent:** attack (it has none).
+- **Never like:** the Orc's crunch or the Thimble Mortar's impact: the Golem is deeper and slower than both.
+- **Motion:** greybox not approved yet.
