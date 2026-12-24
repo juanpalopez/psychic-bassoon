@@ -237,6 +237,8 @@ Use tactile craft-room foley to make the fantasy world feel handmade:
 - Paper tears, scissor snaps and card impacts for melee.
 - Stamp-like thuds for boss footsteps and UI confirmations.
 
+Units have wordless voices (owner, 2026-12-24): grunts, chatter and hums that give each character a personality, never spoken lines. A unit's effects, voice and loops are defined with its sheet and its movements, and follow its clips; the tables are in `docs/art/units/`.
+
 Adaptive soundtrack layers:
 - Planning: light acoustic strings, marimba, soft paper rustles.
 - Active wave: rhythmic cardboard percussion, pizzicato strings and lively woodwinds.

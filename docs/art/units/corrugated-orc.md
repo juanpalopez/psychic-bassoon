@@ -14,3 +14,17 @@ Type: biped foe, armoured bruiser. 130 hp, 0.57 cells a second, armour 6, blow e
 - **Hit:** barely moves, the shield jerks up.
 - **Death (1 s):** the shield falls first and lands flat ahead, he folds over it, the pauldrons slide off to the sides. All rigid parts, no bending.
 - **Body as approved (2026-12-24):** boxy and wide, big square head low between the shoulders, short legs, brown card vest with crossed tape belts and a strip skirt, box shoulder plates; the arms hang clear of the trunk with visible gaps at the joints.
+
+## Sound
+
+Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner, 2026-12-24).
+
+| Moment | Sound | Cue | How often |
+| --- | --- | --- | --- |
+| Attack | a thick card tube slams on card, with a low thud | lands at half of the clip (0.83 s into 1.67 s) | every 1.6 s while held |
+| Death | the shield slaps down flat, corrugated card buckles, two light plates land | shield first, then the body, then the plates (clip 1.25 s) | often from the middle waves |
+
+- **Voice:** one low, tired grunt with the slam, not on every blow; a short sigh of air in the death.
+- **Silent:** walk (a crowd foe) and hit (he barely moves, and it would play all the time).
+- **Never like:** the Golem's boxes: the Orc is one short crunch, not a collapse.
+- **Motion:** clips approved on 2026-12-24 (PR #669).
