@@ -49,7 +49,7 @@ var _hero_view := HeroView.new()
 var _hero_selected := false
 var _whirl := HeroAbilityButton.new()
 var _glow_shown := false
-## How many foes the phone check keeps walking (the `?stress=` page parameter), 0 for none.
+## How many foes the phone check keeps walking (the `--stress=` launch argument), 0 for none.
 var _stress_foes := 0
 ## Play the 32 by 20 strip valley, the game board until #458 (`--strip-valley`, a debug flag).
 var _strip_valley := false
@@ -741,8 +741,8 @@ func _tour_param() -> String:
 	return value if value is String and (value as String).length() <= 4 else ""
 
 
-## One query parameter of the page as a String (empty for `?name`), or null when it is absent
-## or the game is not on the web.
+## One launch argument as a String (empty for a bare `--name`), or null when it is absent. A web
+## build reads the page's query parameter instead.
 func _url_param(param_name: String) -> Variant:
 	if not OS.has_feature("web"):
 		return LaunchArgs.value(OS.get_cmdline_user_args(), param_name)

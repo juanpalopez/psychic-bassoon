@@ -295,9 +295,10 @@ func _marker(
 
 ## The ink that seeps out of the portal onto the start of `route`, between the road's curbs.
 func _use_spawn_ink(marker: MeshInstance3D, route: Array) -> void:
-	var inward := Vector2(route[1] - route[0])
+	var index := map.routes.find(route)
+	var inward := Vector2(diorama.field.entering(index))
 	var door := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * Landmarks.PORTAL_BACK
-	var walked: Route = diorama.field.routes[map.routes.find(route)]
+	var walked: Route = diorama.field.routes[index]
 	var line := RoadBedBuilder.centrelines([walked] as Array[Route])[0]
 	var width := map.road_width - 2.0 * LOOKS.CURB_WIDTH
 	marker.position.y = 0.0
