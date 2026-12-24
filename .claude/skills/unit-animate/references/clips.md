@@ -73,4 +73,4 @@ What worked on the Orc and the Knight (2026-12-24):
 - Contact sheet of every second frame, from the side and from the game's camera, plus an MP4 at real speed (H.264, yuv420p, side view and game camera next to each other), because the owner often watches on a phone.
 - Printed numbers: foot slip over a stride, lowest point (nothing under the ground), item overlaps with the body (0 wanted), worst edge stretch.
 - The import setting `animation/fps` matches the rate of the clip; a wrong value resamples it and the feet slip.
-- In-game capture walking, fighting and dying, then the motion critique (step 7).
+- In-game capture walking, fighting and dying, then the motion critique (step 8).
