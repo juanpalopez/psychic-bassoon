@@ -15,6 +15,8 @@ Read the unit's entry in `docs/UNIT_ROSTER.md`, its numbers in `godot/content/`,
 
 Choose the type from the table in `create-asset`. Write how each hand holds each item, and how the unit carries it at rest and on the move, because the greybox tests exactly that.
 
+Write the clips the type needs, one line each, and next to them the unit's **sound table**: effects, voice, loops, and what stays silent. `unit-sound` holds the form and the rules. A brief without it is not finished, and when you show the owner the sheet at Gate A, show the moves and the sound table with it.
+
 ## Critique (step 2)
 
 Start the `character-designer` agent with the briefs, all in one call when several units are made together, because the main risk is two units that read the same from far away. Fix every `must` finding in the brief. Tell the owner about any `must` you turn down.

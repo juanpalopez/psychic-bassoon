@@ -1,6 +1,6 @@
 ---
 name: create-asset
-description: Create or redo a game asset for Kingdom of the Fold, from idea to animated model in the game - foes, heroes, guards, bosses, towers and props. This is the main skill - it gives the order of the steps, the owner's gates and the shared rules, and sends each step to unit-design, unit-animate, unit-model or unit-in-game. Use it whenever someone asks for a new or better character, tower, prop, model, sheet, texture or animation, or says a unit looks dull, stiff or unfinished, even if they name only one step.
+description: Create or redo a game asset for Kingdom of the Fold, from idea to animated model in the game - foes, heroes, guards, bosses, towers and props. This is the main skill - it gives the order of the steps, the owner's gates and the shared rules, and sends each step to unit-design, unit-animate, unit-model, unit-sound or unit-in-game. Use it whenever someone asks for a new or better character, tower, prop, model, sheet, texture or animation, or says a unit looks dull, stiff or unfinished, even if they name only one step.
 ---
 
 # Create an asset
@@ -9,22 +9,24 @@ One asset goes through nine steps. Each step leaves a file, so work can stop and
 
 | Step | Output | Skill | Who |
 | --- | --- | --- | --- |
-| 1 Brief | `docs/art/units/<id>.md` | `unit-design` | Opus |
+| 1 Brief | `docs/art/units/<id>.md`, with its sound table | `unit-design`, `unit-sound` | Opus |
 | 2 Critique | findings in the brief | `unit-design` | `character-designer` agent |
 | 3 Sheet | `<art>/<id>/sheet/<id>-sheet.png` | `unit-design` | Codex image tool |
-| **Gate A** | the sheet | | owner |
-| 4 Greybox motion | `<art>/<id>/greybox/`: an MP4 of every clip, made with plain boxes, plus its scripts and joint positions | `unit-animate` | Sonnet agent, Blender script |
-| **Gate B** | how it moves and holds its items, and any proportion that had to change | | owner |
+| **Gate A** | the sheet, with the moves and the sound, voice and audio needs beside it | | owner |
+| 4 Greybox motion | `<art>/<id>/greybox/`: an MP4 of every clip, made with plain boxes, plus its scripts and joint positions, the cue sheet and rough sounds on the video | `unit-animate`, `unit-sound` | Sonnet agent, Blender script |
+| **Gate B** | how it moves and holds its items, the direction of its sound, and any proportion that had to change | | owner |
 | 5 Masters and parts | `<art>/<id>/<version>/master_{front,left,back}.png` and `<version>/parts/*.png` | `unit-design` | Codex image tool |
 | **Gate C** | the pictures, and any credits to spend | | owner |
 | 6 Still model | a game GLB of separate pieces, and a picture beside the master | `unit-model` | Blender script; surface from Tripo |
 | **Gate D** | the still model | | owner |
-| 7 Rig and clips | GLB with clips, and an MP4 of each clip | `unit-animate` | Sonnet agent, Blender script |
-| 8 Critique in motion | findings, then fixes | `unit-animate` | `character-designer` agent |
-| **Gate E** | the clips and a capture in the game | | owner |
-| 9 Game | PR with GLB, CREDITS row, tests, captures | `unit-in-game` | Sonnet agent, then review |
+| 7 Rig and clips | GLB with clips, an MP4 of each clip, and the cue sheet measured again | `unit-animate` | Sonnet agent, Blender script |
+| 8 Critique in motion | findings, then fixes; then the finished sounds on the clips | `unit-animate`, `unit-sound` | `character-designer` agent; sounds from ElevenLabs |
+| **Gate E** | the clips with their sound, and a capture in the game | | owner |
+| 9 Game | PR with GLB, sound triggers, CREDITS row, tests, captures | `unit-in-game`, `unit-sound` | Sonnet agent, then review |
 
 **Why the greybox comes before the pictures and the model** (owner, 2026-12-24): the Knight's boxes showed a sword that ran on from the arm like a spike, and a guard pose with the elbow up at the shoulder. In boxes that is a changed script; in a finished model it is new pictures, a new model and perhaps new credits.
+
+**Why sound is part of the unit** (owner, 2026-12-24): what a unit needs to be heard doing is defined with its sheet and its moves, and nothing is generated before the motion it belongs to is approved. The first test sounds came straight from prompts and did not fit.
 
 Props without moving parts skip steps 4, 7 and 8 and gate B; gate E is then only the capture in the game. A tower's greybox shows idle, fire and reload.
 
