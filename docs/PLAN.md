@@ -76,7 +76,7 @@ The GDD sets the direction and few numbers. These need a decision or a number be
 6. **Status effects.** Slow, bleed, freeze, blind, armor strip, buffs and healing need one shared status model with stacking and timers.
 7. **New commands.** Choose a tier-4 specialisation, activate an ability, move the hero, cast a spell at a point, spend Golden Staples. They are commands like `build`, never direct state changes.
 8. **Radial menu and the greybox.** The greybox build menu is a side panel (step A2); the radial menu replaces it in A5. Pan, pinch and the 30° to 65° tilt are camera work for Phase 5.
-9. **Stop-motion at 12 fps.** Animation is sampled at 12 fps while the sim ticks at 30 Hz and the camera runs at 60: baked vertex-animation clips are sampled at a stepped time, so it costs nothing extra; it needs checking with the `MultiMesh` foes.
+9. **Stop-motion steps.** Animation steps at 12 fps, and the clips of the foes at 24 poses a second since #663 (`docs/lessons/2026-12-24-foes-play-24-poses.md`), while the sim ticks at 30 Hz and the camera runs at 60: baked vertex-animation clips are sampled at a stepped time, so it costs nothing extra.
 10. **Story presentation.** The GDD has lore but no chapters, story cards or voice. The old chapter plan is dropped until the owner asks for it.
 11. **Persistence.** The tech tree needs saved progress (a file on iOS and desktop) behind one adapter.
 12. **Landscape.** The GDD says phones and tablets and does not mention orientation; the owner's rule stays: landscape only.
@@ -150,7 +150,7 @@ Input / HUD taps ──commands──▶          │           ──events─�
 
 - **Materials.** Kraft paper and corrugated cardboard (roughness about 0.85, subtle height maps for the corrugation, detail normal maps for paper fibre), translucent creased edges (subsurface transmission), foil for rivers and armor, tape and PVA glue for hazards. The Blot: a vertex-displacement shader with saturated purple specular for ink-drenched surfaces.
 - **Palette.** Cutting-mat green and kraft brown for the board and the defenders, white pencil outlines for sockets, saturated purple for everything the Blot touches, one accent colour per tower.
-- **Animation.** Characters and projectiles step at 12 fps like stop-motion, the Knight and the foes with clips at 24 (stepped keyframes, no continuous interpolation) while the camera renders at 60.
+- **Animation.** Characters and projectiles step at 12 fps like stop-motion, the foes with clips at 24 and the Knight meant to (his import still resamples to 30, #630) (stepped keyframes, no continuous interpolation) while the camera renders at 60.
 - **Readability.** Silhouette and material tell the foe type (newsprint goblin, tissue-and-wire moth, cardboard orc, filter-paper shaman, shipping-box golem); each tier adds a visible part; tier 4 shows its specialisation.
 - **Reference.** `docs/art/reference-wide-road.jpg` was a reference for the earlier fantasy look and is superseded: keep it only for HUD placement (lives, gold, wave counter, tower buttons). The road is masking tape on the cutting mat (owner, 2026-10-17; the dirt ribbon of #147 is dropped): taped once per stretch of road, one strip per straight run, built at load time, with paper trees, shrubs and desk clutter scattered where nothing is played (`docs/lessons/2026-10-17-papercraft-board-look.md`).
 
@@ -358,7 +358,7 @@ A1 and A2 can start now (map generation, game state and commands are ported); A3
 
 **Work breakdown**
 1. Terrain from the map as modular 1 m tiles (the cutting mat, the cardboard rise, tiered cliffs), sockets as etched circles, spawn and Heartstone markers; the path is drawn as masking tape (decided 2026-10-17, replacing the ribbon idea of #149 and #147). The sim polyline stays the truth for movement, range and hits. _Superseded on 2026-10-18 by the diorama terrain, road beds and scatter (#324 to #326)._
-2. `MultiMesh` foes with interpolation and baked vertex animation sampled at 12 fps (decided by the Scrap Goblin spike, #157), towers with tiers and idle/fire animation, selection highlight and range ring.
+2. `MultiMesh` foes with interpolation and baked vertex animation sampled at 12 fps (decided by the Scrap Goblin spike, #157; 24 since #663), towers with tiers and idle/fire animation, selection highlight and range ring.
 3. Done: camera: landscape framing, one-finger pan with rubber-band edges, two-finger pinch (and the mouse wheel and trackpad pinch) that zooms and tilts between 65° and 30°, a tap that is not a drag; tap picking to a socket, a tower or a cell (the cell decides, not the visible art).
 4. Control-node HUD: Buttons, Heartstone health, wave, the radial context menu (48 pt targets, offset above the finger), speed, pause, next-wave popup, game over, landscape prompt.
 5. Effects (shots, splash, slows), reduced motion, audio after the first tap.
@@ -389,7 +389,7 @@ A1 and A2 can start now (map generation, game state and commands are ported); A3
 5. Camera and navigation for the 32x20 map: pan, start near the spawn, overview zoom (#328, #313); off-screen indicators and a minimap (#329).
 6. Characters in the chunky style: the Scrap Goblin through the whole pipeline first (#157), then the Corrugated Orc (#330), the Cardboard Golem (#331), the Ink Shaman (#332), the Razor Moth (#333) and the Knight of Cardboard (#334). Record each in `assets/CREDITS.md`.
 7. Towers, guards and the Camp Cook restyled to the guide, with tier parts and specialisations as visible changes (#300).
-8. Stop-motion stepping at 12 fps for characters and projectiles (in place since Phase 5).
+8. Stop-motion stepping at 12 fps for characters and projectiles (in place since Phase 5; foes with clips at 24 since #663).
 9. Claude Design: the HUD and Theme (done in #282), restyled only where the new look needs it.
 10. Budget re-check on the iPhone and the gate (#97).
 

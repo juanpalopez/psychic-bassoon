@@ -18,7 +18,7 @@ Write one line of character for the motion ("tired heavy worker who leans into e
 5. **Break the mirror.** One arm swings wider, the head tilts, the weapon hand hangs lower.
 6. **Arcs, not lines,** for hands, head and weapon.
 7. **Loops close:** first and last frame match in pose and speed.
-8. Key at 24 frames a second. The game plays foes with clips and the Knight at 24 too, each pose held, never blended.
+8. Key at 24 frames a second. The game plays foes with clips at 24 too, each pose held, never blended. Set `animation/fps=24` in the import file of every new unit; do not copy the first Knight's, which resamples his clips to 30 (#630).
 
 By type: a swarm foe scurries (quick short steps, bobbing head); a bruiser drops his weight on each step and the plates settle after; a caster glides with trailing robes; a flyer folds wings fast on the down beat, the body rises and sinks against them; a boss is slow with long holds.
 
@@ -48,12 +48,12 @@ The owner's rule (2026-12-24): weapons and accessories stay aligned with the han
 
 How we meet it (working limits from the Orc and the Knight, not the owner's numbers):
 
-- The view turns the unit to its opponent; the clip keeps the blow and the shield straight ahead.
+- The view turns foes, guards and heroes to their opponent (`FoeFacing`); the clip keeps the blow and the shield straight ahead.
 - The handle runs through the middle of the closed fist. A shield has its strap on the forearm and its handle in the fist. Hand and item each have a named grip point.
-- The item is a child of the hand (a shield: of the forearm) and has no keys of its own. If it looks wrong, change the arm.
+- The item follows the hand (a shield: the forearm) and has no keys of its own: a child of it in Blender, weighted to its bone in the one mesh for the game. If it looks wrong, change the arm.
 - A shield stays upright and faces the foe through the attack, and does not cover the eyes. In a fall it ends on the ground, not hovering over the chest.
-- Dropping an item is a planned moment: the hand opens, the item falls and rests on the ground.
-- Measure every frame of every clip: at most 1 percent of the height between the grip points, at most 5 degrees off the hold, and no item, fist or forearm inside the body, the head or the ground. If the arm cannot avoid the chest, change the proportions.
+- Items stay in the hand to the end of a fall. The one exception is a death whose brief says the item is dropped: it then has a bone of its own from the frame of release, and the grip is measured up to that frame.
+- Measure every frame of every clip: at most 1 percent of the unit's height between the two grip points, at most 5 degrees off the angle the item has in the hand at rest, and no item, fist or forearm inside the body, the head or the ground. If the arm cannot avoid the chest, change the proportions.
 - Look at a close-up strip of each hand for each clip.
 
 ## Boxy units are puppets
