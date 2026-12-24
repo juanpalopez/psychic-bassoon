@@ -3,9 +3,15 @@ extends GutTest
 
 const MODELS := preload("res://render/foes_view.gd").MODELS
 ## Per foe: the fewest and most triangles its model may have.
-const TRIANGLES := {"inkShaman": Vector2i(800, 1400), "cardboardGolem": Vector2i(3000, 5000)}
+## The Moth's floor is under its 800 budget: two flat wings and a small body need no more
+## than its 760 triangles.
+const TRIANGLES := {
+	"inkShaman": Vector2i(800, 1400),
+	"cardboardGolem": Vector2i(3000, 5000),
+	"razorMoth": Vector2i(600, 1200),
+}
 ## The width of each one's painted map (the unit tickets' texture budgets).
-const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024}
+const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024, "razorMoth": 512}
 ## How far a model's middle may sit from its own origin, in model units: the view turns and
 ## places it by that origin, so a model exported off it walks beside the road.
 const OFF_CENTRE := 0.2
@@ -101,6 +107,39 @@ func test_the_golem_looks_along_z() -> void:
 	var eyes := _glow_centre(_view(), "cardboardGolem")
 	assert_gt(eyes.z, 0.05)
 	assert_almost_eq(eyes.x, 0.0, 0.05)
+
+
+func test_the_moth_flies_over_the_road() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var scale := view.drawn_scale("razorMoth", 0)
+	var low := view.mesh_of("razorMoth").get_aabb().position.y * scale
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, FoesView.GROUND + 0.35, 1e-5)
+
+
+## Its wings span 1.2 cells on the board.
+func test_the_moth_is_as_wide_as_designed() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var wide := view.mesh_of("razorMoth").get_aabb().size.x * view.drawn_scale("razorMoth", 0)
+	assert_almost_eq(wide, 1.2, 0.01)
+
+
+## The head leans forward, so the tips of the feelers, its highest points, are ahead (+Z).
+func test_the_moth_looks_along_z() -> void:
+	var view := _view()
+	var top := view.mesh_of("razorMoth").get_aabb().end.y
+	var ahead := 0.0
+	var points: PackedVector3Array = _arrays(view, "razorMoth")[Mesh.ARRAY_VERTEX]
+	for at in points:
+		if at.y > top - 0.01:
+			ahead = at.z
+			assert_gt(at.z, 0.0)
+	assert_ne(ahead, 0.0)
 
 
 ## A headless run draws nothing, so the glow and the hurt tint are read from the shader.

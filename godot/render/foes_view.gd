@@ -33,7 +33,7 @@ const FALLBACK_COLOUR := Color("cccccc")
 ## (the instance colour multiplies it, so the foe is darkened as it is hurt); a missing file
 ## leaves the capsule. A foe with clips also has its `stride`, the cells one round of its walk
 ## was keyed for (its speed on the game board times the seconds of the clip), so its feet do
-## not slide.
+## not slide. A flyer has `fly`, how far its lowest point is over the road.
 const MODELS := {
 	"scrapGoblin":
 	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
@@ -41,7 +41,8 @@ const MODELS := {
 	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
-	"razorMoth": {"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.8},
+	"razorMoth":
+	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.35, "fly": 0.35},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
 const DEFAULT_YAW := PI / 2.0
@@ -129,6 +130,7 @@ func _init(models: Dictionary = MODELS) -> void:
 				"foot": -box.position.y * scale,
 				"height": float(models[type].height) * UnitSize.DRAWN,
 				"stride": float(models[type].get("stride", STRIDE)),
+				"fly": float(models[type].get("fly", 0.0)),
 			}
 			multimesh.mesh = mesh
 		else:
@@ -428,8 +430,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			var yaw: float = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
-			position.y = GROUND + lift + float(model.foot)
-			head_y = GROUND + lift + float(model.height)
+			position.y = GROUND + lift + float(model.fly) + float(model.foot)
+			head_y = GROUND + lift + float(model.fly) + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		_spots[foe.id] = position
 		_spot_frames[foe.id] = _frame
