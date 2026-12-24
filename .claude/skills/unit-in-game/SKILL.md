@@ -1,0 +1,18 @@
+---
+name: unit-in-game
+description: Put a finished unit, tower or prop model into Kingdom of the Fold - the GLB and its import settings, the CREDITS row, the view's constants, tests, captures and the pull request. Use it for step 9 of create-asset, or whenever someone asks to add, swap or replace a model in the Godot game, or a new model looks wrong, slides or stutters in the game though it looked right in Blender.
+---
+
+# Put a unit in the game
+
+Step 9 of `create-asset`. The owner has approved the clips; this step changes no shape and no motion.
+
+- GLB in `godot/assets/models/`, a row in `assets/CREDITS.md` that names Tripo when it was used, and `pnpm check:assets` green. The asset folder has a size budget: check the room left before you start, not at the end.
+- Tests: the clips a unit needs exist, death plays to its end and the unit then leaves, triangles are within the target. Goldens and `godot/sim` do not change for art.
+- Captures at the closest zoom, the start zoom and the overview, next to units that already look right.
+- 60 fps with 80 foes on the owner's phone is the hard limit. Triangle and size budgets are targets; a PR over one says why.
+- At most 300 production lines, one unit per PR, then the usual adversarial review.
+- Import file: `animation/fps=24` for every new unit, with a test on the clip lengths, because a wrong value resamples the clip and the feet slip.
+- Set the unit's stride length in the view to the stride of its walk clip; the view plays the walk by distance.
+- Reimport after you copy a new GLB, or Godot shows the old one.
+- A unit that fights is captured fighting: it faces its opponent, the item is in the hand and the shield is upright.

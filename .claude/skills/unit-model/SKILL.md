@@ -1,4 +1,15 @@
+---
+name: unit-model
+description: Build the still model of a unit, tower or prop for Kingdom of the Fold in Blender, with its card surface from Tripo - choosing the tool, separate rigid pieces, baking, triangle targets. Use it for step 6 of create-asset, or whenever someone asks to model, retopologise, texture, bake or fix the shape of an asset for this game, or to use Tripo for one.
+---
+
 # Models and textures
+
+Step 6 of `create-asset`. Before you start, the greybox (Gate B) and the master pictures (Gate C) are approved.
+
+- **Take the joints from the greybox:** same joint positions, limb lengths and grip points. Its clips are then the start of step 7, and a different skeleton throws that work away.
+- Card has thickness that boxes may not have. Check forearm against sword guard, arm against chest and skirt against thigh on the still model in the greybox's hardest poses.
+- Show the still model beside the master before the full animation: moving a model that the owner does not like is wasted work.
 
 ## Which tool
 
