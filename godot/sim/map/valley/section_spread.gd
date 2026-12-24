@@ -1,7 +1,9 @@
-## Sockets of the layout valley's regions, spread to cover the road (#661): the same candidate
-## sites and rules as `SectionSockets`, but each block is the one that puts the most road cells
-## with none in reach under a tower, not the next of a shuffle. The shuffle still breaks ties, so
-## it draws from the section's stream exactly what `SectionSockets.place` draws.
+## Sockets of the layout valley's regions, spread to cover the road (#661): the candidate sites
+## of `SectionSockets`, but each block is the one that puts the most road cells with none in reach
+## under a tower, not the next of a shuffle. Its main road sites do not go first, so a block that
+## reaches only the fork's lower lane competes equally with one on the main road. The shuffle
+## still breaks ties, so it draws from the section's stream exactly what `SectionSockets.place`
+## draws.
 class_name SectionSpread
 extends RefCounted
 
@@ -20,16 +22,12 @@ static func place(
 	first: Array[Vector2i] = []
 ) -> void:
 	var sites := SectionSockets.candidates(result, blocked)
-	for i in range(sites.size() - 1, 0, -1):
-		var j := rng.next_int(i + 1)
-		var held := sites[i]
-		sites[i] = sites[j]
-		sites[j] = held
+	SectionSockets.shuffle(sites, rng)
 	var target: int = blocks.x + rng.next_int(blocks.y - blocks.x + 1)
 	var road := road_cells(result)
 	var reach := SectionSockets.coverage_reach(result.road_width)
 	if not first.is_empty():
-		var site := best_site(result, sites, first, reach)
+		var site := best_site(result, _reaching(result, sites, first), first, reach)
 		if site != GameMap.NO_SOCKET:
 			result.add_socket(site, 0, SectionResult.Tag.LOW)
 	for bend in SectionSockets.bends(result.road, result.bend_run):
@@ -82,6 +80,17 @@ static func best_site(
 			best_new = new
 			best_all = all
 	return best
+
+
+## The sites with one of the `cells` in coverage reach, in the same order.
+static func _reaching(
+	result: SectionResult, sites: Array[Vector2i], cells: Array[Vector2i]
+) -> Array[Vector2i]:
+	var near: Array[Vector2i] = []
+	for site in sites:
+		if SectionSockets.reaches_cells(result, cells, [site] as Array[Vector2i]):
+			near.append(site)
+	return near
 
 
 static func _count(site: Vector2i, cells: Array[Vector2i], reach: float) -> int:
@@ -138,10 +147,6 @@ static func _reach_lanes(
 		var span := SectionSockets.bridge_cells(result, on_branch)
 		if span.is_empty() or SectionSockets.reaches_cells(result, span, result.sockets):
 			continue
-		var near: Array[Vector2i] = []
-		for site in sites:
-			if SectionSockets.reaches_cells(result, span, [site] as Array[Vector2i]):
-				near.append(site)
-		var site := best_site(result, near, road, reach)
+		var site := best_site(result, _reaching(result, sites, span), road, reach)
 		if site != GameMap.NO_SOCKET:
 			result.add_socket(site, 0, SectionResult.Tag.LOW)
