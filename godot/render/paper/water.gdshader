@@ -14,6 +14,8 @@ uniform vec3 water_deep : source_color = vec3(0.130, 0.350, 0.560);
 uniform vec3 foam_colour : source_color = vec3(0.933, 0.965, 0.984);
 // Metres a second the ripples drift downstream (+z), and how glossy the open water is.
 uniform float flow = 0.35;
+// 0 holds the water still.
+uniform float motion : hint_range(0.0, 1.0) = 1.0;
 uniform float lift = 1.25;
 uniform float gloss : hint_range(0.0, 1.0) = 0.35;
 
@@ -25,7 +27,7 @@ void vertex() {
 
 void fragment() {
 	vec2 at = world_position.xz;
-	vec2 drift = vec2(0.0, -TIME * flow);
+	vec2 drift = vec2(0.0, -TIME * motion * flow);
 	// two layers of the same sheets slide downstream, the upper one faster, bent a little by the
 	// paper noise so the pattern never reads as a tile
 	float bend = texture(paper_noise, at * 0.07 + drift * 0.05).g - 0.5;
@@ -41,7 +43,7 @@ void fragment() {
 	// a second one of pale blue under it
 	float torn = texture(paper_noise, at * 0.33 + drift * 0.12).g - 0.5;
 	float tear = texture(paper_noise, at * 1.1 + drift * 0.2).r - 0.5;
-	float swell = 0.03 * sin(floor(TIME * 12.0) / 12.0 * 1.3 + at.x * 1.7 + at.y * 2.0);
+	float swell = 0.03 * sin(floor(TIME * motion * 12.0) / 12.0 * 1.3 + at.x * 1.7 + at.y * 2.0);
 	float reach = COLOR.a + 0.55 * torn + 0.18 * tear + swell;
 	float edge = fwidth(reach);
 	water *= 1.0 - 0.3 * smoothstep(0.22, 0.36, reach);

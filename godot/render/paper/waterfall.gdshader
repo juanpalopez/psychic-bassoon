@@ -10,6 +10,8 @@ uniform vec3 foam_colour : source_color = vec3(0.933, 0.965, 0.984);
 uniform float tile_size = 2.6;
 // Metres a second the strips fall.
 uniform float speed = 1.7;
+// 0 holds the water still.
+uniform float motion : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 world_position;
 
@@ -19,7 +21,7 @@ void vertex() {
 
 void fragment() {
 	// the paper moves in poses, like everything folded here
-	float time = floor(TIME * 12.0) / 12.0;
+	float time = floor(TIME * motion * 12.0) / 12.0;
 	float across = world_position.x + world_position.z;
 	float down = -world_position.y - time * speed;
 	vec3 strips = texture(fall_tile, vec2(across / tile_size, down / (tile_size * 2.0))).rgb;

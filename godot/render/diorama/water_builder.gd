@@ -39,6 +39,9 @@ func build(field: TerrainField) -> void:
 			if not field.is_gorge(cell):
 				continue
 			var key := TerraceBuilder.chunk_of(cell, Vector2i(field.map.cols, field.map.rows))
+			# the water out in the haze is little, so it is one surface (the board's cap)
+			if key.x >= TerraceBuilder.FAR_KEY:
+				key = Vector2i(TerraceBuilder.FAR_KEY, TerraceBuilder.FAR_KEY)
 			if not buckets.has(key):
 				buckets[key] = MeshBucket.new()
 			_cell(field, cell, field.water_at(cell), buckets[key])
