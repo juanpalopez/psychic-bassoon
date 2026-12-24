@@ -69,3 +69,19 @@ func test_each_bridge_has_one_of_each_wear_between_its_end_planks() -> void:
 			assert_eq(kinds, [1, 2, 3, 4], "planks %d seed %d" % [planks, map_seed])
 			for index: int in worn:
 				assert_between(index, 1, planks - 2)
+
+
+func test_no_two_plank_tops_overlap() -> void:
+	var closed := 0
+	for map_seed in 300:
+		for span: float in [1.7, 2.1, 2.7, 3.1, 5.1]:
+			var planks := int(floor(float(LOOKS.PLANKS) * span / LOOKS.BRIDGE_SPAN + 0.5))
+			var cell := Vector2i(map_seed % 40, map_seed % 24)
+			# the longest and the shortest a plank can be
+			var before := RoadBedBuilder.plank_corners(0, planks, span, 1.0, cell, map_seed)
+			for k in range(1, planks):
+				var after := RoadBedBuilder.plank_corners(k, planks, span, 0.95, cell, map_seed)
+				if after[0].x <= before[1].x or after[3].x <= before[2].x:
+					closed += 1
+				before = after
+	assert_eq(closed, 0, "plank ends that touch or cross")

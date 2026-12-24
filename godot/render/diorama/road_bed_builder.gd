@@ -382,15 +382,9 @@ static func _bridge(
 		elif wear == Wear.SUNK:
 			colour = colour.darkened(LOOKS.SUNK_SHADE)
 		var length := deck * (0.97 + 0.04 * CellHash.of(k, cell.y, cell.x, map_seed))
-		var corners: Array[Vector2] = []
+		var corners := plank_corners(k, planks, span, length, cell, map_seed)
 		for c in 4:
-			var end := -1.0 if c == 0 or c == 3 else 1.0
-			var side := -1.0 if c < 2 else 1.0
-			var jitter := CellHash.of(k, c, cell.x + cell.y, map_seed + SALT_PLANK + 1) - 0.5
-			var shift := end * pitch * LOOKS.PLANK_FILL / 2.0 + jitter * LOOKS.PLANK_JITTER
-			# clamped, so an end plank does not run past the span
-			var along := clampf((at - centre).dot(axis) + shift, -span / 2.0, span / 2.0)
-			corners.append(centre + axis * along + across * side * length / 2.0)
+			corners[c] = centre + axis * corners[c].x + across * corners[c].y
 		# each plank reads its own part of the tile
 		var shift_u := CellHash.of(cell.x, k, cell.y, map_seed + SALT_PLANK + 2)
 		var shift_v := CellHash.of(cell.y, k, cell.x, map_seed + SALT_PLANK + 3)
@@ -453,6 +447,28 @@ static func worn_planks(planks: int, cell: Vector2i, map_seed: int) -> Dictionar
 		var count := int(quarter * (i + 1)) - from
 		worn[1 + from + int(into * count)] = kinds[(i + turn) % kinds.size()]
 	return worn
+
+
+## The four corners of plank `k` of `planks` on a bridge `span` long, from the bridge's middle:
+## x along the road, y across it. Corners 0 and 1 are on one side of the deck, 3 and 2 on the
+## other. A corner strays by less than half the gap, so two plank tops never overlap (they lie
+## at one height, so an overlap would flicker).
+static func plank_corners(
+	k: int, planks: int, span: float, length: float, cell: Vector2i, map_seed: int
+) -> Array[Vector2]:
+	var pitch := span / float(planks)
+	var middle := (float(k) + 0.5) * pitch - span / 2.0
+	var stray := pitch * (1.0 - LOOKS.PLANK_FILL) * LOOKS.PLANK_JITTER
+	var corners: Array[Vector2] = []
+	for c in 4:
+		var end := -1.0 if c == 0 or c == 3 else 1.0
+		var side := -1.0 if c < 2 else 1.0
+		var jitter := CellHash.of(k, c, cell.x + cell.y, map_seed + SALT_PLANK + 1) - 0.5
+		var shift := end * pitch * LOOKS.PLANK_FILL / 2.0 + jitter * stray
+		# clamped, so an end plank does not run past the span
+		var along := clampf(middle + shift, -span / 2.0, span / 2.0)
+		corners.append(Vector2(along, side * length / 2.0))
+	return corners
 
 
 ## A plank with its wear at the end that lies toward `pull` (across the road, as long as a broken

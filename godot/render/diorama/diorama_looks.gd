@@ -67,8 +67,9 @@ const PLANKS := 7
 const DECK_WIDTH := 0.96
 const PLANK_THICKNESS := 0.05
 const PLANK_FILL := 0.9
-## How far a plank's corner strays along the road (cells), so its edges are not ruled.
-const PLANK_JITTER := 0.045
+## How far a plank's corner strays along the road, as a share of the gap between planks, so its
+## edges are not ruled. Under 1, or neighbouring planks overlap.
+const PLANK_JITTER := 0.9
 ## Posts at the four corners, their caps' inner faces on the deck's edge, so their middles stand
 ## `POST_OUT` from the road's at the old width: from `POST_DROP` under the deck to `POST_RISE`
 ## over it, with a pyramid cap and rope bindings (at these shares of the rise) as wide as
