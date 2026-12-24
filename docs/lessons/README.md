@@ -8,6 +8,8 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | decision | Keep held items aligned and gripped in every clip | assets | skill | `.claude/skills/create-asset/references/animation.md` |
+| 2026-12-24 | decision | Allow the image tools of Codex and Grok | assets | checklist | CLAUDE.md, docs/REVIEW-CHECKLIST.md |
 | 2026-12-24 | decision | Review light at low and deep at high effort, on the newest models | harness | none | CLAUDE.md, docs/REVIEW-CHECKLIST.md |
 | 2026-12-24 | decision | Play the clips of the foes at 24 poses a second | render | none | docs/art/STYLE.md |
 | 2026-12-24 | decision | Model boxy units in Blender as separate pieces and take the surface from Tripo | assets | skill | `.claude/skills/create-asset/` |
