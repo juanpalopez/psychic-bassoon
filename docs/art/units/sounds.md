@@ -10,10 +10,11 @@ New clips are in the game (#663): walk 0.67 s, attack 0.83 s, die 0.83 s.
 
 | Moment | Sound | Cue | How often |
 | --- | --- | --- | --- |
-| Attack | a quick dry scrape of the card scraper | contact, at half of the clip (0.42 s) | every 0.8 s while held; a held group shares one sound |
-| Death | paper folds up quickly, then the hood flops over it | fold after the hit, hood at the end | the most frequent death, up to several a second, so at most 0.4 s |
+| Attack | a crisp tick and a quick dry scrape of the card scraper | contact, at half of the clip (0.42 s) | every 0.8 s while held; a held group shares one sound, at most four a second |
+| Death | a sharp tap, then the paper folds up in three quick snaps and the hood flops over | hit at 0 s; snaps at 0.33, 0.42 and 0.50 s, the last one lowest; hood at 0.65 s | the most frequent death; the tap answers the kill at once, the folds follow the body |
 
-- **Voice:** a tiny surprised squeak in some deaths, about one in three; a short chatter when a group appears.
+- **Voice:** a short raspy grunt ("urk") as it is hit, in about one death in three.
+- **Direction:** "Crisp" and the grunt, picked by the owner on 2026-12-24.
 - **Silent:** walk (a crowd) and hit (the clip is not played; the lean is enough).
 - **Never like:** scissors. Today every foe dies with the same scissor snap.
 
