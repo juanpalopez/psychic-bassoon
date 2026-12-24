@@ -48,3 +48,14 @@ func test_a_shot_ends_on_the_drawn_foe_and_a_blast_stays_on_the_sims_point() -> 
 	var blast := ShotsView.body_point(2.5, 7.5, drawn, true)
 	var plain := ShotsView.body_point(2.5, 7.5)
 	assert_eq(blast, Vector3(plain.x, drawn.y, plain.z))
+
+
+func test_a_foe_that_stops_being_drawn_loses_its_hit_point() -> void:
+	var made := _drawn()
+	var view: FoesView = made[0]
+	var game: GameState = made[1]
+	var gone: Foe = game.foes[0]
+	assert_ne(view.hit_at(gone.id), Vector3.INF)
+	game.foes.erase(gone)
+	view.update(game, 0.0)
+	assert_eq(view.hit_at(gone.id), Vector3.INF)

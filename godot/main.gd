@@ -746,7 +746,22 @@ func _draw_shot(game: GameState, event: GameEvent) -> void:
 ## Where the shot of a TOWER_FIRED event ends: on its target as drawn.
 func _hit_point(event: GameEvent) -> Vector3:
 	var drawn := _foes.hit_at(event.foe_id)
+	# a foe spawned and shot in the same tick has not been drawn, and one height for all
+	# would pass under a flyer and stop at a boss's feet
+	if not drawn.is_finite():
+		drawn = _foes.hit_undrawn(_shot_type(event.foe_id), event.x, event.y)
 	return ShotsView.body_point(event.x, event.y, drawn, event.splash > 0.0)
+
+
+## The type of the foe a shot was at, also when that shot killed it this tick.
+func _shot_type(foe_id: int) -> String:
+	for foe in _game.foes:
+		if foe.id == foe_id:
+			return foe.type
+	for event in _game.events:
+		if event.kind == GameEvent.Kind.FOE_KILLED and event.foe_id == foe_id:
+			return event.foe_type
+	return ""
 
 
 func _show_message(text: String) -> void:

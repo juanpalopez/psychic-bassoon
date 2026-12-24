@@ -298,6 +298,16 @@ func hit_at(foe_id: int) -> Vector3:
 	return _middles[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
 
 
+## `hit_at` for a foe of `type` that was never drawn, at its sim position: the same height,
+## without its place in the crowd, which only a draw decides. `Vector3.INF` without a model.
+func hit_undrawn(type: String, sim_x: float, sim_y: float) -> Vector3:
+	if not _models.has(type):
+		return Vector3.INF
+	var model: Dictionary = _models[type]
+	var at := BoardSpace.point_to_world(sim_x, sim_y)
+	return Vector3(at.x, GROUND + float(model.fly) + float(model.height) / 2.0, at.z)
+
+
 ## Turns each held foe towards its holder (a chasing one to the hero), and each released one
 ## back to the way it walks, `share` of the way. A foe that died keeps its look: only living
 ## foes turn. The spread heading is not touched.

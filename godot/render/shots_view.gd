@@ -39,7 +39,7 @@ const BEAM_WIDTH := 0.22
 const RING_HEIGHT := 0.03
 ## Where up the drawn tower a shot leaves it, as a share of its height.
 const MUZZLE_SHARE := 0.8
-## Where a shot or beam ends for a foe that is not drawn, above the ground.
+## Where a shot or beam ends for a foe with no drawn height, above the ground.
 const BODY_HEIGHT := 0.4 * UnitSize.DRAWN
 const RING_COLOUR := Color(1.0, 0.85, 0.55, 0.45)
 const GLOW_COLOUR := Color(0.75, 0.9, 1.0, 1.0)
@@ -116,9 +116,9 @@ static func muzzle(tower: Tower, surface: float, footprint: int = 1) -> Vector3:
 	return Vector3(at.x, surface + height * MUZZLE_SHARE, at.z)
 
 
-## Where a shot or beam lands on a foe at a sim position: `drawn` (`FoesView.hit_at`), or a
-## plain body height when the foe is not drawn. An `area` shot stays over the sim position,
-## where its blast is, and takes only the height.
+## Where a shot or beam lands on a foe at a sim position: `drawn` (`FoesView.hit_at` or
+## `hit_undrawn`), or a plain body height when there is neither. An `area` shot stays over the
+## sim position, where its blast is, and takes only the height.
 static func body_point(
 	sim_x: float, sim_y: float, drawn: Vector3 = Vector3.INF, area: bool = false
 ) -> Vector3:
