@@ -14,6 +14,11 @@ const YARD_SEGMENTS := 24
 ## Offsetting rounds its arcs to a fixed length, far too coarse in cells, so the outline is
 ## worked out this many times larger.
 const SCALE := 100.0
+## A line is grown a piece at a time, each this long at most (cells): a band grown in one go can
+## close on itself and come back with the ground it goes round filled in as road.
+const PIECE := 2.5
+## A gap smaller than this (square cells) is a seam between two pieces, not ground.
+const CRUMB := 0.02
 
 
 ## The road within `half` of `lines` and `yard.z` of the yard's middle, less the `cuts`.
@@ -23,10 +28,11 @@ static func outline(
 	var solids: Array[PackedVector2Array] = []
 	var larger := Transform2D.IDENTITY.scaled(Vector2.ONE * SCALE)
 	for line in lines:
-		var grown := Geometry2D.offset_polyline(
-			larger * line, (half + NOSE) * SCALE, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND
-		)
-		solids.append_array(grown)
+		for piece in _pieces(line):
+			var grown := Geometry2D.offset_polyline(
+				larger * piece, (half + NOSE) * SCALE, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND
+			)
+			solids.append_array(grown)
 	if yard.z > 0.0:
 		var circle := PackedVector2Array()
 		for s in YARD_SEGMENTS:
@@ -37,32 +43,70 @@ static func outline(
 	var holes: Array[PackedVector2Array] = []
 	for solid in solids:
 		_add(outers, holes, solid)
-	# a hole made early may lie under a line added later
-	for solid in solids:
-		var left: Array[PackedVector2Array] = []
-		for hole in holes:
-			for part in Geometry2D.clip_polygons(hole, solid):
-				if not Geometry2D.is_polygon_clockwise(part):
-					left.append(part)
-		holes = left
+	holes = _uncovered(holes, solids)
 	# shrink back: the outer edges in, the holes out
 	var region: Array[PackedVector2Array] = []
 	for outer in outers:
 		region.append_array(Geometry2D.offset_polygon(outer, -NOSE * SCALE, Geometry2D.JOIN_ROUND))
 	for hole in holes:
 		for grown in Geometry2D.offset_polygon(hole, NOSE * SCALE, Geometry2D.JOIN_ROUND):
-			_subtract(region, grown)
+			subtract(region, grown)
 	for cut in cuts:
-		_subtract(region, larger * _corners(cut))
+		subtract(region, larger * corners(cut))
 	var loops: Array[PackedVector2Array] = []
 	for loop in region:
 		var thin := larger.affine_inverse() * _simplified(loop)
 		if thin.size() >= 3:
-			var outer := not Geometry2D.is_polygon_clockwise(loop)
-			if (_area(thin) > 0.0) != outer:
-				thin.reverse()
 			loops.append(thin)
 	return loops
+
+
+## What is left of the `holes` once every solid over them is taken out: a hole made early may lie
+## under a line added later.
+static func _uncovered(
+	holes: Array[PackedVector2Array], solids: Array[PackedVector2Array]
+) -> Array[PackedVector2Array]:
+	var again := true
+	while again:
+		again = false
+		for solid in solids:
+			var left: Array[PackedVector2Array] = []
+			for hole in holes:
+				var parts := Geometry2D.clip_polygons(hole, solid)
+				var was := absf(area(hole))
+				# a solid strictly inside comes back as a clockwise part, and changes nothing until
+				# the pass after its neighbour has opened the hole to it
+				var now := 0.0
+				for part in parts:
+					if not Geometry2D.is_polygon_clockwise(part):
+						now += absf(area(part))
+						left.append(part)
+				again = again or was - now > CRUMB * SCALE * SCALE
+			holes = left
+	var crumb := CRUMB * SCALE * SCALE
+	return holes.filter(func(hole: PackedVector2Array) -> bool: return absf(area(hole)) > crumb)
+
+
+## `line` cut into pieces of at most `PIECE`, each starting where the one before ends.
+static func _pieces(line: PackedVector2Array) -> Array[PackedVector2Array]:
+	var pieces: Array[PackedVector2Array] = []
+	if line.size() < 2:
+		return pieces
+	var piece := PackedVector2Array([line[0]])
+	var room := PIECE
+	for k in range(1, line.size()):
+		var from := line[k - 1]
+		while from.distance_to(line[k]) > room:
+			from = from.move_toward(line[k], room)
+			piece.append(from)
+			pieces.append(piece)
+			piece = PackedVector2Array([from])
+			room = PIECE
+		room -= from.distance_to(line[k])
+		piece.append(line[k])
+	if piece.size() > 1:
+		pieces.append(piece)
+	return pieces
 
 
 ## Adds `solid` to the union, merging every outer it touches into one.
@@ -92,7 +136,7 @@ static func _add(
 
 ## Takes `shape` out of `region` (outers and holes together): the holes it touches join it, and
 ## what it leaves wholly inside an outer becomes a new hole.
-static func _subtract(region: Array[PackedVector2Array], shape: PackedVector2Array) -> void:
+static func subtract(region: Array[PackedVector2Array], shape: PackedVector2Array) -> void:
 	var taken := shape
 	var k := 0
 	while k < region.size():
@@ -115,7 +159,7 @@ static func _subtract(region: Array[PackedVector2Array], shape: PackedVector2Arr
 	region.assign(result)
 
 
-static func _corners(rect: Rect2) -> PackedVector2Array:
+static func corners(rect: Rect2) -> PackedVector2Array:
 	return PackedVector2Array(
 		[
 			rect.position,
@@ -126,7 +170,7 @@ static func _corners(rect: Rect2) -> PackedVector2Array:
 	)
 
 
-static func _area(loop: PackedVector2Array) -> float:
+static func area(loop: PackedVector2Array) -> float:
 	var sum := 0.0
 	for i in loop.size():
 		sum += loop[i].cross(loop[(i + 1) % loop.size()])
