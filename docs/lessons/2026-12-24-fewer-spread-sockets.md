@@ -1,8 +1,8 @@
 ---
 type: decision
 date: 2026-12-24
-status: proposed
-decided-by: owner on Claude's proposal
+status: accepted
+decided-by: owner, 2026-12-24, on Claude's proposal
 links: ["#661"]
 ---
 # Give the layout valley fewer sockets, placed where the road is bare
@@ -18,8 +18,8 @@ The owner found 24 to 31 sockets too many ("Let's remove the sockets and adjust 
 
 ## Alternatives considered
 - Plain fewer sockets: left too much road bare.
-- New foe or economy numbers: not needed, the bot wins 54 of 80 (37 before).
+- New foe or economy numbers: left out of this change.
 
 ## Consequences
-- The bot finds the game easier than before; foes and economy are not retuned.
+- The game gets easier for the bot (54 of 80 wins against 37); harder waves are a separate balance task.
 - Some seeds now get another layout, because a draw is accepted by test-building its regions.
