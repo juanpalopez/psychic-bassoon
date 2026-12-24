@@ -19,5 +19,5 @@ The owner approved a lower, stronger, warmer sun with soft violet shade and a wa
 
 ## Consequences
 - Grass, road and rock use painted tiles with mipmaps; the palette still sets their colour (`tile_tone.gdshaderinc`).
-- The owner allows Codex for reference images and tiles, and Tripo or Blender for the models. The owner's reference art stays out of this public repo.
-- The ground costs more to draw: the look waits for a frame-rate check on the owner's iPhone before it merges.
+- The owner allowed Codex for reference images. They were told that the painted tiles also come from Codex, and approved the look with them on 2026-12-24. Tripo or Blender make the models. The owner's reference art stays out of this public repo.
+- The ground costs more to draw: the stack merges after review, and the frame rate is measured on the final stack.

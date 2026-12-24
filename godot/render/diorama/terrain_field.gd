@@ -295,7 +295,7 @@ func _lay_leads() -> void:
 		if starts.has(start):
 			continue
 		starts[start] = true
-		var out := _outward(start, _entering(index, route[1] - start))
+		var out := _outward(start, entering(index))
 		if out == Vector2i.ZERO:
 			continue
 		var cells: Array[Vector2i] = []
@@ -329,10 +329,11 @@ func _raise_hill(foot: Vector2i, out: Vector2i) -> void:
 
 ## The way route `index` comes in from its start, as the road bed draws it: along the first step of
 ## its walked line, which a route built from a curve opens with a point off the board (a feeder
-## from a corner may step along the edge in its cells and still come in across it); `fallback`
-## (its first step in cells) when there is no such line. It assumes `routes[index]` pairs with
+## from a corner may step along the edge in its cells and still come in across it); its first step
+## in cells when there is no such line. It assumes `routes[index]` pairs with
 ## `map.routes[index]`, which holds for `for_map` and for the game's routes in the same order.
-func _entering(index: int, fallback: Vector2i) -> Vector2i:
+func entering(index: int) -> Vector2i:
+	var fallback: Vector2i = map.routes[index][1] - map.routes[index][0]
 	if index >= routes.size() or routes[index].xs.size() < 2:
 		return fallback
 	var line := routes[index]

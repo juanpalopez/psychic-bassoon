@@ -17,7 +17,7 @@ const SCALE := 100.0
 ## A line is grown a piece at a time, each this long at most (cells): a band grown in one go can
 ## close on itself and come back with the ground it goes round filled in as road.
 const PIECE := 2.5
-## A gap smaller than this (square cells) is a seam between two pieces, not ground.
+## A pass that takes less than this off the holes (square cells) is the last: it is float noise.
 const CRUMB := 0.02
 
 
@@ -83,8 +83,7 @@ static func _uncovered(
 						left.append(part)
 				again = again or was - now > CRUMB * SCALE * SCALE
 			holes = left
-	var crumb := CRUMB * SCALE * SCALE
-	return holes.filter(func(hole: PackedVector2Array) -> bool: return absf(area(hole)) > crumb)
+	return holes
 
 
 ## `line` cut into pieces of at most `PIECE`, each starting where the one before ends.
