@@ -13,6 +13,7 @@ const OWN_LIGHT: Array[String] = [
 	"prism_beam",
 	"foe_bar",
 	"water",
+	"waterfall",
 	"hero_foot",
 	# the Blot's magic is light or wet ink, not paper (#621)
 	"portal_door",
@@ -149,3 +150,16 @@ func test_the_razor_moth_hovers_and_the_goblin_stands() -> void:
 		assert_eq(look.get_shader_parameter("ground_contact"), 0.0, "moth surface %d" % surface)
 	var goblin := view.mesh_of("scrapGoblin").surface_get_material(0) as ShaderMaterial
 	assert_null(goblin.get_shader_parameter("ground_contact"))
+
+
+func test_the_moving_water_can_be_held_still() -> void:
+	for look: String in ["water", "waterfall"]:
+		var shader := PaperLook.material(look).shader
+		var declared: Array[String] = []
+		for uniform: Dictionary in shader.get_shader_uniform_list():
+			declared.append(uniform["name"])
+		assert_has(declared, "motion", look)
+		# every reading of the clock is scaled by it
+		var clocks := shader.code.count("TIME")
+		assert_gt(clocks, 0, look)
+		assert_eq(shader.code.count("TIME * motion"), clocks, look)

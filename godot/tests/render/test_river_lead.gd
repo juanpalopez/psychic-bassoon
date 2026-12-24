@@ -76,11 +76,11 @@ func test_a_west_to_east_river_is_carried_on_past_both_side_edges() -> void:
 	assert_true(field.is_gorge(Vector2i(map.cols + 10, row)), "the gorge goes on east")
 
 
-func test_the_game_boards_lead_starts_from_the_stored_first_and_last_cells() -> void:
-	# seed 1 (the layout valley): the stitcher stores the river zone by zone, so these are not
-	# on an edge; the run past the map starts from them, up and down, as it always did
+func test_the_game_boards_lead_starts_from_the_rivers_cells_on_the_edge() -> void:
+	# seed 1 (the layout valley): the stitcher stores the river zone by zone, so the list's own
+	# ends are mid-map; the run past the map starts from the river's cells on the board's edges
 	var map := MapGen.game_map(1)
 	var field := TerrainField.from_map(map)
 	assert_eq(map.river[0], Vector2i(12, 11))
 	assert_eq(map.river[map.river.size() - 1], Vector2i(13, 10))
-	assert_eq(field._river_ends(), [Vector2i(12, 11), Vector2i.UP, Vector2i(13, 10), Vector2i.DOWN])
+	assert_eq(field._river_ends(), [Vector2i(11, 0), Vector2i.UP, Vector2i(16, 23), Vector2i.DOWN])

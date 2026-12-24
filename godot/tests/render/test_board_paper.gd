@@ -3,7 +3,8 @@
 ## draw calls for the whole board.
 extends GutTest
 
-const SEEDS: Array[int] = [1, 7920, 15839]
+# 16 was among the fullest boards of 100 seeds (#648)
+const SEEDS: Array[int] = [1, 16, 7920, 15839]
 
 
 func _board(map_seed: int) -> Board:

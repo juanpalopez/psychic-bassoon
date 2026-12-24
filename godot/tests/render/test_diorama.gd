@@ -31,8 +31,9 @@ const SCENERY_TRIANGLES := 32000
 ## Every surface the diorama draws before culling: 12 near chunks, at most 12 coarse ones, the
 ## water's chunks, the road bed and the bridges (#325), and the scatter's 18 (#326: six kinds in
 ## the board's two halves, three in the ring's two halves; a close view culls about half).
-## The sectioned valley draws one more than the route-first map did (50 on seed 7920).
-const SURFACES := 51
+## The sectioned valley draws one more than the route-first map did (50 on seed 7920),
+## and the waterfall is one.
+const SURFACES := 52
 ## The layout valley at 40 by 24 (#480) draws 34 terrace chunks: 60 to 64 surfaces over ten seeds,
 ## about half the budget's 120 draw calls.
 const LAYOUT_SURFACES := 68

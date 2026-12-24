@@ -29,6 +29,8 @@ const TILES := {
 		"rock_tile": preload("res://assets/textures/paper/rock.webp"),
 		"edge_strip": CARD_EDGE,
 	},
+	"water": {"river_tile": preload("res://assets/textures/paper/river.png")},
+	"waterfall": {"fall_tile": preload("res://assets/textures/paper/waterfall.png")},
 	"socket_disc":
 	{
 		"disc_top": preload("res://assets/textures/paper/socket.webp"),
