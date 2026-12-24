@@ -31,10 +31,12 @@ const FALLBACK_COLOUR := Color("cccccc")
 ## scaled to that height times `UnitSize.DRAWN`
 ## with its feet on the road and faces +Z at yaw 0, wears the painted
 ## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
-## foe is darkened as it is hurt); a missing file leaves the capsule.
+## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips may
+## name its `stride`, the cells one round of its walk was keyed for, so its feet do not slide.
 const MODELS := {
 	"scrapGoblin": {"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8},
-	"corrugatedOrc": {"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2},
+	"corrugatedOrc":
+	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.0},
 	"razorMoth": {"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.8},
@@ -51,7 +53,7 @@ const PHASE_APART := 0.37
 ## Where in the attack clip the blade lands, as a share of the clip.
 const STRIKE_AT := 0.5
 ## Seconds a fallen foe lies there after its death clip.
-const LIE_SECONDS := 0.5
+const LIE_SECONDS := 0.3
 ## The clips reach past the rest pose by up to this much (metres), for the culling.
 const CLIP_MARGIN := 1.0
 
@@ -115,6 +117,7 @@ func _init(models: Dictionary = MODELS) -> void:
 				"scale": scale,
 				"foot": -box.position.y * scale,
 				"height": float(models[type].height) * UnitSize.DRAWN,
+				"stride": float(models[type].get("stride", STRIDE)),
 			}
 			multimesh.mesh = mesh
 		else:
@@ -258,11 +261,11 @@ func dying_count() -> int:
 
 ## The texture row that poses `foe`: it strikes in step with its blows while it is held, and
 ## walks by the distance it has covered (so a slowed foe steps slower and a frozen one stops).
-func _pose_row(clips: FoeClips, foe: Foe) -> int:
+func _pose_row(clips: FoeClips, foe: Foe, stride: float) -> int:
 	if foe.engaged_guard_id != -1 and foe.attack_interval > 0.0:
 		var waited := 1.0 - clampf(foe.attack_cooldown / foe.attack_interval, 0.0, 1.0)
 		return clips.row("attack", (STRIKE_AT + waited) * clips.seconds("attack"), true)
-	var rounds := foe.distance / STRIDE + foe.id * PHASE_APART
+	var rounds := foe.distance / stride + foe.id * PHASE_APART
 	return clips.row("walk", rounds * clips.seconds("walk"), true)
 
 
@@ -365,7 +368,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		var colour := base.darkened(HURT_DARKEN * (1.0 - health))
 		multimesh.set_instance_color(index, colour)
 		if _clips.has(foe.type):
-			var row := _pose_row(_clips[foe.type], foe)
+			var row := _pose_row(_clips[foe.type], foe, _models[foe.type].stride)
 			multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
 			_drawn_rows[foe.type][index] = row
 			var record: Dictionary = _standing.get_or_add(foe.id, {"type": foe.type, "age": 0.0})

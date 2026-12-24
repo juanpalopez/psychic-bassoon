@@ -2,7 +2,10 @@
 extends GutTest
 
 const GOBLIN := "res://assets/models/enemies/scrap_goblin.glb"
+const ORC := "res://assets/models/enemies/corrugated_orc.glb"
 const SEED := 42
+const FOES := preload("res://content/foes.gd")
+const LAYOUT := preload("res://content/valley/layout_rules.gd")
 
 
 func _with_goblin() -> GameState:
@@ -25,7 +28,7 @@ func test_the_model_has_its_clips_one_after_another() -> void:
 
 
 func test_a_model_without_a_skeleton_has_no_clips() -> void:
-	assert_null(FoeClips.from_file("res://assets/models/enemies/corrugated_orc.glb"))
+	assert_null(FoeClips.from_file("res://assets/models/enemies/ink_shaman.glb"))
 	assert_null(FoeClips.from_file("res://no/such.glb"))
 
 
@@ -38,11 +41,14 @@ func test_clips_step_twelve_times_a_second() -> void:
 
 ## The first pose of a clip, put on by hand as the shader does.
 func _posed(clips: FoeClips, clip: String) -> PackedVector3Array:
+	return _posed_row(clips, clips.row(clip, 0.0, true))
+
+
+func _posed_row(clips: FoeClips, row: int) -> PackedVector3Array:
 	var arrays := clips.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var custom: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
 	var image := clips.poses.get_image()
-	var row := clips.row(clip, 0.0, true)
 	var out := PackedVector3Array()
 	for v in points.size():
 		var at := Vector3.ZERO
@@ -167,3 +173,62 @@ func test_a_ghost_keeps_its_heading() -> void:
 
 func _with_no_foe() -> GameState:
 	return Game.create(SEED, 16, 11)
+
+
+func _frame(clips: FoeClips, clip: String, frame: int) -> PackedVector3Array:
+	return _posed_row(clips, clips.row(clip, 0.0, false) + frame)
+
+
+func _height(points: PackedVector3Array) -> float:
+	var high := -INF
+	for at in points:
+		high = maxf(high, at.y)
+	return high
+
+
+## A model metre of the orc is this many cells on the board.
+func _orc_scale(clips: FoeClips) -> float:
+	return (
+		float(FoesView.MODELS["corrugatedOrc"].height)
+		* UnitSize.DRAWN
+		/ clips.mesh.get_aabb().size.y
+	)
+
+
+func test_the_orc_has_its_clips_and_walks_at_its_pace() -> void:
+	var clips := FoeClips.from_file(ORC)
+	assert_not_null(clips)
+	for clip: String in ["walk", "attack", "hit", "die"]:
+		assert_gt(clips.seconds(clip), 0.2, clip)
+	var speed: float = FOES.DEFS["corrugatedOrc"].speed * LAYOUT.FOE_PACE
+	var stride: float = FoesView.MODELS["corrugatedOrc"].stride
+	assert_almost_eq(stride / speed, clips.seconds("walk"), 0.05)
+	assert_almost_eq(clips.seconds("attack"), FOES.DEFS["corrugatedOrc"].attack_interval, 0.1)
+
+
+func test_the_orcs_soles_do_not_slide() -> void:
+	var clips := FoeClips.from_file(ORC)
+	var frames := int(round(clips.seconds("walk") * FoeClips.RATE))
+	var travel: float = FoesView.MODELS["corrugatedOrc"].stride / frames / _orc_scale(clips)
+	var drifts: Array[float] = []
+	var before := _frame(clips, "walk", 0)
+	for frame in range(1, frames + 1):
+		var now := _frame(clips, "walk", frame)
+		for v in now.size():
+			if before[v].y < 0.006 and now[v].y < 0.006:
+				drifts.append(absf(now[v].z - before[v].z + travel))
+		before = now
+	drifts.sort()
+	assert_gt(drifts.size(), frames, "a sole is on the road most of the walk")
+	assert_lt(drifts[drifts.size() / 2], travel * 0.1, "median slip a frame, model metres")
+
+
+func test_a_dead_orc_ends_low_on_the_road_and_soon_goes() -> void:
+	var clips := FoeClips.from_file(ORC)
+	var frames := int(round(clips.seconds("die") * FoeClips.RATE))
+	var standing := _height(_frame(clips, "die", 0))
+	assert_lt(_height(_frame(clips, "die", frames)), 0.75 * standing)
+	for frame in frames + 1:
+		for at in _frame(clips, "die", frame):
+			assert_gt(at.y, -0.02, "nothing under the road at frame %d" % frame)
+	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.6)
