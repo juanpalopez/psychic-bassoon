@@ -150,7 +150,7 @@ Input / HUD taps ──commands──▶          │           ──events─�
 
 - **Materials.** Kraft paper and corrugated cardboard (roughness about 0.85, subtle height maps for the corrugation, detail normal maps for paper fibre), translucent creased edges (subsurface transmission), foil for rivers and armor, tape and PVA glue for hazards. The Blot: a vertex-displacement shader with saturated purple specular for ink-drenched surfaces.
 - **Palette.** Cutting-mat green and kraft brown for the board and the defenders, white pencil outlines for sockets, saturated purple for everything the Blot touches, one accent colour per tower.
-- **Animation.** Characters and projectiles step at 12 fps like stop-motion, the Knight at 24 (stepped keyframes, no continuous interpolation) while the camera renders at 60.
+- **Animation.** Characters and projectiles step at 12 fps like stop-motion, the Knight and the foes with clips at 24 (stepped keyframes, no continuous interpolation) while the camera renders at 60.
 - **Readability.** Silhouette and material tell the foe type (newsprint goblin, tissue-and-wire moth, cardboard orc, filter-paper shaman, shipping-box golem); each tier adds a visible part; tier 4 shows its specialisation.
 - **Reference.** `docs/art/reference-wide-road.jpg` was a reference for the earlier fantasy look and is superseded: keep it only for HUD placement (lives, gold, wave counter, tower buttons). The road is masking tape on the cutting mat (owner, 2026-10-17; the dirt ribbon of #147 is dropped): taped once per stretch of road, one strip per straight run, built at load time, with paper trees, shrubs and desk clutter scattered where nothing is played (`docs/lessons/2026-10-17-papercraft-board-look.md`).
 
@@ -193,7 +193,7 @@ Which units can come from where, and what has to be built. Nothing here is verif
 
 | Unit | Likely source | Gap and fallback |
 | --- | --- | --- |
-| Scrap Goblin, Corrugated Orc, Cardboard Golem | The owner's Blender models in a papercraft look | A baked 512 px map per foe (1,024 px for the Golem), a rig for the Golem, walk, attack, hit and death clips baked to vertex animation sampled at 12 fps. The Golem is skinned. Licence: owned by the owner (all rights reserved), recorded in `assets/CREDITS.md`. |
+| Scrap Goblin, Corrugated Orc, Cardboard Golem | The owner's Blender models in a papercraft look | A baked 512 px map per foe (1,024 px for the Golem), a rig for the Golem, walk, attack, hit and death clips baked to vertex animation and played at 24 poses a second (owner, 2026-12-24). The Golem is skinned. Licence: owned by the owner (all rights reserved), recorded in `assets/CREDITS.md`. |
 | Razor Moth, Ink Shaman | Same pipeline | Flying wings (tissue paper and wire) need a flap clip; the Shaman needs a healing aura effect. |
 | Towers (5, tiers 1 to 4; 8 specialisations on four of them) | Blender, built with Claude, from spools, tents, prisms and thimbles | Parts animated in an `AnimationPlayer`, no skeleton, at most 3 mesh parts each. Tier lights or paper tags show the tier; specialisations add a visible part. |
 | Hero (Knight of Cardboard), planes, guards, Mess Tent | The owner's Blender models; the Knight's body is from Tripo | The hero is skinned like a boss; paper planes and guards are small `MultiMesh` or scene instances (a guard needs idle, strike, fall and rise clips); the Kitchen Mess Tent is a fifth tower. |

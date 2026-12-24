@@ -1,0 +1,21 @@
+---
+type: decision
+date: 2026-12-24
+status: accepted
+decided-by: owner on Claude's proposal
+links: [#612, #662]
+---
+# Allow the image tools of Codex and Grok
+
+## Context
+The painted ground tiles and the reference sheets come from the image tool in Codex, and the rules named only Tripo.
+
+## Decision
+Codex and Grok may make reference pictures, animation references and painted tiles (CLAUDE.md, Assets; `docs/REVIEW-CHECKLIST.md`). A tile made on the owner's account counts as the owner's own, and its row in `assets/CREDITS.md` names the tool. Models still come from Blender and Tripo.
+
+## Alternatives considered
+- Reference pictures only: the ground tiles would have to be made again.
+
+## Consequences
+- The owner's reference art, sheets and references stay out of this public repo; only finished tiles ship.
+- Grok made no picture without a person: its headless mode stops at a permission prompt. Codex does the work.
