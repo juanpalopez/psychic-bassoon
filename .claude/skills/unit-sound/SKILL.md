@@ -35,7 +35,7 @@ Then three lines: **Voice** (wordless: grunts, chatter, hums and breaths, never 
 
 Rules for the table:
 
-- A sound that repeats is shorter than the time between two repeats, with room to spare. The Spool Guard fires 4.5 times a second at level III, so its shot is at most 0.2 s.
+- A sound that repeats is shorter than the time between two repeats, with room to spare. The Spool Guard fires 4.5 times a second at level III, and 5.2 near the Knight (Rally Cry), so its shot is at most 0.15 s.
 - Crowd foes have no footsteps. Bosses and heroes may.
 - A foe's death is its clearest sound, because it tells the player that the target is done.
 - A blow and the hit it causes are one sound, not two.
@@ -53,6 +53,8 @@ When the clips were approved before this skill existed, sketch on those clips in
 
 ## Generate and assemble (after step 8)
 
+A prop without moving parts skips that step: its sound, if it has one, is made after Gate D and heard at Gate E.
+
 1. One ElevenLabs prompt for each layer, one sound per prompt, in the materials of the table. Describe what is heard, not what is seen. Four takes each.
 2. Measure the takes before you download them: length, peak, start of the attack, main frequencies. Throw out takes that are nearly silent or start cut off.
 3. Place the best layers on the times of the cue sheet. The hit of the sound falls on the contact frame, so a wind-up sound starts before it.
@@ -65,7 +67,7 @@ If a clip changes later, measure its cues again and move the layers. A new gener
 
 - `godot/render/sound_map.gd` maps game events to sounds. Use an event when the sim sends one (tower fired, foe killed, guard fell).
 - Attack and strike clips loop and the sim sends no event per blow, so a blow's sound starts from the clip: the view plays it when the clip passes its cue. The Prism Spire's beam sends no event either; its hum follows the state of the beam. The sim does not change for a sound.
-- `audio_player.gd` has 8 voices and plays the same effect at most once in 60 ms. A crowd shares one blow sound; deaths and warnings win over blows and shots.
+- `audio_player.gd` has 8 voices and plays the same effect at most once in 60 ms. A crowd shares one blow sound. It has no priorities today: a new sound takes the next voice in turn, whatever plays there. Deaths and warnings must win over blows and shots, so the first PR that adds blow sounds adds that rule.
 - The loop of a beam or an aura stops when the state ends, and every sound stops with mute.
 - Capture a real wave with sound for the owner.
 

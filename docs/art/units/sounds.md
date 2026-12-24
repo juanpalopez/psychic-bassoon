@@ -55,7 +55,7 @@ No tower has gone through the new steps yet (#300). Built, upgraded and sold use
 
 | Moment | Sound | Cue | How often |
 | --- | --- | --- | --- |
-| Fire | the wooden snap the owner picked (sketch B), with a puff of air | release of the dart | 3 to 4.5 a second for each tower, so at most 0.2 s |
+| Fire | the wooden snap the owner picked (sketch B), with a puff of air | release of the dart | 3 to 4.5 a second for each tower, 5.2 near the Knight, so at most 0.15 s |
 
 - **Silent:** idle wobble and reload. There is no time for a reload sound between two shots; a tiny tick may be part of the shot.
 - **Never like:** a gun, a real bow or a cartoon boing.

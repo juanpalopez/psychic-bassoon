@@ -27,4 +27,4 @@ Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner
 - **Voice:** one low, tired grunt with the slam, not on every blow; a short sigh of air in the death.
 - **Silent:** walk (a crowd foe) and hit (he barely moves, and it would play all the time).
 - **Never like:** the Golem's boxes: the Orc is one short crunch, not a collapse.
-- **Motion:** clips approved on 2026-12-24 (PR #669).
+- **Motion:** clips approved by the owner on 2026-12-24; they reach the game with #669.
