@@ -44,7 +44,7 @@ The type decides the rest pose, the clips and how the game draws the unit:
 
 ## Shared rules
 
-- `<art>` is the owner's art folder outside the repo (`$KINGDOM_ART`, by default `~/code/kingdom-art`, with `foes/`, `heroes/`, `towers/`, `map/`). This repo is public: sheets, views and raw Tripo models never go into it. The art folder has no git, so never overwrite an approved file: a new pass gets a new folder. Scripts live there too, not in a scratch folder that a restart clears.
+- `<art>` is the owner's art folder outside the repo (`$KINGDOM_ART`, by default `~/code/kingdom-art`, with `foes/`, `heroes/`, `towers/`, `map/`). This repo is public: sheets, views and raw Tripo models never go into it. The art folder has no git, so never overwrite an approved file: a new pass gets a new folder. Working scripts, such as the greybox's, live there too, not in a scratch folder that a restart clears; the script that builds a shipped model is committed to `assets-src/`.
 - Signed URLs, upload grants and object keys never go into files, logs or messages.
 - Tripo credits are spent only after the owner agreed at Gate C. Tell the owner the estimate there.
 - Look at every picture and video yourself before the owner sees it. Send videos as MP4 (H.264, yuv420p), because the owner often watches on a phone.
