@@ -42,9 +42,11 @@ Every foe and hero has one, and it is part of the design, not a fall-over at the
 - The lowest point of the rest pose stands on the road. A flyer's height lives in its root bone.
 - A foe that content says cannot be blocked, or does no damage, never plays an attack. The Golem has damage in its content but cannot be held, so it has no attack clip either.
 
-## Held items (owner, 2026-12-24)
+## Held items
 
-Weapons, shields, staffs and tools stay aligned with the hand and gripped in every clip and in the blends between clips.
+The owner's rule (2026-12-24): weapons and accessories stay aligned with the hands and gripped while idle, moving, attacking and falling, and a unit that attacks or is attacked looks at its opponent. The view turns the unit; the clip keeps the blow and the shield straight ahead.
+
+How we meet it (working limits from the Orc and the Knight, not the owner's numbers):
 
 - The handle runs through the middle of the closed fist. A shield has its strap on the forearm and its handle in the fist. Hand and item each have a named grip point.
 - The item is a child of the hand (a shield: of the forearm) and has no keys of its own. If it looks wrong, change the arm.
