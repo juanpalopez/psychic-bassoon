@@ -67,6 +67,8 @@ var hero_offset := Vector2.ZERO
 var _looks := {}
 ## Where each foe was last drawn, by id.
 var _spots := {}
+# the point half way up each of them, where a shot ends
+var _middles := {}
 ## foe id -> the frame its spot is of. Entries are kept, so a frame allocates nothing.
 var _spot_frames := {}
 
@@ -230,6 +232,7 @@ func reset() -> void:
 	_yaws.clear()
 	_looks.clear()
 	_spots.clear()
+	_middles.clear()
 	_spot_frames.clear()
 	_headings.clear()
 	_standing.clear()
@@ -272,6 +275,7 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 		for id in _spots.keys():
 			if not alive.has(id):
 				_spots.erase(id)
+				_middles.erase(id)
 				_spot_frames.erase(id)
 	for id in _yaws.keys():
 		if not alive.has(id):
@@ -286,6 +290,12 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 ## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
 func drawn_at(foe_id: int) -> Vector3:
 	return _spots[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
+
+
+## Where a shot or beam ends on the foe: half way up it as it was last drawn (in its place
+## in the crowd, a flyer over the road), or `Vector3.INF` when it has not been drawn.
+func hit_at(foe_id: int) -> Vector3:
+	return _middles[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
 
 
 ## Turns each held foe towards its holder (a chasing one to the hero), and each released one
@@ -422,7 +432,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		var scale := foe.radius / CAPSULE_RADIUS
 		var basis := Basis.from_scale(Vector3(scale, scale, scale))
 		position.y = GROUND + lift + CAPSULE_HEIGHT * scale / 2.0
-		var head_y := GROUND + lift + CAPSULE_HEIGHT * scale
+		var base_y := GROUND + lift
+		var head_y := base_y + CAPSULE_HEIGHT * scale
 		if _models.has(foe.type):
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
@@ -431,9 +442,11 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
 			position.y = GROUND + lift + float(model.fly) + float(model.foot)
-			head_y = GROUND + lift + float(model.fly) + float(model.height)
+			base_y += float(model.fly)
+			head_y = base_y + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		_spots[foe.id] = position
+		_middles[foe.id] = Vector3(position.x, (base_y + head_y) / 2.0, position.z)
 		_spot_frames[foe.id] = _frame
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		# only foes with clips react, and none is left leaning on the board of an ended game

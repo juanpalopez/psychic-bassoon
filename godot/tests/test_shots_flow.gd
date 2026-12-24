@@ -24,6 +24,25 @@ func test_a_tower_firing_draws_a_shot_at_the_foe() -> void:
 	assert_eq(shots.drawn_to(0), ShotsView.body_point(foe.x, foe.y))
 
 
+func test_a_shot_and_a_beam_end_where_the_foe_is_drawn() -> void:
+	for type in ["spoolGuard", "prismSpire"]:
+		var main := await _main()
+		var game: GameState = main.game()
+		var scene := TowerFireKit.scene(type, 1, false, game)
+		var foe := TowerFireKit.foe(game, scene.near, "cardboardGolem")
+		var foes := main.get_node("Foes") as FoesView
+		# a frame with no tick, so the foe is drawn before it is shot
+		main._process(0.0)
+		var hit := foes.hit_at(foe.id)
+		assert_ne(hit, Vector3.INF, type)
+		main._process(0.05)
+		var shots := main.get_node("Shots") as ShotsView
+		if type == "prismSpire":
+			assert_eq(shots.beam_to(0), foes.hit_at(foe.id), type)
+		else:
+			assert_eq(shots.drawn_to(0), hit, type)
+
+
 func test_a_shot_fades_out_over_the_next_frames() -> void:
 	var main := await _main()
 	var game: GameState = main.game()

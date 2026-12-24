@@ -190,3 +190,50 @@ func test_a_surface_with_no_map_is_dressed_as_dress_would() -> void:
 	assert_eq(dressed.surface_get_material(0), PaperLook.look_for(plain))
 	var paint := dressed.surface_get_material(1) as ShaderMaterial
 	assert_eq(paint.shader, PaperLook.material("painted_map").shader)
+
+
+## The game spreads flyers in height; the Moth is drawn that much over its own 0.35.
+func test_the_moth_is_lifted_by_its_place_in_the_crowd() -> void:
+	var view := FoesView.new()
+	add_child_autofree(view)
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var lift := FoeSpread.offset(game.foes[0].id, Vector2.RIGHT, true).y
+	assert_gt(lift, 0.0)
+	var low := view.mesh_of("razorMoth").get_aabb().position.y * view.drawn_scale("razorMoth", 0)
+	var want := FoesView.GROUND + 0.35 + lift
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, want, 1e-5)
+
+
+func test_the_moths_health_bar_is_over_it() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	game.foes[0].hp = game.foes[0].max_hp / 2.0
+	view.update(game, 0.0)
+	var top := view.mesh_of("razorMoth").get_aabb().end.y * view.drawn_scale("razorMoth", 0)
+	var head := view.drawn_position("razorMoth", 0).y + top
+	var bars := view.get_node("HealthBars") as FoeBars
+	var above := bars.drawn_position(0).y - head
+	assert_almost_eq(above, FoeBars.LIFT + bars.drawn_size_of(0).y / 2.0, 1e-5)
+
+
+## Its look draws front faces only, so each wing is closed: every edge of a triangle is run
+## the other way by another one.
+func test_the_moths_mesh_is_closed() -> void:
+	var view := _view()
+	var arrays := _arrays(view, "razorMoth")
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var edges := {}
+	for i in range(0, indices.size(), 3):
+		for k in 3:
+			var from := Vector3i((points[indices[i + k]] * 10000.0).round())
+			var to := Vector3i((points[indices[i + (k + 1) % 3]] * 10000.0).round())
+			edges[[from, to]] = edges.get([from, to], 0) + 1
+	var open := 0
+	for edge: Array in edges:
+		if edges.get([edge[1], edge[0]], 0) != edges[edge]:
+			open += 1
+	assert_eq(open, 0)
