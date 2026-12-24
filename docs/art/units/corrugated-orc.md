@@ -1,0 +1,16 @@
+# Corrugated Orc (`corrugatedOrc`)
+
+Type: biped foe, armoured bruiser. 130 hp, 0.57 cells a second, armour 6, blow every 1.6 s, can be blocked. Ticket #330.
+
+- **Reads as:** a walking wall in dark armour. Shoulders twice as wide as the Goblin's, a head taller, no neck, huge forearms, small legs.
+- **Paper idea:** armour made of torn shipping-box flaps with a thick pale corrugated edge all round, held by parcel tape.
+- **From above:** two uneven dark pauldrons (one large with an ink stain, one small), a flat box-flap back plate with a faded parcel arrow, and a moss-green head patch between them. The tusks jut out past the brow.
+- **Body:** moss-green folded card skin; a heavy square jaw with two cream tusks; tiny angry eyes under one folded brow ridge.
+- **Holds:** a tower shield cut from a box lid (left arm, one torn top corner, pale rim) and a club of rolled cardboard with a stapled end (right).
+- **Colours:** armour dark kraft `#6b4a2e`, corrugated edges pale `#e2bd85`, moss `#66752f`, tusk cream `#f0dcb0`, tape `#b98a5a`, ink `#5b2a86` (one stain).
+- **Attitude:** tired heavy worker who will not stop.
+- **Walk:** a 2 s clip, feet moving evenly; the weight is in the hips, the shield side leads, the plates settle late.
+- **Attack:** hoists the club over the shoulder, holds, slams down at half of the clip.
+- **Hit:** barely moves, the shield jerks up.
+- **Death (1 s):** the shield falls first and lands flat ahead, he folds over it, the pauldrons slide off to the sides. All rigid parts, no bending.
+- **Body as approved (2026-12-24):** boxy and wide, big square head low between the shoulders, short legs, brown card vest with crossed tape belts and a strip skirt, box shoulder plates; the arms hang clear of the trunk with visible gaps at the joints.
