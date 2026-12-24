@@ -22,7 +22,7 @@ static func place(
 	first: Array[Vector2i] = []
 ) -> void:
 	var sites := SectionSockets.candidates(result, blocked)
-	SectionSockets.shuffle(sites, rng)
+	SectionSockets.draw_order(sites, rng)
 	var target: int = blocks.x + rng.next_int(blocks.y - blocks.x + 1)
 	var road := road_cells(result)
 	var reach := SectionSockets.coverage_reach(result.road_width)
