@@ -46,6 +46,14 @@ Every foe and hero has one, and it is part of the design, not a fall-over at the
 
 Pieces are rigid, one bone per vertex, and nothing bends. Turn at the joints, let plates and skirt strips follow late on their own bones, and check on every frame that no piece passes through another except the pairs listed on purpose. When a pose cannot avoid it, the shape is wrong: fix the model, not the pose.
 
+What worked on the Orc and the Knight (2026-12-24):
+
+- **Skirt strips** follow the angle of the thigh next to them: measure the smallest angle that clears the leg, for each strip, before animating. A strip opens only as far as its thigh needs in that frame and falls back at once. The centre strip gets a small late swing of its own; driven by the thighs it stands out in front like a plank.
+- **A run is upright:** a lean of 8 degrees at most, real knee lift, and the arms well away from the trunk. Crouching and leaning read as "very weird".
+- **A fall ends long and flat.** Hit, a step back, one knee, then down, with the shield flat beside the body. A body that folds into a ball reads as a lump from the game camera.
+- **Short legs hide the steps** from above. Exaggerate the shoulder roll and the shift of weight, because those are what the player sees.
+- Join the pieces into one skinned mesh with one material for the game: 42 nodes would be 42 draw calls.
+
 ## Checks
 
 - Contact sheet of every second frame, from the side and from the game's camera, plus an MP4 at real speed (H.264, yuv420p, side view and game camera next to each other), because the owner often watches on a phone.

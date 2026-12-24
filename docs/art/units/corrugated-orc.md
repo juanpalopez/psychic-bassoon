@@ -13,3 +13,4 @@ Type: biped foe, armoured bruiser. 130 hp, 0.57 cells a second, armour 6, blow e
 - **Attack:** hoists the club over the shoulder, holds, slams down at half of the clip.
 - **Hit:** barely moves, the shield jerks up.
 - **Death (1 s):** the shield falls first and lands flat ahead, he folds over it, the pauldrons slide off to the sides. All rigid parts, no bending.
+- **Body as approved (2026-12-24):** boxy and wide, big square head low between the shoulders, short legs, brown card vest with crossed tape belts and a strip skirt, box shoulder plates; the arms hang clear of the trunk with visible gaps at the joints.
