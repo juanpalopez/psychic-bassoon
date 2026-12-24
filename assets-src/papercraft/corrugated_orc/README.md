@@ -5,7 +5,9 @@ Blender, card surface from Tripo parts, rig and clips by script, then three pass
 
 ## Inputs (not in this repo)
 
-- `$KINGDOM_ART`: the art folder. The Tripo parts are read from `foes/corrugated-orc/`.
+- `$KINGDOM_ART`: the art folder. Step 2 reads six Tripo parts in `foes/corrugated-orc/`, and
+  stops if one is missing: `v2/models/raw/<name>/<name>.glb` for `body`, `chest_armour`,
+  `belts_skirt` and `shoulder_plate`, and `models/raw/<name>/<name>.glb` for `shield` and `club`.
 - `$ORC_WORK`: a work folder (default `$KINGDOM_ART/foes/corrugated-orc/work`). Before step 1 it
   needs `tex/{olive,brown,tan}.png` (card swatches) and
   `ref/{master_front,master_back,master_left,shield,club}.png` (the approved pictures).
@@ -26,7 +28,7 @@ Blender, card surface from Tripo parts, rig and clips by script, then three pass
 | 7 | `B v3_post.py` | `W/v3/orc_v3_{512,1024}.png` |
 | 8 | `UVB=v3_uv.blend B export.py -- W/v3/orc_v3_512.png orc_game.glb` | the still model |
 | 9 | `B anim.py -- orc_game.glb rigged.glb overlaps.csv` | rig and the clips walk, attack, hit, die |
-| 10 | `python3 repack.py rigged.glb packed.glb orc.webp` | smaller GLB; `orc.webp` is the 512 px map saved as lossy WebP |
+| 10 | `python3 map_webp.py W/v3/orc_v3_512.png orc.webp`, then `python3 repack.py rigged.glb packed.glb orc.webp` | the map as WebP (needs `cwebp`), then a smaller GLB |
 | 11 | `python3 hold.py packed.glb held.glb` | the shield fixed to the forearm in every clip |
 | 12 | `B pose.py -- held.glb corrugated_orc.glb packed.glb` | the shield upright in the attack |
 
@@ -35,6 +37,7 @@ A new run of step 9 loses the two fixes, so run 10 to 12 again after it.
 The other files are modules: `shot.py`, `orc_checks.py`, `glb.py`, `pieces.py`, `write.py`,
 `angle.py`, and `../motion.py` for the clips.
 
-Checked when these were committed (Blender 5.2): steps 9 to 12, with the WebP map taken from the
-shipped file, gave the shipped GLB byte for byte. Steps 1 to 8 ran through and gave 1,938
-triangles; their GLB differs by 4 bytes in size from the one the clips were made from.
+Checked with Blender 5.2 and cwebp 1.6.0: `map_webp.py` on the art folder's 512 px PNG gave the
+shipped map byte for byte, and steps 9 to 12 gave the shipped GLB byte for byte. Steps 1 to 8 ran
+through and gave 1,938 triangles; their GLB differs by 4 bytes in size from the one the clips
+were made from.
