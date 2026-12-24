@@ -2,7 +2,8 @@
 
 The body is a Tripo HD model made from the owner's character art (front, left and back views in a
 T-pose, empty hands). This script cuts it down, bakes its colours into one map, rigs it, builds
-the scraper from its picture and keys the clips walk, attack, hit and die at 24 fps. The inputs
+the scraper from its picture and keys the clips walk, attack, hit and die at 24 fps (`motion.py`
+plants the feet and sets the timing). The inputs
 stay out of the repo (the art is the owner's): body.glb, and an art folder with scraper.png.
 
   blender -b --factory-startup --python-exit-code 1 --python unit_goblin.py -- \\
@@ -12,7 +13,9 @@ It prints, per clip, the worst edge stretch, the scraper's overlaps with the bod
 its lowest point. In the game `FoeClips` (godot/render/foe_clips.gd) turns the clips into a pose
 texture, so the whole crowd is one MultiMesh.
 """
-import bpy,bmesh,sys,math,numpy as np
+import bpy,bmesh,os,sys,math,numpy as np
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode=True
+from motion import keys,leg,foot,gait
 from mathutils import Vector,Quaternion,Matrix
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
@@ -53,6 +56,7 @@ def mx(f): r=[w.x for w in W if f(w)]; return (min(r)+max(r))/2
 def mz(f): r=[w.z for w in W if f(w)]; return (min(r)+max(r))/2
 ax=mx(lambda w:abs(w.y)>.27 and w.z>.4); az=mz(lambda w:abs(w.y)>.27 and .4<w.z<.62); kx=mx(lambda w:.15<w.z<.22); print('AXES',round(ax,3),round(az,3),round(kx,3))
 J={'Root':((0,0,0),None),'Pelvis':((0,0,.37),'Root'),'Spine':((0,0,.42),'Pelvis'),'Head':((0,0,.585),'Spine')}
+J.update({'Hood':((-.02,0,.78),'Head'),'L_Ear':((-.06,.17,.75),'Head'),'R_Ear':((-.06,-.17,.75),'Head')})
 for s,k in(('L_',1),('R_',-1)): J.update({s+'Upperarm':((ax,k*.115,az),'Spine'),s+'Forearm':((ax,k*.25,az),s+'Upperarm'),s+'Thigh':((kx,k*.068,.36),'Pelvis'),s+'Calf':((kx,k*.105,.232),s+'Thigh'),s+'Foot':((kx,k*.12,.125),s+'Calf')})
 ad=bpy.data.armatures.new('rig'); arm=bpy.data.objects.new('GoblinRig',ad); S.collection.objects.link(arm); only(arm); bpy.ops.object.mode_set(mode='EDIT')
 for n,(h,p) in J.items(): b=ad.edit_bones.new(n); b.head=h; b.tail=Vector(h)+Vector((0,0,.05)); b.parent=ad.edit_bones[p] if p else None
@@ -61,14 +65,16 @@ def weights(w):
     y=abs(w.y); s='L_' if w.y>0 else 'R_'
     if y>.112 and .43<w.z<(.65 if y>.2 else .592) and not(y<.14 and w.z<.49): 
         a=ss(.112,.135,y); b=ss(.235,.262,y); return {'Spine':1-a,s+'Upperarm':a*(1-b),s+'Forearm':b}
-    if isH(w): return {'Head':1}
+    if isH(w):
+        e=ss(.17,.23,y) if w.z<.9 else 0; h=ss(.8,.93,w.z)*(1-ss(0,.1,w.x))
+        return {'Head':1-e,s+'Ear':e} if e>0 else {'Head':1-h,'Hood':h}
     if w.z>.43: return {'Spine':1}
     if w.z>.385: return {'Pelvis':1}
     ly=.068+(.36-w.z)*.29; leg=math.hypot(w.x-kx,y-ly)
     if w.z>.226:
         if leg<.046 and w.z<.33: return {s+'Thigh':1}
         k=.75*(1-ss(.22,.38,w.z)); l=ss(-.05,.05,w.y); return {'Pelvis':1-k,'L_Thigh':k*l,'R_Thigh':k*(1-l)}
-    if y<.055: k=.75; l=ss(-.05,.05,w.y); return {'Pelvis':1-k,'L_Thigh':k*l,'R_Thigh':k*(1-l)}
+    if y<.055 and w.z>.14: k=.75; l=ss(-.05,.05,w.y); return {'Pelvis':1-k,'L_Thigh':k*l,'R_Thigh':k*(1-l)}
     f=1-ss(.118,.138,w.z); return {s+'Calf':1-f,s+'Foot':f}
 for n in J: o.vertex_groups.new(name=n)
 for i,w in enumerate(W):
@@ -84,36 +90,63 @@ def turn(bn,f,*rots):
     if f is not None: pb.keyframe_insert('rotation_quaternion',frame=f)
 def ev():
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m=e.to_mesh(); r=[v.co.copy() for v in m.vertices]; e.to_mesh_clear(); return r
-D0=dict(ln=16,yw=0,hn=-12,hy=0,hr=0,ra=58,rs=-22,re=52,la=58,ls=10,le=-34,rt=0,rk=8,lt=0,lk=8,rf=0,lf=0,tip=0,roll=0,spin=0,up=0,st=0)
-def pose(f,**k):
-    p=dict(D0,**k); turn('Pelvis',f,(Y_,p['ln']*.3)); turn('Spine',f,(Y_,p['ln']*.7),(Z_,p['yw'])); turn('Head',f,(X_,p['hr']),(Y_,p['hn']),(Z_,p['hy']))
+# the pose the scraper is built on
+for bn,rots in(('Pelvis',((Y_,4.8),)),('Spine',((Y_,11.2),)),('Head',((Y_,-12),)),('R_Upperarm',((X_,58),(Y_,-22))),('R_Forearm',((Z_,52),)),('L_Upperarm',((X_,-58),(Y_,10))),('L_Forearm',((Z_,-34),))): turn(bn,None,*rots)
+bpy.context.view_layer.update(); D=lambda n:arm.pose.bones[n].matrix@ad.bones[n].matrix_local.inverted(); NR=D('R_Forearm').copy()
+# the legs: bone lengths, and the sole around the ankle
+REST=[(J['L_'+n][0][0],J['L_'+n][0][2]) for n in('Thigh','Calf','Foot')]; ANKLE=REST[2][1]
+HEEL=min(w.x for w in W if w.z<.03)-kx; TOE=max(w.x for w in W if w.z<.03)-kx
+# the walk's stride: cells on the board (`FoesView.MODELS`) to model metres at the drawn size
+CELLS=.53; TALL=.8*1.3; STRIDE=CELLS*max(w.z for w in W)/TALL; DUTY=.45; WALK=16
+D0=dict(drop=-.04,sx=0,sy=0,ln=22,yw=0,hn=-16,hr=6,hy=0,hood=0,el=0,er=0,ra=60,rs=-24,re=50,la=56,ls=8,le=-36,lx=.04,lz=0,lp=0,rx=-.05,rz=0,rp=0,tip=0,roll=0)
+def pose(f,feet=None,**k):
+    p=dict(D0,**k)
+    # feet: the two ankles (x from under the hip, z, pitch); keyed clips give the flat sole instead
+    if feet is None: feet=[(x[0],x[1],p[s+'p']) for s in 'lr' for x in [foot(p[s+'x'],p[s+'p'],ANKLE,HEEL,TOE,p[s+'z'])]]
+    turn('Root',f,(X_,p['roll']),(Y_,p['tip'])); rt=arm.pose.bones['Root']; rt.location=RW['Root'].inverted()@Vector((p['sx'],p['sy'],p['drop']))
+    turn('Pelvis',f,(Y_,p['ln']*.3),(Z_,-p['yw']*.3)); turn('Spine',f,(Y_,p['ln']*.7),(Z_,p['yw']*1.3)); turn('Head',f,(X_,p['hr']),(Y_,p['hn']),(Z_,p['hy']))
+    turn('Hood',f,(Y_,p['hood'])); turn('L_Ear',f,(X_,-p['el'])); turn('R_Ear',f,(X_,p['er']))
     turn('R_Upperarm',f,(X_,p['ra']),(Y_,p['rs'])); turn('R_Forearm',f,(Z_,p['re'])); turn('L_Upperarm',f,(X_,-p['la']),(Y_,p['ls'])); turn('L_Forearm',f,(Z_,p['le']))
-    for s in 'rl': S_=s.upper()+'_'; th=p[s+'t']; kn=p[s+'k']; turn(S_+'Thigh',f,(Y_,th-p['ln']*.3)); turn(S_+'Calf',f,(Y_,kn)); turn(S_+'Foot',f,(Y_,p[s+'f']-th-kn))
-    turn('Root',f,(X_,p['roll']),(Y_,p['tip']),(Z_,p['spin'])); rt=arm.pose.bones['Root']; rt.location=(0,0,0); bpy.context.view_layer.update(); lo=min(v.z for v in ev())
-    rt.location=RW['Root'].inverted()@Vector((p['st'],0,p['up']-lo))
+    bpy.context.view_layer.update(); base=p['tip']+p['ln']*.3
+    for S_,(x,z,pitch) in zip(('L_','R_'),feet):
+        h=arm.pose.bones[S_+'Thigh'].head; th,kn,ft=leg((h.x,h.z),(kx+x,z),pitch,REST)
+        turn(S_+'Thigh',f,(Y_,th-base)); turn(S_+'Calf',f,(Y_,kn)); turn(S_+'Foot',f,(Y_,ft))
+    bpy.context.view_layer.update(); lo=min(v.z for v in ev())
+    if lo<0: rt.location+=RW['Root'].inverted()@Vector((0,0,-lo))
     if f is not None: rt.keyframe_insert('location',frame=f)
-def keys(K,f):
-    for a,b in zip(K,K[1:]):
-        if f<=b[0]:
-            t=(f-a[0])/(b[0]-a[0]); t={'s':t*t*(3-2*t),'in':t*t,'out':1-(1-t)**2}[b[2]]; A,B_=dict(D0,**a[1]),dict(D0,**b[1]); return {k:A[k]+(B_[k]-A[k])*t for k in A}
-pose(None); D=lambda n:arm.pose.bones[n].matrix@ad.bones[n].matrix_local.inverted(); NR=D('R_Forearm').copy()
 acts={}
 def clip(name,n,fn):
     arm.animation_data_create(); arm.animation_data.action=None
     for f in range(n+1): pose(f,**fn(f))
     a=arm.animation_data.action; a.name=name; acts[name]=(a,n)
+# walk: a hunched scurry. Contact at 0 (left) and 8 (right): even frames, a dip on each, the body over the
+# standing foot; the free arm swings wide, the scraper drags low; head, ears, hood come late.
 def walk(f):
-    ph=2*pi*f/18; s=sin(ph); d={}
-    for k,p in(('r',ph),('l',ph+pi)):
-        a,c=sin(p),cos(p); d[k+'t']=-(34*a+6); d[k+'k']=12+46*max(0,cos(p+.5)); d[k+'f']=-16*max(0,a)**2+30*max(0,-a)**2+12*max(0,c)**2
-    return dict(d,ln=18+2*cos(2*ph),yw=8*s,hy=-6*s,hr=5*s,hn=-13+3*cos(2*ph+.6),rs=-24+14*s,la=54,ls=12+26*s,le=-38,up=.03*abs(s)**3)
-clip('walk',18,walk)
-R=dict(rt=8,rk=14,lt=-12,lk=14)
-clip('attack',20,lambda f:keys([(0,R,'s'),(5,dict(R,ln=2,yw=-26,hy=18,hn=-8,ra=6,rs=-120,re=22,ls=-30,st=-.03,rt=14,rk=24,lt=-10,lk=20),'out'),(7,dict(R,ln=0,yw=-30,hy=20,hn=-8,ra=2,rs=-128,re=22,ls=-32,st=-.04,rt=16,rk=26,lt=-12,lk=22),'s'),(9,dict(R,ln=30,yw=18,hy=-10,hn=-24,ra=56,rs=-52,re=28,ls=26,st=.09,rt=26,rk=8,lt=-38,lk=40),'in'),(11,dict(R,ln=38,yw=28,hy=-16,hn=-26,ra=60,rs=-44,re=30,ls=34,st=.11,rt=30,rk=6,lt=-42,lk=46),'out'),(14,dict(R,ln=34,yw=24,hy=-14,hn=-24,ra=60,rs=-46,re=32,ls=30,st=.10,rt=28,rk=8,lt=-38,lk=42),'s'),(20,R,'s')],f))
-clip('hit',8,lambda f:keys([(0,{},'s'),(2,dict(ln=-10,hn=14,hy=16,yw=14,ra=40,rs=-40,la=36,ls=-20,rt=-10,rk=24,lt=8,lk=18,st=-.05,tip=-8),'out'),(8,{},'s')],f))
-FLY=dict(ln=-14,hn=20,ra=24,rs=-50,re=20,la=20,ls=-40,le=-20,rt=-46,rk=40,lt=-30,lk=24,rf=-20,lf=-20,tip=-48,spin=50,st=-.10,up=.10)
-LIE=dict(ln=-2,hn=4,hr=0,ra=22,rs=0,re=14,la=26,ls=0,le=-18,rt=-8,rk=16,lt=6,lk=4,rf=20,lf=30,tip=-86,spin=110,st=-.16,up=0)
-clip('die',18,lambda f:keys([(0,{},'s'),(2,dict(ln=-12,hn=18,hy=14,ra=38,rs=-40,la=36,ls=-24,tip=-12,st=-.04),'out'),(6,FLY,'out'),(10,LIE,'in'),(12,dict(LIE,rt=-26,lt=-14,up=.035),'out'),(14,LIE,'in'),(18,LIE,'s')],f))
+    u=f/WALK; w=lambda lag,k=1:cos(2*pi*k*(u-lag/WALK))
+    feet=[gait(u+o,STRIDE,DUTY,.075,ANKLE,HEEL,TOE,-12,28) for o in(0,.5)]
+    return dict(feet=feet,drop=-.047+.017*cos(4*pi*(u-DUTY/2))-.005*w(0),sy=.016*sin(2*pi*u+.15),
+        ln=24+4*w(1,2),yw=9*w(0),hy=-7*w(2),hn=-18+5*w(3,2),hr=7+5*sin(2*pi*(u-.1)),hood=9*w(4,2)-3,el=12*w(4,2),er=9*w(5,2),
+        ls=4+40*w(1),le=-38-20*w(3),la=52-6*w(1),rs=-16-9*w(2),ra=57+3*w(2,2),re=50+7*w(4))
+clip('walk',WALK,walk)
+# attack: a dip, the scraper hauled back and held, then down on frame 10 (`STRIKE_AT`), the
+# front foot stamping as it lands; the body runs past the blow and settles.
+WIND=dict(drop=-.015,sx=-.045,ln=2,yw=-30,hy=22,hn=-8,hr=2,ra=4,rs=-128,re=26,la=40,ls=-34,le=-30,lx=.08,lz=.07,lp=-12,hood=8)
+HITP=dict(drop=-.09,sx=.11,ln=46,yw=32,hy=-10,hn=-22,hr=8,ra=48,rs=-68,re=4,la=60,ls=34,le=-20,lx=.13,rx=-.08,rp=22,hood=-10,el=-16,er=-14)
+THRU=dict(HITP,drop=-.095,sx=.095,ln=46,yw=34,hy=-20,hn=-20,ra=47,rs=-42,re=30,ls=42,hood=20,el=14,er=18)
+K=[(0,{},'s'),(4,dict(drop=-.07,ln=28,yw=4,rs=-10,hood=-4,el=6,er=4),'s'),(6,WIND,'out'),(8,dict(WIND,ln=-3,yw=-34,rs=-136,lz=.085,sx=-.055,hood=14,el=10,er=12),'s'),
+   (10,HITP,'in'),(12,THRU,'out'),(14,dict(THRU,drop=-.08,ln=40,hood=-6,el=-6,er=-8),'s'),(16,dict(drop=-.045,sx=.04,ln=28,yw=8,rs=-20,lx=.09,lz=.045,hood=3),'s'),(20,{},'s')]
+clip('attack',20,lambda f:keys(K,f,D0))
+JOLT=dict(drop=-.02,sx=-.06,ln=-4,yw=14,hn=8,hy=16,hr=-8,ra=36,rs=-44,la=34,ls=-30,rx=-.11,hood=22,el=-18,er=-22)
+clip('hit',8,lambda f:keys([(0,{},'s'),(2,JOLT,'out'),(4,dict(JOLT,sx=-.065,hood=-8,el=14,er=10),'s'),(8,{},'s')],f,D0))
+# die: knocked back, the knees give, it folds up on itself and the hood drops over its face.
+REEL=dict(drop=-.015,sx=-.07,ln=-12,yw=18,hn=16,hy=18,hr=-10,ra=24,rs=-46,re=30,la=22,ls=-52,le=-50,rx=-.13,rz=.05,rp=14,hood=20,el=-24,er=-28)
+SAG=dict(drop=-.14,sx=-.04,sy=.025,ln=14,yw=-8,hn=16,hr=22,ra=66,rs=-16,re=44,la=70,ls=-6,le=-18,lx=.07,rx=-.13,hood=-6,el=8,er=12)
+SLAM=dict(drop=-.235,sx=-.07,ln=62,yw=-10,hn=4,hr=18,ra=44,rs=-62,re=34,la=40,ls=-66,le=-22,lx=.09,rx=-.12,hood=-16,el=-22,er=-20)
+FOLD=dict(SLAM,drop=-.255,sx=-.085,ln=96,hn=14,hr=14,ra=30,rs=-80,re=22,la=26,ls=-84,le=-12,hood=8,el=6,er=4)
+END=dict(FOLD,ln=100,hn=24,hood=44,el=30,er=36)
+K=[(0,{},'s'),(2,dict(REEL,rz=0,hood=-14,el=10,er=12),'out'),(4,REEL,'out'),(8,SAG,'s'),(10,SLAM,'in'),(12,FOLD,'in'),
+   (14,dict(FOLD,drop=-.235,ln=90,hn=8,hood=-6,el=-18,er=-22),'out'),(16,dict(FOLD,hood=26,el=20,er=14),'in'),(20,END,'out')]
+clip('die',20,lambda f:keys(K,f,D0))
 # scraper: a folded hook with a painted face, on a boxed handle
 A=lambda n:bpy.data.images.load(f'{art}/{n}.png'); px=lambda x,y:(x/1254,1-y/1254); k=.50/1190; inv=NR.inverted()
 hv=[NR@w for w in W if w.y<-.375 and .4<w.z<.62]; hc=Vector([(min(v[i] for v in hv)+max(v[i] for v in hv))/2 for i in range(3)])
@@ -139,12 +172,12 @@ m.materials.append(mat('scr',A('scraper'),'src')); sc=bpy.data.objects.new('scra
 EE=[tuple(e.vertices) for e in me.edges]
 nb=[tuple(q.vertices) for q in me.polygons if not any(W[v].y<-.2 and .43<W[v].z<.6 for v in q.vertices)]; sf=[tuple(q.vertices) for q in m.polygons]
 for name,(a,n) in acts.items():
-    arm.animation_data.action=a; arm.animation_data.action_slot=a.slots[0]; hit=[]; low=9
-    for f in range(n+1): S.frame_set(f); M=D('R_Forearm'); vs=[M@v.co for v in m.vertices]; low=min(low,min(v.z for v in vs)); hit.append(len(BVHTree.FromPolygons(ev(),nb).overlap(BVHTree.FromPolygons(vs,sf))))
+    arm.animation_data.action=a; arm.animation_data.action_slot=a.slots[0]; hit=[]; low=9; at=0
+    for f in range(n+1): S.frame_set(f); M=D('R_Forearm'); vs=[M@v.co for v in m.vertices]; z=min(v.z for v in vs); at,low=(f,z) if z<low else (at,low); hit.append(len(BVHTree.FromPolygons(ev(),nb).overlap(BVHTree.FromPolygons(vs,sf))))
     e0=[(W[i]-W[j]).length for i,j in EE]; worst=0
     for f in range(n+1): S.frame_set(f); vv=ev(); worst=max(worst,max((vv[i]-vv[j]).length-e for (i,j),e in zip(EE,e0)))
     print('CLIP',name,'worst edge stretch',round(worst,3))
-    print('CLIP',name,n,'scraper/body',hit,'lowest',round(low,3))
+    print('CLIP',name,n,'scraper/body',hit,'lowest',round(low,3),'at frame',at)
 S.frame_set(0); only(o); sc.select_set(True); bpy.ops.object.join(); me=o.data; unwrap(o,'atlas',.004); at=bpy.data.images.new('goblin_atlas',TEX,TEX); target(o,at); only(o); S.cycles.samples=8; bk.margin=3; bpy.ops.object.bake(type='EMIT'); at.pack()
 me.uv_layers.remove(me.uv_layers['src']); me.materials.clear(); mt=bpy.data.materials.new('goblin'); mt.use_nodes=True; b=mt.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=1; b.inputs['Specular IOR Level'].default_value=.1
 tx=mt.node_tree.nodes.new('ShaderNodeTexImage'); tx.image=at; mt.node_tree.links.new(tx.outputs[0],b.inputs['Base Color']); me.materials.append(mt)
