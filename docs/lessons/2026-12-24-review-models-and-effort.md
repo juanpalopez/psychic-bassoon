@@ -20,4 +20,5 @@ One trial, on the same commit of #666 (30 lines):
 - Sonnet, low: 52 s, 51,000 tokens, both test gaps and three more minors. No reviewer found a code bug.
 
 ## Consequences
+- Tokens are not price: Sonnet costs more a token than Haiku, so a light review may cost more now; the price was not measured.
 - One small PR is thin evidence: go back to Haiku if light reviews turn noisy or dear.
