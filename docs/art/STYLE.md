@@ -31,7 +31,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
   - Ink Shaman: purple and hooded, with a cool magic glow.
   - Razor Moth: origami, with crisp folded wings.
   - Knight of Cardboard (the hero): blue.
-- **Movement.** Characters and projectiles step at 12 fps like stop-motion (the Knight at 24; the Spool Guard, which shoots several times a second, blends its clips; owner, 2026-12-23), while the camera moves smoothly at 60.
+- **Movement.** Characters and projectiles step at 12 fps like stop-motion (the Knight and the foes with clips at 24, each pose held and never blended, owner, 2026-12-24; the Spool Guard, which shoots several times a second, blends its clips; owner, 2026-12-23), while the camera moves smoothly at 60.
 - **Towers.** Towers keep their spool, tent, prism, thimble and kitchen forms, rebuilt in the same chunky card language. Each tier adds a visible part.
 
 ## Light, colour and atmosphere
