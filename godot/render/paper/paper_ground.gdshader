@@ -16,7 +16,7 @@ uniform vec3 sheet_a : source_color = vec3(0.345, 0.447, 0.184);
 uniform vec3 sheet_b : source_color = vec3(0.384, 0.478, 0.196);
 uniform vec3 sheet_c : source_color = vec3(0.427, 0.502, 0.212);
 uniform vec3 sheet_d : source_color = vec3(0.314, 0.420, 0.180);
-uniform vec3 torn : source_color = vec3(0.780, 0.690, 0.330);
+uniform vec3 torn : source_color = vec3(0.780, 0.560, 0.330);
 // How broad its shapes are (metres).
 uniform float spread = 9.0;
 // The painted grass (paper/grass.webp), how many metres a tile covers, and how much it shows.
@@ -31,14 +31,21 @@ uniform float grass_light = 0.14;
 group_uniforms;
 
 group_uniforms cliff;
-uniform vec3 card_light : source_color = vec3(0.780, 0.560, 0.330);
-uniform vec3 card_dark : source_color = vec3(0.200, 0.110, 0.070);
 uniform vec3 rock_colour : source_color = vec3(0.600, 0.410, 0.285);
 uniform sampler2D rock_tile : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // How many metres a tile of rock covers.
 uniform float rock_size = 3.2;
-// A flute's width and how thick the card is (metres).
-uniform float flute_width = 0.2;
+// The shade of the road and the sockets on the grass (ContactShade): the picture, its corner and
+// size in the world, and how dark the grass goes. The sun throws a second, longer shade.
+uniform sampler2D contact_map : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 contact_corner = vec2(0.0);
+uniform vec2 contact_size = vec2(1.0);
+uniform vec3 contact_colour : source_color = vec3(0.56, 0.55, 0.50);
+uniform vec2 contact_throw = vec2(0.17, 0.0);
+// The card's torn edge, how many metres of it a strip covers, and how thick the card is.
+uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float edge_length = 1.7;
+uniform float edge_light = 1.0;
 uniform float cap_deep = 0.15;
 group_uniforms;
 
@@ -85,6 +92,14 @@ vec3 grass(vec2 p) {
 	return colour * (1.0 + 0.09 * gust_at(p, breeze_time()));
 }
 
+// How deep in the shade of the road or a socket a point of the ground is, 0 to 1.
+float resting_shade(vec2 p) {
+	float close = texture(contact_map, (p - contact_corner) / contact_size).r;
+	float thrown = texture(contact_map, (p - contact_throw - contact_corner) / contact_size).r;
+	// a thin line all round, and a soft shadow only on the side away from the sun
+	return max(0.45 * smoothstep(0.72, 1.0, close), 0.6 * smoothstep(0.7, 1.0, thrown));
+}
+
 // Metres along a wall, on the axis it mostly runs along.
 float along_wall(vec3 p, vec3 up) {
 	return abs(up.x) > abs(up.z) ? p.z : p.x;
@@ -96,14 +111,9 @@ vec3 torn_rim(vec2 p, float out_by, vec3 green) {
 	return mix(green, torn, smoothstep(tear, tear + 0.12, out_by));
 }
 
-// The thickness of the card, `down` 0 to 1: a zigzag web between two liners.
+// The thickness of the card, `down` 0 to 1: torn plies in their own shade (paper/card_edge.webp).
 vec3 card_edge(float along, float down) {
-	float zigzag = abs(fract(along / flute_width) * 2.0 - 1.0);
-	float web = abs((down - 0.14) / 0.72 - zigzag);
-	float fine = fwidth(along) / flute_width;
-	float hole = smoothstep(0.2, 0.36, web) * step(0.14, down) * step(down, 0.86);
-	hole = mix(hole, 0.4, smoothstep(0.15, 0.5, fine));
-	return mix(card_light, card_dark, hole * 0.88) * (down < 0.14 ? 1.18 : 1.0);
+	return texture(edge_strip, vec2(along / edge_length, mix(0.12, 0.97, down))).rgb * edge_light;
 }
 
 // The rock: tall slabs of folded brown paper (paper/rock.webp), `down` metres under the grass.
@@ -126,6 +136,7 @@ void fragment() {
 			colour *= mix(1.0, clamp(own / grass_light, 0.6, 1.5), keep_light);
 			float light = dot(colour, vec3(0.2126, 0.7152, 0.0722));
 			colour = mix(colour, COLOR.rgb / own * light, keep_tint);
+			colour *= mix(vec3(1.0), contact_colour, resting_shade(at_world.xz));
 		}
 	} else if (part == 2) {
 		colour = card_edge(along_wall(at_world, up_world), UV.y);

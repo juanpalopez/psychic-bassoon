@@ -63,6 +63,8 @@ Generated with numpy for the papercraft shaders in `render/paper/` (seamless noi
 | `textures/paper/grass.webp` | Original, the owner (tileable painted paper grass, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; shades the palette in `render/paper/paper_ground.gdshader` |
 | `textures/paper/road.webp` | Original, the owner (tileable painted card flagstones, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; shades the palette in `render/paper/road_bed.gdshader` |
 | `textures/paper/rock.webp` | Original, the owner (tileable painted folded paper rock, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; shades the palette in `render/paper/paper_ground.gdshader` |
+| `textures/paper/card_edge.webp` | Original, the owner (torn edge of layered card, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | ends blended so it repeats, resized to 1024 by 256 px; read by `render/paper/road_bed.gdshader`, `paper_ground.gdshader` and `socket_disc.gdshader` |
+| `textures/paper/socket.webp` | Original, the owner (stitched cork disc with a pressed crown, generated for the owner with the image tool in Codex after the owner's own concept art) | Owned by the owner (all rights reserved) | resized to 512 px; read by `render/paper/socket_disc.gdshader` |
 
 ## Fonts
 

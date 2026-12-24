@@ -4,7 +4,7 @@ class_name RangeRing
 extends MeshInstance3D
 
 ## Lift above the tile: over a socket's disc and inside the cell highlight, so nothing flickers.
-const LIFT := 0.095
+const LIFT := 0.145
 const THICKNESS := 0.01
 const COLOUR := Color(0.2, 0.9, 0.9, 0.25)
 

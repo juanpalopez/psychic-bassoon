@@ -757,9 +757,12 @@ class Ribbon:
 		for i in _indices:
 			corners.append(_vertices[i])
 			uvs.append(_uvs[i])
+		# each face keeps its own normal, so the curbs' sides catch the sun apart from the bed
 		var normals := PackedVector3Array()
-		normals.resize(corners.size())
-		normals.fill(Vector3.UP)
+		for k in range(0, corners.size(), 3):
+			var normal := (corners[k + 2] - corners[k]).cross(corners[k + 1] - corners[k])
+			normal = normal.normalized() if normal.length_squared() > 1e-14 else Vector3.UP
+			normals.append_array([normal, normal, normal])
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = corners

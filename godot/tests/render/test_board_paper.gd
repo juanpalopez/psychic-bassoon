@@ -85,6 +85,12 @@ func test_the_socket_circles_wear_the_paper_look() -> void:
 		assert_true(mesh.surface_get_material(i) is ShaderMaterial, "surface %d" % i)
 
 
+func test_what_marks_a_socket_shows_above_its_disc() -> void:
+	assert_gt(CellHighlight.LIFT + CellHighlight.SIZE.y / 2.0, Board.DISC_HEIGHT)
+	assert_gt(RangeRing.LIFT, Board.DISC_HEIGHT)
+	assert_gt(SocketGlow.LIFT, Board.DISC_HEIGHT)
+
+
 func test_the_camera_near_plane_is_not_the_engine_default() -> void:
 	var rig := CameraRig.new()
 	add_child_autofree(rig)

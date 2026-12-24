@@ -26,9 +26,12 @@ uniform sampler2D road_tile : source_color, filter_linear_mipmap_anisotropic, re
 uniform float road_size = 3.4;
 uniform float stone_depth = 1.25;
 uniform float curb_shade : hint_range(0.0, 1.0) = 0.45;
-// Where the curb's outer face starts across the bed (the builder sets it), and a flute's width.
+// Where the curb's outer face starts across the bed (the builder sets it), and the card's torn
+// edge (paper/card_edge.webp) with how many metres of it a strip covers.
 uniform float face_from : hint_range(0.0, 1.0) = 0.98;
-uniform float flute_width = 0.2;
+uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float edge_length = 1.7;
+uniform float side_light = 2.2;
 group_uniforms;
 
 const vec3 ROAD_MEAN = vec3(0.790, 0.426, 0.146);
@@ -70,12 +73,14 @@ void fragment() {
 	colour *= 1.0 - curb_shade * smoothstep(wear_to - 0.13, wear_to, reach) * (1.0 - border);
 	// the curb's outer face, past its crest: the corrugated edge of the card the road is cut from
 	float down = clamp((across - face_from) / (1.0 - face_from), 0.0, 1.0);
-	float zigzag = abs(fract(UV.x / flute_width) * 2.0 - 1.0);
-	float hole = smoothstep(0.2, 0.36, abs(down - zigzag)) * step(0.12, down);
-	hole = mix(hole, 0.4, smoothstep(0.15, 0.5, fwidth(UV.x) / flute_width));
-	vec3 face_colour = mix(road_edge, lip_colour * 0.45, hole);
-	colour = mix(colour, face_colour, step(0.001, down));
-	// a pale torn line along the crest
-	colour = mix(colour, road_light * 1.15, border * (1.0 - step(0.001, down)) * smoothstep(face_from - 0.022, face_from, reach));
+	float crest = clamp((reach - wear_to) / (face_from - wear_to), 0.0, 1.0);
+	float strip = mix(0.02 + crest * 0.09, mix(0.13, 0.74, down), step(0.001, down));
+	vec3 torn = textureGrad(edge_strip, vec2(UV.x / edge_length, strip),
+			vec2(dFdx(UV.x) / edge_length, 0.0), vec2(dFdy(UV.x) / edge_length, 0.0)).rgb;
+	// a little paler than the strip, as the sun-bleached road is
+	torn = mix(torn, vec3(dot(torn, vec3(0.2126, 0.7152, 0.0722))), 0.2);
+	// the side turns from the sun: lift it, or it draws as a dark line round the road
+	torn *= mix(1.0, side_light, step(0.001, down));
+	colour = mix(colour, torn, border);
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }
