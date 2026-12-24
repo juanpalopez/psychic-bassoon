@@ -9,6 +9,7 @@ shader_type spatial;
 #include "res://render/paper/painted.gdshaderinc"
 #include "res://render/paper/breeze.gdshaderinc"
 #include "res://render/paper/tile_tone.gdshaderinc"
+#include "res://render/paper/card_flutes.gdshaderinc"
 
 group_uniforms sheet;
 // The sheet's greens, from its lit parts to its shaded ones, and the pale card in a torn edge.
@@ -46,7 +47,7 @@ uniform vec2 contact_throw = vec2(0.17, 0.0);
 uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float edge_length = 1.7;
 uniform float edge_light = 1.0;
-uniform float cap_deep = 0.15;
+uniform float cap_deep = 0.24;
 group_uniforms;
 
 // The tiles' mean colours (linear), so a tile only shades the colour it lies on.
@@ -120,7 +121,7 @@ vec3 card_edge(float along, float down) {
 vec3 rock(float along, float down, vec3 tint) {
 	vec3 colour = rock_colour * tile_tone(texture(rock_tile, vec2(along, down) / rock_size).rgb, ROCK_MEAN);
 	// in the shade of the card above, and darker toward the foot, as the builder's kraft says
-	colour *= mix(0.55, 1.0, smoothstep(cap_deep * 0.8, cap_deep * 3.0, down));
+	colour *= mix(0.3, 1.0, smoothstep(cap_deep * 0.9, cap_deep * 3.4, down));
 	return colour * clamp(0.75 + dot(tint, vec3(0.2126, 0.7152, 0.0722)) * 2.8, 0.7, 1.3);
 }
 
@@ -139,7 +140,11 @@ void fragment() {
 			colour *= mix(vec3(1.0), contact_colour, resting_shade(at_world.xz));
 		}
 	} else if (part == 2) {
-		colour = card_edge(along_wall(at_world, up_world), UV.y);
+		vec3 axis = abs(up_world.x) > abs(up_world.z) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+		vec3 ray = edge_ray(normalize(at_world - CAMERA_POSITION_WORLD), up_world, axis);
+		colour = card_flutes(dot(at_world, axis), UV.y, cap_deep, ray);
+		// fibre and small tears from the painted strip, so the liners are not flat colour
+		colour *= mix(vec3(1.0), card_edge(dot(at_world, axis), 0.02) / vec3(0.80, 0.36, 0.07), 0.35);
 	} else {
 		colour = rock(along_wall(at_world, up_world), UV.y, COLOR.rgb);
 	}

@@ -9,6 +9,7 @@ shader_type spatial;
 
 #include "res://render/paper/painted.gdshaderinc"
 #include "res://render/paper/tile_tone.gdshaderinc"
+#include "res://render/paper/card_flutes.gdshaderinc"
 
 group_uniforms road;
 // The sand, its worn edge, the joints between flagstones and the lip's outer face, where the bed
@@ -31,6 +32,8 @@ uniform float curb_shade : hint_range(0.0, 1.0) = 0.45;
 uniform float face_from : hint_range(0.0, 1.0) = 0.98;
 uniform sampler2D edge_strip : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float edge_length = 1.7;
+// How thick the card of the curb is drawn (metres).
+uniform float curb_thick = 0.16;
 uniform float side_light = 2.2;
 group_uniforms;
 
@@ -81,6 +84,13 @@ void fragment() {
 	torn = mix(torn, vec3(dot(torn, vec3(0.2126, 0.7152, 0.0722))), 0.2);
 	// the side turns from the sun: lift it, or it draws as a dark line round the road
 	torn *= mix(1.0, side_light, step(0.001, down));
+	// the face itself is the card cut through: hollow flutes, as on the cliffs
+	vec3 out_way = normalize(vec3(painted_up.x, 0.0, painted_up.z) + vec3(1e-4, 0.0, 0.0));
+	vec3 axis = vec3(-out_way.z, 0.0, out_way.x);
+	axis *= sign(dot(dFdx(world_pos), axis) * dFdx(UV.x) + dot(dFdy(world_pos), axis) * dFdy(UV.x) + 1e-9);
+	vec3 ray = edge_ray(normalize(world_pos - CAMERA_POSITION_WORLD), out_way, axis);
+	vec3 flutes = card_flutes(UV.x, down, curb_thick, ray) * side_light;
+	torn = mix(torn, flutes, smoothstep(0.0, 0.02, down));
 	colour = mix(colour, torn, border);
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }

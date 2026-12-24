@@ -43,8 +43,8 @@ const MIDDLE_SNAP := 0.06
 const SINK := 0.03
 ## The torn edge of the card under the grass: how far it juts past the cliff and how thick it is
 ## (metres), and how far round a point its way out is read (cells).
-const CAP_OUT := 0.07
-const CAP_DEEP := 0.15
+const CAP_OUT := 0.12
+const CAP_DEEP := 0.24
 const OUTWARD_REACH := 1.6
 ## What a face is part of, in its mesh's UV.x for `paper_ground.gdshader`: a top, the torn rim
 ## (UV.y 0 at the grass to 1), the card's edge (0 to 1 down) or the rock (metres down).
