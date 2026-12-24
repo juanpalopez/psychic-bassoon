@@ -115,21 +115,31 @@ func test_each_kind_keeps_its_distance_from_a_deck_a_socket_and_the_road() -> vo
 		_assert_edge(road, kind, radius, Vector2(10.0, 10.5), up, road_gap, "road")
 
 
-## The biggest tree, close enough to a road to be refused, stands two rows from the road's own
-## cells: the obstacles must be bucketed that far out (`REACH`).
+## The biggest tree of either kind, close enough to the wide road to be refused, stands two rows
+## or more from the road's own cells: the obstacles must be bucketed that far out (`REACH`).
 func test_the_buckets_reach_as_far_as_the_biggest_prop_keeps_off() -> void:
 	var size := LOOKS.SCALE_MAX * LOOKS.OUTSIDE_TREE_SCALE
-	var radius := SceneryProps.reach("broadleaf") * size
-	var gap: float = (
-		LOOKS.ROAD_WIDTH / 2.0 + LOOKS.ROAD_WOBBLE + radius + LOOKS.KEEP_OFF_ROAD["broadleaf"]
-	)
+	var field := _layout_field(1)
+	var width := field.map.road_width
+	assert_gt(width, LOOKS.ROAD_WIDTH, "the game board's road is the wide one")
+	var kind := ""
+	var radius := 0.0
+	var keep := 0.0
+	for tree in SceneryScatter.TREES:
+		var own := SceneryProps.reach(tree) * size
+		if own + LOOKS.KEEP_OFF_ROAD[tree] > radius + keep:
+			kind = tree
+			radius = own
+			keep = LOOKS.KEEP_OFF_ROAD[tree]
+	var gap := width / 2.0 + LOOKS.ROAD_WOBBLE + radius + keep
 	var road := SceneryScatter.Obstacles.new(null)
+	road._road_half = width / 2.0
 	road.add_segment(Vector2(0.0, 10.5), Vector2(20.0, 10.5))
 	var placement := SceneryScatter.Placement.new()
-	placement.kind = "broadleaf"
+	placement.kind = kind
 	placement.radius = radius
 	placement.at = Vector2(10.0, 10.5 - gap + 0.01)
-	assert_lte(floori(placement.at.y), 8, "two rows from the road's row")
+	assert_lte(floori(placement.at.y), 8, "two rows or more from the road's row")
 	assert_false(road.clear(placement), "found from %.2f cells away" % gap)
 	placement.at.y -= 0.02
 	assert_true(road.clear(placement))
@@ -363,8 +373,9 @@ func test_the_props_are_low_poly_and_their_footprint_is_their_mesh() -> void:
 		assert_lt(SceneryProps.triangles(kind, true), SceneryProps.triangles(kind, false), kind)
 
 
-## The light pine is the full one's outline: as tall and as wide, so the switch does not jump.
-func test_the_light_pine_keeps_the_full_pines_outline() -> void:
+## The light pine is as tall as the full one, so the switch does not jump in height. Only the
+## height: the light mesh is narrower.
+func test_the_light_pine_keeps_the_full_pines_height() -> void:
 	var size := {}
 	for lod: bool in [false, true]:
 		var top := 0.0

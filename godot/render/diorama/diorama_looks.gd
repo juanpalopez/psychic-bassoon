@@ -37,7 +37,6 @@ const JOIN_EPSILON := 0.02
 ## when part of the block stands on a higher terrace, the round end of the road in its last cell.
 const HEART_YARD_RADIUS := 0.92
 const HEART_CAP_RADIUS := 0.47
-const HEART_YARD_SEGMENTS := 20
 ## On a road wider than the old one, the yard is at least this much wider than the road's half
 ## width (a lip's width, so the yard still reads as a round end to the road).
 const HEART_YARD_MARGIN := 0.1
@@ -74,7 +73,8 @@ const PLANK_JITTER := 0.9
 ## `POST_OUT` from the road's at the old width: from `POST_DROP` under the deck to `POST_RISE`
 ## over it, with a pyramid cap and rope bindings (at these shares of the rise) as wide as
 ## `CAP_WIDTH`, on legs `LEG_WIDTH` across. `CAP_WIDTH` gives the bridge's footprint too
-## (`RoadBedBuilder.deck_rect`).
+## (`RoadBedBuilder.deck_rect`). On the strip valley's one cell crossings a cap reaches up to 0.32
+## cells into a socket block.
 const POST_WIDTH := 0.3
 const POST_RISE := 0.52
 const POST_DROP := 0.18

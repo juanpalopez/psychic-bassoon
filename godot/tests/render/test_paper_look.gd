@@ -163,3 +163,16 @@ func test_the_moving_water_can_be_held_still() -> void:
 		var clocks := shader.code.count("TIME")
 		assert_gt(clocks, 0, look)
 		assert_eq(shader.code.count("TIME * motion"), clocks, look)
+
+
+## A tile under a name its shader does not declare draws nothing and logs nothing.
+func test_every_painted_tile_is_a_uniform_of_its_shader_and_is_set() -> void:
+	for look: String in PaperLook.TILES:
+		var made := PaperLook.material(look)
+		var declared: Array[String] = []
+		for uniform: Dictionary in made.shader.get_shader_uniform_list():
+			declared.append(uniform["name"])
+		var tiles: Dictionary = PaperLook.TILES[look]
+		for uniform: String in tiles:
+			assert_has(declared, uniform, "%s declares %s" % [look, uniform])
+			assert_eq(made.get_shader_parameter(uniform), tiles[uniform], uniform)

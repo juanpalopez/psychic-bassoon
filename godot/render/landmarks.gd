@@ -9,9 +9,9 @@ const PORTAL := "res://assets/models/terrain/portal.glb"
 const CRYSTALS := "res://assets/models/terrain/crystals.glb"
 ## How much wider than the road the portal is, how tall for its width, and how far behind the
 ## spawn cell's middle it stands (cells).
-const PORTAL_WIDTH := 1.75
+const PORTAL_WIDTH := 1.65
 const PORTAL_HEIGHT := 0.85
-const PORTAL_BACK := 0.7
+const PORTAL_BACK := 1.0
 ## How far a portal may turn from the road toward the camera (degrees), so its door shows.
 const PORTAL_TURN := 28.0
 ## The ring of energy round a door, for a portal one metre wide: how wide its quad is, how wide
@@ -46,11 +46,11 @@ func build(field: TerrainField, scenery: Array[SceneryScatter.Placement]) -> voi
 		remove_child(child)
 		child.queue_free()
 	var gates: Array[Vector2] = []
-	for route in field.map.routes:
-		var gate := Vector2(route[0]) + Vector2(0.5, 0.5)
+	for index in field.map.routes.size():
+		var gate := Vector2(field.map.routes[index][0]) + Vector2(0.5, 0.5)
 		if not gates.has(gate):
 			gates.append(gate)
-			_portal(field, route)
+			_portal(field, index)
 	crystals = grow(field, gates, scenery)
 	_draw_crystals(field)
 
@@ -91,11 +91,13 @@ static func grow(
 	return found
 
 
-func _portal(field: TerrainField, route: Array) -> void:
+func _portal(field: TerrainField, index: int) -> void:
 	var mesh := PaperLook.dress(ModelLoader.mesh(PORTAL))
 	if mesh == null:
 		return
-	var inward := Vector2(route[1] - route[0])
+	var route: Array = field.map.routes[index]
+	# the way the road comes in, which is not the first step's where it turns in its first cell
+	var inward := Vector2(field.entering(index))
 	var at := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * PORTAL_BACK
 	var width := field.map.road_width * PORTAL_WIDTH
 	var gate := MeshInstance3D.new()
