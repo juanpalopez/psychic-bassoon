@@ -266,9 +266,10 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 		if not alive.has(id):
 			_yaws.erase(id)
 	# only the foes turned from their walk, so few
-	for id in _looks.keys():
-		if not alive.has(id):
-			_looks.erase(id)
+	if not _looks.is_empty():
+		for id in _looks.keys():
+			if not alive.has(id):
+				_looks.erase(id)
 
 
 ## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.

@@ -72,6 +72,8 @@ func update(
 		seen[guard.id] = true
 		var node: Node3D = _nodes.get(guard.id)
 		var made := node == null
+		if not guard.alive:
+			_last_foe.erase(guard.id)
 		if made:
 			node = _make()
 			_nodes[guard.id] = node
@@ -88,19 +90,16 @@ func update(
 		# the model turns; the root and its health bar stay square to the camera
 		if made and toward.length() > 1e-6:
 			turned.rotation.y = atan2(toward.x, toward.z)
-		elif guard.alive and toward.length() > 1e-6:
-			if guard.foe_id >= 0:
-				_last_foe[guard.id] = guard.foe_id
-			var target: int = _last_foe.get(guard.id, -1)
+		elif ticks > 0 and guard.alive and toward.length() > 1e-6:
+			var target := _target_of(game, guard)
 			var spot := Vector3.INF
 			if target >= 0 and foe_at.is_valid():
 				spot = foe_at.call(target)
 			# a foe a tower killed still stands until the shot lands: the guard stays on it
-			var held := guard.foe_id >= 0 or (spot.is_finite() and not _walks(game, target))
 			turned.rotation.y = FoeFacing.next_yaw(
 				turned.rotation.y,
 				atan2(toward.x, toward.z),
-				held,
+				guard.foe_id >= 0 or spot.is_finite(),
 				Vector2(world.x, world.z),
 				Vector2(spot.x, spot.z),
 				FoeFacing.eased(FoesView.HEADING_EASE, ticks)
@@ -125,6 +124,19 @@ func update(
 	if hero_head.is_finite() and game.hero != null and game.hero.alive:
 		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	_bars.finish()
+
+
+## The foe the guard looks at: the one it holds, else the one it held if that was killed, else
+## -1. A foe let go alive is forgotten, so its later death does not turn the guard.
+func _target_of(game: GameState, guard: Guard) -> int:
+	if guard.foe_id >= 0:
+		_last_foe[guard.id] = guard.foe_id
+		return guard.foe_id
+	var last: int = _last_foe.get(guard.id, -1)
+	if last >= 0 and _walks(game, last):
+		_last_foe.erase(guard.id)
+		return -1
+	return last
 
 
 ## Whether the foe is still in the game.

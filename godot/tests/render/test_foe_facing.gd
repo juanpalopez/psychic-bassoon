@@ -300,3 +300,51 @@ func test_a_foe_let_go_by_a_move_order_looks_at_the_hero_while_it_strikes() -> v
 	game.hero.chaser_id = -1
 	_frame(game, view, 30)
 	_assert_yaw(_walk_yaw(view), road, "up the road once it gives up")
+
+
+func test_a_foe_let_go_alive_is_forgotten_by_its_guard() -> void:
+	var game := _game()
+	var guards: GuardsView = add_child_autofree(GuardsView.new())
+	var guard: Guard = game.guards[0]
+	var foe := FoeSpawner.spawn(game, TYPE, 1, 0)
+	guards.update(game)
+	var model := guards.get_child(0).get_node("Model") as Node3D
+	var road := model.rotation.y
+	var spot := guards.position_of(guard.id) + Vector3(1.0, 0.0, 0.2)
+	var foe_at := func(_id: int) -> Vector3: return spot
+	for held in [foe.id, -1]:
+		guard.foe_id = held
+		for i in 30:
+			game.tick_count += 1
+			guards.update(game, Vector3.INF, foe_at)
+	game.foes.clear()  # killed far down the road, and still drawn
+	for i in 30:
+		game.tick_count += 1
+		guards.update(game, Vector3.INF, foe_at)
+	_assert_yaw(model.rotation.y, road, "still up the road")
+
+
+func test_the_guards_forget_their_foes_on_a_fall_a_reset_and_when_gone() -> void:
+	var game := _game()
+	var guards: GuardsView = add_child_autofree(GuardsView.new())
+	var guard: Guard = game.guards[0]
+	var foe_at := func(_id: int) -> Vector3: return Vector3.ONE
+	var hold := func() -> void:
+		guard.alive = true
+		guard.foe_id = 5
+		game.tick_count += 1
+		guards.update(game, Vector3.INF, foe_at)
+		game.tick_count += 1
+		guards.update(game, Vector3.INF, foe_at)
+		assert_true(guards._last_foe.has(guard.id))
+	hold.call()
+	guard.alive = false
+	guards.update(game, Vector3.INF, foe_at)
+	assert_false(guards._last_foe.has(guard.id), "fallen")
+	hold.call()
+	guards.reset()
+	assert_true(guards._last_foe.is_empty(), "a new game")
+	hold.call()
+	game.guards.erase(guard)
+	guards.update(game, Vector3.INF, foe_at)
+	assert_false(guards._last_foe.has(guard.id), "gone")
