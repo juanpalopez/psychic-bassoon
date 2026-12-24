@@ -2,21 +2,22 @@
 type: decision
 date: 2026-12-24
 status: accepted
-decided-by: owner on Claude's proposal
-links: [#665, #666]
+decided-by: owner
+links: [#316, #667]
 ---
-# Review with the newest models, and deep reviews at high effort
+# Review light at low and deep at high effort, on the newest models
 
 ## Context
-The owner asked which models and effort our reviews use. The run records of 2026-12-24 showed Haiku 5.5 (light) and Sonnet 5.6 (standard), both at medium, the session's level. No rule named an effort.
+Light reviews ran on Haiku 5.5 and standard ones on Sonnet 5.6, both at medium, the session's level. The owner asked for the newest versions, high effort for deep reviews, and proposed Sonnet at low effort for small changes.
 
 ## Decision
-Every tier uses the newest version of its model family. Deep reviews run at high effort; light and standard keep the session's level. The rule is in CLAUDE.md (Reviews, Tiers) and `docs/REVIEW-CHECKLIST.md`.
+Light: Sonnet, low effort. Standard: Sonnet, the session's level. Deep: Opus, high effort. Always the newest version of the model. The rule is in CLAUDE.md (Reviews, Tiers) and `docs/REVIEW-CHECKLIST.md`.
 
 ## Alternatives considered
-- Name a version such as 5.6: it goes stale; the names `haiku`, `sonnet` and `opus` already took the newest one.
-- High effort everywhere: light and standard found real problems at medium, and they are most of the reviews.
+One trial, on the same commit of #666 (30 lines):
+- Haiku, medium: 66 s, 56,000 tokens, one of the two test gaps.
+- `/code-review low` on Opus: 13 s, 81,000 tokens, no findings.
+- Sonnet, low: 52 s, 51,000 tokens, both test gaps and three more minors. No reviewer found a code bug.
 
 ## Consequences
-- The caller passes `effort: high` with `model: opus`; the agent's file cannot set it for one tier only.
-- If a name ever gives an older version, the caller says so and names the newest one.
+- One small PR is thin evidence: go back to Haiku if light reviews turn noisy or dear.
