@@ -347,8 +347,9 @@ func test_the_props_are_low_poly_and_their_footprint_is_their_mesh() -> void:
 	for kind in SceneryProps.KINDS:
 		var full := SceneryProps.triangles(kind, false)
 		var light := SceneryProps.triangles(kind, true)
-		# a tuft of grass is three two-sided blades; everything else is a solid prop
-		assert_between(full, 3 if kind == "grass" else 4, 30, kind)
+		# a tuft of grass is three two-sided blades and a pleated pine is the biggest; the caps on
+		# all the scenery together stay as they were
+		assert_between(full, 3 if kind == "grass" else 4, 50, kind)
 		assert_lte(light, full, kind)
 		var reach := SceneryProps.reach(kind)
 		for lod: bool in [false, true]:

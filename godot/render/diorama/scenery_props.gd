@@ -65,29 +65,39 @@ static func triangles(kind: String, light: bool) -> int:
 	return mesh(kind, light).surface_get_array_len(0) / 3
 
 
-## A cone pine: tiers of folded card, each turned half a facet from the one below and lighter
-## higher up, on a short trunk. The light pine has the same outline (as tall, as wide at the foot,
-## the same colours) in two tiers, so the switch at a chunk's edge does not jump.
+## A folded pine: skirts of green card one over the other, each pleated so its hem hangs in points,
+## turned from the one below and lighter higher up, on a short trunk. The light pine has the same
+## outline in two plain cones, so the switch at a chunk's edge does not jump.
 static func _pine(facets: FacetMesh, light: bool) -> void:
 	var reach: float = LOOKS.PROP_RADIUS["pine"]
-	# each tier: its foot's height, its radius (a share of the reach) and its tip's height
-	var tiers: Array[Vector3] = [
-		Vector3(0.16, 1.0, 0.71), Vector3(0.477, 0.75, 0.947), Vector3(0.793, 0.5, 1.183)
+	# each skirt: the height of its hem's points, its radius (a share of the reach), its tip
+	var skirts: Array[Vector3] = [
+		Vector3(0.14, 1.0, 0.66),
+		Vector3(0.38, 0.82, 0.86),
+		Vector3(0.62, 0.62, 1.04),
+		Vector3(0.84, 0.4, 1.25)
 	]
 	if light:
-		tiers = [Vector3(0.08, 1.0, 0.8), Vector3(0.5, 0.65, 1.183)]
+		skirts = [Vector3(0.08, 1.0, 0.8), Vector3(0.5, 0.65, 1.25)]
 	else:
-		_trunk(facets, 0.045, 0.21)
-	for tier in tiers.size():
-		var shape := tiers[tier]
-		var share := float(tier) / float(tiers.size() - 1)
+		_trunk(facets, 0.05, 0.24)
+	for tier in skirts.size():
+		var shape := skirts[tier]
+		var share := float(tier) / float(skirts.size() - 1)
 		var apex := Vector3(0.0, shape.z, 0.0)
-		var ring := _ring(5, reach * shape.y, shape.x, 0.5 * float(tier), 0)
 		var inside := Vector3(0.0, shape.x + 0.1, 0.0)
+		var tone := TerrainPalette.PINE_SHADE.lerp(TerrainPalette.PINE, 0.25 + 0.75 * share)
+		var points := _ring(5, reach * shape.y, shape.x, 0.5 * float(tier), 0)
+		var folds := _ring(5, reach * shape.y * 0.66, shape.x + 0.09, 0.5 * float(tier) + 0.5, 0)
 		for k in 5:
-			var tone := TerrainPalette.PINE_SHADE.lerp(TerrainPalette.PINE, 0.3 + 0.7 * share)
-			tone = tone.lightened(0.05 * (_facet(k, tier, 3) + 1.0))
-			facets.triangle(apex, ring[k], ring[(k + 1) % 5], tone, inside)
+			var next := points[(k + 1) % 5]
+			if light:
+				facets.triangle(apex, points[k], next, tone, inside)
+				continue
+			# the two sides of a pleat catch the light apart
+			var lit := tone.lightened(0.07 + 0.04 * _facet(k, tier, 3))
+			facets.triangle(apex, points[k], folds[k], lit, inside)
+			facets.triangle(apex, folds[k], next, tone.darkened(0.1), inside)
 
 
 ## A round broadleaf: a lumpy faceted crown (an icosahedron pulled about), lighter on top, on a
@@ -177,34 +187,30 @@ static func _shrub(facets: FacetMesh) -> void:
 		facets.triangle(waist[k], foot[k], waist[j], side, inside)
 
 
-## A boulder split into facets: a jittered ring round a top point, sloping to a wider foot sunk a
-## little into the ground (after the look-dev `rock`).
+## A boulder like a folded box: a tilted flat top over leaning sides, each side its own tone, its
+## foot sunk a little into the ground. The light one has fewer sides.
 static func _boulder(facets: FacetMesh, light: bool) -> void:
 	var reach: float = LOOKS.PROP_RADIUS["boulder"]
 	var sides := 4 if light else 6
 	var inside := Vector3(0.0, 0.08, 0.0)
-	var top := Vector3(0.03, reach * 1.05, -0.02)
-	var ring: Array[Vector3] = []
+	var top: Array[Vector3] = []
 	var foot: Array[Vector3] = []
 	for k in sides:
-		var angle := TAU * float(k) / float(sides)
-		var out := reach * (0.7 + 0.3 * CellHash.of(k, sides, 11, 43))
-		var high := reach * (0.35 + 0.3 * CellHash.of(k, sides, 12, 43))
-		ring.append(Vector3(cos(angle) * out, high, sin(angle) * out))
-		var low := angle + PI / float(sides)
-		var wide := reach * (0.9 + 0.12 * CellHash.of(k, sides, 13, 43))
-		foot.append(Vector3(cos(low) * wide, -0.04, sin(low) * wide))
+		var angle := TAU * float(k) / float(sides) + 0.5 * CellHash.of(k, sides, 14, 43)
+		var way := Vector3(cos(angle), 0.0, sin(angle))
+		var tilt := reach * (1.05 + 0.4 * way.x)
+		var narrow := reach * (0.42 + 0.26 * CellHash.of(k, sides, 11, 43))
+		top.append(way * narrow + Vector3(0.0, tilt, 0.0))
+		var wide := reach * (0.82 + 0.18 * CellHash.of(k, sides, 13, 43))
+		foot.append(way * wide - Vector3(0.0, 0.04, 0.0))
 	var stone: Color = TerrainPalette.STONES[0]
+	for k in range(1, sides - 1):
+		facets.triangle(top[0], top[k], top[k + 1], stone.lightened(0.16), inside)
 	for k in sides:
 		var j := (k + 1) % sides
-		facets.triangle(
-			top, ring[k], ring[j], stone.lightened(0.08 + 0.05 * _facet(k, 7, 3)), inside
-		)
-		facets.triangle(
-			ring[k], foot[k], ring[j], stone.darkened(0.08 + 0.05 * _facet(k, 8, 3)), inside
-		)
-		var prev := (k + sides - 1) % sides
-		facets.triangle(ring[k], foot[prev], foot[k], stone.darkened(0.16), inside)
+		var tone := stone.darkened(0.16 * CellHash.of(k, sides, 12, 43))
+		facets.triangle(top[k], foot[k], foot[j], tone, inside)
+		facets.triangle(top[k], foot[j], top[j], tone.lightened(0.05), inside)
 
 
 ## A patch of bare earth lying on the grass: a ragged seven-sided fan, darker in the middle and

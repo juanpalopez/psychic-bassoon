@@ -108,10 +108,10 @@ const OUTSIDE_FULL := 12.0
 
 ## Props per cell, by prop and region (MEADOW, FOREST, ROCKS, DIRT) on the board.
 const DENSITY := {
-	"pine": [0.03, 0.5, 0.1, 0.0],
-	"broadleaf": [0.04, 0.25, 0.0, 0.02],
+	"pine": [0.07, 0.3, 0.08, 0.0],
+	"broadleaf": [0.025, 0.12, 0.0, 0.01],
 	"shrub": [0.04, 0.2, 0.12, 0.08],
-	"boulder": [0.02, 0.02, 0.6, 0.04],
+	"boulder": [0.05, 0.03, 0.4, 0.06],
 	"dirt": [0.015, 0.0, 0.03, 0.6],
 	"grass": [1.0, 0.48, 0.45, 0.34],
 }
@@ -124,10 +124,10 @@ const OUTSIDE_TREE_SCALE := 2.4
 ## The size each prop's mesh is built to (its footprint radius at scale 1, cells). A placement's
 ## footprint is measured on the mesh itself (`SceneryProps.reach`), so it never lies about it.
 const PROP_RADIUS := {
-	"pine": 0.3,
+	"pine": 0.56,
 	"broadleaf": 0.34,
 	"shrub": 0.2,
-	"boulder": 0.26,
+	"boulder": 0.34,
 	"dirt": 0.3,
 	"grass": 0.12,
 }
