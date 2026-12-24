@@ -5,10 +5,9 @@
 class_name FoeClips
 extends RefCounted
 
-## Poses kept per second of a clip (the clips are keyed at 24).
+## Poses kept and played per second of a clip, one held until the next and never blended
+## (the clips are keyed at 24; STYLE.md, Movement).
 const RATE := 24.0
-## Characters step at 12 poses a second (STYLE.md, Movement).
-const STEP_RATE := 12.0
 const TEXELS_PER_BONE := 3
 ## The models look along +X; the foes' yaw 0 looks along +Z.
 const TURN := -PI / 2.0
@@ -36,13 +35,12 @@ func seconds(clip: String) -> float:
 	return (_count[clip] - 1) / RATE
 
 
-## The texture row of `clip` at `time` seconds, stepped; a looping clip wraps, any other stops
+## The texture row of `clip` at `time` seconds; a looping clip wraps, any other stops
 ## on its last pose.
 func row(clip: String, time: float, loops: bool) -> int:
 	var length := seconds(clip)
 	var at := fposmod(time, length) if loops else clampf(time, 0.0, length)
-	var stepped := floorf(at * STEP_RATE + 1e-4) / STEP_RATE
-	return _first[clip] + mini(int(floorf(stepped * RATE + 0.5)), _count[clip] - 1)
+	return _first[clip] + mini(int(floorf(at * RATE + 1e-4)), _count[clip] - 1)
 
 
 func _read(root: Node) -> bool:
