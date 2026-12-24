@@ -3,12 +3,12 @@ type: decision
 date: 2026-12-24
 status: accepted
 decided-by: owner
-links: [#612, #662]
+links: [#639, #641, #643, #648]
 ---
 # Allow the image tools of Codex and Grok
 
 ## Context
-The painted ground tiles and the reference sheets come from the image tool in Codex, and the rules named only Tripo. Asked on 2026-12-24 whether Codex may also make ground textures, the owner said yes and added Grok, and animation references for both.
+The painted ground tiles and the reference sheets come from the image tool in Codex, and the rules named only Tripo. Asked on 2026-12-24 whether Codex may also make ground textures, the owner answered: "yes you can also use grok headless and compare when needed. If needed you may also ask for animation for reference."
 
 ## Decision
 Codex and Grok may make reference pictures, animation references and painted tiles (CLAUDE.md, Assets; `docs/REVIEW-CHECKLIST.md`). A tile made on the owner's account counts as the owner's own, and its row in `assets/CREDITS.md` names the tool. Models still come from Blender and Tripo.

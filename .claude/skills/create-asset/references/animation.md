@@ -44,10 +44,11 @@ Every foe and hero has one, and it is part of the design, not a fall-over at the
 
 ## Held items
 
-The owner's rule (2026-12-24): weapons and accessories stay aligned with the hands and gripped while idle, moving, attacking and falling, and a unit that attacks or is attacked looks at its opponent. The view turns the unit; the clip keeps the blow and the shield straight ahead.
+The owner's rule (2026-12-24): weapons and accessories stay aligned with the hands and gripped while idle, moving, attacking and falling, and a unit that attacks or is attacked looks at its opponent.
 
 How we meet it (working limits from the Orc and the Knight, not the owner's numbers):
 
+- The view turns the unit to its opponent; the clip keeps the blow and the shield straight ahead.
 - The handle runs through the middle of the closed fist. A shield has its strap on the forearm and its handle in the fist. Hand and item each have a named grip point.
 - The item is a child of the hand (a shield: of the forearm) and has no keys of its own. If it looks wrong, change the arm.
 - A shield stays upright and faces the foe through the attack, and does not cover the eyes. In a fall it ends on the ground, not hovering over the chest.
