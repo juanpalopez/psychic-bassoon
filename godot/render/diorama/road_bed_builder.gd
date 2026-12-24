@@ -128,11 +128,14 @@ static func bed_mesh(map: GameMap, routes: Array[Route], height_fn: Callable) ->
 		cuts.append(_bed_cut(bridge, map.road_width))
 	var yard := heart_yard(map, height_fn)
 	var gaps := cuts.duplicate()
+	var banks: Array[Rect2] = []
 	for cell: Vector2i in _wet_cells(map):
-		gaps.append(Rect2(Vector2(cell), Vector2.ONE))
+		banks.append(Rect2(Vector2(cell), Vector2.ONE))
+	gaps.append_array(banks)
 	var half := map.road_width / 2.0
 	var ribbon := Ribbon.new()
-	RoadCurbs.add(ribbon, RoadUnion.outline(lines, half, yard, gaps), cuts, half, height_fn)
+	var loops := RoadUnion.outline(lines, half, yard, gaps)
+	RoadCurbs.add(ribbon, loops, cuts, banks, half, height_fn)
 	return ribbon.commit(bed_material(map.road_width))
 
 
