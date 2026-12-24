@@ -8,7 +8,16 @@ const INCLUDE := '#include "res://render/paper/painted.gdshaderinc"'
 ## (STYLE.md: only water and magic shine), and the unshaded beam, bars and hero ring have no
 ## light at all.
 const OWN_LIGHT: Array[String] = [
-	"blot_ink", "glass", "prism_beam", "foe_bar", "water", "hero_foot"
+	"blot_ink",
+	"glass",
+	"prism_beam",
+	"foe_bar",
+	"water",
+	"hero_foot",
+	# the Blot's magic is light or wet ink, not paper (#621)
+	"portal_door",
+	"ground_glow",
+	"sparks",
 ]
 
 
