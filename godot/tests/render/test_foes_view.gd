@@ -237,8 +237,6 @@ func test_a_bar_is_as_wide_as_the_foes_share_of_health_and_a_boss_bar_is_bigger(
 	]
 	view.update(_game_with(foes), 1.0)
 	var bars := _bars(view)
-	var inner := FoeBars.bar_size("scrapGoblin").x - 2.0 * FoeBars.BORDER
-	var boss_inner := FoeBars.bar_size("cardboardGolem").x - 2.0 * FoeBars.BORDER
-	assert_almost_eq(bars.drawn_fill_width(0), inner * 0.25, 1e-6)
-	assert_almost_eq(bars.drawn_fill_width(1), boss_inner * 0.25, 1e-6)
-	assert_gt(bars.drawn_fill_width(1), bars.drawn_fill_width(0), "the boss bar is wider")
+	assert_almost_eq(bars.drawn_share(0), 0.25, 1e-6)
+	assert_almost_eq(bars.drawn_share(1), 0.25, 1e-6)
+	assert_gt(bars.drawn_size_of(1).x, bars.drawn_size_of(0).x, "the boss bar is wider")

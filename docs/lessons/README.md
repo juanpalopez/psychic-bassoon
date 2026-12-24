@@ -8,6 +8,8 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | lesson | Convert an instance colour from sRGB in a custom shader before writing ALBEDO | render | none | |
+| 2026-12-23 | lesson | Format the changed files, not the whole Godot folder | tooling | none | |
 | 2026-12-23 | decision | Give foe groups a captain with one skill, the Orc Warchief first | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-23 | decision | Make the third hero a wizard, the reworked Lantern Scribe | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-23 | decision | The Camp Cook makes towers stronger instead of throwing damaging stew | sim | none | GDD.md, UNIT_ROSTER.md |

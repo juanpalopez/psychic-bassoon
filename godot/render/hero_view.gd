@@ -99,6 +99,11 @@ func drawn_offset() -> Vector3:
 	return _knight.position
 
 
+## Where the top of the hero's head is drawn, in the world.
+func head() -> Vector3:
+	return position + drawn_offset() + Vector3.UP * KnightModel.SCALE
+
+
 ## Whether the target marker is up.
 func target_shown() -> bool:
 	return _target.visible

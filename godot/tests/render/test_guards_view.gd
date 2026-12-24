@@ -42,14 +42,42 @@ func test_a_fallen_guard_falls_then_is_hidden_and_comes_back_with_the_raise() ->
 	assert_eq(view.state_of(guard.id), "idle")
 
 
-func test_the_health_bar_stays_square_to_the_camera_as_the_guard_turns() -> void:
+func _bars(view: GuardsView) -> FoeBars:
+	return view.get_node("HealthBars") as FoeBars
+
+
+func test_the_hero_and_guards_share_one_multimesh_of_bars() -> void:
 	var game := GuardKit.game_with_tent()
 	var view := _view()
 	view.update(game)
-	var bar := view.get_child(0).get_node("Bar") as Node3D
-	# the camera is turned by the yaw, so the bar is too
-	var right := Basis(Vector3.UP, deg_to_rad(CameraRig.YAW_DEGREES)) * Vector3.RIGHT
-	assert_almost_eq(bar.global_transform.basis.x.dot(right), 1.0, 1e-6)
+	assert_eq(_bars(view).bar_count(), 2, "one per guard, no hero without a place to draw it")
+	assert_null(view.get_child(0).get_node_or_null("Bar"), "no mesh per guard")
+	Heroes.place(game, "knightOfCardboard")
+	view.update(game, Vector3(1, 2, 3))
+	assert_eq(_bars(view).bar_count(), 3)
+	for i in 3:
+		assert_eq(_bars(view).drawn_colour(i), FoeBars.ALLY_COLOUR, "bar %d is teal" % i)
+	assert_gt(_bars(view).drawn_position(2).y, 2.0, "over the hero's head, last")
+
+
+func test_a_hurt_hero_s_bar_is_drawn_part_full() -> void:
+	var game := GuardKit.game_with_tent()
+	Heroes.place(game, "knightOfCardboard")
+	game.hero.hp = game.hero.max_hp / 2.0
+	var view := _view()
+	view.update(game, Vector3(1, 2, 3))
+	assert_almost_eq(_bars(view).drawn_share(2), 0.5, 1e-6)
+	assert_almost_eq(_bars(view).drawn_share(0), 1.0, 1e-6, "an unhurt guard's stays full")
+
+
+func test_a_fallen_guard_and_a_fallen_hero_show_no_bar() -> void:
+	var game := GuardKit.game_with_tent()
+	Heroes.place(game, "knightOfCardboard")
+	var view := _view()
+	game.guards[0].alive = false
+	game.hero.alive = false
+	view.update(game, Vector3(1, 2, 3))
+	assert_eq(_bars(view).bar_count(), 1)
 
 
 func test_the_guard_parts_stand_in_place_when_each_clip_starts() -> void:
@@ -167,3 +195,11 @@ func test_no_guards_means_nothing_is_drawn() -> void:
 	var view := _view()
 	view.update(game)
 	assert_eq(view.get_child_count(), 0)
+
+
+func test_reset_clears_the_bars() -> void:
+	var game := GuardKit.game_with_tent()
+	var view := _view()
+	view.update(game)
+	view.reset()
+	assert_eq(_bars(view).bar_count(), 0)

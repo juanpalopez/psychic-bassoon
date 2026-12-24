@@ -205,8 +205,8 @@ func _process(delta: float) -> void:
 		_audio.play_sfx(SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED])
 	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
-	_guards.update(_game)
 	_sync_hero(game_seconds)
+	_guards.update(_game, _hero_view.head() if _game.hero != null else Vector3.INF)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
 	_shots.show_beams(_game, _board.surface_height)
