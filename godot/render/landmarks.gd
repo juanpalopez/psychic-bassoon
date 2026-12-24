@@ -1,4 +1,4 @@
-## The Blot's landmarks on the board: a stone portal with a glowing rune over the road where the
+## The Blot's landmarks on the board: a stone portal with a ring of energy over the road where the
 ## foes come in, and clusters of purple crystals round it and in the rocks. They are drawn from
 ## the map's cells and seed only (`CellHash`), so the same map always gets the same ones, and
 ## nothing stands on the road, a socket, the river or a cliff's edge.
@@ -7,8 +7,6 @@ extends Node3D
 
 const PORTAL := "res://assets/models/terrain/portal.glb"
 const CRYSTALS := "res://assets/models/terrain/crystals.glb"
-## The rune's glow.
-const RUNE := Color("a03cff")
 ## How much wider than the road the portal is, how tall for its width, and how far behind the
 ## spawn cell's middle it stands (cells).
 const PORTAL_WIDTH := 1.75
@@ -16,8 +14,11 @@ const PORTAL_HEIGHT := 0.85
 const PORTAL_BACK := 0.7
 ## How far a portal may turn from the road toward the camera (degrees), so its door shows.
 const PORTAL_TURN := 28.0
-## Sparks that rise from a door.
-const SPARKS := 16
+## The ring of energy round a door, for a portal one metre wide: how wide its quad is, how wide
+## the light it throws on the ground is, and where its middle stands.
+const RING_SIZE := 1.6
+const DOOR_LIGHT := 1.7
+const RING_AT := Vector3(0.17, 0.42, 0.0)
 ## The light on the ground: how wide for a crystal's height, and how far off the ground it lies.
 const GLOW_WIDTH := 2.4
 const GLOW_LIFT := 0.03
@@ -33,7 +34,7 @@ const TALL := 1.5
 const FOOT := 0.36
 const SALT_GROW := 301
 
-## Holds the door, the sparks and the glow still. Set before `build`.
+## Holds the door, its ring and the glow still. Set before `build`.
 var reduced_motion := false
 ## Where the crystals stand (kept because a headless MultiMesh cannot be read back).
 var crystals: Array[SceneryScatter.Placement] = []
@@ -101,9 +102,7 @@ func _portal(field: TerrainField, route: Array) -> void:
 	gate.name = "Portal%d" % get_child_count()
 	gate.mesh = mesh
 	for k in mesh.get_surface_count():
-		if _is(PORTAL, k, "PK_Rune"):
-			gate.set_surface_override_material(k, PaperLook.magic(RUNE, RUNE))
-		elif _is(PORTAL, k, "PK_PortalDoor"):
+		if _is(PORTAL, k, "PK_PortalDoor"):
 			gate.set_surface_override_material(k, _moving("portal_door"))
 	gate.position = BoardSpace.point_to_world(at.x, at.y)
 	gate.position.y = field.top_at(route[0])
@@ -111,8 +110,13 @@ func _portal(field: TerrainField, route: Array) -> void:
 	# the model's door looks along x
 	gate.rotation.y = facing(inward)
 	add_child(gate)
-	if not reduced_motion:
-		gate.add_child(_sparks())
+	gate.add_child(_ring())
+	var light := MeshInstance3D.new()
+	light.name = "Light"
+	light.mesh = _patch(DOOR_LIGHT)
+	light.position = Vector3(RING_AT.x + DOOR_LIGHT * 0.2, 0.0, 0.0)
+	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gate.add_child(light)
 
 
 ## Which way a portal looks: along the road (`inward`, sim cells), turned toward the camera by at
@@ -136,24 +140,22 @@ func _moving(look: String) -> ShaderMaterial:
 	return made
 
 
-## Scraps of glowing paper drifting up and out of a door (`sparks.gdshader` moves them).
-func _sparks() -> MultiMeshInstance3D:
-	var scrap := QuadMesh.new()
-	scrap.size = Vector2.ONE * 2.0
-	scrap.material = PaperLook.material("sparks")
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = scrap
-	many.instance_count = SPARKS
-	for k in SPARKS:
-		many.set_instance_transform(k, Transform3D.IDENTITY)
-	var sparks := MultiMeshInstance3D.new()
-	sparks.name = "Sparks"
-	sparks.multimesh = many
-	# the shader moves them, so the engine cannot know how far they reach
-	sparks.custom_aabb = AABB(Vector3(-0.2, 0.0, -0.6), Vector3(1.2, 1.4, 1.2))
-	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return sparks
+## The ring of energy that burns round a door, a quad just in front of the stones (in the
+## portal's own size, its door looking along x).
+func _ring() -> MeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * RING_SIZE
+	var look := _moving("portal_ring")
+	look.set_shader_parameter("quad_size", RING_SIZE)
+	look.set_shader_parameter("middle_height", RING_AT.y)
+	quad.material = look
+	var ring := MeshInstance3D.new()
+	ring.name = "Ring"
+	ring.mesh = quad
+	ring.position = RING_AT
+	ring.rotation.y = PI / 2.0
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return ring
 
 
 func _draw_crystals(field: TerrainField) -> void:
@@ -162,13 +164,18 @@ func _draw_crystals(field: TerrainField) -> void:
 		return
 	mesh = mesh.duplicate() as Mesh
 	mesh.surface_set_material(0, _moving("crystal"))
+	_draw_many("Crystals", mesh, field)
+	var glow := _draw_many("CrystalGlow", _patch(GLOW_WIDTH), field)
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The light on the ground round a glowing thing, `width` across.
+func _patch(width: float) -> PlaneMesh:
 	var patch := PlaneMesh.new()
-	patch.size = Vector2.ONE * GLOW_WIDTH
+	patch.size = Vector2.ONE * width
 	patch.center_offset = Vector3.UP * GLOW_LIFT
 	patch.material = PaperLook.material("ground_glow")
-	_draw_many("Crystals", mesh, field)
-	var glow := _draw_many("CrystalGlow", patch, field)
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return patch
 
 
 ## One `mesh` at every crystal.
