@@ -256,15 +256,20 @@ func test_a_dead_goblin_ends_flat_on_the_road_and_soon_goes() -> void:
 
 
 ## Poses are held, so an import at another rate would show an earlier one at the blow.
-func test_the_goblin_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
-	var config := ConfigFile.new()
-	assert_eq(config.load(GOBLIN + ".import"), OK)
-	assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
-	# the frames each clip is keyed at in `unit_goblin.py`
-	var clips := FoeClips.from_file(GOBLIN)
-	var keyed := {"walk": 16, "attack": 20, "hit": 8, "die": 20}
-	for clip: String in keyed:
-		assert_almost_eq(clips.seconds(clip) * FoeClips.RATE, float(keyed[clip]), 0.001, clip)
+func test_foes_are_imported_at_the_rate_their_poses_are_baked_at() -> void:
+	# the frames each clip is keyed at in Blender
+	var keyed := {
+		GOBLIN: {"walk": 16, "attack": 20, "hit": 8, "die": 20},
+		ORC: {"walk": 48, "attack": 40, "hit": 10, "die": 30},
+	}
+	for model: String in keyed:
+		var config := ConfigFile.new()
+		assert_eq(config.load(model + ".import"), OK)
+		assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
+		var clips := FoeClips.from_file(model)
+		for clip: String in keyed[model]:
+			var frames := clips.seconds(clip) * FoeClips.RATE
+			assert_almost_eq(frames, float(keyed[model][clip]), 0.001, model + " " + clip)
 
 
 ## A model metre of the orc is this many cells on the board.
@@ -316,11 +321,15 @@ func test_a_dead_orc_ends_low_on_the_road_and_soon_goes() -> void:
 	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.6)
 
 
-func test_the_orc_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
-	var config := ConfigFile.new()
-	assert_eq(config.load(ORC + ".import"), OK)
-	assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
+func test_the_orcs_blow_lands_where_the_view_expects_it() -> void:
 	var clips := FoeClips.from_file(ORC)
-	var keyed := {"walk": 48, "attack": 40, "hit": 10, "die": 30}
-	for clip: String in keyed:
-		assert_almost_eq(clips.seconds(clip) * FoeClips.RATE, float(keyed[clip]), 0.001, clip)
+	var frames := int(round(clips.seconds("attack") * FoeClips.RATE))
+	var reach: Array[float] = []
+	for frame in frames:
+		var ahead := -INF
+		for at in _frame(clips, "attack", frame):
+			ahead = maxf(ahead, at.z)
+		reach.append(ahead)
+	var strike := int(round(FoesView.STRIKE_AT * frames))
+	assert_gt(reach[strike], reach.max() - 0.05)
+	assert_lt(reach[strike - 1], reach[strike] - 0.15, "and it got there fast")
