@@ -28,12 +28,12 @@ const COLOURS := {
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
 ## (the owner's models): its file and how tall it stands, in cells. A model is
-## scaled to that height times `UnitSize.DRAWN`
-## with its feet on the road and faces +Z at yaw 0, wears the painted
-## paper of `PaperLook` in its colour map or its materials' colours (the instance colour multiplies it, so the
-## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips also
-## has its `stride`, the cells one round of its walk was keyed for (its speed on the game board
-## times the seconds of the clip), so its feet do not slide.
+## scaled to that height times `UnitSize.DRAWN` with its feet on the road, faces +Z at yaw 0
+## and wears the painted paper of `PaperLook` in its colour map or its materials' colours
+## (the instance colour multiplies it, so the foe is darkened as it is hurt); a missing file
+## leaves the capsule. A foe with clips also has its `stride`, the cells one round of its walk
+## was keyed for (its speed on the game board times the seconds of the clip), so its feet do
+## not slide.
 const MODELS := {
 	"scrapGoblin":
 	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
