@@ -13,12 +13,11 @@ shader_type spatial;
 
 group_uniforms road;
 // The sand, its worn edge, the joints between flagstones and the lip's outer face, where the bed
-// meets the grass. The palette is TerrainPalette (ROAD, ROAD_EDGE, ROAD_JOINT, ROAD_LIP), which
+// meets the grass. The palette is TerrainPalette (ROAD, ROAD_EDGE, ROAD_JOINT), which
 // RoadBedBuilder sets here; nothing is written twice.
 uniform vec3 road_light : source_color;
 uniform vec3 road_edge : source_color;
 uniform vec3 joint_colour : source_color;
-uniform vec3 lip_colour : source_color;
 // Where across the bed (share of the half width) the curb starts.
 uniform float wear_to : hint_range(0.0, 1.0) = 0.86;
 // The painted road (paper/road.webp), how many metres a tile covers, how deep its shading is and

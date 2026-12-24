@@ -147,7 +147,6 @@ static func bed_material(road_width: float = LOOKS.ROAD_WIDTH) -> ShaderMaterial
 	made.set_shader_parameter("road_light", TerrainPalette.ROAD)
 	made.set_shader_parameter("road_edge", TerrainPalette.ROAD_EDGE)
 	made.set_shader_parameter("joint_colour", TerrainPalette.ROAD_JOINT)
-	made.set_shader_parameter("lip_colour", TerrainPalette.ROAD_LIP)
 	made.set_shader_parameter("face_from", 1.0 - LOOKS.LIP_CREST / (road_width / 2.0))
 	made.set_shader_parameter("wear_to", 1.0 - LOOKS.CURB_WIDTH / (road_width / 2.0))
 	return made

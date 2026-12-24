@@ -129,6 +129,11 @@ func surface_height(cell: Vector2i) -> float:
 	return diorama.field.surface_height(cell)
 
 
+## The top of the card disc on the socket whose block starts at `cell`: where its tower stands.
+func socket_top(cell: Vector2i) -> float:
+	return surface_height(cell) + DISC_HEIGHT
+
+
 ## The transform drawn for the index-th socket overlay (centred on its block, on its level).
 func socket_transform(index: int) -> Transform3D:
 	return _socket_transforms[index]
