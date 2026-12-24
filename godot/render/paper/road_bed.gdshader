@@ -1,10 +1,10 @@
 // The road bed (#325, docs/art/STYLE.md): painted flagstones of card on warm sand, between two
-// raised curbs of corrugated card. The mesh gives UV.y across the bed, from
-// -1 at one outer edge through 0 in the middle to 1 at the other (the Heartstone's yard gives the
-// distance out from its middle, 0 to 1). The flagstones are laid in world space, so the bed and
-// the yard share one paving. Nothing reads the screen, so Compatibility, Mobile and Forward+ draw
-// it the same; a few mixes and texture reads a pixel. It is lit as the painted paper every lit
-// surface shares (painted.gdshaderinc); the haze is the Environment's fog, as on the terrain.
+// raised curbs of corrugated card. The mesh gives UV.y as how far out across the bed a point is:
+// 1 at the outer edge, less inward, and one value over the whole flat bed (`RoadCurbs`).
+// The flagstones are laid in world space, so the bed and the yard share one paving. Nothing reads
+// the screen, so Compatibility, Mobile and Forward+ draw it the same; a few mixes and texture
+// reads a pixel. It is lit as the painted paper every lit surface shares (painted.gdshaderinc);
+// the haze is the Environment's fog, as on the terrain.
 shader_type spatial;
 
 #include "res://render/paper/painted.gdshaderinc"
@@ -76,20 +76,22 @@ void fragment() {
 	// the curb's outer face, past its crest: the corrugated edge of the card the road is cut from
 	float down = clamp((across - face_from) / (1.0 - face_from), 0.0, 1.0);
 	float crest = clamp((reach - wear_to) / (face_from - wear_to), 0.0, 1.0);
-	float strip = mix(0.02 + crest * 0.09, mix(0.13, 0.74, down), step(0.001, down));
+	float strip = 0.02 + crest * 0.09;
 	vec3 torn = textureGrad(edge_strip, vec2(UV.x / edge_length, strip),
 			vec2(dFdx(UV.x) / edge_length, 0.0), vec2(dFdy(UV.x) / edge_length, 0.0)).rgb;
 	// a little paler than the strip, as the sun-bleached road is
 	torn = mix(torn, vec3(dot(torn, vec3(0.2126, 0.7152, 0.0722))), 0.2);
-	// the side turns from the sun: lift it, or it draws as a dark line round the road
-	torn *= mix(1.0, side_light, step(0.001, down));
 	// the face itself is the card cut through: hollow flutes, as on the cliffs
 	vec3 out_way = normalize(vec3(painted_up.x, 0.0, painted_up.z) + vec3(1e-4, 0.0, 0.0));
 	vec3 axis = vec3(-out_way.z, 0.0, out_way.x);
 	axis *= sign(dot(dFdx(world_pos), axis) * dFdx(UV.x) + dot(dFdy(world_pos), axis) * dFdy(UV.x) + 1e-9);
-	vec3 ray = edge_ray(normalize(world_pos - CAMERA_POSITION_WORLD), out_way, axis);
-	vec3 flutes = card_flutes(UV.x, down, curb_thick, ray) * side_light;
-	torn = mix(torn, flutes, smoothstep(0.0, 0.02, down));
+	vec2 widths = vec2(fwidth(down), fwidth(UV.x / curb_thick));
+	if (down > 0.0) {
+		vec3 ray = edge_ray(normalize(world_pos - CAMERA_POSITION_WORLD), out_way, axis);
+		// the side turns from the sun: lift it, or it draws as a dark line round the road
+		vec3 flutes = card_flutes(UV.x, down, curb_thick, ray, widths) * side_light;
+		torn = mix(torn, flutes, smoothstep(0.0, 0.02, down));
+	}
 	colour = mix(colour, torn, border);
 	PAINTED_PAPER(colour, 1.0, 0.0)
 }
