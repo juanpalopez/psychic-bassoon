@@ -15,7 +15,7 @@ static func growth(road_width: float) -> float:
 	return road_width - LOOKS.ROAD_WIDTH
 
 
-## The width of a bridge's deck: planks, hand-rope hangers and the ropes under the plank ends.
+## The width of a bridge's deck: its planks; the side beams, rails and posts stand by its edges.
 static func deck_width(road_width: float) -> float:
 	return LOOKS.DECK_WIDTH + growth(road_width)
 
