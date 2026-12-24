@@ -39,5 +39,5 @@ The other files are modules: `shot.py`, `orc_checks.py`, `glb.py`, `pieces.py`, 
 
 Checked with Blender 5.2 and cwebp 1.6.0: `map_webp.py` on the art folder's 512 px PNG gave the
 shipped map byte for byte, and steps 9 to 12 gave the shipped GLB byte for byte. Steps 1 to 8 ran
-through and gave 1,938 triangles; their GLB differs by 4 bytes in size from the one the clips
-were made from.
+through and gave 1,938 triangles; their 512 px PNG differs from the art folder's by at most 2 of
+255 per channel, so a full run from step 1 does not give the shipped bytes.
