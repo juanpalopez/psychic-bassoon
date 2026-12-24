@@ -14,3 +14,18 @@ Type: biped foe, support. 60 hp, 0.9 cells a second, heals and speeds up foes wi
 - **Attack:** a short poke with a flick of the bottle at half of the clip.
 - **Hit:** folds back at the waist.
 - **Death:** the hood sinks, the robe panels hinge outward and lie flat like petals over a purple puddle, the mask lands on top, face up. The puddle is part of the mesh, parked under the ground on its own bone until then.
+
+## Sound
+
+Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner, 2026-12-24).
+
+| Moment | Sound | Cue | How often |
+| --- | --- | --- | --- |
+| Attack | a small wet flick of ink | at half of the clip | every 1.2 s while held |
+| Heal aura | a soft bottle swish with a low hum, as a quiet loop | while a Shaman is on the board; one loop for all of them | constant, so very quiet |
+| Death | an ink bottle tips and glugs, paper panels sink, the mask taps down last | hood sinks, panels open, mask lands | a few a wave |
+
+- **Voice:** a calm, closed-mouth hum, which is also the aura; it breaks off in the death, so the player hears that the healing stopped.
+- **Silent:** walk (the staff taps are left out, because the hum already says where it is) and hit.
+- **Never like:** the Prism Spire's hum, which is bright glass; this one is low and breathy.
+- **Motion:** greybox not approved yet.

@@ -14,3 +14,20 @@ Type: hero, support. Rations and Morale heals the guards nearby; Hearty Helping 
 - **Idle:** stirs the pot over the shoulder, tastes. **Run:** a bouncy trot, hat and pot swing late.
 - **Attack:** a backhand with the ladle. **Ability:** scoops from the pot, a big wind-up, and tosses steaming bowls to the nearest towers.
 - **Fall:** sits down hard and tips onto one side, the hat pops off and rolls. **Rise:** pushes up and puts the hat back on.
+
+## Sound
+
+Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner, 2026-12-24).
+
+| Moment | Sound | Cue | How often |
+| --- | --- | --- | --- |
+| Selected or sent | two taps of the ladle on the pot | on the tap | when the player acts |
+| Attack | a dull wooden ladle knock on card | contact frame | every 1.2 s in a fight |
+| Hearty Helping | a scoop, a whoosh, and three soft bowl plops | scoop, release, and each bowl landing at a tower | every 25 s at most |
+| Fall | a heavy padded sit-down, the pot clatters, the hat rolls | sits, tips over, hat lands | rare |
+| Rise | card pops up, one proud ladle tap | hat back on | rare |
+
+- **Voice:** warm and loud: a short hearty laugh for the ability, an "oof" in the fall. No words.
+- **Silent:** idle stir, run, and Rations and Morale (a constant heal).
+- **Never like:** the Kitchen Mess Tent, which has a lantern and rations but no ladle hits.
+- **Motion:** greybox not approved yet; the hero is not in the game.

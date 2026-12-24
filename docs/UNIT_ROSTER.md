@@ -336,5 +336,6 @@ Keep simulation content data-first with stable IDs independent of display names.
 - [ ] Warm key light, cool fill and visible contact shadows.
 - [ ] Friendly vs Blot palette is immediately legible.
 - [ ] Animation/VFX communicate attack timing and area without hiding feet, route, guards or targeting.
+- [ ] Sound table written with the sheet, every sound tied to a clip or event, voices wordless (`docs/art/units/`).
 - [ ] Remains readable on the Godot Mobile renderer.
 - [ ] Art-only changes preserve stable IDs and combat definitions.

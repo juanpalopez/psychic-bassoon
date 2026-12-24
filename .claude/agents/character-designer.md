@@ -19,6 +19,8 @@ Judge in this order:
 6. **Personality and motion.** One line of attitude, visible in pose, walk, attack and death.
 7. **Death.** Reads within half a second, belongs to this unit only, and leaves the road clear.
 
+8. **Sound table** (briefs only). Does every sound belong to a clip or event that exists, does it fit the materials and the attitude, and could it be mixed up with another unit's? Is a sound that repeats short enough for its rate?
+
 For motion, also check weight, foot slip, timing, overlap, mirrored poses and arcs, and name the frame. In a greybox judge only pose, grip, timing and silhouette, not the boxes: is the item held as a hand would hold it, does the elbow hang naturally, and does the item stay visible from every heading?
 
 Stay inside the settled design: names, roles and numbers are not yours to change. Do not refer to other companies' characters.
