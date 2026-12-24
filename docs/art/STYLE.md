@@ -51,7 +51,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 | Road light / worn edge | `#d2b08a` / `#a88058` |
 | Stone | `#9b8b78`, `#a89a86`, `#8c7b68` |
 | Water light / deep | `#6bb0d6` / `#21598f` |
-| Planks / rope | `#bf7b3c` / `#cfa368` |
+| Planks / rope | `#ad845a` / `#d6ba8a` |
 | Sun / shade | `#ffd6a3` / `#a391c7` (a low golden sun and soft violet shade; owner, 2026-12-23) |
 | Warm haze | `#9e8080` |
 | Magic | cool cyan `#5ff0ff` (#327; it glows against the `#ffd6a3` light) and the Blot's purple (a model's own glow colour) |

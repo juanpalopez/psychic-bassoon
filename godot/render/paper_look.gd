@@ -34,6 +34,7 @@ const TILES := {
 		"disc_top": preload("res://assets/textures/paper/socket.webp"),
 		"edge_strip": CARD_EDGE,
 	},
+	"card_plank": {"plank_tile": preload("res://assets/textures/paper/plank.png")},
 	"road_bed":
 	{
 		"road_tile": preload("res://assets/textures/paper/road.webp"),

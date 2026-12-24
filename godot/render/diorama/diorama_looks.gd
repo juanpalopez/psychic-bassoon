@@ -53,12 +53,16 @@ const HEART_YARD_MARGIN := 0.1
 ## the old width; `RoadDimensions.bed_cut_across` grows it for a wider road.
 const BED_CUT_ACROSS := 1.0
 
+## The bed runs under a bridge's ends by this much (cells), and a dark sheet lies this far under
+## the planks' tops.
+const BED_UNDER_DECK := 0.01
+const GAP_DEPTH := 0.004
 ## The bridges: a flat deck `BRIDGE_SPAN` cells long centred on the bridge cell (its ends rest on
 ## the banks, over the road bed's cut ends), of `PLANKS` planks `DECK_WIDTH` across. Its top is
 ## where foes and guards stand on a bridge cell
 ## (`TerrainField.ROAD_HEIGHT` above the banks), so it does not sag. A crossing of several bridge
-## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops at the
-## bridge cell's edges.
+## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops just
+## under the deck's ends.
 const BRIDGE_SPAN := 1.7
 ## The most bridge cells one crossing spans (the deck finds its banks no further out).
 const BRIDGE_MAX_CELLS := 4
@@ -68,21 +72,21 @@ const PLANK_THICKNESS := 0.05
 const PLANK_FILL := 0.9
 ## How far a plank's corner strays along the road (cells), so its edges are not ruled.
 const PLANK_JITTER := 0.045
-## `POST_SIZE` and `POST_OUT` give the bridge's footprint (`RoadBedBuilder.deck_rect`), which the
-## drawn posts, rails and beams keep to (within a twentieth of a cell).
+## `POST_SIZE` and `POST_OUT` give the bridge's footprint (`RoadBedBuilder.deck_rect`). The drawn
+## posts pass it outward by up to 0.14, inside the scenery's `KEEP_OFF_BRIDGE`.
 const POST_SIZE := 0.075
 const POST_OUT := 0.53
 ## Posts at the four corners, their caps' inner faces on the deck's edge: from `POST_DROP` under the
 ## deck to `POST_RISE` over it, with a pyramid cap and rope bindings (at these shares of the
 ## rise) as wide as `CAP_WIDTH`, on legs `LEG_WIDTH` across.
-const POST_WIDTH := 0.125
+const POST_WIDTH := 0.2
 const POST_RISE := 0.34
 const POST_DROP := 0.16
-const CAP_WIDTH := 0.135
-const CAP_HEIGHT := 0.08
+const CAP_WIDTH := 0.225
+const CAP_HEIGHT := 0.1
 const BINDING_AT: Array[float] = [0.28, 0.82]
-const BINDING_HEIGHT := 0.04
-const LEG_WIDTH := 0.1
+const BINDING_HEIGHT := 0.055
+const LEG_WIDTH := 0.14
 ## Along each side, a flat rail `RAIL_HEIGHT` over the deck (its middle) on balusters about
 ## `BALUSTER_PITCH` apart, and a beam along the plank ends, its top `SIDE_BEAM_SINK` under theirs,
 ## `SIDE_BEAM_OUT` out from the deck's edge.
@@ -90,9 +94,9 @@ const RAIL_HEIGHT := 0.22
 const RAIL_WIDTH := 0.07
 const BALUSTER_WIDTH := 0.055
 const BALUSTER_PITCH := 0.24
-const SIDE_BEAM_OUT := 0.03
+const SIDE_BEAM_OUT := 0.06
 const SIDE_BEAM_SINK := 0.015
-const SIDE_BEAM_WIDTH := 0.1
+const SIDE_BEAM_WIDTH := 0.15
 const SIDE_BEAM_HEIGHT := 0.09
 ## Under a deck more than `TRESTLE_MIN_DROP` above the ground at the bridge cell (a gorge), square
 ## legs stand in pairs at these shares of the span, `TRESTLE_OUT` across from the middle.
@@ -102,7 +106,7 @@ const TRESTLE_OUT := 0.36
 const TRESTLE_SIZE := 0.11
 
 ## How far a plank's tone may stray from the plank colour (a share either way).
-const PLANK_TONE := 0.1
+const PLANK_TONE := 0.2
 
 ## The scenery scatter (#326). It covers the board and a ring `SCATTER_RING` cells past each
 ## edge (inside the diorama's `TerrainField.MARGIN`), in four chunks for culling: the board and

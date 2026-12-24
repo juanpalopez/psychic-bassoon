@@ -5,9 +5,15 @@
 class_name FacetMesh
 extends RefCounted
 
+## Set it (a unit direction) to give the facets that follow UVs in world units: u along it, v
+## across it on the face, moved by `grain_at`. A mesh sets it for all of its facets or for none.
+var grain := Vector3.ZERO
+var grain_at := Vector2.ZERO
+
 var _vertices := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colours := PackedColorArray()
+var _uvs := PackedVector2Array()
 
 
 ## How many triangles so far.
@@ -31,6 +37,14 @@ func triangle(a: Vector3, b: Vector3, c: Vector3, colour: Color, centre: Vector3
 		_vertices.append(point)
 		_normals.append(normal)
 		_colours.append(colour)
+	if grain != Vector3.ZERO:
+		var run := grain
+		# a face across the grain (an end) takes another direction in its own plane
+		if absf(normal.dot(run)) > 0.9:
+			run = Vector3.RIGHT if absf(normal.x) < 0.9 else Vector3.BACK
+		var side := normal.cross(run).normalized()
+		for point: Vector3 in [a, c, b]:
+			_uvs.append(Vector2(point.dot(run), point.dot(side)) + grain_at)
 
 
 ## One facet with a colour at each corner (soft across the face, as on a dirt patch or a blade
@@ -111,6 +125,8 @@ func commit(material: Material) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = _vertices
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = linear
+	if not _uvs.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV] = _uvs
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material)
 	return mesh
