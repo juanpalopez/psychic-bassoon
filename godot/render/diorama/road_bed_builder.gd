@@ -3,13 +3,12 @@
 ## The bed follows the sim's routes (`GameState.routes`): their points are the truth for where
 ## foes walk, cell centres on the grid path today and the curves of #321 later. For drawing only,
 ## each route's polyline is rounded (corner cutting) and thinned, which keeps it inside the road
-## cells either way, and a road carries on past the board edge it enters from. A later route (the
-## feeder) is drawn only where it leaves the roads drawn before it, so it ends where it joins the
-## main road; the lips of both beds open there, and the main road ends on a round flagstone yard
-## under the Heartstone. Over each of `map.bridges` the bed stops; the bridge cells of one
-## crossing (a bridge per wet road cell, so a river two cells wide has two side by side) carry
-## one plank bridge with rails from bank to bank (with square legs where the ground under it is a
-## gorge).
+## cells either way, and a road carries on past the board edge it enters from. All the lines and
+## the round flagstone yard under the Heartstone are one region (`RoadUnion`), so roads that
+## split, merge or join are one surface with curbs only round its outside (`RoadCurbs`). Over
+## each of `map.bridges` the bed stops; the bridge cells of one crossing (a bridge per wet road
+## cell, so a river two cells wide has two side by side) carry one plank bridge with rails from
+## bank to bank (with square legs where the ground under it is a gorge).
 ##
 ## `build` returns a node with two meshes, so two draw calls: the bed (one surface for every
 ## route) and the bridges (one surface for every bridge). It reads the map and the routes only,
@@ -20,9 +19,7 @@ extends RefCounted
 
 const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 const FORK := preload("res://content/valley/road_bed_rules.gd")
-## Salts for `CellHash`, so the bed's edges and the planks draw different values.
-const SALT_LEFT := 11
-const SALT_RIGHT := 12
+## Salt for `CellHash`, so the planks draw their own values.
 const SALT_PLANK := 13
 ## How far back inside a piece its end samples the ground (cells), so a cut end on a cell's edge
 ## reads the cell it belongs to.
@@ -120,8 +117,9 @@ static func crossings(map: GameMap) -> Array[Array]:
 	return found
 
 
-## The road bed: every centreline as a ribbon with lips, broken over the bridges, and the yard
-## under the Heartstone. One surface in `road_bed.gdshader`.
+## The road bed: everything within half the road's width of a centreline, and the yard under the
+## Heartstone, broken over the bridges and cut back from the water. One surface in
+## `road_bed.gdshader`.
 static func bed_mesh(map: GameMap, routes: Array[Route], height_fn: Callable) -> ArrayMesh:
 	# a forked map (#481) thins its beds further to stay inside the terrain's triangle cap
 	var lines := centrelines(routes, not map.forks.is_empty())
@@ -129,34 +127,15 @@ static func bed_mesh(map: GameMap, routes: Array[Route], height_fn: Callable) ->
 	for bridge in map.bridges:
 		cuts.append(_bed_cut(bridge, map.road_width))
 	var yard := heart_yard(map, height_fn)
-	var wet := _wet_cells(map)
+	var gaps := cuts.duplicate()
+	var banks: Array[Rect2] = []
+	for cell: Vector2i in _wet_cells(map):
+		banks.append(Rect2(Vector2(cell), Vector2.ONE))
+	gaps.append_array(banks)
+	var half := map.road_width / 2.0
 	var ribbon := Ribbon.new()
-	for i in lines.size():
-		var others: Array[PackedVector2Array] = []
-		for j in lines.size():
-			if j != i:
-				others.append(lines[j])
-		var drop := 0.0 if i == 0 else LOOKS.JOIN_DROP
-		var along := 0.0
-		for piece in _clip_out(lines[i], cuts):
-			along = _ribbon(
-				ribbon,
-				piece,
-				i,
-				along,
-				drop,
-				others,
-				yard,
-				map.seed,
-				map.road_width,
-				height_fn,
-				wet
-			)
-	if yard.z > 0.0:
-		var ground := float(height_fn.call(map.path[map.path.size() - 1]))
-		_yard(
-			ribbon, yard, ground + LOOKS.BED_LIFT - LOOKS.JOIN_DROP, ground, lines, map.road_width
-		)
+	var loops := RoadUnion.outline(lines, half, yard, gaps)
+	RoadCurbs.add(ribbon, loops, cuts, banks, half, height_fn)
 	return ribbon.commit(bed_material(map.road_width))
 
 
@@ -383,89 +362,6 @@ static func heart_yard(map: GameMap, height_fn: Callable) -> Vector3:
 	)
 
 
-## One piece of a centreline as a ribbon: six points across (outer edge, lip crest, bed edge on
-## each side), its lips flattened where another road or the yard opens into it. Returns the
-## distance along the line at the piece's end, for the next piece's UVs.
-static func _ribbon(
-	ribbon: Ribbon,
-	piece: PackedVector2Array,
-	line: int,
-	along: float,
-	drop: float,
-	others: Array[PackedVector2Array],
-	yard: Vector3,
-	map_seed: int,
-	road_width: float,
-	height_fn: Callable,
-	wet: Dictionary
-) -> float:
-	var half := road_width / 2.0
-	var open_reach := half + LOOKS.ROAD_WOBBLE
-	var first := ribbon.vertex_count()
-	var count := piece.size()
-	var beds := PackedFloat64Array()
-	var cramped: Array[Vector2i] = []  # (row, crest vertex) where a curb has no room
-	for k in count:
-		var p := piece[k]
-		if k > 0:
-			along += p.distance_to(piece[k - 1])
-		var tangent := (piece[mini(k + 1, count - 1)] - piece[maxi(k - 1, 0)]).normalized()
-		var left := Vector2(tangent.y, -tangent.x)
-		# a piece cut at a bridge ends exactly on the gorge cell's edge: take the ground a hair
-		# back inside the piece, on the bank, not in the gorge
-		var probe := p + tangent * SAMPLE_INSET if k == 0 else p
-		if k == count - 1 and count > 1:
-			probe = p - tangent * SAMPLE_INSET
-		var ground := float(height_fn.call(Vector2i(floori(probe.x), floori(probe.y))))
-		var bed := ground + LOOKS.BED_LIFT - drop
-		var widths: Array[float] = [
-			half + _wobble(along, line, map_seed, SALT_LEFT),
-			half + _wobble(along, line, map_seed, SALT_RIGHT),
-		]
-		widths[0] = _dry_width(p, left, widths[0], wet)
-		widths[1] = _dry_width(p, -left, widths[1], wet)
-		# across from the left outer edge to the right one: edge, lip crest, bed edge, then back out
-		var across: Array[float] = [
-			widths[0],
-			widths[0] - LOOKS.LIP_CREST,
-			widths[0] - LOOKS.LIP_WIDTH,
-			-(widths[1] - LOOKS.LIP_WIDTH),
-			-(widths[1] - LOOKS.LIP_CREST),
-			-widths[1],
-		]
-		var open_left := _opens(p + left * across[1], others, yard, open_reach)
-		var open_right := _opens(p + left * across[4], others, yard, open_reach)
-		beds.append(bed)
-		var clear := half - LOOKS.LIP_WIDTH
-		if _stands_in(p, left, across[1], across[2], piece, others, clear):
-			cramped.append(Vector2i(k, 1))
-		if _stands_in(p, left, across[4], across[3], piece, others, clear):
-			cramped.append(Vector2i(k, 4))
-		var heights: Array[float] = [
-			bed if open_left else ground + LOOKS.EDGE_LIFT,
-			bed if open_left else bed + LOOKS.LIP_HEIGHT,
-			bed,
-			bed,
-			bed if open_right else bed + LOOKS.LIP_HEIGHT,
-			bed if open_right else ground + LOOKS.EDGE_LIFT,
-		]
-		for j in 6:
-			var width: float = widths[0] if across[j] > 0.0 else widths[1]
-			ribbon.add(_world(p + left * across[j], heights[j]), Vector2(along, across[j] / width))
-	# no curb where it would stand in the road: beside the river the bed is cut short, and on a
-	# tight bend the ribbon's inner edge folds over it. The rows either side lie flat too, or the
-	# curb's slope would run across the road to the flat one.
-	for spot in cramped:
-		for k in range(maxi(spot.x - 1, 0), mini(spot.x + 2, count)):
-			ribbon.lower(first + k * 6 + spot.y, beds[k])
-	for k in count - 1:
-		for j in 5:
-			var a := first + k * 6 + j
-			var b := a + 6
-			ribbon.quad(a, a + 1, b + 1, b)
-	return along
-
-
 ## The river cells a bed must not reach over (a bridge's cells are cut out of the bed anyway):
 ## on a map with a road band only. The band is wider than a cell, so beside a river that bends
 ## along the road its edge would hang over the water by up to half a cell (#461); the old bed
@@ -493,90 +389,6 @@ static func _dry_width(from: Vector2, direction: Vector2, width: float, wet: Dic
 			return maxf(reach - LOOKS.BED_DRY_STEP, LOOKS.LIP_WIDTH + LOOKS.LIP_CREST)
 		reach += LOOKS.BED_DRY_STEP
 	return width
-
-
-## True when the lip at `crest` opens: another road or the Heartstone's yard comes in there.
-static func _opens(
-	crest: Vector2, others: Array[PackedVector2Array], yard: Vector3, reach: float
-) -> bool:
-	if crest.distance_to(Vector2(yard.x, yard.y)) < yard.z:
-		return true
-	return _distance_to_lines(crest, others) < reach
-
-
-## True when the curb over the cross section at `p` would stand in the road: its crest (`crest`
-## out along `left`) within `clear` of a road's middle line, its own or another's, or the foot of
-## its inner slope (`inner` out) a lip's width nearer still.
-static func _stands_in(
-	p: Vector2,
-	left: Vector2,
-	crest: float,
-	inner: float,
-	own: PackedVector2Array,
-	others: Array[PackedVector2Array],
-	clear: float
-) -> bool:
-	var top := p + left * crest
-	var foot := p + left * inner
-	if minf(_distance_to_line(top, own), _distance_to_lines(top, others)) < clear:
-		return true
-	var near := minf(_distance_to_line(foot, own), _distance_to_lines(foot, others))
-	return near < clear - LOOKS.LIP_WIDTH
-
-
-static func _distance_to_lines(point: Vector2, lines: Array[PackedVector2Array]) -> float:
-	var best := INF
-	for line in lines:
-		best = minf(best, _distance_to_line(point, line))
-	return best
-
-
-## A smooth wander of the bed's edge, at most `ROAD_WOBBLE` either way.
-static func _wobble(along: float, line: int, map_seed: int, salt: int) -> float:
-	var at := along / LOOKS.ROAD_WOBBLE_LENGTH
-	var knot := floori(at)
-	var t := at - float(knot)
-	t = t * t * (3.0 - 2.0 * t)
-	var a := CellHash.of(knot, line, map_seed, salt)
-	var b := CellHash.of(knot + 1, line, map_seed, salt)
-	return (lerpf(a, b, t) - 0.5) * 2.0 * LOOKS.ROAD_WOBBLE
-
-
-## The round yard at the Heartstone (`heart_yard`): a disc of bed with a lip round it, the lip
-## open where a road comes in.
-static func _yard(
-	ribbon: Ribbon,
-	yard: Vector3,
-	top: float,
-	ground: float,
-	lines: Array[PackedVector2Array],
-	road_width: float
-) -> void:
-	var centre := Vector2(yard.x, yard.y)
-	var radius := yard.z
-	var segments := LOOKS.HEART_YARD_SEGMENTS
-	var middle := ribbon.vertex_count()
-	ribbon.add(_world(centre, top), Vector2(0.0, 0.0))
-	var reach := road_width / 2.0 + LOOKS.ROAD_WOBBLE
-	for s in segments:
-		var angle := TAU * float(s) / float(segments)
-		var out := Vector2(cos(angle), sin(angle))
-		var crest := centre + out * (radius - LOOKS.LIP_CREST)
-		var open := _distance_to_lines(crest, lines) < reach
-		var rings := [
-			[radius - LOOKS.LIP_WIDTH, top],
-			[radius - LOOKS.LIP_CREST, top if open else top + LOOKS.LIP_HEIGHT],
-			[radius, top if open else ground + LOOKS.EDGE_LIFT],
-		]
-		for ring: Array in rings:
-			var r: float = ring[0]
-			ribbon.add(_world(centre + out * r, ring[1]), Vector2(0.0, r / radius))
-	for s in segments:
-		var a := middle + 1 + s * 3
-		var b := middle + 1 + ((s + 1) % segments) * 3
-		ribbon.triangle(middle, a, b)
-		for j in 2:
-			ribbon.quad(a + j, b + j, b + j + 1, a + j + 1)
 
 
 ## A sim position (cells) at a world height.
@@ -751,10 +563,6 @@ class Ribbon:
 	func add(at: Vector3, uv: Vector2) -> void:
 		_vertices.append(at)
 		_uvs.append(uv)
-
-	## Brings a vertex down to `height`.
-	func lower(vertex: int, height: float) -> void:
-		_vertices[vertex].y = minf(_vertices[vertex].y, height)
 
 	## A triangle of three vertices, wound to face up (clockwise seen from above).
 	func triangle(a: int, b: int, c: int) -> void:

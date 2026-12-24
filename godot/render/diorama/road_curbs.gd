@@ -12,12 +12,14 @@ const ON_EDGE := 0.003
 const INSET := 0.02
 
 
-## Adds the bed within `loops` to `ribbon`. `cuts` are where the road stops with no curb, `half`
-## the road's half width, and `height_fn(cell)` the ground.
+## Adds the bed within `loops` to `ribbon`. `cuts` are where the road stops with no curb, `banks`
+## where the water cuts it short (the curb lies flat there, so it never stands in the road),
+## `half` the road's half width, and `height_fn(cell)` the ground.
 static func add(
 	ribbon: RoadBedBuilder.Ribbon,
 	loops: Array[PackedVector2Array],
 	cuts: Array[Rect2],
+	banks: Array[Rect2],
 	half: float,
 	height_fn: Callable
 ) -> void:
@@ -25,7 +27,7 @@ static func add(
 	var inner := LOOKS.CURB_WIDTH + 0.13 * half
 	var insides: Array[PackedVector2Array] = []
 	for loop in loops:
-		insides.append(_curb(ribbon, loop, cuts, inner, half, height_fn))
+		insides.append(_curb(ribbon, loop, cuts, banks, inner, half, height_fn))
 	for piece in pieces(insides):
 		var first := ribbon.vertex_count()
 		var middle := Vector2.ZERO
@@ -46,11 +48,13 @@ static func _curb(
 	ribbon: RoadBedBuilder.Ribbon,
 	loop: PackedVector2Array,
 	cuts: Array[Rect2],
+	banks: Array[Rect2],
 	inner: float,
 	half: float,
 	height_fn: Callable
 ) -> PackedVector2Array:
 	var open := open_edges(loop, cuts)
+	var bank := open_edges(loop, banks)
 	var ways := inward(loop, open)
 	var count := loop.size()
 	var inside := PackedVector2Array()
@@ -64,9 +68,10 @@ static func _curb(
 		var foot := loop[i] + ways[i] * inner
 		var ground := _ground(foot + ways[i].limit_length(INSET), height_fn)
 		var bed := ground + LOOKS.BED_LIFT
+		var flat := bank[i] == 1 or bank[(i + count - 1) % count] == 1
 		var steps: Array[Vector2] = [
 			Vector2(0.0, ground + LOOKS.EDGE_LIFT),
-			Vector2(LOOKS.LIP_CREST, bed + LOOKS.LIP_HEIGHT),
+			Vector2(LOOKS.LIP_CREST, bed if flat else bed + LOOKS.LIP_HEIGHT),
 			Vector2(LOOKS.LIP_WIDTH, bed),
 			Vector2(inner, bed),
 		]
