@@ -25,6 +25,8 @@ const LOOPS: Array[String] = ["idle", "strike"]
 var _bars := FoeBars.new()
 ## The tick the guards were last turned on.
 var _tick_seen := -1
+## guard id -> the foe it last held.
+var _last_foe := {}
 ## guard id -> the share of its health left.
 var _shares := {}
 var _nodes := {}
@@ -51,6 +53,7 @@ func reset() -> void:
 	_falling.clear()
 	_shares.clear()
 	_tick_seen = -1
+	_last_foe.clear()
 	_bars.begin()
 	_bars.finish()
 
@@ -61,7 +64,7 @@ func reset() -> void:
 func update(
 	game: GameState, hero_head: Vector3 = Vector3.INF, foe_at: Callable = Callable()
 ) -> void:
-	var ticked := game.tick_count != _tick_seen
+	var ticks := 1 if _tick_seen < 0 else game.tick_count - _tick_seen
 	_tick_seen = game.tick_count
 	_bars.begin()
 	var seen := {}
@@ -85,18 +88,22 @@ func update(
 		# the model turns; the root and its health bar stay square to the camera
 		if made and toward.length() > 1e-6:
 			turned.rotation.y = atan2(toward.x, toward.z)
-		elif ticked and guard.alive and toward.length() > 1e-6:
-			var held := guard.foe_id >= 0
+		elif guard.alive and toward.length() > 1e-6:
+			if guard.foe_id >= 0:
+				_last_foe[guard.id] = guard.foe_id
+			var target: int = _last_foe.get(guard.id, -1)
 			var spot := Vector3.INF
-			if held and foe_at.is_valid():
-				spot = foe_at.call(guard.foe_id)
+			if target >= 0 and foe_at.is_valid():
+				spot = foe_at.call(target)
+			# a foe a tower killed still stands until the shot lands: the guard stays on it
+			var held := guard.foe_id >= 0 or (spot.is_finite() and not _walks(game, target))
 			turned.rotation.y = FoeFacing.next_yaw(
 				turned.rotation.y,
 				atan2(toward.x, toward.z),
 				held,
 				Vector2(world.x, world.z),
 				Vector2(spot.x, spot.z),
-				FoesView.HEADING_EASE
+				FoeFacing.eased(FoesView.HEADING_EASE, ticks)
 			)
 		_follow(guard, node)
 		var health := FoeBars.share(guard.hp, guard.max_hp)
@@ -111,12 +118,21 @@ func update(
 			_state.erase(id)
 			_falling.erase(id)
 			_shares.erase(id)
+			_last_foe.erase(id)
 			remove_child(gone)
 			gone.queue_free()
 	# added last, so the guards' bars stay still while the knight steps in to strike
 	if hero_head.is_finite() and game.hero != null and game.hero.alive:
 		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	_bars.finish()
+
+
+## Whether the foe is still in the game.
+func _walks(game: GameState, foe_id: int) -> bool:
+	for foe in game.foes:
+		if foe.id == foe_id:
+			return foe.alive
+	return false
 
 
 ## Moves the falls on by `delta` seconds: a guard whose fall is over is hidden.

@@ -265,6 +265,10 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 	for id in _yaws.keys():
 		if not alive.has(id):
 			_yaws.erase(id)
+	# only the foes turned from their walk, so few
+	for id in _looks.keys():
+		if not alive.has(id):
+			_looks.erase(id)
 
 
 ## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
@@ -272,11 +276,12 @@ func drawn_at(foe_id: int) -> Vector3:
 	return _spots.get(foe_id, Vector3.INF)
 
 
-## Turns each held foe towards its holder, and each released one back to the way it walks. A
-## foe that died keeps its look: only living foes turn. The spread heading is not touched.
-func _turn_to_holders(game: GameState, drawn: Array[Foe]) -> void:
+## Turns each held foe towards its holder (a chasing one to the hero), and each released one
+## back to the way it walks, `share` of the way. A foe that died keeps its look: only living
+## foes turn. The spread heading is not touched.
+func _turn_to_holders(game: GameState, share: float) -> void:
 	for foe in game.foes:
-		var held := foe.engaged_guard_id != -1
+		var held := foe.engaged_guard_id != -1 or FoeFacing.chases_hero(game, foe)
 		if not foe.alive or not (held or _looks.has(foe.id)):
 			continue
 		var walked: Vector2 = _current[foe.id] - _previous[foe.id]
@@ -290,19 +295,12 @@ func _turn_to_holders(game: GameState, drawn: Array[Foe]) -> void:
 			held,
 			Vector2(spot.x, spot.z),
 			FoeFacing.holder_point(game, foe, hero_offset),
-			HEADING_EASE
+			share
 		)
 		if not held and absf(angle_difference(yaw, road)) < FoeFacing.SETTLED:
 			_looks.erase(foe.id)
 		else:
 			_looks[foe.id] = yaw
-	var alive := {}
-	for foe in drawn:
-		alive[foe.id] = true
-	for id in _spots.keys():
-		if not alive.has(id):
-			_spots.erase(id)
-			_looks.erase(id)
 
 
 ## A foe that got through to the Heartstone is gone without a fall.
@@ -368,6 +366,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		hold.observe(game)
 	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	if game.tick_count != _tick_seen:
+		var ticks := 1 if _tick_seen < 0 else game.tick_count - _tick_seen
 		_tick_seen = game.tick_count
 		var next := {}
 		for foe in game.foes:
@@ -378,11 +377,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		_previous = before
 		_current = next
 		_ease_headings(game, drawn)
-		_turn_to_holders(game, drawn)
+		_turn_to_holders(game, FoeFacing.eased(HEADING_EASE, ticks))
 	var blend := clampf(alpha, 0.0, 1.0)
 	for type in _used:
 		_used[type] = 0
 	_frame += 1
+	_spots.clear()
 	_bars.begin()
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)

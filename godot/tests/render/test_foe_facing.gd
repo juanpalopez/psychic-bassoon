@@ -142,12 +142,13 @@ func test_a_guard_turns_to_its_foe_where_it_is_drawn_and_back() -> void:
 	var game := _game()
 	var guards: GuardsView = add_child_autofree(GuardsView.new())
 	var guard: Guard = game.guards[0]
+	var foe := FoeSpawner.spawn(game, TYPE, 1, 0)
 	guards.update(game)
 	var model := guards.get_child(0).get_node("Model") as Node3D
 	var road := model.rotation.y
 	var spot := guards.position_of(guard.id) + Vector3(1.0, 0.0, 0.2)
 	var foe_at := func(_id: int) -> Vector3: return spot
-	guard.foe_id = 5
+	guard.foe_id = foe.id
 	for i in 30:
 		game.tick_count += 1
 		guards.update(game, Vector3.INF, foe_at)
@@ -169,3 +170,133 @@ func test_the_knight_faces_the_foe_where_it_is_drawn() -> void:
 	knight.show_hero(hero, foe, 1.0, Vector2(0.0, 1.0))
 	var looks := Basis(Vector3.UP, knight.facing) * Vector3.RIGHT
 	assert_almost_eq(looks.z, 1.0, 1e-4, "where it is drawn, not where the sim has it")
+
+
+func test_the_point_a_foe_is_drawn_at_has_its_place_in_the_crowd() -> void:
+	var game := _game()
+	var view := _view()
+	game.next_id = 700  # an outer lane
+	var foe := _orc(game, view)
+	var at := view.drawn_at(foe.id)
+	assert_eq(at, view.drawn_position(TYPE, 0))
+	var sim := BoardSpace.point_to_world(foe.x, foe.y)
+	assert_gt(Vector2(at.x - sim.x, at.z - sim.z).length(), 0.1, "not the lane's middle")
+
+
+func test_a_turn_goes_by_game_time() -> void:
+	var game := _game()
+	var view := _view()
+	var other := _view()
+	var foe := _orc(game, view)
+	other.update(game, 1.0)
+	_hold_by_guard(game, foe)
+	_frame(game, view, 3)
+	other.update(game, 1.0)
+	assert_almost_eq(other.drawn_yaw(TYPE, 0), _walk_yaw(view), 1e-6, "3 ticks in one frame")
+
+
+func test_nothing_turns_while_paused() -> void:
+	var game := _game()
+	var view := _view()
+	var guards: GuardsView = add_child_autofree(GuardsView.new())
+	var foe := _orc(game, view)
+	guards.update(game, Vector3.INF, view.drawn_at)
+	_hold_by_guard(game, foe)
+	var model := guards.get_child(0).get_node("Model") as Node3D
+	var yaws := [_walk_yaw(view), model.rotation.y]
+	for i in 5:
+		view.update(game, 1.0)
+		guards.update(game, Vector3.INF, view.drawn_at)
+	assert_eq([_walk_yaw(view), model.rotation.y], yaws)
+
+
+func test_a_fallen_guard_does_not_turn() -> void:
+	var game := _game()
+	var guards: GuardsView = add_child_autofree(GuardsView.new())
+	var guard: Guard = game.guards[0]
+	guards.update(game)
+	var model := guards.get_child(0).get_node("Model") as Node3D
+	var spot := guards.position_of(guard.id) + Vector3(1.0, 0.0, 0.2)
+	var foe_at := func(_id: int) -> Vector3: return spot
+	guard.foe_id = 5
+	game.tick_count += 1
+	guards.update(game, Vector3.INF, foe_at)
+	var yaw := model.rotation.y
+	guard.alive = false
+	game.tick_count += 1
+	guards.update(game, Vector3.INF, foe_at)
+	assert_eq(model.rotation.y, yaw)
+
+
+func test_a_guard_stays_on_a_killed_foe_that_still_stands() -> void:
+	var game := _game()
+	var guards: GuardsView = add_child_autofree(GuardsView.new())
+	var guard: Guard = game.guards[0]
+	guards.update(game)
+	var model := guards.get_child(0).get_node("Model") as Node3D
+	var spot := guards.position_of(guard.id) + Vector3(1.0, 0.0, 0.2)
+	var standing := [true]
+	var foe_at := func(_id: int) -> Vector3: return spot if standing[0] else Vector3.INF
+	guard.foe_id = 5  # no such foe in the game: killed, and drawn until its shot lands
+	for i in 30:
+		game.tick_count += 1
+		guards.update(game, Vector3.INF, foe_at)
+		guard.foe_id = -1
+	_assert_yaw(model.rotation.y, atan2(1.0, 0.2), "still on it")
+	standing[0] = false
+	for i in 30:
+		game.tick_count += 1
+		guards.update(game, Vector3.INF, foe_at)
+	assert_gt(absf(angle_difference(model.rotation.y, atan2(1.0, 0.2))), 0.3, "back to the road")
+
+
+func test_a_reset_or_a_gone_foe_leaves_no_turn_behind() -> void:
+	var game := _game()
+	var view := _view()
+	var foe := _orc(game, view)
+	_hold_by_guard(game, foe)
+	_frame(game, view, 3)
+	assert_true(view._looks.has(foe.id))
+	game.foes.clear()
+	_frame(game, view)
+	assert_false(view._looks.has(foe.id), "a gone foe")
+	assert_eq(view.drawn_at(foe.id), Vector3.INF)
+	foe = _orc(game, view)
+	_hold_by_guard(game, foe)
+	_frame(game, view, 3)
+	view.reset()
+	assert_true(view._looks.is_empty(), "a new game")
+	assert_eq(view.drawn_at(foe.id), Vector3.INF)
+
+
+func test_the_swing_goes_on_at_the_spot_the_foe_was_drawn() -> void:
+	var knight: KnightModel = add_child_autofree(KnightModel.new())
+	var hero := Hero.new()
+	hero.interval = 1.0
+	var foe := Foe.new()
+	foe.x = 1.0
+	knight.show_hero(hero, null, 0.0)
+	knight.strike_down(Vector2(1.0, 0.0))  # an older swing, another way
+	knight.show_hero(hero, foe, 0.5, Vector2(0.0, 1.0))
+	foe.alive = false
+	knight.show_hero(hero, null, 0.03)
+	var looks := Basis(Vector3.UP, knight.facing) * Vector3.RIGHT
+	assert_almost_eq(looks.z, 1.0, 1e-4)
+
+
+func test_a_foe_let_go_by_a_move_order_looks_at_the_hero_while_it_strikes() -> void:
+	var game := _game()
+	var view := _view()
+	var foe := _orc(game, view)
+	var road := _walk_yaw(view)
+	game.hero.x = foe.x
+	game.hero.y = foe.y + 2.0
+	Melee.release(foe, game.hero)
+	game.hero.chaser_id = foe.id
+	_frame(game, view, 30)
+	var spot := view.drawn_at(foe.id)
+	var hero_at := BoardSpace.point_to_world(game.hero.x, game.hero.y)
+	_assert_yaw(_walk_yaw(view), atan2(hero_at.x - spot.x, hero_at.z - spot.z), "at the hero")
+	game.hero.chaser_id = -1
+	_frame(game, view, 30)
+	_assert_yaw(_walk_yaw(view), road, "up the road once it gives up")
