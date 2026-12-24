@@ -13,9 +13,9 @@ One asset goes through nine steps. Each step leaves a file, so work can stop and
 | 2 Critique | findings in the brief | `unit-design` | `character-designer` agent |
 | 3 Sheet | `<art>/<id>/sheet/<id>-sheet.png` | `unit-design` | Codex image tool |
 | **Gate A** | the sheet | | owner |
-| 4 Greybox motion | an MP4 of every clip, made with plain boxes | `unit-animate` | Sonnet agent, Blender script |
-| **Gate B** | how it moves and holds its items | | owner |
-| 5 Masters and parts | `master_{front,left,back}.png` and `parts/*.png` | `unit-design` | Codex image tool |
+| 4 Greybox motion | `<art>/<id>/greybox/`: an MP4 of every clip, made with plain boxes, plus its scripts and joint positions | `unit-animate` | Sonnet agent, Blender script |
+| **Gate B** | how it moves and holds its items, and any proportion that had to change | | owner |
+| 5 Masters and parts | `<art>/<id>/<version>/master_{front,left,back}.png` and `<version>/parts/*.png` | `unit-design` | Codex image tool |
 | **Gate C** | the pictures, and any credits to spend | | owner |
 | 6 Still model | a game GLB of separate pieces, and a picture beside the master | `unit-model` | Blender script; surface from Tripo |
 | **Gate D** | the still model | | owner |
@@ -24,7 +24,9 @@ One asset goes through nine steps. Each step leaves a file, so work can stop and
 | **Gate E** | the clips and a capture in the game | | owner |
 | 9 Game | PR with GLB, CREDITS row, tests, captures | `unit-in-game` | Sonnet agent, then review |
 
-**Why the greybox comes before the pictures and the model** (owner, 2026-12-24): the Knight's boxes showed a sword that ran on from the arm like a spike, and a guard pose with the elbow up at the shoulder. In boxes that is a changed script; in a finished model it is new pictures, a new model and perhaps new credits. Props without moving parts skip steps 4, 7 and 8. A tower's greybox shows idle, fire and reload.
+**Why the greybox comes before the pictures and the model** (owner, 2026-12-24): the Knight's boxes showed a sword that ran on from the arm like a spike, and a guard pose with the elbow up at the shoulder. In boxes that is a changed script; in a finished model it is new pictures, a new model and perhaps new credits.
+
+Props without moving parts skip steps 4, 7 and 8 and gate B; gate E is then only the capture in the game. A tower's greybox shows idle, fire and reload.
 
 ## Types
 
@@ -42,7 +44,7 @@ The type decides the rest pose, the clips and how the game draws the unit:
 
 ## Shared rules
 
-- `<art>` is the owner's art folder outside the repo (`$KINGDOM_ART`, by default `~/code/kingdom-art`, with `foes/`, `heroes/`, `towers/`, `map/`). This repo is public: sheets, views and raw Tripo models never go into it. The art folder has no git, so never overwrite an approved file: a new pass gets a new folder.
+- `<art>` is the owner's art folder outside the repo (`$KINGDOM_ART`, by default `~/code/kingdom-art`, with `foes/`, `heroes/`, `towers/`, `map/`). This repo is public: sheets, views and raw Tripo models never go into it. The art folder has no git, so never overwrite an approved file: a new pass gets a new folder. Scripts live there too, not in a scratch folder that a restart clears.
 - Signed URLs, upload grants and object keys never go into files, logs or messages.
 - Tripo credits are spent only after the owner agreed at Gate C. Tell the owner the estimate there.
 - Look at every picture and video yourself before the owner sees it. Send videos as MP4 (H.264, yuv420p), because the owner often watches on a phone.
