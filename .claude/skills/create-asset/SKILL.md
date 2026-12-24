@@ -28,7 +28,9 @@ One asset goes through nine steps. Each step leaves a file, so work can stop and
 
 **Why sound is part of the unit** (owner, 2026-12-24): what a unit needs to be heard doing is defined with its sheet and its moves, and nothing is generated before the motion it belongs to is approved. The first test sounds came straight from prompts and did not fit.
 
-Props without moving parts skip steps 4, 7 and 8 and gate B; gate E is then only the capture in the game. A tower's greybox shows idle, fire and reload.
+Props without moving parts skip steps 4, 7 and 8 and gate B; gate E is then only the capture in the game.
+
+**Towers start in Blender** (owner, 2026-12-24): brief, critique, then a greybox in real shapes and flat colours that settles the design, the colours, how it works (how it turns and reloads, and what may touch) and the motion, all at gate B. The pictures of steps 3 and 5 are drawn from the approved greybox. Show idle, fire and reload at the game's rates for levels I and III and at 3x speed, a full turn, two or three colour ways beside a tower that is in the game, all levels, and eight headings. The first Thimble Mortar sheets drew a loose spoon and a cradle that could not turn; only boxes showed it.
 
 ## Types
 
