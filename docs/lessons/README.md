@@ -8,6 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |
 | 2026-12-24 | decision | Animate a unit in boxes before drawing or modelling it | assets | skill | `.claude/skills/create-asset/`, `.claude/skills/unit-animate/` |
 | 2026-12-24 | decision | Keep held items aligned and gripped in every clip | assets | skill | `.claude/skills/unit-animate/references/clips.md` |
 | 2026-12-24 | decision | Allow the image tools of Codex and Grok | assets | checklist | CLAUDE.md, docs/REVIEW-CHECKLIST.md |
