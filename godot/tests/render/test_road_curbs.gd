@@ -58,6 +58,6 @@ func test_the_curbs_round_the_hole_face_into_the_road() -> void:
 
 func test_the_bed_is_laid_from_the_outline() -> void:
 	var ribbon := RoadBedBuilder.Ribbon.new()
-	RoadCurbs.add(ribbon, _loops(), [], HALF, func(_cell: Vector2i) -> float: return 0.0)
+	RoadCurbs.add(ribbon, _loops(), [], [], HALF, func(_cell: Vector2i) -> float: return 0.0)
 	assert_gt(ribbon.triangle_count(), 0)
 	assert_eq(get_errors().size(), 0)
