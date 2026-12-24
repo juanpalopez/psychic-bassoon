@@ -6,7 +6,7 @@
 ## most road (counted with a Spool Guard's reach and the socket's elevation
 ## bonus, from the block's centre; ties go to reading order), saving up when it
 ## cannot pay. Once every socket has a tower, or it has `MAX_TOWERS` of them (the
-## valley has twice the sockets a player can fill), it upgrades, the lowest level
+## valley holds more sockets than that), it upgrades, the lowest level
 ## and then the cheapest first, and builds again only when every tower is at the
 ## top. It launches the next wave when none is running (and, if its profile says
 ## so, early when few foes are left). One build or upgrade

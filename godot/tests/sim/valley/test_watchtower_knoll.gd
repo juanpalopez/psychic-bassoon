@@ -235,7 +235,7 @@ func test_the_knoll_is_placed_on_most_of_30_seeds_and_every_seed_stitches() -> v
 			continue
 		placed += 1
 		assert_eq(on.sockets.size(), off.sockets.size() + 1, "seed %d: one socket more" % seed)
-		assert_between(on.sockets.size(), MAP_RULES.VALLEY_SOCKET_MIN, KNOLL.SOCKET_TOTAL_MAX)
+		assert_between(on.sockets.size(), 16, KNOLL.SOCKET_TOTAL_MAX)
 	gut.p("the knoll was placed on %d of %d seeds" % [placed, SEEDS.size()])
 	assert_gte(placed, PLACED_LEAST, "placed on %d of %d seeds" % [placed, SEEDS.size()])
 

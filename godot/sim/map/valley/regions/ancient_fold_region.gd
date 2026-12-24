@@ -128,11 +128,27 @@ func _place_sockets(slot: ValleyPlan.Slot, rng: Rng, result: SectionResult) -> v
 	for site in SectionSockets.candidates(result, blocked):
 		if SectionSockets.centre_gap(site, result.feeder_join) <= _merge_reach(result):
 			near.append(site)
-	var merge: Array[Vector2i] = []
-	_pack(near, 0, merge)
-	for anchor in merge:
+	for anchor in _merge_blocks(result, near):
 		result.add_socket(anchor, 0, SectionResult.Tag.MERGE)
-	SectionSockets.place(result, socket_range(), rng, blocked)
+	SectionSpread.place(result, socket_range(), rng, blocked)
+
+
+## The `MERGE_COVER_MIN` of the sites near the join that cover the most road (#661); when the
+## greedy choice leaves no room for the next, any set that keeps the gaps.
+func _merge_blocks(result: SectionResult, near: Array[Vector2i]) -> Array[Vector2i]:
+	var road := SectionSpread.road_cells(result)
+	var reach := SectionSockets.coverage_reach(result.road_width)
+	var chosen: Array[Vector2i] = []
+	var trial := SectionResult.new()
+	while chosen.size() < FOLD.MERGE_COVER_MIN:
+		var site := SectionSpread.best_site(trial, near, road, reach)
+		if site == GameMap.NO_SOCKET:
+			chosen.clear()
+			_pack(near, 0, chosen)
+			break
+		trial.add_socket(site, 0, SectionResult.Tag.MERGE)
+		chosen.append(site)
+	return chosen
 
 
 ## Picks `MERGE_COVER_MIN` sites that keep their gaps, or none.

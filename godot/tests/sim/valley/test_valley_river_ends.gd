@@ -4,7 +4,7 @@ extends GutTest
 
 ## Seed, source column, mouth column: the source is on the top row (out is up), the mouth on the
 ## bottom row (out is down).
-const PINNED: Array = [[1, 11, 15], [2, 14, 17], [7, 14, 15], [42, 14, 17], [300, 14, 18]]
+const PINNED: Array = [[1, 14, 16], [2, 14, 17], [7, 14, 15], [42, 13, 17], [300, 14, 18]]
 
 
 func test_the_valleys_river_ends_are_pinned_on_fixed_seeds() -> void:

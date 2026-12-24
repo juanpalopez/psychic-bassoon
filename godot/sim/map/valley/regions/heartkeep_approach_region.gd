@@ -27,7 +27,8 @@ func _draw(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 		result.river.append(cell)
 		result.set_walkable(cell, false)
 		blocked.append(Rect2i(cell, Vector2i.ONE))
-	SectionSockets.place(result, socket_range(), rng, blocked)
+	var last := result.road.slice(-KEEP.HEART_STRETCH)
+	SectionSpread.place(result, socket_range(), rng, blocked, last)
 	SectionGround.paint(
 		result, KEEP.TERRACE_GAP, KEEP.FOREST_GAP, reserved(slot)[0], KEEP.RISE_GAP, KEEP.RISE_REACH
 	)

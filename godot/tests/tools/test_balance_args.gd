@@ -90,16 +90,20 @@ func test_no_pace_leaves_the_map_pace_alone_and_a_pace_overwrites_it() -> void:
 
 
 func test_the_tool_passes_the_pace_to_the_bot_run() -> void:
-	var profile: Dictionary = PROFILES.PROFILES["mix"]
-	var unpaced := BalanceBoard.play_for_args(_args(["--board=layout", "--waves=3"]), 1, profile)
+	# a bot that builds nothing: with towers, a wave's length is set by where the sockets let the
+	# foes die (one goblin that slips past the tower by the spawn walks the whole road), not by pace
+	var profile: Dictionary = PROFILES.PROFILES["mix"].duplicate(true)
+	profile.build_order = []
+	var unpaced := BalanceBoard.play_for_args(_args(["--board=layout", "--waves=1"]), 1, profile)
 	var quick := BalanceBoard.play_for_args(
-		_args(["--board=layout", "--waves=3", "--pace=1.0"]), 1, profile
+		_args(["--board=layout", "--waves=1", "--pace=1.0"]), 1, profile
 	)
 	var half := BalanceBoard.play_for_args(
-		_args(["--board=layout", "--waves=3", "--pace=0.5"]), 1, profile
+		_args(["--board=layout", "--waves=1", "--pace=0.5"]), 1, profile
 	)
-	assert_eq(quick.waves_cleared, 3, "the run at pace 1.0 clears the three waves")
-	assert_gt(half.waves[0].ticks, quick.waves[0].ticks, "half the pace takes longer per wave")
+	assert_eq(quick.waves_cleared, 1, "the run at pace 1.0 clears the wave")
+	assert_eq(quick.towers, 0, "no tower decides how long the wave takes")
+	assert_gt(half.waves[0].ticks * 2, quick.waves[0].ticks * 3, "half the pace takes much longer")
 	assert_eq(half, unpaced, "no pace plays the layout board's own pace, FOE_PACE")
 
 

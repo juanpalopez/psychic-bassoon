@@ -10,11 +10,17 @@ const CROSSING := ValleyLayout.Region.BLUEWATER_CROSSING
 const SEEDS: Array[int] = [1, 7, 42, 99, 2026, 3001]
 
 
+## The first draw of a region that passes its checks, as the stitcher takes it.
 func _attempt(seed: int, region: int) -> Array:
 	var layout := ValleyLayout.generate(seed, 40, 24)
 	var slot := layout.slots[region]
 	var section := ValleyLayout.sections()[region]
-	return [slot, section, section.generate(slot, layout.rng_for(region, 0))]
+	var result: SectionResult = null
+	for attempt in ValleyLayout.LAYOUT.SECTION_ATTEMPTS:
+		result = section.generate(slot, layout.rng_for(region, attempt))
+		if ValleyChecks.section_problems(slot, result, section).is_empty():
+			break
+	return [slot, section, result]
 
 
 func _lane_result() -> SectionResult:

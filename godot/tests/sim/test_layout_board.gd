@@ -12,7 +12,7 @@ var _seeds: Array[int] = []
 func before_all() -> void:
 	for map_seed in range(1, 21):
 		_seeds.append(map_seed)
-	# the two seeds of 3001..3300 that reach the 31-socket top of the range
+	# the two seeds of 3001..3300 that reached the top of the old, wider range
 	_seeds.append_array([3063, 3218])
 
 
@@ -49,10 +49,10 @@ func test_two_road_crossings_and_no_hero_only_bridge() -> void:
 		assert_true(map.hero_bridges.is_empty(), "no hero bridge, seed %d" % map_seed)
 
 
-func test_sockets_stay_between_24_and_31() -> void:
+func test_sockets_stay_between_16_and_20() -> void:
 	for map_seed in _seeds:
 		var count := Game.create_on_layout_valley(map_seed).map.sockets.size()
-		assert_between(count, 24, 31, "seed %d" % map_seed)
+		assert_between(count, 16, 20, "seed %d" % map_seed)
 
 
 func test_the_layout_board_takes_its_foe_pace_from_the_content() -> void:
