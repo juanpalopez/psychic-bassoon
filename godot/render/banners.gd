@@ -16,6 +16,8 @@ const MOST := 8
 ## The bar hangs this far under the lip (metres), and this far out from the cell's edge (cells),
 ## clear of the folded rock.
 const UNDER_LIP := 0.02
+## A banner ends this far over the ground at its foot (metres): on a low cliff it is shorter.
+const CLEAR := 0.03
 const OUT := 0.16
 const SALT := 331
 
@@ -44,10 +46,11 @@ func build(field: TerrainField) -> void:
 static func choose(field: TerrainField) -> Array[Spot]:
 	var map := field.map
 	var able: Array[Spot] = []
+	var sockets := _socket_cells(map)
 	for row in range(-PAST, map.rows + PAST):
 		for col in range(-PAST, map.cols + PAST):
 			for down in FACES:
-				if _fits(field, Vector2i(col, row), down):
+				if _fits(field, Vector2i(col, row), down, sockets):
 					var spot := Spot.new()
 					spot.cell = Vector2i(col, row)
 					spot.down = down
@@ -69,17 +72,39 @@ static func hang(field: TerrainField, spot: Spot) -> Transform3D:
 	var place := BoardSpace.point_to_world(at.x, at.y)
 	place.y = field.top_at(spot.cell) - UNDER_LIP
 	var turn := atan2(float(spot.down.x), float(spot.down.y))
-	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * TALL), place)
+	var tall := minf(TALL, place.y - _ground(field, spot) - CLEAR)
+	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * tall), place)
 
 
-## A straight cliff three cells wide, with room below it and no road at its foot.
-static func _fits(field: TerrainField, cell: Vector2i, down: Vector2i) -> bool:
+## The highest ground at the foot of a spot's three cells.
+static func _ground(field: TerrainField, spot: Spot) -> float:
+	var side := Vector2i(spot.down.y, spot.down.x)
+	var high := -INF
+	for k in range(-1, 2):
+		high = maxf(high, field.surface_height(spot.cell + side * k + spot.down))
+	return high
+
+
+## Every cell of every socket block, as a set.
+static func _socket_cells(map: GameMap) -> Dictionary:
+	var cells := {}
+	for anchor in map.sockets:
+		for row in map.footprint:
+			for col in map.footprint:
+				cells[anchor + Vector2i(col, row)] = true
+	return cells
+
+
+## A straight cliff three cells wide, with room below it and no road, river or socket at its foot.
+static func _fits(field: TerrainField, cell: Vector2i, down: Vector2i, sockets: Dictionary) -> bool:
 	var side := Vector2i(down.y, down.x)
 	var level := field.level_at(cell)
 	for k in range(-1, 2):
 		var top := cell + side * k
 		var foot := top + down
 		if field.level_at(top) != level or level - field.level_at(foot) < LEAST_DROP:
+			return false
+		if field.is_gorge(foot) or sockets.has(foot):
 			return false
 		if field.map.in_bounds(foot) and field.map.tiles[foot.y][foot.x] == GameMap.Tile.ROAD:
 			return false

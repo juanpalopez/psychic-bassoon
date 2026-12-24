@@ -1,6 +1,8 @@
 ## The Blot's portal and crystals (#621): where they stand and which way the portals look.
 extends GutTest
 
+const LOOKS := preload("res://render/diorama/diorama_looks.gd")
+
 const SEEDS: Array[int] = [1, 7, 12]
 
 
@@ -76,3 +78,30 @@ func test_every_way_in_gets_one_portal_and_reduced_motion_holds_it_still() -> vo
 		var ring := portal.get_node("Ring") as MeshInstance3D
 		var look := (ring.mesh as QuadMesh).material as ShaderMaterial
 		assert_eq(look.get_shader_parameter("motion"), 0.0)
+
+
+## The ink follows the road: many roads turn right after their gate (seed 7 among them).
+func test_the_ink_stays_on_the_road_on_many_maps() -> void:
+	for map_seed in range(1, 101):
+		var field := _field(map_seed)
+		var half := field.map.road_width / 2.0 - LOOKS.CURB_WIDTH
+		var lines := RoadBedBuilder.centrelines(field.routes)
+		var off := 0
+		for i in field.map.routes.size():
+			var route: Array = field.map.routes[i]
+			var inward := Vector2(route[1] - route[0])
+			var door := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * Landmarks.PORTAL_BACK
+			var line := RoadBedBuilder.centrelines([field.routes[i]] as Array[Route])[0]
+			for at in InkSpill.edges(line, door, half):
+				if _gap(at, lines) > field.map.road_width / 2.0 + 0.01:
+					off += 1
+		assert_eq(off, 0, "seed %d: ink off the road" % map_seed)
+
+
+func _gap(at: Vector2, lines: Array[PackedVector2Array]) -> float:
+	var near := INF
+	for line in lines:
+		for k in line.size() - 1:
+			var closest := Geometry2D.get_closest_point_to_segment(at, line[k], line[k + 1])
+			near = minf(near, at.distance_to(closest))
+	return near

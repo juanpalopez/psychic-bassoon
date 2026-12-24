@@ -39,9 +39,6 @@ const SPAWN_COLOUR := Color("c0392b")
 const HEARTSTONE_COLOUR := Color("2ee6d6")
 ## The box that stands in for the spilled ink when its model is missing.
 const SPAWN_BOX := Vector3(0.7, 0.9, 0.7)
-## The ink at a spawn: how far down the road its quad reaches and how far it lies off the bed.
-const INK_LENGTH := 4.6
-const INK_LIFT := 0.02
 ## The owner's greybox Heartstone and how much of its footprint's width it fills.
 const HEARTSTONE_MODEL := "res://assets/models/towers/heartstone.glb"
 const HEARTSTONE_FILL := 0.9
@@ -232,7 +229,7 @@ func _add_markers() -> void:
 	var start := map.path[0]
 	var span := map.heartstone.size.x
 	spawn_marker = _marker("Spawn", start, 1, SPAWN_COLOUR, SPAWN_BOX)
-	_use_spawn_ink(spawn_marker, map.path)
+	_use_spawn_ink(spawn_marker, map.routes[0])
 	spawn_count = 1
 	# the other spawn sources live under one node, so the board's children stay the same
 	var others := Node3D.new()
@@ -294,17 +291,17 @@ func _marker(
 ## The ink that seeps out of the portal onto the start of `route`, between the road's curbs.
 func _use_spawn_ink(marker: MeshInstance3D, route: Array) -> void:
 	var inward := Vector2(route[1] - route[0])
-	var pool := PlaneMesh.new()
-	pool.size = Vector2(INK_LENGTH, map.road_width - 2.0 * LOOKS.CURB_WIDTH)
-	pool.center_offset = Vector3(INK_LENGTH / 2.0 - Landmarks.PORTAL_BACK, INK_LIFT, 0.0)
-	var look := PaperLook.material("ink_spill")
-	look.set_shader_parameter("size", pool.size)
-	pool.material = look
-	marker.mesh = pool
-	marker.material_override = null
+	var door := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * Landmarks.PORTAL_BACK
+	var walked: Route = diorama.field.routes[map.routes.find(route)]
+	var line := RoadBedBuilder.centrelines([walked] as Array[Route])[0]
+	var width := map.road_width - 2.0 * LOOKS.CURB_WIDTH
 	marker.position.y = 0.0
+	marker.mesh = InkSpill.mesh(InkSpill.edges(line, door, width / 2.0), marker.position)
+	var look := PaperLook.material("ink_spill")
+	look.set_shader_parameter("size", Vector2(InkSpill.LENGTH, width))
+	marker.mesh.surface_set_material(0, look)
+	marker.material_override = null
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.rotation = Vector3(0.0, atan2(-inward.y, inward.x), 0.0)
 
 
 func _add(node: Node) -> void:
