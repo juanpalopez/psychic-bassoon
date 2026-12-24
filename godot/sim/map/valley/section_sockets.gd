@@ -57,11 +57,7 @@ static func place(
 	result: SectionResult, blocks: Vector2i, rng: Rng, blocked: Array[Rect2i]
 ) -> void:
 	var sites := candidates(result, blocked)
-	for i in range(sites.size() - 1, 0, -1):
-		var j := rng.next_int(i + 1)
-		var held := sites[i]
-		sites[i] = sites[j]
-		sites[j] = held
+	draw_order(sites, rng)
 	if not result.branch.is_empty():
 		sites = _main_road_first(result, sites)
 	var target: int = blocks.x + rng.next_int(blocks.y - blocks.x + 1)
@@ -76,6 +72,15 @@ static func place(
 			break
 		if keeps_distance(site, result.sockets):
 			result.add_socket(site, 0, SectionResult.Tag.LOW)
+
+
+## Puts the sites in an order drawn from the section's stream, in place.
+static func draw_order(sites: Array[Vector2i], rng: Rng) -> void:
+	for i in range(sites.size() - 1, 0, -1):
+		var j := rng.next_int(i + 1)
+		var held := sites[i]
+		sites[i] = sites[j]
+		sites[j] = held
 
 
 static func _cover_bend(result: SectionResult, sites: Array[Vector2i], bend: Vector2i) -> void:
