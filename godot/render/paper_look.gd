@@ -123,20 +123,21 @@ static func dress(mesh: Mesh, grounded: bool = true) -> Mesh:
 
 
 ## `dress`, but a surface with a colour map keeps the map: the painted paper with mipmaps (the
-## import keeps an embedded map without them), glowing where the vertex alpha is below 1.
+## import keeps an embedded map without them), glowing where the vertex alpha is below 1. A
+## surface with no map gets the look `dress` would give it.
 static func dress_mapped(mesh: Mesh, grounded: bool = true) -> Mesh:
 	if mesh == null:
 		return null
-	for i in mesh.get_surface_count():
-		var imported := mesh.surface_get_material(i) as BaseMaterial3D
-		if imported == null or imported.albedo_texture == null:
-			return dress(mesh, grounded)
 	var key := [mesh, grounded, "mapped"]
 	if _dressed.has(key):
 		return _dressed[key]
 	var copy := mesh.duplicate() as Mesh
 	for i in mesh.get_surface_count():
-		var map := (mesh.surface_get_material(i) as BaseMaterial3D).albedo_texture.get_image()
+		var imported := mesh.surface_get_material(i) as BaseMaterial3D
+		if imported == null or imported.albedo_texture == null:
+			copy.surface_set_material(i, look_for(mesh.surface_get_material(i), grounded))
+			continue
+		var map := imported.albedo_texture.get_image()
 		map.generate_mipmaps()
 		var paint := material("painted_map").duplicate() as ShaderMaterial
 		paint.set_shader_parameter("colour_map", ImageTexture.create_from_image(map))

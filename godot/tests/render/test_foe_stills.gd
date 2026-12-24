@@ -125,3 +125,20 @@ func test_every_surface_of_a_mapped_model_keeps_its_map() -> void:
 		var paint := dressed.surface_get_material(i) as ShaderMaterial
 		assert_not_null(paint, str(i))
 		assert_eq(paint.shader, PaperLook.material("painted_map").shader, str(i))
+
+
+func test_a_surface_with_no_map_is_dressed_as_dress_would() -> void:
+	var picture := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var mapped := StandardMaterial3D.new()
+	mapped.albedo_texture = ImageTexture.create_from_image(picture)
+	var plain := StandardMaterial3D.new()
+	plain.albedo_color = Color.RED
+	var mesh := ArrayMesh.new()
+	for material: StandardMaterial3D in [plain, mapped]:
+		var i := mesh.get_surface_count()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+		mesh.surface_set_material(i, material)
+	var dressed := PaperLook.dress_mapped(mesh)
+	assert_eq(dressed.surface_get_material(0), PaperLook.look_for(plain))
+	var paint := dressed.surface_get_material(1) as ShaderMaterial
+	assert_eq(paint.shader, PaperLook.material("painted_map").shader)

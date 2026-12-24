@@ -104,7 +104,8 @@ for o in obs.values():
     for f in o.data.polygons:
         f.material_index = 0
 
-# bake every piece's place into its points, face -Y (the game's +Z), stand on 0, centred
+# bake every piece's place into its points, face -Y (the game's +Z), stand on 0. Only the height is
+# moved: the piece's middle stays where the source file has it
 spin = Matrix.Rotation(math.radians(-90), 4, 'Z')
 world = {n: o.matrix_world.copy() for n, o in obs.items()}
 for n, o in obs.items():
