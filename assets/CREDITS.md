@@ -27,9 +27,9 @@ The greybox draws primitives, except the owner's models below. When a model is a
 | `models/terrain/overlay_socket_built_2x2.glb` | Original, the owner (greybox terrain piece) | Owned by the owner (all rights reserved) | none |
 | `models/terrain/overlay_socket_empty_2x2.glb` | Original, the owner (papercraft pencil circle, `assets-src/papercraft/godot_kit.py`) | Owned by the owner (all rights reserved) | drawn by `render/board.gd` |
 | `models/terrain/terrain_foil_river.glb` | Original, the owner (greybox terrain piece) | Owned by the owner (all rights reserved) | none |
-| `models/terrain/blot_spawn.glb` | Original, the owner (papercraft spilled ink and bottle at a spawn), `assets-src/papercraft/godot_kit.py` | Owned by the owner (all rights reserved) | drawn by `render/board.gd` |
 | `models/terrain/portal.glb` | Original, the owner (the Blot's stone portal, from the owner's picture through Tripo), `assets-src/papercraft/portal_and_crystals.py` | Owned by the owner (all rights reserved) | drawn by `render/landmarks.gd` |
 | `models/terrain/crystals.glb` | Original, the owner (purple paper crystals, from the owner's picture through Tripo), `assets-src/papercraft/portal_and_crystals.py` | Owned by the owner (all rights reserved) | drawn by `render/landmarks.gd` |
+| `models/terrain/banner.glb` | Original, the owner (purple crown banner, from the owner's picture, scripted with Claude), `assets-src/papercraft/banner.py` | Owned by the owner (all rights reserved) | drawn by `render/banners.gd` |
 | `models/terrain/decor_tree_pine.glb` | Original, the owner (papercraft folded pine tree), `assets-src/papercraft/godot_kit.py` | Owned by the owner (all rights reserved) | drawn by `render/board.gd` |
 | `models/terrain/decor_tree_round.glb` | Original, the owner (papercraft folded round tree), `assets-src/papercraft/godot_kit.py` | Owned by the owner (all rights reserved) | drawn by `render/board.gd` |
 | `models/terrain/decor_shrub.glb` | Original, the owner (papercraft folded leaves), `assets-src/papercraft/godot_kit.py` | Owned by the owner (all rights reserved) | drawn by `render/board.gd` |

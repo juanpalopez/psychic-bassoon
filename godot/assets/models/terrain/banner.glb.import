@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cjl0uocc7t8q8"
-path="res://.godot/imported/blot_spawn.glb-5995a170d5c7cad6640bd067ac822933.scn"
+uid="uid://chfa86iaov6yp"
+path="res://.godot/imported/banner.glb-b1e5b31a6f27cc733da550193a6b4ce4.scn"
 
 [deps]
 
-source_file="res://assets/models/terrain/blot_spawn.glb"
-dest_files=["res://.godot/imported/blot_spawn.glb-5995a170d5c7cad6640bd067ac822933.scn"]
+source_file="res://assets/models/terrain/banner.glb"
+dest_files=["res://.godot/imported/banner.glb-b1e5b31a6f27cc733da550193a6b4ce4.scn"]
 
 [params]
 

@@ -14,6 +14,7 @@
 class_name Board
 extends Node3D
 
+const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 const TERRAIN := "res://assets/models/terrain/"
 ## The top of the road, where foes and guards walk (the valley floor is 0).
 const ROAD_HEIGHT := TerrainField.ROAD_HEIGHT
@@ -38,7 +39,6 @@ const SPAWN_COLOUR := Color("c0392b")
 const HEARTSTONE_COLOUR := Color("2ee6d6")
 ## The box that stands in for the spilled ink when its model is missing.
 const SPAWN_BOX := Vector3(0.7, 0.9, 0.7)
-const SPAWN_MODEL := "res://assets/models/terrain/blot_spawn.glb"
 ## The owner's greybox Heartstone and how much of its footprint's width it fills.
 const HEARTSTONE_MODEL := "res://assets/models/towers/heartstone.glb"
 const HEARTSTONE_FILL := 0.9
@@ -166,6 +166,10 @@ func _add_landmarks() -> void:
 	var standing: Array[SceneryScatter.Placement] = []
 	landmarks.build(diorama.field, scenery.placements if scenery != null else standing)
 	_add(landmarks)
+	var banners := Banners.new()
+	banners.name = "Banners"
+	banners.build(diorama.field)
+	_add(banners)
 
 
 func _count_cells() -> void:
@@ -225,7 +229,7 @@ func _add_markers() -> void:
 	var start := map.path[0]
 	var span := map.heartstone.size.x
 	spawn_marker = _marker("Spawn", start, 1, SPAWN_COLOUR, SPAWN_BOX)
-	_use_spawn_model(spawn_marker, map.path)
+	_use_spawn_ink(spawn_marker, map.routes[0])
 	spawn_count = 1
 	# the other spawn sources live under one node, so the board's children stay the same
 	var others := Node3D.new()
@@ -240,7 +244,7 @@ func _add_markers() -> void:
 			extra.mesh = box
 			extra.material_override = _material(SPAWN_COLOUR)
 			extra.position.y = box.size.y / 2.0
-			_use_spawn_model(extra, route)
+			_use_spawn_ink(extra, route)
 			others.add_child(extra)
 			spawn_count += 1
 	_add(others)
@@ -284,17 +288,20 @@ func _marker(
 	return marker
 
 
-## The spilled ink and its bottle at the start of `route`, the bottle lying off the map.
-func _use_spawn_model(marker: MeshInstance3D, route: Array) -> void:
-	var mesh := PaperLook.dress(ModelLoader.mesh(SPAWN_MODEL))
-	if mesh == null:
-		return
+## The ink that seeps out of the portal onto the start of `route`, between the road's curbs.
+func _use_spawn_ink(marker: MeshInstance3D, route: Array) -> void:
 	var inward := Vector2(route[1] - route[0])
-	marker.mesh = mesh
-	marker.material_override = null
+	var door := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * Landmarks.PORTAL_BACK
+	var walked: Route = diorama.field.routes[map.routes.find(route)]
+	var line := RoadBedBuilder.centrelines([walked] as Array[Route])[0]
+	var width := map.road_width - 2.0 * LOOKS.CURB_WIDTH
 	marker.position.y = 0.0
+	marker.mesh = InkSpill.mesh(InkSpill.edges(line, door, width / 2.0), marker.position)
+	var look := PaperLook.material("ink_spill")
+	look.set_shader_parameter("size", Vector2(InkSpill.LENGTH, width))
+	marker.mesh.surface_set_material(0, look)
+	marker.material_override = null
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.rotation = Vector3(0.0, atan2(-inward.y, inward.x), 0.0)
 
 
 func _add(node: Node) -> void:
