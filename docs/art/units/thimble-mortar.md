@@ -10,7 +10,7 @@ Type: tower. Slow ground splash, cannot hit flyers. 0.7 / 0.8 / 0.95 shots a sec
 - **Turning:** the base never moves. On it lies a dark round collar, and on the collar a big shirt button in dull cream, almost as wide as the base. Everything above stands on the button, inside its edge, and turns with it; nothing else touches the base. The turning circle has a radius of 0.79, or 0.98 at the size of level III, inside the socket's half width of 1.
 - **Cradle:** two thick wooden cheeks with rounded tops, bound with red thread, standing on the button. The barrel hangs between them on two short pencil stubs that do not cross its inside. The cheeks end below the rim, because grey has to dominate.
 - **Base:** a low, square plank box with four corner posts and a sewn cream patch with the blue crown, like the Spool Guard's. Square, so it does not look like the Spool Guard's drum.
-- **Loader:** no spoon (owner, 2026-12-24). Two arms rise from the back of the cheeks and carry a short trough across behind the barrel. A blue matchbox closes its higher end and feeds it. The next ball waits behind the middle of the barrel, held by a low card lip that it hops over.
+- **Loader:** no spoon (owner, 2026-12-24). Each cheek runs back into a broad post with a knee, one thick piece; a back beam and a plank below it tie the two sides, with red thread round the joints (owner, 2026-12-24: the first frame looked fragile). The beam carries a short trough across behind the barrel. A blue matchbox closes its higher end and feeds it. The next ball waits behind the middle of the barrel, held by a low card lip that it hops over.
 - **Friend's mark:** the crown patch, the matchbox, and a small blue pennant on the left arm.
 - **Height:** at rest nothing rises above the rim. The game takes the point where the ball leaves, and the place of the level pips, from the top of the model.
 - **Tiers:** every level is 12 percent bigger, as today, and adds one part that shows from above. I: as above. II: a narrow blue band round the barrel and blue card caps on the cheeks, because the band hides from the front. III: the caps turn gold, and a low gold card crown sits behind the rim, which stays grey. The game cannot show parts by level yet; that is a small change in `TowerView`, in its own PR.
@@ -52,11 +52,11 @@ The same agent then judged the design greybox. Done: a bigger barrel on a darker
 
 ## Greybox (2026-12-24)
 
-The owner asked for a Blender greybox that settles design, colours, practicality and animation before any picture. It waits for approval at Gate B; the scripts, the film and the board are in the art folder. Measured in it:
+The owner asked for a Blender greybox that settles design, colours, practicality and animation before any picture. It waits for approval at Gate B; the scripts, the film and the board are in the art folder. Measured in the second, sturdier version:
 
 - Turning radius 0.79, 0.89 and 0.98 at levels I to III, against the socket's half width of 1.
 - Over idle, fire and reload, at half frames, the barrel touches only its pencil stubs.
-- About 3,700 triangles; the final model has to come down to 3,000. It needs five separate parts (foot, turning part, barrel, two balls), where today's towers have about three.
+- About 3,900 triangles; the final model has to come down to 3,000. It needs five separate parts (foot, turning part, barrel, two balls), where today's towers have about three.
 
 ## Sheet studies (2026-12-24)
 
