@@ -21,8 +21,8 @@ uniform vec3 torn : source_color = vec3(0.780, 0.690, 0.330);
 uniform float spread = 9.0;
 // The painted grass (paper/grass.webp), how many metres a tile covers, and how much it shows.
 uniform sampler2D grass_tile : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float grass_size = 2.8;
-uniform float grass_depth : hint_range(0.0, 1.0) = 0.55;
+uniform float grass_size = 6.0;
+uniform float grass_depth : hint_range(0.0, 1.0) = 0.9;
 // How much of the vertex colour's own hue and light is kept, so a terrace, dirt and rocky ground
 // stay apart, and the light (linear luminance) of the meadow's grass there.
 uniform float keep_tint : hint_range(0.0, 1.0) = 0.4;
@@ -43,7 +43,7 @@ uniform float cap_deep = 0.15;
 group_uniforms;
 
 // The tiles' mean colours (linear), so a tile only shades the colour it lies on.
-const vec3 GRASS_MEAN = vec3(0.176, 0.240, 0.029);
+const vec3 GRASS_MEAN = vec3(0.232, 0.277, 0.034);
 const vec3 ROCK_MEAN = vec3(0.504, 0.192, 0.049);
 
 varying vec3 at_world;
