@@ -17,9 +17,9 @@ function report(row: string): string {
 
 describe('balance_wins: what a run counts as', () => {
   it('reports a run the tick limit cut off as unfinished, not as a win', () => {
-    // 4 seeds: two won, one died on wave 12, one still on wave 14 at the limit
+    // 4 seeds: two won, one died on wave 12, one had cleared 19 at the limit
     const out = report(
-      '  mix          cleared [11, 14, 20, 20] died_on [12] heart 9.5 buttons_left 40'
+      '  mix          cleared [11, 19, 20, 20] died_on [12] heart 9.5 buttons_left 40'
     );
     expect(out).toContain('mix          wins  2/4  lost  1  unfinished  1');
   });
