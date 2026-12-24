@@ -248,7 +248,7 @@ func test_the_bed_stops_at_the_gorge_and_the_deck_covers_its_ends() -> void:
 					var half := maxf(0.5, map.road_width / 2.0)
 					if (
 						absf(sim[1 - along] - middle[1 - along]) < half
-						and absf(gap - LOOKS.BRIDGE_SPAN / 2.0) < 0.02
+						and absf(gap - RoadDimensions.bridge_span(map.road_width) / 2.0) < 0.02
 					):
 						found = true
 						break

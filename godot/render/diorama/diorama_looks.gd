@@ -48,7 +48,7 @@ const BED_CUT_ACROSS := 1.0
 ## The bed runs under a bridge's ends by this much (cells), and a dark sheet lies this far under
 ## the planks' tops.
 const BED_UNDER_DECK := 0.01
-const GAP_DEPTH := 0.004
+const GAP_DEPTH := 0.04
 ## The bridges: a flat deck `BRIDGE_SPAN` cells long centred on the bridge cell (its ends rest on
 ## the banks, over the road bed's cut ends), of `PLANKS` planks `DECK_WIDTH` across. Its top is
 ## where foes and guards stand on a bridge cell
@@ -56,29 +56,42 @@ const GAP_DEPTH := 0.004
 ## cells is one bridge, `BRIDGE_SPAN` plus a cell for each cell more. The road bed stops just
 ## under the deck's ends.
 const BRIDGE_SPAN := 1.7
+## On a road wider than the old one the deck is this much longer, and this much wider than the
+## road's own growth, so the bridge reads as its own object. The old narrow boards keep the
+## small deck: a longer one would run its posts onto the tower pads by the bank.
+const WIDE_SPAN_EXTRA := 0.4
+const WIDE_DECK_EXTRA := 0.18
 ## The most bridge cells one crossing spans (the deck finds its banks no further out).
 const BRIDGE_MAX_CELLS := 4
 const PLANKS := 7
 const DECK_WIDTH := 0.96
 const PLANK_THICKNESS := 0.05
 const PLANK_FILL := 0.9
-## How far a plank's corner strays along the road (cells), so its edges are not ruled.
-const PLANK_JITTER := 0.045
-## `POST_SIZE` and `POST_OUT` give the bridge's footprint (`RoadBedBuilder.deck_rect`). The drawn
-## posts pass it outward by up to 0.14, inside the scenery's `KEEP_OFF_BRIDGE`.
-const POST_SIZE := 0.075
-const POST_OUT := 0.53
-## Posts at the four corners, their caps' inner faces on the deck's edge: from `POST_DROP` under the
-## deck to `POST_RISE` over it, with a pyramid cap and rope bindings (at these shares of the
-## rise) as wide as `CAP_WIDTH`, on legs `LEG_WIDTH` across.
-const POST_WIDTH := 0.2
-const POST_RISE := 0.34
-const POST_DROP := 0.16
-const CAP_WIDTH := 0.225
-const CAP_HEIGHT := 0.1
-const BINDING_AT: Array[float] = [0.28, 0.82]
-const BINDING_HEIGHT := 0.055
-const LEG_WIDTH := 0.14
+## How far a plank's corner strays along the road, as a share of the gap between planks, so its
+## edges are not ruled. Under 1, or neighbouring planks overlap.
+const PLANK_JITTER := 0.9
+## Posts at the four corners, their caps' inner faces on the deck's edge, so their middles stand
+## `POST_OUT` from the road's at the old width: from `POST_DROP` under the deck to `POST_RISE`
+## over it, with a pyramid cap and rope bindings (at these shares of the rise) as wide as
+## `CAP_WIDTH`, on legs `LEG_WIDTH` across. `CAP_WIDTH` gives the bridge's footprint too
+## (`RoadBedBuilder.deck_rect`).
+const POST_WIDTH := 0.3
+const POST_RISE := 0.52
+const POST_DROP := 0.18
+const CAP_WIDTH := 0.34
+const CAP_HEIGHT := 0.14
+const POST_OUT := 0.65
+const BINDING_AT: Array[float] = [0.3, 0.74]
+const BINDING_HEIGHT := 0.1
+const LEG_WIDTH := 0.2
+## Wear, on a few planks of each bridge: an end broken off (no further than `BROKEN_INTO` inside
+## the road's edge, one corner further than the other by `BROKEN_SLANT`), a
+## crack this wide at one end, one end sunk this far.
+const BROKEN_INTO := 0.02
+const BROKEN_SLANT := 0.3
+const CRACK_WIDTH := 0.07
+const PLANK_SINK := 0.035
+const SUNK_SHADE := 0.3
 ## Along each side, a flat rail `RAIL_HEIGHT` over the deck (its middle) on balusters about
 ## `BALUSTER_PITCH` apart, and a beam along the plank ends, its top `SIDE_BEAM_SINK` under theirs,
 ## `SIDE_BEAM_OUT` out from the deck's edge.

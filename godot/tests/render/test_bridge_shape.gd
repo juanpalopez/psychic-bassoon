@@ -56,3 +56,32 @@ func _check(length: int, road_width: float, horizontal: bool) -> void:
 			caps[Vector2i(signi(roundi(off.x * 100.0)), signi(roundi(off.y * 100.0)))] = true
 	assert_eq(covering, 0, "nothing above the deck inside its width, " + label)
 	assert_eq(caps.size(), 4, "a capped post at each corner, " + label)
+
+
+## Wear is one plank of each kind, never an end plank, and the same every time.
+func test_each_bridge_has_one_of_each_wear_between_its_end_planks() -> void:
+	for planks in [RoadBedBuilder.LOOKS.PLANKS, RoadBedBuilder.LOOKS.PLANKS + 8]:
+		for map_seed in range(1, 41):
+			var worn := RoadBedBuilder.worn_planks(planks, FIRST, map_seed)
+			assert_eq(worn, RoadBedBuilder.worn_planks(planks, FIRST, map_seed))
+			var kinds := worn.values()
+			kinds.sort()
+			assert_eq(kinds, [1, 2, 3, 4], "planks %d seed %d" % [planks, map_seed])
+			for index: int in worn:
+				assert_between(index, 1, planks - 2)
+
+
+func test_no_two_plank_tops_overlap() -> void:
+	var closed := 0
+	for map_seed in 300:
+		for span: float in [1.7, 2.1, 2.7, 3.1, 5.1]:
+			var planks := int(floor(float(LOOKS.PLANKS) * span / LOOKS.BRIDGE_SPAN + 0.5))
+			var cell := Vector2i(map_seed % 40, map_seed % 24)
+			# the longest and the shortest a plank can be
+			var before := RoadBedBuilder.plank_corners(0, planks, span, 1.0, cell, map_seed)
+			for k in range(1, planks):
+				var after := RoadBedBuilder.plank_corners(k, planks, span, 0.95, cell, map_seed)
+				if after[0].x <= before[1].x or after[3].x <= before[2].x:
+					closed += 1
+				before = after
+	assert_eq(closed, 0, "plank ends that touch or cross")

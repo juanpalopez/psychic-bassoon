@@ -17,10 +17,14 @@
 class_name RoadBedBuilder
 extends RefCounted
 
+## What can be wrong with a plank.
+enum Wear { NONE, BROKEN, CRACKED, SUNK, PATCHED }
+
 const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 const FORK := preload("res://content/valley/road_bed_rules.gd")
 ## Salt for `CellHash`, so the planks draw their own values.
 const SALT_PLANK := 13
+const SALT_WEAR := 29
 
 
 ## The bed and the bridges for `map`, along `routes` (the game's `Route`s, `routes[0]` the main
@@ -67,7 +71,8 @@ static func centrelines(routes: Array[Route], coarse: bool = false) -> Array[Pac
 static func deck_rect(bridge: GameMap.Bridge, road_width: float = LOOKS.ROAD_WIDTH) -> Rect2:
 	var centre := Vector2(bridge.cell) + Vector2(0.5, 0.5)
 	var half := Vector2(
-		LOOKS.BRIDGE_SPAN / 2.0, RoadDimensions.post_out(road_width) + LOOKS.POST_SIZE / 2.0
+		RoadDimensions.bridge_span(road_width) / 2.0,
+		RoadDimensions.post_out(road_width) + LOOKS.CAP_WIDTH / 2.0
 	)
 	if not bridge.horizontal:
 		half = Vector2(half.y, half.x)
@@ -273,7 +278,7 @@ static func _thin(points: PackedVector2Array, coarse: bool = false) -> PackedVec
 static func _bed_cut(bridge: GameMap.Bridge, road_width: float) -> Rect2:
 	var cell := Rect2(Vector2(bridge.cell), Vector2.ONE)
 	var across := RoadDimensions.bed_cut_across(road_width)
-	var along := (LOOKS.BRIDGE_SPAN - 1.0) / 2.0 - LOOKS.BED_UNDER_DECK
+	var along := (RoadDimensions.bridge_span(road_width) - 1.0) / 2.0 - LOOKS.BED_UNDER_DECK
 	if bridge.horizontal:
 		return cell.grow_individual(along, across, along, across)
 	return cell.grow_individual(across, along, across, along)
@@ -340,7 +345,7 @@ static func _bridge(
 	var centre := (Vector2(first.cell) + Vector2(last.cell)) / 2.0 + Vector2(0.5, 0.5)
 	var axis := Vector2(1.0, 0.0) if first.horizontal else Vector2(0.0, 1.0)
 	var across := Vector2(-axis.y, axis.x)
-	var span := LOOKS.BRIDGE_SPAN + float(run.size() - 1)
+	var span := RoadDimensions.bridge_span(road_width) + float(run.size() - 1)
 	var top := deck_top(first, height_fn)
 	var cell := first.cell
 	var deck := RoadDimensions.deck_width(road_width)
@@ -365,26 +370,29 @@ static func _bridge(
 		shadow,
 		_world(centre, sheet_top - 1.0)
 	)
+	var worn := worn_planks(planks, cell, map_seed)
 	for k in planks:
+		var wear: Wear = worn.get(k, Wear.NONE)
 		var at := centre + axis * ((float(k) + 0.5) * pitch - span / 2.0)
 		var tone := (CellHash.of(cell.x, cell.y, k, map_seed + SALT_PLANK) - 0.5) * 2.0
 		var colour := TerrainPalette.PLANK.darkened(maxf(0.0, -tone) * LOOKS.PLANK_TONE)
 		colour = colour.lightened(maxf(0.0, tone) * LOOKS.PLANK_TONE)
+		if wear == Wear.PATCHED:
+			colour = TerrainPalette.PLANK_PALE
+		elif wear == Wear.SUNK:
+			colour = colour.darkened(LOOKS.SUNK_SHADE)
 		var length := deck * (0.97 + 0.04 * CellHash.of(k, cell.y, cell.x, map_seed))
-		var corners: Array[Vector2] = []
+		var corners := plank_corners(k, planks, span, length, cell, map_seed)
 		for c in 4:
-			var end := -1.0 if c == 0 or c == 3 else 1.0
-			var side := -1.0 if c < 2 else 1.0
-			var jitter := CellHash.of(k, c, cell.x + cell.y, map_seed + SALT_PLANK + 1) - 0.5
-			var shift := end * pitch * LOOKS.PLANK_FILL / 2.0 + jitter * LOOKS.PLANK_JITTER
-			# clamped, so an end plank does not run past the span
-			var along := clampf((at - centre).dot(axis) + shift, -span / 2.0, span / 2.0)
-			corners.append(centre + axis * along + across * side * length / 2.0)
+			corners[c] = centre + axis * corners[c].x + across * corners[c].y
 		# each plank reads its own part of the tile
 		var shift_u := CellHash.of(cell.x, k, cell.y, map_seed + SALT_PLANK + 2)
 		var shift_v := CellHash.of(cell.y, k, cell.x, map_seed + SALT_PLANK + 3)
 		mesh.grain_at = Vector2(shift_u, shift_v) * 4.0
-		_plank(mesh, corners, top, colour)
+		var end := 1 if CellHash.of(k, cell.x, cell.y, map_seed + SALT_WEAR + 1) < 0.5 else -1
+		_worn_plank(
+			mesh, corners, top, colour, wear, end * across * RoadDimensions.broken_pull(road_width)
+		)
 	var under := top - LOOKS.PLANK_THICKNESS
 	var post_across := deck / 2.0 + LOOKS.CAP_WIDTH / 2.0
 	var rail := top + LOOKS.RAIL_HEIGHT
@@ -419,23 +427,97 @@ static func _bridge(
 			var middle := Vector2(bridge.cell) + Vector2(0.5, 0.5)
 			for s: float in LOOKS.TRESTLE_AT:
 				for side: float in [-1.0, 1.0]:
-					var foot := middle + axis * (s - 0.5) * LOOKS.BRIDGE_SPAN
+					var foot := middle + axis * (s - 0.5) * RoadDimensions.bridge_span(road_width)
 					foot += across * side * RoadDimensions.trestle_out(road_width)
 					var from := _world(foot, floor_y)
 					var to := _world(foot, under)
 					mesh.beam(from, to, LOOKS.TRESTLE_SIZE, TerrainPalette.TRESTLE)
 
 
-## One plank from its four corners in sim cells (round its edge), its flat top at `top`; the
-## underside is left out.
-static func _plank(mesh: FacetMesh, corners: Array[Vector2], top: float, colour: Color) -> void:
+## The worn planks of one bridge, as plank index -> `Wear`: one of each kind, each in its own
+## quarter of the deck between the end planks, the same every time for one map.
+static func worn_planks(planks: int, cell: Vector2i, map_seed: int) -> Dictionary:
+	var kinds: Array = [Wear.BROKEN, Wear.CRACKED, Wear.SUNK, Wear.PATCHED]
+	var turn := int(CellHash.of(cell.x, cell.y, 0, map_seed + SALT_WEAR) * kinds.size())
+	var quarter := float(planks - 2) / kinds.size()
+	var worn := {}
+	for i in kinds.size():
+		var into := CellHash.of(i, cell.x, cell.y, map_seed + SALT_WEAR)
+		var from := int(quarter * i)
+		var count := int(quarter * (i + 1)) - from
+		worn[1 + from + int(into * count)] = kinds[(i + turn) % kinds.size()]
+	return worn
+
+
+## The four corners of plank `k` of `planks` on a bridge `span` long, from the bridge's middle:
+## x along the road, y across it. Corners 0 and 1 are on one side of the deck, 3 and 2 on the
+## other. A corner strays by less than half the gap, so two plank tops never overlap (they lie
+## at one height, so an overlap would flicker).
+static func plank_corners(
+	k: int, planks: int, span: float, length: float, cell: Vector2i, map_seed: int
+) -> Array[Vector2]:
+	var pitch := span / float(planks)
+	var middle := (float(k) + 0.5) * pitch - span / 2.0
+	var stray := pitch * (1.0 - LOOKS.PLANK_FILL) * LOOKS.PLANK_JITTER
+	var corners: Array[Vector2] = []
+	for c in 4:
+		var end := -1.0 if c == 0 or c == 3 else 1.0
+		var side := -1.0 if c < 2 else 1.0
+		var jitter := CellHash.of(k, c, cell.x + cell.y, map_seed + SALT_PLANK + 1) - 0.5
+		var shift := end * pitch * LOOKS.PLANK_FILL / 2.0 + jitter * stray
+		# clamped, so an end plank does not run past the span
+		var along := clampf(middle + shift, -span / 2.0, span / 2.0)
+		corners.append(Vector2(along, side * length / 2.0))
+	return corners
+
+
+## A plank with its wear at the end that lies toward `pull` (across the road, as long as a broken
+## end is deep).
+## Corners 0 and 1 are at one end, 3 and 2 at the other.
+static func _worn_plank(
+	mesh: FacetMesh, corners: Array[Vector2], top: float, colour: Color, wear: Wear, pull: Vector2
+) -> void:
+	var far := (corners[2] - corners[1]).dot(pull) > 0.0
+	var near: Array = [3, 2] if far else [0, 1]
+	var other: Array = [0, 1] if far else [3, 2]
+	var drop := 0.0
+	if wear == Wear.BROKEN:
+		for i in 2:
+			corners[near[i]] -= pull * (1.0 if i == 0 else LOOKS.BROKEN_SLANT)
+	elif wear == Wear.SUNK:
+		drop = LOOKS.PLANK_SINK
+	if wear != Wear.CRACKED:
+		_plank(mesh, corners, top, colour, near if drop > 0.0 else [], drop)
+		return
+	# two halves, parting toward the worn end
+	var middle := (corners[near[0]] + corners[near[1]]) / 2.0
+	var root := (corners[other[0]] + corners[other[1]]) / 2.0
+	var apart := (corners[near[1]] - corners[near[0]]).normalized() * LOOKS.CRACK_WIDTH / 2.0
+	for i in 2:
+		var half := corners.duplicate()
+		half[near[1 - i]] = middle + apart * (-1.0 if i == 0 else 1.0)
+		half[other[1 - i]] = root
+		_plank(mesh, half, top, colour)
+
+
+## One plank from its four corners in sim cells (round its edge), its flat top at `top` but
+## `drop` lower at the `low_corners`; the underside is left out.
+static func _plank(
+	mesh: FacetMesh,
+	corners: Array[Vector2],
+	top: float,
+	colour: Color,
+	low_corners: Array = [],
+	drop: float = 0.0
+) -> void:
 	var middle := (corners[0] + corners[1] + corners[2] + corners[3]) / 4.0
 	var low := top - LOOKS.PLANK_THICKNESS
 	var centre := _world(middle, (top + low) / 2.0)
 	var high: Array[Vector3] = []
 	var base: Array[Vector3] = []
-	for corner in corners:
-		high.append(_world(corner, top))
+	for i in corners.size():
+		var corner := corners[i]
+		high.append(_world(corner, top - drop if i in low_corners else top))
 		base.append(_world(corner, low))
 	mesh.quad(high[0], high[1], high[2], high[3], colour, centre)
 	for k in 4:

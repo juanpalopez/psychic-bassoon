@@ -12,8 +12,8 @@ const PINS := {
 	[
 		7029,
 		"6b0e3b51cc3df876568c2769043d8dc6dd2a90dcfb6936165539e9c8381fca9d",
-		1008,
-		"cf7c7f2ed4d0c13698608a312c02a6d701692c7e149434c318c47070425041d1",
+		990,
+		"c50b861b98b60b18dd89c9ea14cd5b5362d3380f83b6dd094d2f3e10e773c8f6",
 		2159,
 		16975,
 	],
@@ -21,10 +21,10 @@ const PINS := {
 	[
 		7323,
 		"a129e61b02919a65f8fdfccc6a173447bd836318f5d5aa59d2151669dcfcba1d",
-		1008,
-		"2af1982acf8e821049f5f51969929e9f73311908d6a64df1693a071cecd3d988",
-		2287,
-		17124,
+		990,
+		"65ac460e00c7ef96e397cdd402eac33be797472f5d050a9f97ba1284879ee3bd",
+		2286,
+		17121,
 	],
 }
 
@@ -32,7 +32,7 @@ const PINS := {
 ## strip valley's one cell crossings the rounding of the plank count cannot show).
 ## seed -> plank tops counted inside each crossing's deck, in `RoadBedBuilder.crossings` order (a
 ## plank on the deck's edge may not count, so these are pins, not the plank counts themselves).
-const PLANKS := {1: [15, 11], 2: [11, 11], 5: [11, 11]}
+const PLANKS := {1: [17, 13], 2: [13, 13], 5: [13, 13]}
 
 
 ## The game board is the layout valley since #458; the pins below name the strip valley, which
