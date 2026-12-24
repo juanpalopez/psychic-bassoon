@@ -5,7 +5,7 @@
 				"buttons": 180,
 				"events": "",
 				"foes": 0,
-				"hash": "40a4cd262b7fb95381d1d20865ac2830ffc1b2e63c84597d9bc1fa367c3c72b2",
+				"hash": "ec8f25e918e878c8852ea437a9710260a7fe373af2aad0271e23e488115cd89b",
 				"heartstone_health": 20,
 				"tick": 0,
 				"towers": 0,
@@ -15,7 +15,7 @@
 				"buttons": 30,
 				"events": "5d408dc72a710f3011ca7518cfafd382331c286bc6a5eccea643046001d5f4dd",
 				"foes": 10,
-				"hash": "a18a6625bede3c760b4216f3eb5ac290b44de2b67ae9e434834e98edcd9e1bd2",
+				"hash": "b7bc8072edbaf0793112a782e96f8a55782d330ddbb571152675a3a37ac8d975",
 				"heartstone_health": 20,
 				"tick": 600,
 				"towers": 3,
@@ -23,39 +23,39 @@
 			},
 			{
 				"buttons": 37,
-				"events": "903a744e729b24741e97383aab0856bd2ee8eea18d58bb10ec78c4909f5f802b",
-				"foes": 12,
-				"hash": "f4a6f06df031e0dd91a3693ea0f17eed8481ae69b2eab3407c58a72cbfaa944c",
+				"events": "67fbc689d6228c55e0ae8b8101330d57376b7ae2c98278f074e946c54e7e4244",
+				"foes": 11,
+				"hash": "945178897fc914c436c0b4d6906d1e72e73b5e3b26d4152809a9f7d283ece704",
 				"heartstone_health": 20,
 				"tick": 1200,
 				"towers": 4,
 				"wave": 2
 			},
 			{
-				"buttons": 11,
-				"events": "d0f0415458bf9c7010ddbafce76408ea95b456e98bc46d69c600809d42944c55",
-				"foes": 6,
-				"hash": "8fc9854e739431c0b3c70d9858755f140976173fa99862a026d75e9b269baab6",
+				"buttons": 3,
+				"events": "cd1f2777a23398a6bd6f7fd9ccbfb40b9d1f94c1c5aa02e34f8243fff71f8fd3",
+				"foes": 8,
+				"hash": "eb5818b71ac85d61c8071a63507c874225e9e5dec3c12edf3560c9d9ea8cb624",
 				"heartstone_health": 20,
 				"tick": 1800,
 				"towers": 5,
 				"wave": 2
 			},
 			{
-				"buttons": 36,
-				"events": "c426eb21f3a7f0d48dcda214c3fd744bc396598ecf991df0f39a08103933cb3d",
-				"foes": 6,
-				"hash": "ddfe9ce3165d6fc9640649d008ce68eeeb299b53f48dea85769280ca986c1d5e",
+				"buttons": 44,
+				"events": "80edca0345ed16710c026cb27f1f29c0a16827e6308e66c5319cfe00d4a2bd27",
+				"foes": 4,
+				"hash": "cb876b42d909d7526ad0f9850cbd58a38fabcc681f149430f8b8b369c9f1252e",
 				"heartstone_health": 20,
 				"tick": 2400,
 				"towers": 6,
 				"wave": 3
 			},
 			{
-				"buttons": 9,
-				"events": "fe3bbbca4a9c702b257c24d26b20b990da227955a60225aa0622687d2cf46b68",
-				"foes": 9,
-				"hash": "782d40f987c0acb52e83d42bf983849bf851ceba0a05e8f761d781afa134c16a",
+				"buttons": 29,
+				"events": "21fb963f26e079e5a54dc9eaebf0e264d86d693d3e8376e77f6d3a5857b1bec6",
+				"foes": 4,
+				"hash": "74cdc1e1971e61f03e1f728c51dcfc558db7b2a82a1fdb68a43a73f7ac32ec07",
 				"heartstone_health": 20,
 				"tick": 3000,
 				"towers": 8,
@@ -63,9 +63,9 @@
 			},
 			{
 				"buttons": 46,
-				"events": "66eb1fd1feffb2aa2e489d8fac5fccac1b5188158c59209cfc64a0420d07033a",
+				"events": "5de941a411411f0100df981da910a16e2330b466504cf7da91e2b6a59c146e5f",
 				"foes": 2,
-				"hash": "d6b3aa884ebd49ff9138bbc6ad68ae2ed9e3ba423ace32c350f57ecb3d3dfa59",
+				"hash": "e7db14e822e10235636ecbb709fb61b156ccf372275a749305c7ce04b9250c01",
 				"heartstone_health": 20,
 				"tick": 3600,
 				"towers": 8,
@@ -73,811 +73,741 @@
 			},
 			{
 				"buttons": 9,
-				"events": "96c5072611477acb14a4a519c2510c5933bd7140322214ed31726fc924f973f6",
+				"events": "e83dc5164da84f65bb6ca3a1c6c77111691e1d389e6b13d7b1491b7579379117",
 				"foes": 1,
-				"hash": "0b278bbe0f5822cc2b4e1c355451f80b810a0d6928f95982eb72ebb25bc06f80",
+				"hash": "1ebf16361ab2db87b774b19a45680d741fcbc6f4d82201e8ccb38dcc617964de",
 				"heartstone_health": 20,
 				"tick": 4200,
 				"towers": 9,
 				"wave": 4
 			},
 			{
-				"buttons": 45,
-				"events": "e98ed01143eee828051a081b214a465d7db31686754a8698822efa98fbe66391",
-				"foes": 5,
-				"hash": "5798b301cb81695782de0e90bcaec67eac031228b11b662f6552609d3cb6560f",
+				"buttons": 9,
+				"events": "dfd85c05198d9c4106b5685577b2530f778800465ce0618c75730ef2a9a96405",
+				"foes": 1,
+				"hash": "f9cffbd2c1544fda9f84157e235c59fb05ff17361245861e22946aeb9228ec9c",
 				"heartstone_health": 20,
 				"tick": 4800,
+				"towers": 9,
+				"wave": 4
+			},
+			{
+				"buttons": 49,
+				"events": "14928c23b1009e560f56ec70c4cb09990e907aa1f1bf8b0ada5db852d89b350b",
+				"foes": 9,
+				"hash": "73213d2b8eaa9009e387f5c49cf4a8ea356b26df8c9b53f4260a24cdee422e62",
+				"heartstone_health": 20,
+				"tick": 5400,
 				"towers": 9,
 				"wave": 5
 			},
 			{
-				"buttons": 7,
-				"events": "a69042d634742c0d98552662bf819e3af65a3eb7e25276201a6c3c42a9014615",
-				"foes": 21,
-				"hash": "cdb4809824f00a8663f19da4cb8b73c38fb02c35857c8a32f61aa58d7e433d13",
-				"heartstone_health": 20,
-				"tick": 5400,
-				"towers": 10,
-				"wave": 5
-			},
-			{
-				"buttons": 27,
-				"events": "6818c0e0ef825af44764ffe622e8b2695b4f0430a4e967914c6bc1f73b4be09a",
-				"foes": 11,
-				"hash": "fbefcb31ac50df248ce037ad67fca063a7840a8343e07ffd935dbf358e68b2ed",
+				"buttons": 11,
+				"events": "3edb949a39306438b938b22ae9974ef5a74049d666547a3c410407cef01294dd",
+				"foes": 19,
+				"hash": "0515fd4b9037ab6a20c88f0e9127b0abbd7c2f61113c45f836dda7714d14e35b",
 				"heartstone_health": 20,
 				"tick": 6000,
 				"towers": 10,
 				"wave": 5
 			},
 			{
-				"buttons": 47,
-				"events": "4d40976561417594a3b958d6f86fa29f1c338191c66fecfcc89e2dfd99110348",
-				"foes": 7,
-				"hash": "3e5a473c3079832850714cd6841285a54bdc0f0ac9a707bf7fe2fdf69e1c9dbf",
+				"buttons": 43,
+				"events": "e08ec951e7e822103dac3b5b41192e372db7d07771c91e925d9b7f477975883e",
+				"foes": 9,
+				"hash": "7daf29fa0a1eb6d2b563a8da6285d85c32d41de1bf6319a2262616d0f3f7cb2c",
 				"heartstone_health": 20,
 				"tick": 6600,
 				"towers": 10,
 				"wave": 5
 			},
 			{
-				"buttons": 39,
-				"events": "49e9d1398865143dcfba48e7396081dc41abe3d9559af0649a43387a0931e312",
-				"foes": 4,
-				"hash": "9b1de5621d6e13ef0f50ced70b18575109876c6b48e12f9d34a698cb75ee8378",
+				"buttons": 21,
+				"events": "3e14032b382543b24fbc4fe823ab2beb7560f2b9335d2105880831663ec88019",
+				"foes": 7,
+				"hash": "585ccef0b8176f37c502c531d3cb880d65f43b97a7187bbcba0aed79279b7a7e",
 				"heartstone_health": 20,
 				"tick": 7200,
 				"towers": 11,
 				"wave": 5
 			},
 			{
-				"buttons": 3,
-				"events": "4bee827e5ce14e0dc66f7592d823ae6f7d1c7a40e9c305bf990d8cfa94e2497f",
-				"foes": 3,
-				"hash": "6aa0ddaa937786856cffc90d95149c0646f1625abab0090be9f195f00c89c04a",
+				"buttons": 13,
+				"events": "588bb827a402b57c28efcff920f0926fdc5a1d3ce92090ae2712fb84280001e8",
+				"foes": 4,
+				"hash": "d562ef5c8a349c2524ccf62e176988987f58fc0a52ae65cfdd93a7d39688b02b",
 				"heartstone_health": 20,
 				"tick": 7800,
 				"towers": 12,
 				"wave": 5
 			},
 			{
-				"buttons": 31,
-				"events": "caa3c7640fceb6dd8db0c8d2209025ddbe2c6dd850ec1fe810454a9e372966ea",
-				"foes": 1,
-				"hash": "12b56d4f0d71061d104f11b1308042453a2df6cd071b3ced098cbc859412ebd5",
+				"buttons": 41,
+				"events": "67fc1383c778f8d6c8b94ac870614181e2b78d4b2aa2721177fcb3f31b0abc13",
+				"foes": 2,
+				"hash": "f55ae63c08c8b427bb174ead1af1ef3f23558200d28e86de24e1e485879ca0bc",
 				"heartstone_health": 20,
 				"tick": 8400,
 				"towers": 12,
 				"wave": 5
 			},
 			{
-				"buttons": 48,
-				"events": "c846cb04e4564e51d4e307ff44198b20460ba79de5c96ba7433c313cd06c38a5",
-				"foes": 12,
-				"hash": "aac40605e98d5d17296e327768430e7fc873c4f4e665d3dfc0dfd3fae540c234",
+				"buttons": 44,
+				"events": "b474abd093df791edc19537cb48967ddaad3adc12de8847e35d66dc23f8d49b0",
+				"foes": 8,
+				"hash": "7d214027bd20b0e1369e0b66e6475d0755d47b97ce93bdc47b44b79337829aa5",
 				"heartstone_health": 20,
 				"tick": 9000,
 				"towers": 13,
 				"wave": 6
 			},
 			{
-				"buttons": 40,
-				"events": "8e8c243ebc818a34e4364326ff97e049c453aee7447f273a3f1dcbde9738d7a4",
-				"foes": 5,
-				"hash": "4026bea05560275c2bce8c9ac7bfacfaf72d1fcd3585555c3cc2832df6c57723",
+				"buttons": 34,
+				"events": "030ecb510a069bd74259b2b3e316b7d46989919e941646f4c756162fda7b1473",
+				"foes": 10,
+				"hash": "c28f088f0f7d049256a791fd9b14083d1740987c9afc200b98e3b622851ed5da",
 				"heartstone_health": 20,
 				"tick": 9600,
 				"towers": 14,
 				"wave": 6
 			},
 			{
-				"buttons": 40,
-				"events": "39db4f903fb04b3cafa7eed69fbcaf51b3a77510503c5d9d64cf50bdd1985c6a",
-				"foes": 5,
-				"hash": "aca98d4c2767541e2e626b2631bb59725345c3f4554ffa189ef2dfa8546b180e",
+				"buttons": 22,
+				"events": "ca0cc0f2783d86d5040247ac68d87dda1eb63b09195ceaa1f93ffd2dd01cd371",
+				"foes": 3,
+				"hash": "07cf03890df5889f222f929d722c9c420e1e8efe9446952bf54f56013617db78",
 				"heartstone_health": 20,
 				"tick": 10200,
-				"towers": 14,
+				"towers": 15,
 				"wave": 6
 			},
 			{
-				"buttons": 4,
-				"events": "54c0c9e20a3c31edf3f97aefdb278d312bcf863cf646f5d2ee6397b5423e7edc",
-				"foes": 4,
-				"hash": "8301ee2f56f6dfdb439c63c29ab7e47d551f085e51923d8df8905c341e36394f",
+				"buttons": 36,
+				"events": "2e3521d7f29a159d2e14bcc12b3563286ac644abc8857de73b176208049a9bb2",
+				"foes": 2,
+				"hash": "96d66262a0578ca33c5bfe393f1c0383dada6e77155140a7419b8133a2da9757",
 				"heartstone_health": 20,
 				"tick": 10800,
 				"towers": 15,
 				"wave": 6
 			},
 			{
-				"buttons": 18,
-				"events": "52e371439256ec312e1514ffe5e7cdcbf952767f13afb9ffe4092552bed502bc",
-				"foes": 3,
-				"hash": "2d2f974735dbae7e874415571869ca6afb1b03c72c7e51da9ce7f71531d77e4e",
+				"buttons": 50,
+				"events": "7bf889d7ce2ad346bad3d3289f157e1d4ef95f420fb1656c13fc2dccf2410ad0",
+				"foes": 1,
+				"hash": "375c7feceaeaf33852832400c35d9462a853ffb1496e958d669a25c4ec72c90d",
 				"heartstone_health": 20,
 				"tick": 11400,
 				"towers": 15,
 				"wave": 6
 			},
 			{
-				"buttons": 27,
-				"events": "ff2b9293c7a657489a2799e0f73ccf357946bc4e32d6f11eae07acf8de850528",
-				"foes": 3,
-				"hash": "ff1c40c58130801ec87f2c700656dd9d4c729b5508744110696744a2e899f32c",
+				"buttons": 18,
+				"events": "692cbf94e2a453eac024935a3c8531ca52adfb87aea395adaa03e82702a157fd",
+				"foes": 12,
+				"hash": "98c54162664d69a1bf3677794c4cdd90acc5c49b9a4a47b3d73b1da9de2a134b",
 				"heartstone_health": 20,
 				"tick": 12000,
 				"towers": 15,
 				"wave": 7
 			},
 			{
-				"buttons": 18,
-				"events": "be69bff1c0a738fe70f225667e1f0380486f7d5a8d6f558c8ff279946e429140",
-				"foes": 11,
-				"hash": "f52a9d27ecbb074f7c5f817f3d8c58a8358fc2f18ccb15db36a38a7f21ad34c9",
+				"buttons": 54,
+				"events": "59bab2fb69858afffe6f9385c0f78565f69c16d80781c7ed375a8718479a3a7d",
+				"foes": 3,
+				"hash": "43127a0d151f653abd9a8c1ebaa3b73c649c39eb52a0d74eac82ec2ec378c145",
 				"heartstone_health": 20,
 				"tick": 12600,
 				"towers": 15,
 				"wave": 7
 			},
 			{
-				"buttons": 42,
-				"events": "03780791b1dd433f7ed2049d5a80a924119d660a1e54da0a19b2f6cfe2d22bca",
-				"foes": 5,
-				"hash": "56ba8da09c5885929b5d66d3ab0c4638f6d5e51fed727cdbb3d800733f1ab68a",
+				"buttons": 9,
+				"events": "eaeff1cbe8fdd47e618e764cb722258fe821e63e6f4ce2d34c2fd792ddbfd1a5",
+				"foes": 2,
+				"hash": "13efa31c06fbdfc0555043e75ba9ef60a84ccc043abbd2a3c544baea3239ce9f",
 				"heartstone_health": 20,
 				"tick": 13200,
 				"towers": 15,
 				"wave": 7
 			},
 			{
-				"buttons": 12,
-				"events": "07abeb5ed3d04d816ffa3c9670fe956298ccb8aff995fdadb2db9e4f7320c749",
-				"foes": 3,
-				"hash": "2a43cbe2718df88315acd99489a3b90de8833ca59dd9fa020c1dd703dc323cb7",
+				"buttons": 13,
+				"events": "40f71c761e8e0873a57885696a32b01edaaca1243d47098dadc55d454abf89d6",
+				"foes": 15,
+				"hash": "9b3a77ac62b3988d112c8d9eb04b137bbbeab6255b1cda6f266d10b2643e2b37",
 				"heartstone_health": 20,
 				"tick": 13800,
 				"towers": 15,
-				"wave": 7
+				"wave": 8
 			},
 			{
-				"buttons": 42,
-				"events": "929dfabaeda80945b2eef371e9f0b4aed07cdab34c0c60930d44a307fa3bb99e",
-				"foes": 1,
-				"hash": "8e147f483e76820910ae6b3ed75eeab22c54d1b1dbaa78b3984903e42cf04490",
+				"buttons": 30,
+				"events": "b5d5b75662c4489036a3814bb955aadfba196aa600700adcd9aa2875b7f10bdf",
+				"foes": 9,
+				"hash": "d9b3d6f450916cf4bf50c677ed680e20400047d28638c55563b10f4e76a2e0a7",
 				"heartstone_health": 20,
 				"tick": 14400,
 				"towers": 15,
-				"wave": 7
+				"wave": 8
 			},
 			{
-				"buttons": 46,
-				"events": "460a1a841afe2b0777fbb56a4bc7af8a49ca3675da04e56986ddce06da95716e",
-				"foes": 9,
-				"hash": "062e900cc578d4a25f7b68603b00488becdbf373eb2755516a70b666e81df030",
+				"buttons": 20,
+				"events": "19540fe36ccd4520eeb7cf8954d1d2cce1e0d7638d593f9467facf0c61b57860",
+				"foes": 3,
+				"hash": "73913cd4409a99383abab7e388ec5394ac466432c35a27ac27b4ba27df3731c7",
 				"heartstone_health": 20,
 				"tick": 15000,
 				"towers": 15,
 				"wave": 8
 			},
 			{
-				"buttons": 48,
-				"events": "f38c4e768b89f12f6cd6de6fd758b474641a2677e382f686c922b17bb1ff32a2",
-				"foes": 9,
-				"hash": "3d26a98f9039ec43fc4d753b187c2eee77f8541f2500e92df4c4227f5fcb9286",
+				"buttons": 35,
+				"events": "8d307f8272cc220e36f6aceafb68b46561e2ea2ef4c2c434b581dfd728010945",
+				"foes": 2,
+				"hash": "b5d3474a20d681bafd5c34e77a47a1552e549da65721898f47f1d0d22da01485",
 				"heartstone_health": 20,
 				"tick": 15600,
 				"towers": 15,
 				"wave": 8
 			},
 			{
-				"buttons": 13,
-				"events": "5defb8571caceb340a9458ec15468e9b6e31ab4a5bb0f575560d2ca8b2ed3655",
-				"foes": 4,
-				"hash": "5bd8bb13be91758aec620327e22db4962fef55632ae64e964b32eb57673ee843",
+				"buttons": 41,
+				"events": "98d402cc4bab45d9453f261313a939bdeabc68322816b98d2b5a08c6b471d63e",
+				"foes": 13,
+				"hash": "e7cfbc494342fd098fad69c8f23b4177a262e11d654691a1af199454a1b4f966",
 				"heartstone_health": 20,
 				"tick": 16200,
 				"towers": 15,
-				"wave": 8
+				"wave": 9
 			},
 			{
-				"buttons": 58,
-				"events": "d320d625d5b00031168ff6b29c464322d83b058d5b2520bec3a3dfa90bb038a9",
-				"foes": 1,
-				"hash": "290d9cfe8d12e3fc59500171589e03ae00ff261a6feee3772c38ee94d1c288fd",
+				"buttons": 22,
+				"events": "a86636f09bbec10470ef238445cf733701f75dbb71cd8e59da6b095ea60324e7",
+				"foes": 8,
+				"hash": "a2a0ab3f918cc709a538486c9816bbb6e83cf55e3e86f132f4c169454952e798",
 				"heartstone_health": 20,
 				"tick": 16800,
 				"towers": 15,
-				"wave": 8
+				"wave": 9
 			},
 			{
-				"buttons": 54,
-				"events": "621307f0fc3670eec5a7883d17592a4be67d349884c9234d5691c340d8b475b6",
-				"foes": 15,
-				"hash": "4304a25832de3729a03e745eb2fbb856dd7659ee03162707bd669331ee2c7ebf",
+				"buttons": 47,
+				"events": "91a28b3b9c0c2e395da045be46c1ba86631744c99d52c3131a286d02682d977c",
+				"foes": 5,
+				"hash": "af81915bf56656a424fa573c8a00734caeb574a20150b260427585f120639634",
 				"heartstone_health": 20,
 				"tick": 17400,
 				"towers": 15,
 				"wave": 9
 			},
 			{
-				"buttons": 7,
-				"events": "a1b6afd877f3de674190e9743b4caae0c19332a590eb5335c9b43e808cd62547",
-				"foes": 12,
-				"hash": "646d216bd91907bf4a20776826fbe7a8817c5127a104b7e95d025921722537a1",
+				"buttons": 32,
+				"events": "4ce8012f44239180563791d315e1481a6a1e5e1a59de7dde94482ee2cd10e08a",
+				"foes": 2,
+				"hash": "f6cbe172ce82b52b857d48d203e6099fbb0128cdfe6c26d28d6648a2cf7af021",
 				"heartstone_health": 20,
 				"tick": 18000,
 				"towers": 15,
 				"wave": 9
 			},
 			{
-				"buttons": 50,
-				"events": "6e39bb3ef89e71fe90241944a87e249361c0dc566debe89628edc3d22b3aeb6c",
-				"foes": 8,
-				"hash": "84a47aee9c693c0cf204bfa8b5a4e65b158ae7e2f426b974f3b7e058078aa03b",
+				"buttons": 47,
+				"events": "0c0e575f39ad703476c41d0a8e5e5e5ca817f42e5d3d7f1f102a52d066b8af56",
+				"foes": 1,
+				"hash": "beffd8fffb2838cef35aa06b2960064a4281f94f572ba1c5e1941298f0b1577f",
 				"heartstone_health": 20,
 				"tick": 18600,
 				"towers": 15,
 				"wave": 9
 			},
 			{
-				"buttons": 5,
-				"events": "d6e20079283dd3c54c4ad1c43ade0660b4de1f2c5f018a9ff0b783b2bfcec8a2",
-				"foes": 7,
-				"hash": "bdb700ba85c7117b1645c26e00452820776d3b05a78c1a1215eab08d6753923a",
+				"buttons": 30,
+				"events": "8cb6ca1804a1f351fd5dad81e62e9cb20b4486e491703a89648d2661c2a2275d",
+				"foes": 22,
+				"hash": "2453896e91d8f08fa1b4573906d273ea9e775afd2588dfd58b5a1ca67bb90a84",
 				"heartstone_health": 20,
 				"tick": 19200,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 35,
-				"events": "7d6b5281a90be444405ab0bdae122396437a2c5ac674d14e98fcce40d5b3a0aa",
-				"foes": 5,
-				"hash": "1a2f49ebdf1630b2d801edbd7866cd9dc481325c5effb12d127d33c150d8ec6a",
+				"buttons": 50,
+				"events": "5a7275a45ada6cdebb5d4b82107a66729e72dcddeba68434fc7cecf9f479140f",
+				"foes": 9,
+				"hash": "d2a21e984ae616e2f4438d53faeb32acf144f1508e725615b6eb4e8235729912",
 				"heartstone_health": 20,
 				"tick": 19800,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 20,
-				"events": "eae85030d2433fb6a7d3537cc8ca54059b5ce0ebae10ac37f49f9ad1bb93cf8d",
-				"foes": 2,
-				"hash": "a94c55c30136a7cdf483f21dbd1edc750ad8afd2cceb80296935f7cc0e3cea68",
+				"buttons": 6,
+				"events": "1d40ae396bf91a5460e056124029f3f007c810d65743c1059c1a3c5bb90dd71a",
+				"foes": 8,
+				"hash": "0fe1258d175566346a1ae7e494529d0808ee814e91c9c2ceb177abc333f71cb3",
 				"heartstone_health": 20,
 				"tick": 20400,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 57,
-				"events": "f1490830cc96539e25509ce6e8488d2046b3f095710d3f70168d0b5884f73677",
-				"foes": 20,
-				"hash": "b36e55a1c60b13263c622f97e61ddacd41719f64e02ffce3d6e3a4e2942e64a3",
+				"buttons": 54,
+				"events": "f68b4ad6af6964b7099b54719bdd76bcf88a0fe93b4c227419c511d406b3c238",
+				"foes": 5,
+				"hash": "5f97b063389ce9030a1a65d0e328c8556c74c78c4a2cdd3a3e69eddf89369aa6",
 				"heartstone_health": 20,
 				"tick": 21000,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 13,
-				"events": "e01ab49a55c4446f6ba6f8133c33c095b5afc37d5141e4ebd8d0eb61a8315f77",
-				"foes": 11,
-				"hash": "77a326277f8fe5b5c1f0312695603a0ff1516d7555c5699bc14ef50d97aa1b2b",
+				"buttons": 42,
+				"events": "9ba5b5b41b040b011eb924228c23abfd7b0180353a85fb4948e017b78296df7e",
+				"foes": 2,
+				"hash": "bfb161d559e01e18aa8ed4442a67d84bf6d4592b36be34cb056165dd803de7e2",
 				"heartstone_health": 20,
 				"tick": 21600,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 20,
-				"events": "01757760e8cae514de39e8a4e73fb373d4e6931abb3301064dee8dd28e0c88be",
-				"foes": 5,
-				"hash": "c5d1c2f51a150bf9d700d46e958c80d953f5a9389c37ca137eaeff1e9c5095fa",
+				"buttons": 58,
+				"events": "bdf237a208b7ff0242d21053854f1cdea9e6ec8ad7a4f9387e0954a53a66e7ce",
+				"foes": 1,
+				"hash": "2828e03c71b1bbcc502da4da4aab5bd053de291f91a8840be39501d8b2280859",
 				"heartstone_health": 20,
 				"tick": 22200,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 36,
-				"events": "970016ef0c1049b4a7fdfb442eb52e31dc79b70e73c7560187d3907fbba08592",
+				"buttons": 83,
+				"events": "065a4b694ee87ae98c417317f84fde824c2b59d8cc792ee18d52d389ca37ff3f",
 				"foes": 4,
-				"hash": "0665ee987eae5b833ea77f60a70c3c9549031d33bb6be8957dcb0b5165c8ce23",
+				"hash": "483531c0f6ab3d3a4c35f744aad92fad476391defbf6e931e199c6dd68aae399",
 				"heartstone_health": 20,
 				"tick": 22800,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 52,
-				"events": "2d04f3c94bf3133f05d6568eabf329423bbc1bf0a4f0c332be1442c2ef833331",
-				"foes": 3,
-				"hash": "4d33db31eb1e3fb9c640c175a81502e169615eeb5343bb285a2dab5e62c3853e",
+				"buttons": 63,
+				"events": "ffedd45bec0ab382721f71df1a862e7497d56cdd62e93ea15411735045418a50",
+				"foes": 21,
+				"hash": "29801af7cb6831bc6acee937e88b6d9df582de4938b7a6e4266e8a1abd9a27c8",
 				"heartstone_health": 20,
 				"tick": 23400,
 				"towers": 15,
-				"wave": 10
+				"wave": 11
 			},
 			{
-				"buttons": 109,
-				"events": "5cb4f5b1b7776f67bf2b74c832510b2dc9cc1f4bdf81e979a50ce0a5f97dcc56",
-				"foes": 4,
-				"hash": "d902f2d47ee9c9e9afc60c5589069192d99872a3ebe2724df07c1acb0deec331",
+				"buttons": 80,
+				"events": "cfd1d479d030cae37ee3d6c5652eaa8f91e611d25f250b6842136a47c9746edd",
+				"foes": 6,
+				"hash": "30988168ce6043210e69bd69d09fd300591b7b1104bb3d32c9338f70c42b200e",
 				"heartstone_health": 20,
 				"tick": 24000,
 				"towers": 15,
-				"wave": 10
+				"wave": 11
 			},
 			{
-				"buttons": 2,
-				"events": "395d7609bf934ebcc56b7b9a38c4f03454caa3a8b1984ff52460f52ed2a83b92",
-				"foes": 20,
-				"hash": "b2c2f9772f40b17e2fb93fd098bf4b35de3bcad65c260cd6ec42ae8c6942736c",
+				"buttons": 34,
+				"events": "7defb8be948b75b7dacd481519931d2bdaba45f801bfc193b4d8452452c51aff",
+				"foes": 2,
+				"hash": "f2c7fd9a405fb77a83ac5a82c3454a2ab1cd93c936f88eb0383e2a749f4b0081",
 				"heartstone_health": 20,
 				"tick": 24600,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 93,
-				"events": "8cbbf84c59edd8825417c5bee18be3d556bacde882c2fbaca059b1263a4adb1f",
-				"foes": 10,
-				"hash": "7be61176bf64adaf5cae4df8dd8f76d3262daca398f53b91bb98c07a81d868d0",
+				"buttons": 50,
+				"events": "200d0b90d3b08983864720b097750eacbd2d08fbc9ed32c8088a8939678d5a53",
+				"foes": 1,
+				"hash": "f37c2db8ae5cb44601cf583d2cdf2d60a6a8f9d51c802e2b6c91c7fa5e99f44b",
 				"heartstone_health": 20,
 				"tick": 25200,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 24,
-				"events": "d068839d8320dd84c9c420c41f74c2378f70c6e695232e60a0ee416054c690ad",
-				"foes": 7,
-				"hash": "27a1b5d6d6cfa84ff261fdb17cb3ca40edefdebc799a50c4148b5ccaf2cacecd",
+				"buttons": 51,
+				"events": "bb4ffdef8f3eb297c2229bae9b4fe1c3c380e236ece9de0ad221554ed31dad36",
+				"foes": 20,
+				"hash": "4661e65b8e47b05ff3792bfdc2e93171650e54df1d66a185225cdd26db997999",
 				"heartstone_health": 20,
 				"tick": 25800,
 				"towers": 15,
-				"wave": 11
+				"wave": 12
 			},
 			{
-				"buttons": 24,
-				"events": "d3e12ed731cace395003670e006cf02c295a7a2efe21d8e075990ac39d168bdd",
-				"foes": 7,
-				"hash": "c0ae5aba504aa085af773263631ba12e5cd58be9b55ee3f45444838ae4c174df",
+				"buttons": 42,
+				"events": "88263841be32ec7431aca652bf15d832de472ab485988a75e66ece4707bad5b5",
+				"foes": 9,
+				"hash": "540642ff0c14c815a99390a1e8a80eadf971735a57baf395844ec1c86fdcc8b7",
 				"heartstone_health": 20,
 				"tick": 26400,
 				"towers": 15,
-				"wave": 11
+				"wave": 12
 			},
 			{
-				"buttons": 56,
-				"events": "94734b5a1bd0780ec4dbbee18897c36dd2568dac840056c38ea6f1b786a6fad1",
-				"foes": 5,
-				"hash": "81b801206c35019427fe7efc5344ad142acc957536ae4e0ea133f80a0dd722e6",
-				"heartstone_health": 20,
+				"buttons": 65,
+				"events": "7636de259309a4a36a839df6c55d8e7b97dfdf9ad8c2fbcef0754dd95b42b8d3",
+				"foes": 15,
+				"hash": "72d08a764537b5af6c8136580a0b69e76df7771ad6a132b6ae8d5286f3d2f8ea",
+				"heartstone_health": 19,
 				"tick": 27000,
 				"towers": 15,
-				"wave": 11
+				"wave": 13
 			},
 			{
-				"buttons": 36,
-				"events": "78f9c6cd6ae2dc601e1fd6dc8248b9c96648ced957b7cb53b82bededdc5d70fa",
-				"foes": 16,
-				"hash": "4204bc59cdc490b1f10bfda06c753590dadc597e8ada05c001017205963eb8ac",
-				"heartstone_health": 16,
+				"buttons": 88,
+				"events": "1b5ac0e55c32a060e9f0aad9fa55a4c6b2a425e8962d1e062355109e6cf052fd",
+				"foes": 11,
+				"hash": "5ca8d3279234f1d9e3a1920f0fb4a451285b4d17bdd42bc41d1e29455e880f99",
+				"heartstone_health": 19,
 				"tick": 27600,
 				"towers": 15,
-				"wave": 12
+				"wave": 13
 			},
 			{
 				"buttons": 22,
-				"events": "6e89f2b469c5ec052955ad3bc375efda27559b48abaa4838b05c42e7e657d666",
-				"foes": 15,
-				"hash": "38b6c0984610793cc343cdc0aa044d6393386b203a8b5ae7376a0c49d5a2be35",
-				"heartstone_health": 16,
+				"events": "c010b41a15c403fa3b9f7406866d6bab10f705f32e236a2787c8249deecde5ff",
+				"foes": 7,
+				"hash": "be86a53f13e4960cac897b2554ad991fd467ca5fbece8ddb8d31e535dee27ec3",
+				"heartstone_health": 19,
 				"tick": 28200,
 				"towers": 15,
-				"wave": 12
+				"wave": 13
 			},
 			{
-				"buttons": 32,
-				"events": "d8566d78d931c2f954855987bd750a9661abae383df6b533439e7736d664313a",
+				"buttons": 90,
+				"events": "93eac0d236b3a357622b2595275470e5c51dde0af39d69f3e4b6f0b131391abd",
 				"foes": 3,
-				"hash": "a09915399689dcd848409f4963bce618597b699ae6879dc9a2af64e4ab9958f3",
-				"heartstone_health": 16,
+				"hash": "025b94033899dc819fb88ff421f081df0186b2f822410fbad2717831f4036f03",
+				"heartstone_health": 19,
 				"tick": 28800,
 				"towers": 15,
-				"wave": 12
+				"wave": 13
 			},
 			{
-				"buttons": 12,
-				"events": "ef3f412846ba2784d7ce1130ce079967cab068439b64996587727906597621da",
-				"foes": 2,
-				"hash": "17d4c72e7c68b92870b2fec181fb4a6a74ecf08cc45a23444e13e0d100549a45",
-				"heartstone_health": 16,
+				"buttons": 77,
+				"events": "aceea8b1c2fa789ee7c14411dafddc051ba92e5390629be24d7a88a4860b5c97",
+				"foes": 12,
+				"hash": "60028911dc87cc4f3f8cd2b4d068dbbe7b71dd6c07ca8189666cd216d255eedd",
+				"heartstone_health": 19,
 				"tick": 29400,
 				"towers": 15,
-				"wave": 13
+				"wave": 14
 			},
 			{
-				"buttons": 69,
-				"events": "5b322061eb7ff48094717493c1f478b15a300e1572002047fc1a9fab191173e9",
-				"foes": 25,
-				"hash": "7f809f77ca6274f1e9f88ce9c72728864d90144bf5e40d403b8307b6a7010b17",
-				"heartstone_health": 16,
+				"buttons": 90,
+				"events": "8134057feadfac804673e49419bead936f9c14ca4189470f9f920ee1d7b1bdc1",
+				"foes": 17,
+				"hash": "804f582a2983d8a0f1e63fe2616a05ef90004d083f05faaba8de931ab40330c9",
+				"heartstone_health": 19,
 				"tick": 30000,
 				"towers": 15,
-				"wave": 13
-			},
-			{
-				"buttons": 82,
-				"events": "f208dcf97b2188e72af15e15281ea552a60df24633b9232ded68060bc804af20",
-				"foes": 10,
-				"hash": "8af62c92436b02d58ac7172d16d94785e7aa71a27fe297ed00d57e0067e217d0",
-				"heartstone_health": 16,
-				"tick": 30600,
-				"towers": 15,
-				"wave": 13
+				"wave": 14
 			},
 			{
 				"buttons": 41,
-				"events": "80f14f927e73a1598ee54aa13a35892915cd0a757a10981b5330a8a3bd714413",
-				"foes": 5,
-				"hash": "1f4abb8dc7d73093b88e0496cf5a224d725bbb4fa337c76db1e1fd413ef94ee2",
-				"heartstone_health": 16,
+				"events": "8edd90b2d8665d9ef358240938a872f0d01cbd5b24894cee1e7f56403e8e3838",
+				"foes": 11,
+				"hash": "84f4a8b7d4047461d914a698fbace6ad4e8b87fe04804413a59a17b2c35cf99d",
+				"heartstone_health": 19,
+				"tick": 30600,
+				"towers": 15,
+				"wave": 14
+			},
+			{
+				"buttons": 95,
+				"events": "ea77183f89cb3812d0acd00447f60ed5c127bb224d84ef2cca1f77ce2f742afe",
+				"foes": 8,
+				"hash": "f2106c97a1ae12d4dcf362afe31c2c3a1a93f6a646939150f25419dc487fd2f2",
+				"heartstone_health": 19,
 				"tick": 31200,
 				"towers": 15,
-				"wave": 13
+				"wave": 14
 			},
 			{
-				"buttons": 75,
-				"events": "225b588b4c158c8cf01b10d5c01f63f6d09a7d5f00ca11eaaced2900f3d9d313",
-				"foes": 3,
-				"hash": "6b547d159903e83611eb81f738d6e8ec22228cc374b3032b309a4d639b18a6e9",
-				"heartstone_health": 16,
+				"buttons": 93,
+				"events": "e88719d891595e92580f8c7a332a480d256bad6a53f3fda9410efdf153caa3a5",
+				"foes": 2,
+				"hash": "67ed2c4a45fb54cc094ffad5c57504c6208c8b2160237bbafe6b521f44ea52ab",
+				"heartstone_health": 19,
 				"tick": 31800,
 				"towers": 15,
-				"wave": 13
+				"wave": 14
 			},
 			{
-				"buttons": 92,
-				"events": "57a080514d54c715c41e2b8667780e7a3c8e733c1061125d022fbc3e018093bd",
-				"foes": 2,
-				"hash": "a5b7803f495ba3c8e31bcd6ab99a42fa9abf715c0a9ac1a0b0ea5076cebdca13",
-				"heartstone_health": 16,
+				"buttons": 1,
+				"events": "4fecbd567295cdbfefc560ab2a336dff7984360444c302994ef114b36ce40802",
+				"foes": 44,
+				"hash": "1a742da7608960d265173ad95f6735bd6329a6e27712dba5ade2e9b5881ba9b7",
+				"heartstone_health": 19,
 				"tick": 32400,
 				"towers": 15,
-				"wave": 13
+				"wave": 15
 			},
 			{
-				"buttons": 6,
-				"events": "31b629d104e832d153a5539e245c8538cb1fc66212b3b01b587bab34e954258f",
-				"foes": 28,
-				"hash": "d480e5cf9a30a97c743890c90a295526f61c1f011408aac2429320fa2d3c8e8d",
-				"heartstone_health": 16,
+				"buttons": 62,
+				"events": "bb23da64d1e3463e94a9a0e797e21b4a953f51498139cd0dbfb12d9910a66db2",
+				"foes": 20,
+				"hash": "51d954b7a13ebb5ea4600c0f2c8c0c473ce3f079398c82dca96feb1b04b218b8",
+				"heartstone_health": 19,
 				"tick": 33000,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 61,
-				"events": "223b1066450b03a955e3155f14fc7dcfc8ecb7485c671073ca6b02bf0e9402c5",
-				"foes": 4,
-				"hash": "7f3e68c1e0dac5361afa4469f9f93d792d2f92c252a7b402989b8d7c2e378d25",
-				"heartstone_health": 16,
-				"tick": 33600,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 66,
-				"events": "44b69f4fed00b1624d79f81c744d23bbe5da1400bee2491ef1f3821b456eed6e",
-				"foes": 13,
-				"hash": "a0dcdbb110cc5dffb56cf36dbdcd8bdce289a006d3ce5d899650cec866466fee",
-				"heartstone_health": 16,
-				"tick": 34200,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 27,
-				"events": "702d4d2ed8493f9902ef67fb969a3c2a34166d80aab60b58ac88dec991acb145",
-				"foes": 43,
-				"hash": "45368ae068daaf0b72791d58ee1769d065b8fe15752ff1777e3c0a198f3850f9",
-				"heartstone_health": 16,
-				"tick": 34800,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 50,
-				"events": "dd57534ff26ca22e06e1964254e745816d08fbbd1e83be4d8d96057f0d004691",
-				"foes": 18,
-				"hash": "1669a3fd2f5224f2b099b7b799c272b9212c175526f0bad68201842a0fd56ebd",
-				"heartstone_health": 16,
-				"tick": 35400,
 				"towers": 16,
 				"wave": 15
 			},
 			{
-				"buttons": 23,
-				"events": "386cdfaaa1a9266a4841bb489b567c2ee231022c537a2cc5df97b912b00bc940",
-				"foes": 6,
-				"hash": "9bc5c1a42bcd7c8644909eae49a85bfe99e4cd36d0fe09756a862ad64110f3ed",
-				"heartstone_health": 16,
-				"tick": 36000,
+				"buttons": 16,
+				"events": "77d7fcbf6ddfdfd581d6e5db1b1c37b9108f716167f79c1148b1fa56d3f5439a",
+				"foes": 7,
+				"hash": "0430a8abe2e5183fe4e6aa1d11ea779a95696311a4ea564dfef6fc6e2cb2e961",
+				"heartstone_health": 19,
+				"tick": 33600,
 				"towers": 17,
 				"wave": 15
 			},
 			{
-				"buttons": 53,
-				"events": "29dcfd2a4beb0fcdcb1f8325c4651d957b5a0fedef977686eb858ea456e32687",
+				"buttons": 88,
+				"events": "e46e8bf78a2de41ebc0b5683c35a899ee9063037f8f94031ad85a98dcdd607ab",
+				"foes": 3,
+				"hash": "a566a2f0e5b1868c7f57ba648ca66c6e3f6d59ae54272f5186577705563379ee",
+				"heartstone_health": 19,
+				"tick": 34200,
+				"towers": 17,
+				"wave": 15
+			},
+			{
+				"buttons": 51,
+				"events": "ab6572ff9c90ca33a6c96b8e95ef0887deaf4519892adea6435b7508e0a3a7f8",
+				"foes": 35,
+				"hash": "dfb956323cdd9fc074f7d4299a121ef1e04a239fb2a9772c5a8b285b702df834",
+				"heartstone_health": 19,
+				"tick": 34800,
+				"towers": 18,
+				"wave": 16
+			},
+			{
+				"buttons": 22,
+				"events": "dba7dfc6b943ed707610d988a95d94fb163b40e8f7b531dd1b3b4ef2eaa60113",
+				"foes": 6,
+				"hash": "bf5ce85298aaf65c0ff1d71e3b44b26b7aaf4ef0c63e098363447f8fb76f2df1",
+				"heartstone_health": 19,
+				"tick": 35400,
+				"towers": 19,
+				"wave": 16
+			},
+			{
+				"buttons": 7,
+				"events": "7eaaed8b474d9baca19eeb980c012e0a1298756d5bb1cf53901f03149d9bd6f9",
 				"foes": 1,
-				"hash": "780f890509dcd7f1c17219295dcc2f79c64d30725783e42b5f9a0ac5caa1fcb3",
-				"heartstone_health": 16,
+				"hash": "d79cfb2e58aa4872f09b3852f8826626912a87a59eb2ab7063bfc3e6b78d6528",
+				"heartstone_health": 19,
+				"tick": 36000,
+				"towers": 19,
+				"wave": 16
+			},
+			{
+				"buttons": 30,
+				"events": "8d2d6428372e1c72b3eb80262c43825ed97a8e349fa1b4ef2514f7d73c43e0be",
+				"foes": 15,
+				"hash": "47c4d36c179e7a93b3d2dece70cd48cee05803669c5354f34afaffaa7da665fc",
+				"heartstone_health": 19,
 				"tick": 36600,
-				"towers": 17,
-				"wave": 15
-			},
-			{
-				"buttons": 10,
-				"events": "64b4952923c0e31dbfe6da22cd3a6aa443ccc171efdffd021f5d09ce2662e5e7",
-				"foes": 30,
-				"hash": "feebcc35064b87cc6fe3b2a758505929876d86874cec8c151a8c9d89907e293b",
-				"heartstone_health": 16,
-				"tick": 37200,
-				"towers": 18,
-				"wave": 16
-			},
-			{
-				"buttons": 12,
-				"events": "7e7c5b879c69e70110a0627a0d441e00c675f27addc7632cb41900fb297a119b",
-				"foes": 10,
-				"hash": "32806fae3ddba481cbc531d3dfa9231e9c211361de172b742835ec76f9919ee7",
-				"heartstone_health": 16,
-				"tick": 37800,
-				"towers": 18,
-				"wave": 16
-			},
-			{
-				"buttons": 27,
-				"events": "feb5795167fded3f9adb807c700a0a575c3f6192d29119841b04dda62feecec7",
-				"foes": 2,
-				"hash": "9e828a7ea90ffba6a123b1cc9f4500b1c0b1a7b1cf43a0c4ea3e4aa8ef1db3ad",
-				"heartstone_health": 16,
-				"tick": 38400,
-				"towers": 19,
-				"wave": 16
-			},
-			{
-				"buttons": 2,
-				"events": "996adbdf68d0186803a6f3c07e2b03f2c1a3f431e10c10520a709ce96320c219",
-				"foes": 6,
-				"hash": "2e3c7954d1b8d653e282d8dfd3025b48a2c6a2a46a145364e79370e5948fe4a1",
-				"heartstone_health": 16,
-				"tick": 39000,
-				"towers": 19,
+				"towers": 20,
 				"wave": 17
 			},
 			{
-				"buttons": 47,
-				"events": "d7b1d729e6271357502d1d544bde34063817b6cf89728530b18e520d7db39803",
-				"foes": 22,
-				"hash": "c43bdec67c018ac8e79b4fab144e4421b132ee71a57617f465ec6ea7dc772763",
-				"heartstone_health": 16,
+				"buttons": 98,
+				"events": "b9d1be22d5461008f372b2164155519e7c8fa9095ae2e172abbaa075f088f87a",
+				"foes": 9,
+				"hash": "0b3a64da3016bdb718ff30c8aaae62bab3d4f1c3a81213600a9933fe5d501eaa",
+				"heartstone_health": 19,
+				"tick": 37200,
+				"towers": 20,
+				"wave": 17
+			},
+			{
+				"buttons": 212,
+				"events": "246c00b1ac14c0d9f1957f19699177efaf189261132890eec37b6a959aebe1a1",
+				"foes": 3,
+				"hash": "4b20c260ebed3458b39746eb0d9e7c55db9c75364d7810a835a91bc55edf7811",
+				"heartstone_health": 19,
+				"tick": 37800,
+				"towers": 20,
+				"wave": 17
+			},
+			{
+				"buttons": 318,
+				"events": "56b876a34919e887164520f16cf32f6ae717322c1071e60a94069a3e25d293e3",
+				"foes": 5,
+				"hash": "f6ec8294249fb3de645c9cd7921c3cd5c062ccd463922cb0de70cced3ba25e0a",
+				"heartstone_health": 19,
+				"tick": 38400,
+				"towers": 20,
+				"wave": 18
+			},
+			{
+				"buttons": 480,
+				"events": "5d75f3e977988b110f84d85156552ec1d6c3ca7c062fa4e0fb2fb33bbefb49eb",
+				"foes": 24,
+				"hash": "e40f2843d8ba00bf40650eb8c543d451f3048d6af7e25d2b1e3382a02091956e",
+				"heartstone_health": 19,
+				"tick": 39000,
+				"towers": 20,
+				"wave": 18
+			},
+			{
+				"buttons": 638,
+				"events": "cffae3ed3b70a6baeadc0779472e705733cea758ff2a53a5e8dd870246adc8e5",
+				"foes": 11,
+				"hash": "230acce306fbd3efaaff78b892e45119ce2087a83bc013805a06747931629863",
+				"heartstone_health": 19,
 				"tick": 39600,
 				"towers": 20,
-				"wave": 17
+				"wave": 18
 			},
 			{
-				"buttons": 90,
-				"events": "a0c95790589f21e9f6e6f6543efdbed376925f65ffbd018f06db18bc82ea4d06",
-				"foes": 5,
-				"hash": "eb173436cb9cd7c5a5d9a7bd731ea023c28cd13c96febc20b8fb096634c60a65",
-				"heartstone_health": 16,
+				"buttons": 718,
+				"events": "f7a6fcc11cb342c0af299e724f8234afc19404bb33b27ffb874ce9727d98af54",
+				"foes": 7,
+				"hash": "41fe92caf753cac81e9bc4e12d124ca01fd77a9d8d5280487c277cbbfe780b9d",
+				"heartstone_health": 19,
 				"tick": 40200,
 				"towers": 20,
-				"wave": 17
+				"wave": 18
 			},
 			{
-				"buttons": 240,
-				"events": "12741d594b54eb5567018f270e36e134a19576ecc46a221d7be6c20e26b8d5cd",
-				"foes": 22,
-				"hash": "5d3d01892470aca1b12c40496bcd7a9def215bf29291788335ba761c592dd626",
-				"heartstone_health": 16,
+				"buttons": 798,
+				"events": "5f0bc7cce577d5759d4ca38711a121094cb378cce86590479e6648c388c1d6a1",
+				"foes": 3,
+				"hash": "bad679a60c1039b555947c925ca8f723226c5f3fa39b72ddffec3b3b2b63b66a",
+				"heartstone_health": 19,
 				"tick": 40800,
 				"towers": 20,
 				"wave": 18
 			},
 			{
-				"buttons": 367,
-				"events": "d1c47bf6809caa23a0cb130b52ec25d8786fadffacd36d09cbb90fa76095663f",
-				"foes": 28,
-				"hash": "10df8985548afc4ef78da440507cd9fbb9c2a4044df579322f70d0839cb9229a",
-				"heartstone_health": 16,
+				"buttons": 945,
+				"events": "95a1324e5f28779ed58130934bc939c8c2d6287afaf8751adb6132a90fe9ae61",
+				"foes": 29,
+				"hash": "bed736fd2b12fc6e06c00feee40e0362baebf44506a7d1bfc331422db7107f86",
+				"heartstone_health": 19,
 				"tick": 41400,
 				"towers": 20,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 468,
-				"events": "8c9f7c34f34384ca4abe6a1b6e48770860b1a19c81832e00f05896ea97aa878f",
-				"foes": 16,
-				"hash": "a22a4e04b1b8eb43559bc36b6c9a8337c588933fd3ef704c4b636c4105f714c9",
-				"heartstone_health": 16,
+				"buttons": 1185,
+				"events": "a1ea80b3656bed9887ca8ada87bb5a550fbc718b028741adbccb0a0a53fd8b9e",
+				"foes": 11,
+				"hash": "ecaf855b753697ea07126f2841fb35d2f8f33eb1982b6fb1c3435cefca49b84e",
+				"heartstone_health": 19,
 				"tick": 42000,
 				"towers": 20,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 528,
-				"events": "7b41453d87b3567b1fafbf2378a151517d01961ff0fed353f0d3632f4c4547cb",
-				"foes": 13,
-				"hash": "32c44fe3c3239bb35f9279c44f8aec66e06c7a0bbe72f862f62b838f9d8199e1",
-				"heartstone_health": 16,
+				"buttons": 1263,
+				"events": "a7e8ec726c563b7c77a856bd7009c88dcca17a80021692cda55832ee694f89f3",
+				"foes": 5,
+				"hash": "ed86c89f22474037518c9016882df12b98376ce93f51dc138c8be261b25f6cd1",
+				"heartstone_health": 19,
 				"tick": 42600,
 				"towers": 20,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 608,
-				"events": "edc74af34ef2105cd8911695d2c566d457e0eaa5e6958a35be1d759a5fa2990d",
-				"foes": 9,
-				"hash": "b01f533d8ebbd6bcc80b02d65e12126be27a211f5b0d91f3bcb522554fd2a7bc",
-				"heartstone_health": 16,
+				"buttons": 1303,
+				"events": "ba94c185ca8ee4e242a2626218494b758250736f218b0b303619a33af727f05e",
+				"foes": 3,
+				"hash": "4cfb558d46c394ca32be49c9049b4e646b34513cab3a03d852d4a69a1c2f8583",
+				"heartstone_health": 19,
 				"tick": 43200,
 				"towers": 20,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 648,
-				"events": "ea2ac4bb284829aabbcd01cf613483194372dfed9fa7a36dafef12eb31eb4af6",
-				"foes": 7,
-				"hash": "1077ebcdd4b68beb2efa088987896af842f2c53a79439cf23418de7e30f608e9",
-				"heartstone_health": 16,
+				"buttons": 1416,
+				"events": "64002f3de476f81164f4aa904aa5b2b53e213ac319daf64ed936db71c61acd91",
+				"foes": 1,
+				"hash": "d13fa61188370073aee8247dbac1b513c4893dd6408b6ca21dad3d24cd657ce0",
+				"heartstone_health": 19,
 				"tick": 43800,
 				"towers": 20,
-				"wave": 18
+				"wave": 20
 			},
 			{
-				"buttons": 708,
-				"events": "45445a6361f2af5dfa13e53947fc77d16e6930e531047c331ab7469a268f7ac1",
-				"foes": 4,
-				"hash": "a89080bc4b59c990228aa17bdf9e6ae470512d8e97a4ee00e15ffe8f09df9538",
-				"heartstone_health": 16,
+				"buttons": 1541,
+				"events": "4caadf632695137b1149bf576b1253ddfbe29a1aff4859e4c5813a2f6ecb947a",
+				"foes": 35,
+				"hash": "e504c5a83933cd577d5ede1a1f5faa28a4704497be1de5217e0ac4b39b6802fa",
+				"heartstone_health": 19,
 				"tick": 44400,
 				"towers": 20,
-				"wave": 18
+				"wave": 20
 			},
 			{
-				"buttons": 768,
-				"events": "af7096653068e8ed540d3a03cc5050ccf2b27c5f4287b30e7366aa19868063c3",
-				"foes": 1,
-				"hash": "1ca832f058571f855dff5ccd4f81c8f6f32bd2bf034a1ce30a5a7d79a5dd8d01",
-				"heartstone_health": 16,
+				"buttons": 1720,
+				"events": "ab647eba8560cabb8bf8e44912867bc3baeee5b1b2ba18448aef06ee256e4adb",
+				"foes": 16,
+				"hash": "85f854345a6162045bc62bdc507174968c361be04eb8c5106c118e4a2e5b0d49",
+				"heartstone_health": 19,
 				"tick": 45000,
 				"towers": 20,
-				"wave": 18
+				"wave": 20
 			},
 			{
-				"buttons": 886,
-				"events": "5da1c68d9d54d638cef01f5414bad66732bfb286d20e1dd7eaa2d34242d3f192",
-				"foes": 38,
-				"hash": "ce044fc1fb8f5664e8dc9e7e59bcf570b05dd608a840285cbd632cec87d7d6ac",
-				"heartstone_health": 16,
+				"buttons": 1825,
+				"events": "5851859696859a44aea335c003ab067d5768ea50fbc8d866544fcb1682404667",
+				"foes": 11,
+				"hash": "4176398520c79ee111b2a9bfe20e6b71d50518f443145ad9c1cf468fe0832ae9",
+				"heartstone_health": 19,
 				"tick": 45600,
 				"towers": 20,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1076,
-				"events": "7bfb5a790cb17539031a63eda54681ea8fdcb8dd83ddd2aa67c56870a5f7cbaa",
-				"foes": 15,
-				"hash": "d7b4e524ba3e4903e204361db429595fb36a38f968059d6ef71e76d3695e2f40",
-				"heartstone_health": 16,
+				"buttons": 1867,
+				"events": "4361550ab22615d858b0d9aae3f76fa80a794fb45d8da87279ec757d773ff86a",
+				"foes": 9,
+				"hash": "ce23372efc6f9d5219c59d1bae50715a5ddff515af7d7e5af56bc47a889fa010",
+				"heartstone_health": 19,
 				"tick": 46200,
 				"towers": 20,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1169,
-				"events": "5fadb232ead7f45e3730b950771b750259801c23a52d5ea88f8a99f07d7559af",
-				"foes": 9,
-				"hash": "2b5f784f5552b9d8d0d2e04ff933ee6abf2fcf8c66068278c8b37ffcfcbfe8b2",
-				"heartstone_health": 16,
+				"buttons": 1930,
+				"events": "441ae4c72780e0a2a36329a146454e94977607211c42828c27c015dd9145549d",
+				"foes": 6,
+				"hash": "91bc348ec0ba74d67ae59dd62285e7ae2bed5284012a9d4a7d1f5f8bfeb1b72c",
+				"heartstone_health": 19,
 				"tick": 46800,
 				"towers": 20,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1289,
-				"events": "f32932c1b02f590136b8ff776d04a11f68c7c273f95359b168783da66922051c",
-				"foes": 3,
-				"hash": "36ceeab54892581209468d4840b63b35a8fde4f531a4d0f6697583b4be87febe",
-				"heartstone_health": 16,
+				"buttons": 1951,
+				"events": "2df31f95e04f54ef8ea70880fa4ed8e72d21b9a1c67437b8cb8e0852893bf407",
+				"foes": 5,
+				"hash": "5f5f8ec55bbc3edd06509d47d5ebe27ecbd642d20c9698c5286425b49d91de83",
+				"heartstone_health": 19,
 				"tick": 47400,
 				"towers": 20,
-				"wave": 19
-			},
-			{
-				"buttons": 1329,
-				"events": "61f620d0f69c8c78be7af3c2b9e53abfc44f393d8af9bc189a67e0db0e660d7d",
-				"foes": 1,
-				"hash": "78c449a475565fd0f75c47c3c1ff0d284f02d2413e2d384d3cf524ff6f159d6c",
-				"heartstone_health": 16,
-				"tick": 48000,
-				"towers": 20,
-				"wave": 19
-			},
-			{
-				"buttons": 1414,
-				"events": "aeb7051117a6938a78a879ee2da32822b3a91f4a6960fb7a4b10ca509904195d",
-				"foes": 33,
-				"hash": "70907c0f01da15b967648111678f8834118018f4907cc2cfaa8904bbeafb0711",
-				"heartstone_health": 16,
-				"tick": 48600,
-				"towers": 20,
 				"wave": 20
 			},
 			{
-				"buttons": 1581,
-				"events": "e030db8216094d90ee3f0e794b7516757cff2ab65b149dd56f1b71383ac029f7",
-				"foes": 26,
-				"hash": "3280456cf550d8e31bc15348f70d1da6acde832d09518bd12d14e66cce936741",
-				"heartstone_health": 16,
-				"tick": 49200,
-				"towers": 20,
-				"wave": 20
-			},
-			{
-				"buttons": 1739,
-				"events": "b8fb4e234b88b5986388445f28a9a22e25414f4398ed7e54a41c8826faa763ae",
-				"foes": 13,
-				"hash": "2f1616efdf652e8b68acb9bce5ec2e9006d01ffd6736f10241873962c3fcef38",
-				"heartstone_health": 16,
-				"tick": 49800,
-				"towers": 20,
-				"wave": 20
-			},
-			{
-				"buttons": 1823,
-				"events": "536caec572b6f38d6f76e2c69c8c60ea9cb240ef6e5606c66d6bdc37e50b410f",
-				"foes": 9,
-				"hash": "42a75b7e979656fa400c650308b194972809e0d50fd452a7a9e51e392649300d",
-				"heartstone_health": 16,
-				"tick": 50400,
-				"towers": 20,
-				"wave": 20
-			},
-			{
-				"buttons": 1886,
-				"events": "b12257e74a28f1b22b74d728629e00646bc6bd03efe17ecc0dc7b4abac807ec3",
-				"foes": 6,
-				"hash": "5e6fdccb4a1965be2bfad2bb6e80a4052e821709251b2740602dd73ca6c44d35",
-				"heartstone_health": 16,
-				"tick": 51000,
-				"towers": 20,
-				"wave": 20
-			},
-			{
-				"buttons": 1949,
-				"events": "d3e0073763af5361a3175314988d02f73abbdb28e1f0d2f0986d1e8f27a64b6c",
-				"foes": 3,
-				"hash": "7c1fc525b9b283180c053231fdfd329f2e04bd307f9a5449badbe138b8514e88",
-				"heartstone_health": 16,
-				"tick": 51600,
-				"towers": 20,
-				"wave": 20
-			},
-			{
-				"buttons": 1970,
-				"events": "b6c7cb1a17e3a55b1f1cf165b7c1e1c08cd3481a3553293d4b5f3ba59a49751d",
+				"buttons": 2014,
+				"events": "e09b5e0d0800018428997719c9af5ab15e23654d145a05d12e4ee97af71850d5",
 				"foes": 2,
-				"hash": "79a6224b216f563f63230bc63ebda0e285878192de251e83ed43e697689bae50",
-				"heartstone_health": 16,
-				"tick": 52200,
+				"hash": "22ae9506a35d6bc22e52ecace8959f44582a8d05b090a896f9b48b6c86caa6eb",
+				"heartstone_health": 19,
+				"tick": 48000,
 				"towers": 20,
 				"wave": 20
 			}
@@ -887,7 +817,7 @@
 				0,
 				"build",
 				"spoolGuard",
-				9,
+				19,
 				17
 			],
 			[
@@ -898,419 +828,419 @@
 				1,
 				"build",
 				"spoolGuard",
-				19,
+				10,
 				17
 			],
 			[
 				2,
 				"build",
 				"spoolGuard",
-				12,
+				13,
 				17
 			],
 			[
-				845,
-				"build",
-				"spoolGuard",
-				15,
-				17
-			],
-			[
-				945,
-				"launch_wave"
-			],
-			[
-				1731,
+				825,
 				"build",
 				"spoolGuard",
 				26,
 				5
 			],
 			[
-				1962,
-				"build",
-				"spoolGuard",
-				3,
-				6
-			],
-			[
-				1962,
+				971,
 				"launch_wave"
 			],
 			[
-				2500,
+				1791,
+				"build",
+				"spoolGuard",
+				2,
+				6
+			],
+			[
+				2031,
 				"build",
 				"spoolGuard",
 				8,
 				11
 			],
 			[
-				2530,
+				2031,
 				"launch_wave"
 			],
 			[
-				2927,
+				2435,
 				"build",
 				"spoolGuard",
-				25,
-				0
-			],
-			[
-				3982,
-				"build",
-				"spoolGuard",
-				30,
-				6
-			],
-			[
-				4713,
-				"launch_wave"
-			],
-			[
-				5220,
-				"build",
-				"spoolGuard",
-				20,
+				21,
 				11
 			],
 			[
-				6731,
+				2495,
+				"launch_wave"
+			],
+			[
+				2743,
 				"build",
 				"spoolGuard",
 				37,
-				18
-			],
-			[
-				7584,
-				"build",
-				"spoolGuard",
-				32,
-				21
-			],
-			[
-				8512,
-				"build",
-				"spoolGuard",
-				4,
-				0
-			],
-			[
-				8512,
-				"launch_wave"
-			],
-			[
-				9081,
-				"build",
-				"spoolGuard",
-				30,
-				0
-			],
-			[
-				10269,
-				"build",
-				"spoolGuard",
-				34,
-				2
-			],
-			[
-				11977,
-				"upgrade",
-				1
-			],
-			[
-				11977,
-				"launch_wave"
-			],
-			[
-				12476,
-				"upgrade",
-				2
-			],
-			[
-				13741,
-				"upgrade",
-				3
-			],
-			[
-				14672,
-				"upgrade",
-				14
-			],
-			[
-				14672,
-				"launch_wave"
-			],
-			[
-				15125,
-				"upgrade",
-				27
-			],
-			[
-				15747,
-				"upgrade",
-				28
-			],
-			[
-				17195,
-				"upgrade",
-				43
-			],
-			[
-				17195,
-				"launch_wave"
-			],
-			[
-				17467,
-				"upgrade",
-				60
-			],
-			[
-				17902,
-				"upgrade",
-				61
-			],
-			[
-				18760,
-				"upgrade",
-				86
-			],
-			[
-				20137,
-				"upgrade",
-				90
-			],
-			[
-				20481,
-				"upgrade",
-				91
-			],
-			[
-				20481,
-				"launch_wave"
-			],
-			[
-				21023,
-				"upgrade",
-				92
-			],
-			[
-				21507,
-				"upgrade",
-				113
-			],
-			[
-				21940,
-				"upgrade",
-				114
-			],
-			[
-				23997,
-				"upgrade",
-				1
-			],
-			[
-				24014,
-				"upgrade",
-				2
-			],
-			[
-				24072,
-				"launch_wave"
-			],
-			[
-				24595,
-				"upgrade",
-				3
-			],
-			[
-				25684,
-				"upgrade",
-				14
-			],
-			[
-				27424,
-				"upgrade",
-				27
-			],
-			[
-				27424,
-				"launch_wave"
-			],
-			[
-				28073,
-				"upgrade",
-				28
-			],
-			[
-				28721,
-				"upgrade",
-				43
-			],
-			[
-				29388,
-				"upgrade",
-				60
-			],
-			[
-				29388,
-				"launch_wave"
-			],
-			[
-				30216,
-				"upgrade",
-				61
-			],
-			[
-				30840,
-				"upgrade",
-				86
-			],
-			[
-				32483,
-				"upgrade",
-				90
-			],
-			[
-				32483,
-				"launch_wave"
-			],
-			[
-				32929,
-				"upgrade",
-				91
-			],
-			[
-				33301,
-				"upgrade",
-				92
-			],
-			[
-				34056,
-				"upgrade",
-				113
-			],
-			[
-				34114,
-				"launch_wave"
-			],
-			[
-				34793,
-				"upgrade",
-				114
-			],
-			[
-				34973,
-				"build",
-				"spoolGuard",
-				20,
-				6
-			],
-			[
-				35203,
-				"upgrade",
-				410
-			],
-			[
-				35625,
-				"upgrade",
-				410
-			],
-			[
-				35855,
-				"build",
-				"spoolGuard",
-				35,
-				8
-			],
-			[
-				36433,
-				"upgrade",
-				411
-			],
-			[
-				36703,
-				"upgrade",
-				411
-			],
-			[
-				36703,
-				"launch_wave"
-			],
-			[
-				37101,
-				"build",
-				"spoolGuard",
-				30,
-				13
-			],
-			[
-				37333,
-				"upgrade",
-				441
-			],
-			[
-				37646,
-				"upgrade",
-				441
-			],
-			[
-				37833,
-				"build",
-				"spoolGuard",
-				25,
-				15
-			],
-			[
-				38143,
-				"upgrade",
-				453
-			],
-			[
-				38971,
-				"upgrade",
-				453
-			],
-			[
-				38971,
-				"launch_wave"
-			],
-			[
-				39377,
-				"build",
-				"spoolGuard",
-				3,
 				16
 			],
 			[
-				39513,
-				"upgrade",
-				496
+				4019,
+				"build",
+				"spoolGuard",
+				21,
+				4
 			],
 			[
-				39852,
-				"upgrade",
-				496
-			],
-			[
-				40620,
+				5021,
 				"launch_wave"
 			],
 			[
-				45235,
+				5589,
+				"build",
+				"spoolGuard",
+				30,
+				4
+			],
+			[
+				6842,
+				"build",
+				"spoolGuard",
+				5,
+				20
+			],
+			[
+				7693,
+				"build",
+				"spoolGuard",
+				24,
+				0
+			],
+			[
+				8435,
+				"build",
+				"spoolGuard",
+				34,
+				0
+			],
+			[
+				8955,
 				"launch_wave"
 			],
 			[
-				48309,
+				9098,
+				"build",
+				"spoolGuard",
+				36,
+				5
+			],
+			[
+				9688,
+				"build",
+				"spoolGuard",
+				8,
+				7
+			],
+			[
+				11450,
+				"upgrade",
+				1
+			],
+			[
+				11450,
+				"launch_wave"
+			],
+			[
+				11883,
+				"upgrade",
+				2
+			],
+			[
+				12670,
+				"upgrade",
+				3
+			],
+			[
+				13661,
+				"upgrade",
+				14
+			],
+			[
+				13661,
+				"launch_wave"
+			],
+			[
+				14244,
+				"upgrade",
+				27
+			],
+			[
+				14538,
+				"upgrade",
+				28
+			],
+			[
+				16083,
+				"upgrade",
+				43
+			],
+			[
+				16083,
+				"launch_wave"
+			],
+			[
+				16412,
+				"upgrade",
+				58
+			],
+			[
+				16654,
+				"upgrade",
+				61
+			],
+			[
+				17430,
+				"upgrade",
+				81
+			],
+			[
+				18639,
+				"upgrade",
+				90
+			],
+			[
+				18639,
+				"launch_wave"
+			],
+			[
+				19066,
+				"upgrade",
+				91
+			],
+			[
+				19365,
+				"upgrade",
+				92
+			],
+			[
+				20027,
+				"upgrade",
+				102
+			],
+			[
+				21084,
+				"upgrade",
+				114
+			],
+			[
+				22781,
+				"upgrade",
+				1
+			],
+			[
+				22921,
+				"upgrade",
+				2
+			],
+			[
+				22921,
+				"launch_wave"
+			],
+			[
+				23498,
+				"upgrade",
+				3
+			],
+			[
+				24182,
+				"upgrade",
+				14
+			],
+			[
+				25373,
+				"launch_wave"
+			],
+			[
+				25590,
+				"upgrade",
+				27
+			],
+			[
+				26082,
+				"upgrade",
+				28
+			],
+			[
+				26830,
+				"upgrade",
+				43
+			],
+			[
+				26830,
+				"launch_wave"
+			],
+			[
+				27255,
+				"upgrade",
+				58
+			],
+			[
+				27722,
+				"upgrade",
+				61
+			],
+			[
+				29233,
+				"upgrade",
+				81
+			],
+			[
+				29293,
+				"launch_wave"
+			],
+			[
+				29646,
+				"upgrade",
+				90
+			],
+			[
+				30153,
+				"upgrade",
+				91
+			],
+			[
+				31227,
+				"upgrade",
+				92
+			],
+			[
+				31827,
+				"upgrade",
+				102
+			],
+			[
+				31928,
+				"launch_wave"
+			],
+			[
+				32389,
+				"upgrade",
+				114
+			],
+			[
+				32510,
+				"build",
+				"spoolGuard",
+				31,
+				7
+			],
+			[
+				32721,
+				"upgrade",
+				410
+			],
+			[
+				33162,
+				"upgrade",
+				410
+			],
+			[
+				33284,
+				"build",
+				"spoolGuard",
+				36,
+				11
+			],
+			[
+				33564,
+				"upgrade",
+				411
+			],
+			[
+				34381,
+				"upgrade",
+				411
+			],
+			[
+				34500,
+				"build",
+				"spoolGuard",
+				26,
+				14
+			],
+			[
+				34500,
+				"launch_wave"
+			],
+			[
+				34832,
+				"upgrade",
+				412
+			],
+			[
+				35025,
+				"upgrade",
+				412
+			],
+			[
+				35145,
+				"build",
+				"spoolGuard",
+				31,
+				15
+			],
+			[
+				35390,
+				"upgrade",
+				453
+			],
+			[
+				35904,
+				"upgrade",
+				453
+			],
+			[
+				36198,
+				"build",
+				"spoolGuard",
+				25,
+				18
+			],
+			[
+				36198,
+				"launch_wave"
+			],
+			[
+				36534,
+				"upgrade",
+				454
+			],
+			[
+				36860,
+				"upgrade",
+				454
+			],
+			[
+				38258,
+				"launch_wave"
+			],
+			[
+				41093,
+				"launch_wave"
+			],
+			[
+				43792,
 				"launch_wave"
 			]
 		],
 		"final": {
-			"buttons": 2244,
-			"events": "68bbf9f98fe8d725ae28436f3ba01551bd15cc72e7bd7588f217ffea9c6a5e2e",
+			"buttons": 2288,
+			"events": "db759198390eccea6ccace1d4075e3ecfe7cc8f729e2e910d93b0fb145f5baa1",
 			"foes": 0,
-			"hash": "9d626add9beba5179973aa8b5d6622bf36677ab5919b025ff4509a177ab46a44",
-			"heartstone_health": 16,
-			"tick": 52549,
+			"hash": "7e9c04e8ff7181006e90f1807a1aab592939ca761ce12b3607d0b8620b282c44",
+			"heartstone_health": 19,
+			"tick": 48367,
 			"towers": 20,
 			"wave": 20
 		},
@@ -1318,8 +1248,8 @@
 		"max_waves": 20,
 		"outcome": "won",
 		"profile": "spoolOnly",
-		"seed": 2,
-		"ticks": 52549
+		"seed": 7,
+		"ticks": 48367
 	},
 	{
 		"checkpoints": [
@@ -1327,17 +1257,17 @@
 				"buttons": 180,
 				"events": "",
 				"foes": 0,
-				"hash": "7a3e99e024e409ca38a0891244fc5822a0c0fe342c72ff766d842b43a2cc0f49",
+				"hash": "99f62e0fd99a9d5b5279859141cdd56f19a42c98978d0d5f3855d4f7248223ef",
 				"heartstone_health": 20,
 				"tick": 0,
 				"towers": 0,
 				"wave": 0
 			},
 			{
-				"buttons": 46,
-				"events": "d5b31cb9ef790f1f797e747c56f41aecc5808752986c687bd6f072861e3f954a",
-				"foes": 6,
-				"hash": "05bc6d440d56d474962b4ad04334b944aa320173b0c52e9e518bd19ba52ac63d",
+				"buttons": 30,
+				"events": "5d408dc72a710f3011ca7518cfafd382331c286bc6a5eccea643046001d5f4dd",
+				"foes": 10,
+				"hash": "ae1e49a4b17d7d9b5d5085a53e198547428b140a6430f07c576f50e6e70862a6",
 				"heartstone_health": 20,
 				"tick": 600,
 				"towers": 3,
@@ -1345,239 +1275,239 @@
 			},
 			{
 				"buttons": 37,
-				"events": "a9eabf0abdd256ffc4b0f59fcdd94304e65540f271d4d0ae25da0c6440d4c257",
-				"foes": 12,
-				"hash": "7346e6982d0041550e0bf0ba1676415eda4cd34e97c9ebde77e0365ad9ec1719",
+				"events": "e2a2cb1c45ceb4d548cc28dd45416f2e71830970e552f3a33eb8e1ed6cb02aae",
+				"foes": 10,
+				"hash": "16f4a27138cf6b93393a92a64aab803c545d46b8349b97ee04e37a37f67a4aa3",
 				"heartstone_health": 20,
 				"tick": 1200,
 				"towers": 4,
 				"wave": 2
 			},
 			{
-				"buttons": 4,
-				"events": "e3fbae9c129880da78a7704b8b4cd8ad8902833ece206eaf9c613a355dfe5d70",
-				"foes": 11,
-				"hash": "93ca73e1ce64b8df5495da05d7df2460deaf2ec78d5b227683b79dbff7e5b416",
+				"buttons": 7,
+				"events": "23677c01e735609f8d8aef0dc093a70da8bac3c0aad0a1972e51f28f7f482b40",
+				"foes": 7,
+				"hash": "55328f9eadfc0f9217ed210da385b19471cdd70cad5bb40949bdb5939453a3e3",
 				"heartstone_health": 20,
 				"tick": 1800,
-				"towers": 6,
-				"wave": 3
+				"towers": 5,
+				"wave": 2
 			},
 			{
-				"buttons": 48,
-				"events": "964dbc796ed2a99ad6de4d05e1c45f6c00cca0fa4bbd3c6067eb20296aca23ca",
-				"foes": 3,
-				"hash": "f94b97b553d1ff1cf45adfe1517c917f9df905c6ed7b08db0984b24c7c22b85e",
+				"buttons": 4,
+				"events": "a6844cb0acc579bae8e305f685a0efa883145e56246fef7d8b5b84a524a9a7a3",
+				"foes": 14,
+				"hash": "d37a8dc208c81847b5442501c4628ac32fa7738acd6853392aa5680ad46ed724",
 				"heartstone_health": 20,
 				"tick": 2400,
 				"towers": 6,
 				"wave": 3
 			},
 			{
-				"buttons": 9,
-				"events": "3fbb62d61fca1dff5ee974d19e7adf22a9b4215118e2633d29c2ba5e25ec148e",
-				"foes": 9,
-				"hash": "5aff3f3df7e283c7c804b3511d566c34a371aea23e3f3214fe55413a9ae40325",
+				"buttons": 44,
+				"events": "c388fa15091d5bea46ca4a763974ca3d98b015a3fc383e5d4f8ae45be015f69b",
+				"foes": 4,
+				"hash": "dad7aabe73d008adb892ddd38156b8f1fe4ccfc9ecb66b776e8e671a9d0e6423",
 				"heartstone_health": 20,
 				"tick": 3000,
-				"towers": 8,
-				"wave": 4
+				"towers": 6,
+				"wave": 3
 			},
 			{
-				"buttons": 33,
-				"events": "a3970ff4d362fbabd0dee99e7b61392aac7ec491092d4aee2fe63304b1ba2562",
-				"foes": 3,
-				"hash": "58e1e984c885c03fb38edf4d2b5749c5c6afa95d2dce8d1752e1d7752142027f",
+				"buttons": 21,
+				"events": "441e6b3f283b682d50266b78ea0602d635b987740f770170d8627bbe745422b4",
+				"foes": 6,
+				"hash": "bb35083a964043400f0664714aeb2dd5e43c9a7fe7fa9afc1c39dfea74761b38",
 				"heartstone_health": 20,
 				"tick": 3600,
 				"towers": 8,
 				"wave": 4
 			},
 			{
-				"buttons": 46,
-				"events": "159cc95cf2ce7ca8c61e72577a2cc95d66f81b21402f229f501d8b1fdd31a580",
-				"foes": 2,
-				"hash": "e4650a5e1efe3cf6897e83706fab7dd3556cc7eb75fc3e98e234a0ebcee19cef",
+				"buttons": 41,
+				"events": "e8fc1f57a3329ea56869621b8db9f51f6f42438f80a896adb3ff800dd15ed561",
+				"foes": 1,
+				"hash": "81cf45bd915b0b9d277ed96d3893e90e90cd2f00c843c75f65613a611bd3ef8e",
 				"heartstone_health": 20,
 				"tick": 4200,
 				"towers": 8,
 				"wave": 4
 			},
 			{
-				"buttons": 9,
-				"events": "264809218ba3a3b15295a60aa59dbfd1c3a8c04b652d42ccb612ebdaa5e017de",
-				"foes": 1,
-				"hash": "581d8c752c85632214040cb6878fd907a9aba9d640a6cffec9fcbd450cc4c4d5",
+				"buttons": 35,
+				"events": "de6b20c44870f0206270f47be145ff225e427e2357f31acb01778c9aec3a2663",
+				"foes": 18,
+				"hash": "b299764077ae56b1fdcd126da8bb0888909b674af0b311cc6ca807f454ab7987",
 				"heartstone_health": 20,
 				"tick": 4800,
 				"towers": 9,
-				"wave": 4
+				"wave": 5
 			},
 			{
 				"buttons": 49,
-				"events": "6699916623f1e1f2c9a1de7b83afeaeabc67dd732395c454cd751c4cbf9369ef",
-				"foes": 15,
-				"hash": "0227fcc2b89bc6778436a953ed0c149173aec053eb7e954c7cfa97dc699882b0",
+				"events": "5db64764b928b81e94a3f078049371f443303dc39f47324959b8c773268f9f3d",
+				"foes": 16,
+				"hash": "8f6267c58b0ec4529462faeb47d1452b6abaa9a19a9510db7c6ca2627f01c964",
 				"heartstone_health": 20,
 				"tick": 5400,
 				"towers": 9,
 				"wave": 5
 			},
 			{
-				"buttons": 19,
-				"events": "2ddb3fb007fe72e14e3a2a9a8d066005276511e7fa53db5619b26e020a844c67",
-				"foes": 15,
-				"hash": "877fecfa8211217325da4a450bec9d177ef35c99426776184b2a882c6c18c035",
+				"buttons": 45,
+				"events": "fc2155ecfe3ff3b63bab19e597726115ccf257d07d2192efd52467b9d91a4726",
+				"foes": 5,
+				"hash": "3a35810b8920b11a2385db5e39d4adc0f65c629978eb5389b003b7e927af57d8",
 				"heartstone_health": 20,
 				"tick": 6000,
 				"towers": 10,
 				"wave": 5
 			},
 			{
-				"buttons": 39,
-				"events": "cce67844f649b2535cf8baa418b4954a6428ddf5d9fbe9d9674a34b20e7bcc67",
-				"foes": 11,
-				"hash": "ce1181de1495202c526e14e4f3cdaf0fdefe20cbf1caa1a51cdcf25f9e7354ce",
+				"buttons": 9,
+				"events": "1310ea86fa3968af6a13b37e45aee82d2890bb13be64badef6fcf70d262db667",
+				"foes": 4,
+				"hash": "3c354ec5a0e7e3b98b88d0775c8d3eb5a668923394c66a802e8fa9e7a817b54a",
 				"heartstone_health": 20,
 				"tick": 6600,
-				"towers": 10,
+				"towers": 11,
 				"wave": 5
 			},
 			{
-				"buttons": 17,
-				"events": "5ea7f641b0634d1cdb643da7ed53614a991a6a82a08d2b949772b9ad58c225cb",
-				"foes": 9,
-				"hash": "88ce52f12fe65ae859138d6643c108c9c129b096666435541e5c864a56986b97",
+				"buttons": 23,
+				"events": "93bacdd540feb1bb55affcecce2ee5240f4cdb83c86c0642df60cd0a48bb7701",
+				"foes": 3,
+				"hash": "1e31e8a8dd571c1820dd90e8f6d3c4fe5fb69b4a3ea413d0870ee40f8cb12044",
 				"heartstone_health": 20,
 				"tick": 7200,
 				"towers": 11,
 				"wave": 5
 			},
 			{
-				"buttons": 45,
-				"events": "e1f2ef68b64616ff09ecfde64c0a649aa242bfcb4b55958d4075e701f75ff9a8",
-				"foes": 7,
-				"hash": "feaa68376a965f42b55a54eb7ba419b178ff5263d1259ba7809f4e7343de0a67",
+				"buttons": 1,
+				"events": "396fa11ed05b6c2ded1a3b59196ce1d2df799993c0def1b62f06ca5fa25c0407",
+				"foes": 1,
+				"hash": "31043d9f729fc4824cb359c8e6cd4043c694ea0a0ab57dd6c80b049d7dc1af59",
 				"heartstone_health": 20,
 				"tick": 7800,
-				"towers": 11,
+				"towers": 12,
 				"wave": 5
 			},
 			{
-				"buttons": 9,
-				"events": "37d4f7716958a3c3a172d2562b700db4efe9474a0fa5e4a04f97353a809ed1fe",
-				"foes": 6,
-				"hash": "6489481b406617fbbe0f46755c5a6f40ae163dc24fc96e2ccbdb3c5af5ddc8c4",
+				"buttons": 10,
+				"events": "160d5a438e99c664cc806967a6005da50484bac2c72cdb3d3ffddd0e63760890",
+				"foes": 15,
+				"hash": "b1096caf48cb494a7a67329dee7dc5d5ffae6ab3caf19762ee2ae57cb54d270c",
 				"heartstone_health": 20,
 				"tick": 8400,
-				"towers": 12,
-				"wave": 5
+				"towers": 13,
+				"wave": 6
 			},
 			{
-				"buttons": 37,
-				"events": "7a73227887a15d50dec32ed77b1eb65a0d3da2425777f1957492192b2b718763",
-				"foes": 4,
-				"hash": "831c582df1585af35468a53e0e4e75bf257114fb08c96bbb2eb7032d03187ce4",
+				"buttons": 12,
+				"events": "7baba2e9db07a9dfa61bfafeead63a4c72cec19c060ea98ff81485af71b90d1f",
+				"foes": 2,
+				"hash": "5ce9cc55ded8abb258d5bdf771ec2a31b92d72e907aadc08de0c3363371053ff",
 				"heartstone_health": 20,
 				"tick": 9000,
-				"towers": 12,
-				"wave": 5
-			},
-			{
-				"buttons": 15,
-				"events": "8a78237f2d94151f64637ba80671eb41a2d85f0619c400499189291a9f7a172c",
-				"foes": 2,
-				"hash": "2907507519e098c94e395820cfc6114b0943d463b130929bac170f01ab2e3f49",
-				"heartstone_health": 20,
-				"tick": 9600,
-				"towers": 13,
-				"wave": 5
-			},
-			{
-				"buttons": 29,
-				"events": "669c70c080c2e3260cbd32be1c9731d66218eb349028cc434c4aa0f5ca421246",
-				"foes": 1,
-				"hash": "c7b45d2b0eb69ad66cbd08e823190ff2f3703a074a2fe724dae4338b90aa2e04",
-				"heartstone_health": 20,
-				"tick": 10200,
-				"towers": 13,
-				"wave": 5
-			},
-			{
-				"buttons": 30,
-				"events": "d01253a07938fefdcaa7857bfd8e98ec19f5745824c0b5fbf3404a3c9f71fd05",
-				"foes": 13,
-				"hash": "6911b0c979982cc9878b7ecf1e95c66e0b8cefdc968b180a5ee4a7c5aeaf3a10",
-				"heartstone_health": 20,
-				"tick": 10800,
 				"towers": 14,
 				"wave": 6
 			},
 			{
-				"buttons": 32,
-				"events": "2f8d839488a34b1ed93f456bba59052afd4fb6e19d25413a292a1e1779da0c4e",
-				"foes": 4,
-				"hash": "15a06bd48e1fc6ccf5ccf16d0150a41f7683ab558605813e31de079ccaaed4a2",
+				"buttons": 26,
+				"events": "07204be5d5cbeb23bef24503df38de5a48e73929a65ac5863d888ad76bd54aef",
+				"foes": 1,
+				"hash": "d47aa328b1c6ac313f1f9093d7f5932b25367af7912a36b4fe8e71633865f870",
+				"heartstone_health": 20,
+				"tick": 9600,
+				"towers": 14,
+				"wave": 6
+			},
+			{
+				"buttons": 26,
+				"events": "d314a679b384762c98927961c22c07aed9e18f738ba02ccff0d36e91323586bf",
+				"foes": 1,
+				"hash": "01de046e81afdea28e89a935769c983c3af761762fd9b4e6fdf884fa0fbe8793",
+				"heartstone_health": 20,
+				"tick": 10200,
+				"towers": 14,
+				"wave": 6
+			},
+			{
+				"buttons": 37,
+				"events": "96e5cc4604f206e330350100e6ab95fa220dfe1e6fe38f46c5efa0043cdd1398",
+				"foes": 13,
+				"hash": "049deb5495aa4b23d140671dda5fbe19d1e9ef63c8d92cad979e1df4f532a279",
+				"heartstone_health": 20,
+				"tick": 10800,
+				"towers": 15,
+				"wave": 7
+			},
+			{
+				"buttons": 20,
+				"events": "0d0767727292c25be5decad1d28b10c5a415182630481e87e80770eb7587cfaa",
+				"foes": 8,
+				"hash": "3fc06155079e00e491ed8a9349631253b78e60e5e4ccfc1859207f66f29dcaf5",
 				"heartstone_health": 20,
 				"tick": 11400,
 				"towers": 15,
-				"wave": 6
+				"wave": 7
 			},
 			{
-				"buttons": 46,
-				"events": "d4541d8f0ad73b2a056aa82060edfa15d94856fbd76fb3121546140f9400830a",
-				"foes": 3,
-				"hash": "127ffbd04348f97681e16f74aeeadc61238404c3ae4b67144a208e4c49296b92",
+				"buttons": 39,
+				"events": "d2a69e00b5ca53a4d0bfcb9c28da60ee12ab69d90f16e8e90c3a15bd3a5c4bdd",
+				"foes": 6,
+				"hash": "1b303c3c1fa102aee8f3fcef08dc084da4b7ad1810e893c9dcff8eb020d6beee",
 				"heartstone_health": 20,
 				"tick": 12000,
 				"towers": 15,
-				"wave": 6
+				"wave": 7
 			},
 			{
-				"buttons": 0,
-				"events": "57ed9ad07a8bac489f37a3b9a8f3376c2309b16ee843570825fea13de27b3c0a",
-				"foes": 2,
-				"hash": "5d911567e84611cf6a392f0e4eb85be913395cdf8261414569fedbe48d03d9f0",
+				"buttons": 54,
+				"events": "619274e31726c6354ebf22930d36c3b0e104989184c91efd04808b29191d7f54",
+				"foes": 5,
+				"hash": "8f608ad6519ee9be7001d6c395797b68b65c715a42cb684df9c0b2449bb1ad23",
 				"heartstone_health": 20,
 				"tick": 12600,
 				"towers": 15,
-				"wave": 6
+				"wave": 7
 			},
 			{
-				"buttons": 23,
-				"events": "fabd935589a0678ee9a467a0159565e8542088090d84dcbdb6df490c39738a5d",
-				"foes": 15,
-				"hash": "04711c7f5ade3da2b334b6e9a0db99b9450daa80bf7a4361c7c92df4842a1f51",
+				"buttons": 24,
+				"events": "c82cfb51048d58cfc747fb6311a4cdd9473c37656bbbc0844c33ade94f6816a4",
+				"foes": 3,
+				"hash": "7b661a2aea75ba9389fb89ea0f49e87e2734ac9dbcdf98f56b0b5269482fff30",
 				"heartstone_health": 20,
 				"tick": 13200,
 				"towers": 15,
 				"wave": 7
 			},
 			{
-				"buttons": 14,
-				"events": "ec2dbd550e9ee7832ce0d6d470eef9d7c581ae1f06676644422361eccebdfc08",
-				"foes": 4,
-				"hash": "79c18f40a0d104b54241fc8b412afe9863e8a1dbea0316bce87749d32cadf677",
+				"buttons": 54,
+				"events": "4287c37b86fdcd5ba7b31994a4ce680856fa9a14810dd4797a823129eddcf864",
+				"foes": 1,
+				"hash": "d745e46a89b3535ef0b6e5e372b6692dbb6b371bbbb31f3a855e1b2c146c1672",
 				"heartstone_health": 20,
 				"tick": 13800,
 				"towers": 15,
 				"wave": 7
 			},
 			{
-				"buttons": 44,
-				"events": "71f1316c1056ef8bca968e390b9e2d9c8396e3ac4ba21a4a457fc15cef35195a",
-				"foes": 2,
-				"hash": "355832c6983bd5ed2ced07e1eadf075c5147977021899232aafc0c2dace3cfbb",
+				"buttons": 15,
+				"events": "6b5055600124e342e792874467fa493c02702df3b8812f8a4b0d07bafc319411",
+				"foes": 18,
+				"hash": "707b16e29d1176d3aa2cd5732982c64a2d840321643c6456dedd5c6b258d1a37",
 				"heartstone_health": 20,
 				"tick": 14400,
 				"towers": 15,
-				"wave": 7
+				"wave": 8
 			},
 			{
-				"buttons": 43,
-				"events": "7da096e69713b04189f162d0f3b13286deac01ddc3bcc675422da6a85577c628",
-				"foes": 8,
-				"hash": "f10377cb62e6bdb6bced18b0a808b3adb8fcfaf0dbf685c3dc69e33c27a4ab07",
+				"buttons": 25,
+				"events": "831aa46fde483c2dab41269aed28f4b947a55e405070ea7df7384755cadba863",
+				"foes": 4,
+				"hash": "cd5fa4d1d374e6c5f5047bad86ecdb26b48da860a17dfe33a2d28d84363de11f",
 				"heartstone_health": 20,
 				"tick": 15000,
 				"towers": 15,
@@ -1585,601 +1515,551 @@
 			},
 			{
 				"buttons": 40,
-				"events": "22745f42a089c03f18a3bb23058b699108b3cbec7987f1226a088742cb4d85a6",
-				"foes": 14,
-				"hash": "c560fd8682a787e02f628c6a9500fd7d5a272c6df6ba3d0394ffeccd714b2ecf",
+				"events": "4785dc6765268660b0fae33d25b66d93107661cc6d4ad3de8a02d1def701c624",
+				"foes": 3,
+				"hash": "eaef10ac052b4111157a6d4c61c4fb1d3439f82379cf2942601f09549dcc91f9",
 				"heartstone_health": 20,
 				"tick": 15600,
 				"towers": 15,
 				"wave": 8
 			},
 			{
-				"buttons": 15,
-				"events": "51c05b30a4bfdf44fc6746eb3f660cbbee9b0b9363f5520019110b5a8a52a2cf",
-				"foes": 7,
-				"hash": "5002918e4661591b1c5cfd8c619f8bbf68d64546980caa51baa9724199161746",
+				"buttons": 10,
+				"events": "9e68041d985f48595d94a8ce5454a9156648fbf4f9d95b3be0226d791500a1c9",
+				"foes": 1,
+				"hash": "6db745b9199500bd108fadc368b47880c45fbdff83bf2413825de838eb3d35f3",
 				"heartstone_health": 20,
 				"tick": 16200,
 				"towers": 15,
 				"wave": 8
 			},
 			{
-				"buttons": 45,
-				"events": "3a05668d7234fb46bfbf211d34f84f4f5be5472f5b371936a54777fedec46d36",
-				"foes": 5,
-				"hash": "2567ab7bf1ce2afb55a70406d13700b56bb4f6af29cbd00e40c6cd42de2a54ae",
+				"buttons": 26,
+				"events": "03cace7950ae6fffa986a512a7cfe43a42306dc3b5fc2cc1fb9b89df31aeec0f",
+				"foes": 22,
+				"hash": "93cbfa23727d53fe76e609fc0a642acc8ba2145094b7c4c51a18629e659ac97a",
 				"heartstone_health": 20,
 				"tick": 16800,
 				"towers": 15,
-				"wave": 8
+				"wave": 9
 			},
 			{
-				"buttons": 30,
-				"events": "98ffabf89bf580077e4438d28bce13d443f0a27edd381964bb1cf6b5dff53b13",
-				"foes": 2,
-				"hash": "882df7dbb65f0640a41bb2e5b011b4ee7d0a0a85e23f1ba79c537f251b810c3d",
+				"buttons": 7,
+				"events": "338e0decb61f0a8509478908514527307b0afc85e74d0e523d0fb7f0cdf905a5",
+				"foes": 5,
+				"hash": "0215d3f9fafc08ae831af878c06c92cbdb44a4aae7ae13ad017f5f313539f9b4",
 				"heartstone_health": 20,
 				"tick": 17400,
 				"towers": 15,
-				"wave": 8
+				"wave": 9
 			},
 			{
-				"buttons": 31,
-				"events": "1f8579e8a71625deacd632238fdc046b0430029ccad68c98e7e1efcdf5fa5f09",
-				"foes": 9,
-				"hash": "22ef7cea9436898b6410051f6c5a4fcdad1170f3492a2e0517f9426f515c663e",
+				"buttons": 37,
+				"events": "be2ba6650197390233a9f6a38cdacb232aa8c27c864f018631af13ca407d4c19",
+				"foes": 3,
+				"hash": "b1bb4eda6c2c1cc10f432de8aee4876b722f94d4d493958570c72c1aa37c78c0",
 				"heartstone_health": 20,
 				"tick": 18000,
 				"towers": 15,
 				"wave": 9
 			},
 			{
-				"buttons": 18,
-				"events": "58540ad91fbcb83d0b66aca01df18dd003f0158865c1fae73428040e59f489bc",
-				"foes": 18,
-				"hash": "e741c4069892d49eaef121901d18152ea2550502b0054f498fa8c07b575924e1",
+				"buttons": 7,
+				"events": "052bbb40f4dedf77e48d3a2cc141af4e881421c5ffb1dffe9bf9eb632bd714ba",
+				"foes": 1,
+				"hash": "838efc573e3883be40e81f713e365ab5cec26f027ce3b30b66e448d1e7f94d98",
 				"heartstone_health": 20,
 				"tick": 18600,
 				"towers": 15,
 				"wave": 9
 			},
 			{
-				"buttons": 1,
-				"events": "5bdf53e6c513d3ce7f127e2e60e03888c7a8f7f793bceda9306ac17c2bccf6b4",
-				"foes": 10,
-				"hash": "7d514f214106c024a75b24645a7e3d6338937f70f060c4d74e90f93eef428514",
+				"buttons": 40,
+				"events": "b1622c079e276944399ef1d9d4bac1a5b89b4ef04ad20a77ec8613115495cea2",
+				"foes": 24,
+				"hash": "bd48bd406b57174b4317f25f5f49b723e834f409f3a5a2f4af20d0cba9de8ba9",
 				"heartstone_health": 20,
 				"tick": 19200,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 47,
-				"events": "f1a15eb418c2d8cde11077cc0a939d23b9afeabcd5a58e5a14e124a628a5469c",
+				"buttons": 25,
+				"events": "a9cb4911e92892b1ec21b59fbc8a0c3e2cfccd2b442201274c606b583ee01b61",
 				"foes": 6,
-				"hash": "67d46448228c5e2e12f2c671241e26a642d5faa32f91ffc102f531e302f15ee5",
+				"hash": "417ab484715749301d2547700cf3b009aeaaf0b748e4605e47dedf5d6e500978",
 				"heartstone_health": 20,
 				"tick": 19800,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 2,
-				"events": "1bbb997e74c686cb00362579dcfd078593b21d0980c90ba8d99055659d40d575",
-				"foes": 5,
-				"hash": "516a1e79d287ce1d267a11a0dc4faaba4d4f1e3d70e77d9afa1c8f6f311b79b5",
+				"buttons": 57,
+				"events": "cb638a0a966d4bb2f5cc5862f9296459c257c7e10daa83d3ba2411e4fbb047d4",
+				"foes": 4,
+				"hash": "f5cfaed76962d6b03b1fda5cdbecb711e6d875cdf10d6d8f1b5e28c600af8e9f",
 				"heartstone_health": 20,
 				"tick": 20400,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 47,
-				"events": "d8d9dee3d32b4ff2257e669ef0a9296458c5c3310ff47e8f844fbe7ec7f9f5af",
-				"foes": 2,
-				"hash": "452f89110c92320d1d20a8a1cf1ab6cc83079437e8b259b2c3a346aeb6fa6c08",
+				"buttons": 45,
+				"events": "46de5713de7cb90de6809135fbd220448dfb6a370f62c6e892edb839123c0483",
+				"foes": 1,
+				"hash": "39159bd55b1888c190d7d9f2f8ef56b02a880ac885d6b2bfe0223dd283df71f7",
 				"heartstone_health": 20,
 				"tick": 21000,
 				"towers": 15,
-				"wave": 9
+				"wave": 10
 			},
 			{
-				"buttons": 50,
-				"events": "1fc9bdb8dbefb2479e8387e92b597e61dbcbb6152fd3c09ae5384b9fb69efe92",
-				"foes": 20,
-				"hash": "d26d5d9e03df591a644ad7165f40a3b1117f318126953a55ea29e7d03a2cd9fe",
+				"buttons": 45,
+				"events": "e7682cfb16b551e54cf798c14e4b995cef89ce1c7661589087851aeafaac3c4d",
+				"foes": 1,
+				"hash": "bfcea221c93db06cb31e36c6dbd46f30ad5447e2ecb4be0138390bb91aa0588c",
 				"heartstone_health": 20,
 				"tick": 21600,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 19,
-				"events": "f21026950aa659a240538b4e42e003c9be35a4a213cdbce8fdb13e671e87d07c",
-				"foes": 16,
-				"hash": "1b93f16d110e964a2b55884cf732bf3d8f6f3d59f413a2d1fe6836ac1fc4123b",
+				"buttons": 45,
+				"events": "fb0fa59bdc27c1a7da582e9742e288cf096d55f75bc59b6a02fda8317d323fc4",
+				"foes": 1,
+				"hash": "6910584736c49c7405342ed082d5af3a0557b23757aec80b090699bc87412955",
 				"heartstone_health": 20,
 				"tick": 22200,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 21,
-				"events": "55a9fd0e0f84eb7eae79a79b2fccc83d7e0db5398be4973e9d488b8e41b968ac",
-				"foes": 8,
-				"hash": "30abeaa73a585f7d954e346703658f7833fa3edf90ab76824df8d122ed43a860",
+				"buttons": 45,
+				"events": "397ff4c2d96001b9766e768778a4e523013c1b53f5db45b8e75ba725386c874d",
+				"foes": 1,
+				"hash": "17e92cf42dc031bd7d638421f076779ac424a4464c7f20af05aa289a3f5228c4",
 				"heartstone_health": 20,
 				"tick": 22800,
 				"towers": 15,
 				"wave": 10
 			},
 			{
-				"buttons": 53,
-				"events": "7632445f8cbb78dca0cdf319b283095bde8de0ee415e69b5c9024379be44b86f",
-				"foes": 6,
-				"hash": "35b3de51d6c732d18b67947ddee8a4f9f4843ba37e1e619e35a8718662241cf2",
+				"buttons": 85,
+				"events": "6f31fdd888fdb97ff375880224086953f45d4aac212d96a8636afe35d9e54998",
+				"foes": 23,
+				"hash": "fdcb516745fbb8ca4ce62ebb5acd4d4d8f39f31b6e30ade4748da7269d44e784",
 				"heartstone_health": 20,
 				"tick": 23400,
 				"towers": 15,
-				"wave": 10
-			},
-			{
-				"buttons": 85,
-				"events": "fa30b068e221415c5acf28407986e711b0c5cc8cc9ccbc3b1437ff57f30c4b84",
-				"foes": 4,
-				"hash": "8136a5399ad92f9c7a8ebd8d2601450e64ccb55d433c2c6d824c626b4a0255b4",
-				"heartstone_health": 20,
-				"tick": 24000,
-				"towers": 15,
-				"wave": 10
-			},
-			{
-				"buttons": 7,
-				"events": "f407ac6173ecb0297b35f07d137c35c5c6c2486184fcdd76184f85c2073721db",
-				"foes": 2,
-				"hash": "6a6056e24c2b9e9246c62a1a6c4699757cc26d0a07a2fce914c3a9c9675e09c7",
-				"heartstone_health": 20,
-				"tick": 24600,
-				"towers": 15,
-				"wave": 10
-			},
-			{
-				"buttons": 103,
-				"events": "9dfc6947f74e4667d936d5e7bd144323da45e1e08ed06a9435d023d3aa26f95d",
-				"foes": 2,
-				"hash": "c54e69398daba181183c315665739f62942765695952f5341ef0da565e22250a",
-				"heartstone_health": 20,
-				"tick": 25200,
-				"towers": 15,
 				"wave": 11
-			},
-			{
-				"buttons": 105,
-				"events": "a2972f53f124f032c3729db79a1897464efc70215fd599b6052d8a59494082c0",
-				"foes": 10,
-				"hash": "59affafc0ecf2b0bb53fe76b09465ed7d3ed86a8de6976eff6d118c8b38fc098",
-				"heartstone_health": 20,
-				"tick": 25800,
-				"towers": 15,
-				"wave": 11
-			},
-			{
-				"buttons": 77,
-				"events": "7c3dcf752ba065f949a5d15c025d4d87d13264210ea757f0d2841596fe9e59b4",
-				"foes": 4,
-				"hash": "a9748a3c3584d9a41fa92c1004f1b0227e7246aa3fd088b3052d0a8f16c78f06",
-				"heartstone_health": 20,
-				"tick": 26400,
-				"towers": 15,
-				"wave": 11
-			},
-			{
-				"buttons": 68,
-				"events": "9e9a743a2844c5c9673938702b154559134bdcbf1830a986c52ddc6397e36a9a",
-				"foes": 15,
-				"hash": "8845855bfe13911731f68b23620aaac20c79dcac3d0d74377522b0434c59c4f1",
-				"heartstone_health": 20,
-				"tick": 27000,
-				"towers": 15,
-				"wave": 12
-			},
-			{
-				"buttons": 73,
-				"events": "757b66b4fd8059301fae32e5eb1a1e4851221eb03c9391b421da74d7feb684a6",
-				"foes": 13,
-				"hash": "7fc7a5159ca4dfea4b4e95f8da817de2f71b67fa1db15b1b3b748045391fb9d5",
-				"heartstone_health": 20,
-				"tick": 27600,
-				"towers": 15,
-				"wave": 12
-			},
-			{
-				"buttons": 57,
-				"events": "7cb61d68344c17f87941574fb100da3dd53da6943f6fbbc65d7635727118d4e1",
-				"foes": 3,
-				"hash": "ebc9b20ce0d53b83fabc3728ea6131eb8daa3c164808386ecd3818c1c1bf616b",
-				"heartstone_health": 20,
-				"tick": 28200,
-				"towers": 15,
-				"wave": 12
-			},
-			{
-				"buttons": 37,
-				"events": "06d44e372426918bee777591f7944037d0cc3d3ef830cebd1d3534c5343f7c3b",
-				"foes": 7,
-				"hash": "970bd3da468845e00b70325e1c825857132239951201e40f5486117cc8d72094",
-				"heartstone_health": 20,
-				"tick": 28800,
-				"towers": 15,
-				"wave": 13
-			},
-			{
-				"buttons": 42,
-				"events": "bc50135a360d05eed67ae8f0ff112607c374bb2769ce6bebcea149aee73ddd7a",
-				"foes": 15,
-				"hash": "e5608d50dcd9c6d3088f95c06501a1e64320d442a7a928285e6a69052c0fc947",
-				"heartstone_health": 20,
-				"tick": 29400,
-				"towers": 15,
-				"wave": 13
-			},
-			{
-				"buttons": 49,
-				"events": "8eb5041b1221de3c9951bc8b929efbb5f837b9c8349068daf65f1b636499b714",
-				"foes": 6,
-				"hash": "aeace18de2386660a73e6f091c893b7e24fce85f910afbd41269109b499ddad8",
-				"heartstone_health": 20,
-				"tick": 30000,
-				"towers": 15,
-				"wave": 13
-			},
-			{
-				"buttons": 24,
-				"events": "a23b0ea3310026437b66d147b5e6a741f99adf1e65a68f6db0b9eb739acabec5",
-				"foes": 1,
-				"hash": "00240ff9ca7b29f4c1c478fc87bc159e6603603b462df622ccd53b8ac0359374",
-				"heartstone_health": 20,
-				"tick": 30600,
-				"towers": 15,
-				"wave": 13
-			},
-			{
-				"buttons": 101,
-				"events": "fd9493025c9bc05acdde184725f9f8d44f242ffa8729ee409b89b2f90b7480ca",
-				"foes": 14,
-				"hash": "2b6a1e6b83b521c0e3431369620c040b62149e2efd5eb08c34d193aed9ae398d",
-				"heartstone_health": 20,
-				"tick": 31200,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 20,
-				"events": "547ab40e5093148f466b1688adf6510ee27bcc9fb8c379b49e8a60f99d513f02",
-				"foes": 3,
-				"hash": "b145404ec0a38f1be056371fe2ff08ec4c329ff1951d6a24e13fb657f37b5da5",
-				"heartstone_health": 20,
-				"tick": 31800,
-				"towers": 15,
-				"wave": 14
 			},
 			{
 				"buttons": 6,
-				"events": "c806ad5dcf27f189cbd4cde22b9a3aa0355b1fe617035965fe8b51f62a09651f",
-				"foes": 45,
-				"hash": "853c38d10b9c1535d29350b8426142547d6298a764474ff46b63230ee2377d86",
+				"events": "f673e333ec2854a7dc96a0ad7082c000a096fd29cb4019eb5ccd03e07f4d8a00",
+				"foes": 4,
+				"hash": "413602b591a34406a7c67a2f971c5205d34be0c52c45319745aae4dfcf915376",
+				"heartstone_health": 20,
+				"tick": 24000,
+				"towers": 15,
+				"wave": 11
+			},
+			{
+				"buttons": 95,
+				"events": "86ca5c2f0ddc0c686426fc154532112303fadf79f5b4ac88e4c9aca6f20518a8",
+				"foes": 20,
+				"hash": "8999dc9c1e123638f891f132166fe5e627135aef0d136f816103e46d90ec22b7",
+				"heartstone_health": 20,
+				"tick": 24600,
+				"towers": 15,
+				"wave": 12
+			},
+			{
+				"buttons": 3,
+				"events": "1fda7729be20c2407ea50c265bb5b64964d337efb04565b7dfb378a61e848821",
+				"foes": 10,
+				"hash": "f72e82f5b4fbf7447ff5e1c1be713083f2283c174339443caa6473b9e52a416a",
+				"heartstone_health": 20,
+				"tick": 25200,
+				"towers": 15,
+				"wave": 12
+			},
+			{
+				"buttons": 52,
+				"events": "19eebb4ab9f49feee0ec786fbe2f0eb1ca75bf65e0d2d246a876c115ebba91eb",
+				"foes": 5,
+				"hash": "b68cb4eacb0746599953c672a378248929ff5eb4bff753a3078e230c09a57aa4",
+				"heartstone_health": 20,
+				"tick": 25800,
+				"towers": 15,
+				"wave": 12
+			},
+			{
+				"buttons": 66,
+				"events": "f61b1328ba464ad64433a8087f08c2a24fec64b3a3cb28660c33cee06a5362ad",
+				"foes": 1,
+				"hash": "74de41c4ac26ce0ead38f4930568647554f2b1e78653948886cef2dfd19570fb",
+				"heartstone_health": 20,
+				"tick": 26400,
+				"towers": 15,
+				"wave": 13
+			},
+			{
+				"buttons": 83,
+				"events": "45795a2642d83cd2a1bfbca63f40dabee78e2e751991318cac2cfd0abdd18159",
+				"foes": 15,
+				"hash": "380f72d7fbf6bd5bf91f9db110c25a611ce7b6a7e928479ea21443da970b9891",
+				"heartstone_health": 20,
+				"tick": 27000,
+				"towers": 15,
+				"wave": 13
+			},
+			{
+				"buttons": 76,
+				"events": "5029200d6e536636107304b8e9486de688a36dd22b9b4786062d6fa45f3369be",
+				"foes": 4,
+				"hash": "e529445f81c74f060049b37125c82fe7cc6108b1ed411d06bb9830ad5b57789f",
+				"heartstone_health": 20,
+				"tick": 27600,
+				"towers": 15,
+				"wave": 13
+			},
+			{
+				"buttons": 0,
+				"events": "e97c6e8488f8ecc097502cfbb71482e85ccc455ec36bb4531f6418f62f760e9c",
+				"foes": 2,
+				"hash": "1f38f1fa69f8189df9a0fdab92a2b1b6d079d7686612f84a38097c46b6467619",
+				"heartstone_health": 20,
+				"tick": 28200,
+				"towers": 15,
+				"wave": 13
+			},
+			{
+				"buttons": 75,
+				"events": "f9d9598aec04f37db4f80dfee69ddd553d42745ccd994bc342f4d55701b40fde",
+				"foes": 7,
+				"hash": "876042c7f62bebe7c4c9cf544f92fc5910871b308589a7f83772d035cb418e5d",
+				"heartstone_health": 20,
+				"tick": 28800,
+				"towers": 15,
+				"wave": 14
+			},
+			{
+				"buttons": 88,
+				"events": "15d449d26bde8e6912bfa5700176e3ccede269fcc5393ca586897ef5bbd8c3cc",
+				"foes": 17,
+				"hash": "312bea6439164a69d069cb2ad46e73947b268a51bf79eb21686c4ad1a99c7f5c",
+				"heartstone_health": 20,
+				"tick": 29400,
+				"towers": 15,
+				"wave": 14
+			},
+			{
+				"buttons": 113,
+				"events": "f88cdd21a2dbd44837e7a68c9c7c6c7c9602f4d327fca5305346b2971e929e59",
+				"foes": 5,
+				"hash": "05fe4320156c1e467fa9794f0e835fe7f48e19b262dfb20b4d3f8e5f7cd406f3",
+				"heartstone_health": 20,
+				"tick": 30000,
+				"towers": 15,
+				"wave": 14
+			},
+			{
+				"buttons": 57,
+				"events": "e5922e8d564c3cb13d251c01838beb8f6fcc0649b2a64b5f420c89711c3a8d0d",
+				"foes": 2,
+				"hash": "48e8c378a249eebe36b03900aa83fa9edce02347bca0121fdbdf43c4688ae366",
+				"heartstone_health": 20,
+				"tick": 30600,
+				"towers": 15,
+				"wave": 14
+			},
+			{
+				"buttons": 76,
+				"events": "08b241654569277e9810a1d9d0f546d89e7814736ae4d3833de62f93d5b3a541",
+				"foes": 50,
+				"hash": "3d09b97eb88e6e6495898ee456303733a5a7d6b9cfbd66d3ef83cd47e29c29b4",
+				"heartstone_health": 20,
+				"tick": 31200,
+				"towers": 15,
+				"wave": 15
+			},
+			{
+				"buttons": 20,
+				"events": "f53267500421a64275347a1df6503fe34d24fa5e71a21ccfc077c16e8bb27ac7",
+				"foes": 22,
+				"hash": "ec0827007cffbfe0dad176168d2a4184d85914674c4d7515f0a9b085721a5149",
+				"heartstone_health": 20,
+				"tick": 31800,
+				"towers": 15,
+				"wave": 15
+			},
+			{
+				"buttons": 9,
+				"events": "fe0c29ef13f053d62e80a3b90440ec29aa458046ea7b6ee25d50100ea8c83169",
+				"foes": 14,
+				"hash": "230b23d1d44b5343983401b1147a507926ea32f0a1da10108a397ec96118be02",
 				"heartstone_health": 20,
 				"tick": 32400,
 				"towers": 16,
 				"wave": 15
 			},
 			{
-				"buttons": 87,
-				"events": "51bd7a0c4b2457467e86e683af56948fa43eaac5826fd32514b311826a756894",
-				"foes": 20,
-				"hash": "fb4bfcd1c918751ea145650461918bb15f960e27e9ba1e96f1dcef6df793991d",
+				"buttons": 99,
+				"events": "37e2dedc713458fe26dcfc2fc4c7cd2f4babbad75272371e792eca6d12c49b5a",
+				"foes": 9,
+				"hash": "daa221b4bbab8f3bb49f743160b9ef7a5d01a45723e95e1de0f9d50ecc390413",
 				"heartstone_health": 20,
 				"tick": 33000,
 				"towers": 16,
 				"wave": 15
 			},
 			{
-				"buttons": 35,
-				"events": "e9c7c7611a0102292eaf70c1246fde7aec73d092c3dfe01de095fbb4e0eacbec",
-				"foes": 9,
-				"hash": "8f963da8a44f14160a820d428e22f4cfcfb7f0316670f9669ea66522def97734",
+				"buttons": 11,
+				"events": "278ce287d7304203ffce52905418803ee4bbc4c26f7fc2e25f083b610e49b0b5",
+				"foes": 5,
+				"hash": "86476e7db27978e33f34d02d6bc9cccfe9fb612a27f7d02e8b479b2ddee08cd4",
 				"heartstone_health": 20,
 				"tick": 33600,
 				"towers": 17,
 				"wave": 15
 			},
 			{
-				"buttons": 47,
-				"events": "55bfaa7c6c97e231bdf1b99d5cb8e0d9aac1d5eee91d42542a8f2ab53727b359",
-				"foes": 5,
-				"hash": "c78f0c3bf170c49abf08070dc8e431527ad25569027b4c717e77e4a1c3379b08",
+				"buttons": 23,
+				"events": "0cd03375787a85c3f8743e80d06d2b5ddbf92a43bdc0b46976dd7588df3d1fa6",
+				"foes": 1,
+				"hash": "1b4ae1afa99345e4f40a4e5a1f4f9fe2519d09cca771c5f7fbbc5880c52d3976",
 				"heartstone_health": 20,
 				"tick": 34200,
 				"towers": 17,
 				"wave": 15
 			},
 			{
-				"buttons": 9,
-				"events": "698abc80e6715e4fafe690c1ce2261c3e2e02fefecf44c5c191128b058bce69f",
-				"foes": 1,
-				"hash": "0a90b74fc44bece510c3fe0e8afe3d90406fe1083f8529ed028ed0c1170c84dd",
+				"buttons": 30,
+				"events": "2cb4f4299a505762a8a9fd28ff328235f3ac127edc2f322ca7fe82efced6462b",
+				"foes": 18,
+				"hash": "f8fd4b9bb309bf0018aff76db554cb909f90cd4ee07c7a242d446d04f320cdef",
 				"heartstone_health": 20,
 				"tick": 34800,
-				"towers": 17,
-				"wave": 15
+				"towers": 18,
+				"wave": 16
 			},
 			{
-				"buttons": 44,
-				"events": "9dba4d2ba2cd37f308263d6dfe2bd7deaadc3775e644a68042d8b2f29542b59d",
-				"foes": 29,
-				"hash": "d5b7483b0f0d3dfc01a3a238edc4f684810d4caf5caf0b496a5eca878a955c82",
+				"buttons": 0,
+				"events": "298b4b84706ee7a2863ab7f4343a877ee5908a0b0d4aef1512c35087775b80c7",
+				"foes": 9,
+				"hash": "9aa269b44b72c6430a98d33e37d9516a50031ed51a22a45dd52bdb5df7154037",
 				"heartstone_health": 20,
 				"tick": 35400,
 				"towers": 18,
 				"wave": 16
 			},
 			{
-				"buttons": 5,
-				"events": "42930daf56ea5e91fca3586acae38b9a71c34a00d03e4a621abaed04a9b01dcd",
-				"foes": 8,
-				"hash": "22b4922948a7bd90adb0e25ce478960b070f48f244db41a75be3d3c2e06e0021",
+				"buttons": 7,
+				"events": "699016a0501848d24c8e1a42c89eb88655b2e76c1c9c4c59624ede3a807af0f2",
+				"foes": 6,
+				"hash": "5e4b961910327bfb45622a2971f5980a7d8f3794f457cc487ca3448c160c3071",
 				"heartstone_health": 20,
 				"tick": 36000,
 				"towers": 19,
 				"wave": 16
 			},
 			{
-				"buttons": 9,
-				"events": "97ee01b1961cbd4a4669577ed14bdb0fabc6cc6120ebbbdcefc32f28546bd77d",
-				"foes": 2,
-				"hash": "78286d164eab27c9fd73fc4b2b7a06d7fd5aa350ed70f3e6ab013541ba70fd03",
+				"buttons": 4,
+				"events": "d040fb1019484df6578d4c8abbfb65e288d469b06a2b5363da725add1bc661ab",
+				"foes": 3,
+				"hash": "dc71c62cfe6235f73fab106be7582cdc2633692ba790d58fa3470aaf12e7742b",
 				"heartstone_health": 20,
 				"tick": 36600,
 				"towers": 19,
 				"wave": 16
 			},
 			{
-				"buttons": 130,
-				"events": "2159df7a67c87ea19c275b0b79512999d9e2d9ff446797e84b689d3c793d4eb9",
-				"foes": 33,
-				"hash": "fe404d7be38123ba2c8dc797d6ae9a4edaa1a4fe37c2668f6b006a3666b41ae8",
+				"buttons": 10,
+				"events": "ee2a0813804fff3378f84e00f7d60ee7b095e277c0273582ff9512fd03bad7dc",
+				"foes": 20,
+				"hash": "467c91460985ea018aa6d1d29d7257d9b0744f6a17a542fad8c50d1d87cedef8",
 				"heartstone_health": 20,
 				"tick": 37200,
 				"towers": 19,
 				"wave": 17
 			},
 			{
-				"buttons": 308,
-				"events": "148bea14c9fecb3b0b39fca74d8807329d5714ac7e88d98387bf9a21bdd06e9c",
-				"foes": 15,
-				"hash": "74207f1cbdc4c56853cb84442e16bcee50ec0f0bd89cfc39b5ed55428427dc80",
+				"buttons": 232,
+				"events": "6df1b75058b350fce9579c008390be7926d7c39027e3f1d92c07306a2cb9195a",
+				"foes": 13,
+				"hash": "a8ce3e7695f634951caec94b29bdd3684c7700ca21af35142a67040af42f6137",
 				"heartstone_health": 20,
 				"tick": 37800,
 				"towers": 19,
 				"wave": 17
 			},
 			{
-				"buttons": 404,
-				"events": "3235a464ed2781a2a8b6946c27e5bbdb3743c16b68bb30cf26c324d0270029ca",
-				"foes": 9,
-				"hash": "8c367ef05c86ab413cc00fa20a16874b2b9d63b72fd70f30dec6c454e9671182",
+				"buttons": 346,
+				"events": "631ce5362b737dbe73101a2b7906967de506b9f455b095604552842c79dd0f3a",
+				"foes": 7,
+				"hash": "5ca998dff2502a3f29b21a3c5e455892896b3759fdad9015a4ac153187a72891",
 				"heartstone_health": 20,
 				"tick": 38400,
 				"towers": 19,
 				"wave": 17
 			},
 			{
-				"buttons": 480,
-				"events": "0ac7a5085fb742ec583af14fc3387750a810ba741415de0c35acb1c209f8d528",
-				"foes": 5,
-				"hash": "44e0199093f664d68ac9c9330cb43763df63ef1ea6255567eaa0ede06259f04e",
+				"buttons": 422,
+				"events": "cca9c8cd55875b022b26ec71755b49934e948498cb180049edb36325f26015dc",
+				"foes": 3,
+				"hash": "282cbf3296db3d6bc205bf2e7dbb10281e4fb4314fc94e130e48218033967d5a",
 				"heartstone_health": 20,
 				"tick": 39000,
 				"towers": 19,
 				"wave": 17
 			},
 			{
-				"buttons": 518,
-				"events": "ce936486054cce1ad10b645fb548ca36e6043d351563b464fb406ef96ce0bbd0",
-				"foes": 3,
-				"hash": "95af4abc2112ee2e518c043623eeadbcba31610bd49bfa9740d4c5946de5c241",
+				"buttons": 564,
+				"events": "0f0eeb5506163cc0ab53c21977b33234385be536ae6f630a6336dddc4542983a",
+				"foes": 19,
+				"hash": "0f3c75f98bea599917b84848895996a43c75226e988af7f3a1c366108c0157c0",
 				"heartstone_health": 20,
 				"tick": 39600,
 				"towers": 19,
-				"wave": 17
+				"wave": 18
 			},
 			{
-				"buttons": 624,
-				"events": "d9196b9ed50bb5cb8b1e8aceffdede02ce2f7cc612372561d575fea57d2ffbaa",
-				"foes": 9,
-				"hash": "6373b65508a35595a999d29475669ce366b09318add0ae1df04f1b9cd7574139",
+				"buttons": 796,
+				"events": "aecd361735f46d0fe8eaa5656a4ada7a83a3db1a322aa21f996077f0d77f0510",
+				"foes": 8,
+				"hash": "438153541c6c59ebaba40ed56900b75d7040049ff6f24df73dde31239a1f68c5",
 				"heartstone_health": 20,
 				"tick": 40200,
 				"towers": 19,
 				"wave": 18
 			},
 			{
-				"buttons": 766,
-				"events": "2f101a72f29e9a5f8812c84ff4d52c60ebf0a63e5a02f8394d8678353c7f00b4",
-				"foes": 25,
-				"hash": "52c17da6682cd561db6fb602cb3703c3612e7f0abbe1411f42ed4505113ff4e6",
+				"buttons": 896,
+				"events": "857d791b3581a398612190b1fd71a1e8c8e7a06ef3515471b3ec778fc89af314",
+				"foes": 3,
+				"hash": "262e5a4f21ac9e3c741c540c33eadaf120b09edf4512e4a35b79968f930fa431",
 				"heartstone_health": 20,
 				"tick": 40800,
 				"towers": 19,
 				"wave": 18
 			},
 			{
-				"buttons": 917,
-				"events": "34212cb190b307eb2096f2bd4dc4b87695247334e25c9a2f81978e43866c0c1a",
-				"foes": 10,
-				"hash": "c3185f5c292951415f497f319aa3b16581ef23adf9d7e444a33e0405ede9bdb7",
+				"buttons": 1013,
+				"events": "3b1995b525250ceee4370a268f0f528f7a4ee70330fce3daf13f8c7f2716fe32",
+				"foes": 29,
+				"hash": "10169c3e7f1d5bf14c69ee8b27a93fbf1528e83c78353fa8ffb6860eb45e9659",
 				"heartstone_health": 20,
 				"tick": 41400,
 				"towers": 19,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 1028,
-				"events": "f1d84386cd9f9d5a7a664d04c4ccdc33873b68311577d31d26bb1b9f83fea2d2",
-				"foes": 4,
-				"hash": "d9389ab1dded345ee0adb84ce3d4a001abbf6ade81038b6ff8ee98b2deb1ad7c",
+				"buttons": 1233,
+				"events": "083a52d1d6191053c92a79860ee3583f706060a1b43ff44821115408072c685c",
+				"foes": 17,
+				"hash": "4e44b8f336462413333059e5cb5091107be83729540dfb5d13f994553f084b2d",
 				"heartstone_health": 20,
 				"tick": 42000,
 				"towers": 19,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 1088,
-				"events": "8615110d12ff3be49f67290c04fca0ad6b0440e0e8d973c2292e689847fb7ae5",
-				"foes": 1,
-				"hash": "457212228f87402f7c82b996d33ff232d6d7e09020d5a7def466fe5e462ce216",
+				"buttons": 1325,
+				"events": "fb654238a471062a3564d070f3ea2d8b5e2a2e2cb5d94aae36ebd757f493cba5",
+				"foes": 11,
+				"hash": "8575f0cecf8020a8b87f2506f69f3c53ece1ab31192f51d745e5a0cc2263de96",
 				"heartstone_health": 20,
 				"tick": 42600,
 				"towers": 19,
-				"wave": 18
+				"wave": 19
 			},
 			{
-				"buttons": 1200,
-				"events": "697696e6b30b187a68e9084363066868b22480edac6f875429046b86db9afa30",
-				"foes": 40,
-				"hash": "20749b95048cc91f90a8f6a6f1675d9b02979a2586f5475648ddde329344f0ec",
+				"buttons": 1425,
+				"events": "e95c79b5cd5133bf0e369ba57b1583d7a735e931d50abbe401826366e1d3d0ff",
+				"foes": 6,
+				"hash": "c39dcd53bc3c87a3b647042a25e0c8bb6a4c709200de2d5c9f015e794e36f277",
 				"heartstone_health": 20,
 				"tick": 43200,
 				"towers": 19,
 				"wave": 19
 			},
 			{
-				"buttons": 1390,
-				"events": "91587122db96dc5bd113ca9a7f738429ae729b52d5864f6c4aa2b37b1c4bf783",
-				"foes": 16,
-				"hash": "8c7c701d93e5a6134d12fd08649335be22904c3d45d6b4436bd8a7a8d73188dc",
+				"buttons": 1525,
+				"events": "28f829c4ea22f4f214586fcb7f7b71947f365870500685ba7ece4af06d27f944",
+				"foes": 1,
+				"hash": "7c7aab45b00cc04b518c718730803c2dc0100500301e71fc0a09a3dc54a7e101",
 				"heartstone_health": 20,
 				"tick": 43800,
 				"towers": 19,
 				"wave": 19
 			},
 			{
-				"buttons": 1463,
-				"events": "027db0667add4432e5f908106c07cce54aa39e1643157ef482bf60153c9fc755",
-				"foes": 11,
-				"hash": "c5d95606c887afb03ba55de5e18c6047b0a9aafc9b91b0cc334de37331eefb5d",
+				"buttons": 1610,
+				"events": "ec2c1edb396c715288b2307644685d8b689d21290283b3bff4526e3b8349e0b2",
+				"foes": 40,
+				"hash": "6f153d1bcbbb59341de4d6793627bdc1d1d194e856284a290412143c406ad6e1",
 				"heartstone_health": 20,
 				"tick": 44400,
 				"towers": 19,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1523,
-				"events": "3b2b94cdeeddf43d5d88a4c2dbd42237bacaec67454759aa9a589165f4955ec3",
-				"foes": 8,
-				"hash": "c2dbd5f2b1122dfb1d5fe0be3dae8f8fb0567f5ce35629c258eda67818210167",
+				"buttons": 1825,
+				"events": "1e39e7ee5f69a271055cf50693bfeb211d4001b3d198cbfd2638266b56e1a851",
+				"foes": 23,
+				"hash": "4b61a984dd0933c6b8ee7c26f0d1d3d49fd7005bc39a71b28c1df28f4a1dfb38",
 				"heartstone_health": 20,
 				"tick": 45000,
 				"towers": 19,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1563,
-				"events": "e3da7eaa50d6b65decb5aef9c3f7dabb9f8eadb35279d5c87a65b69ba54a9582",
-				"foes": 6,
-				"hash": "3899f28245940ba9d398fb8c202c2fe563ade887890e6d2962315c8469e1a899",
+				"buttons": 1944,
+				"events": "de3aab7f7738219f8c16f0baf1b84ad4635028cab616abbb9a0b7094c6d4530c",
+				"foes": 14,
+				"hash": "c73551bd875ffd08f148864d40d5a09a76855c999620c69d7727e571c333fe1d",
 				"heartstone_health": 20,
 				"tick": 45600,
 				"towers": 19,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1623,
-				"events": "bf9f09009cad526e7d48c03b4c62d17841d53694113c9d0ff6885c2639641c2d",
-				"foes": 3,
-				"hash": "7481a714e3b7517744994662b56ed5b8ce3cd087cad5bd07a388e09e382c662e",
+				"buttons": 2028,
+				"events": "140b507e72b823e58f989655451fb7b17a77618579e5044b04a643009fccbca7",
+				"foes": 10,
+				"hash": "083ea3960043972ea76d622103037c8ffd396186fe8531d4f5e4b0f68544948e",
 				"heartstone_health": 20,
 				"tick": 46200,
 				"towers": 19,
-				"wave": 19
+				"wave": 20
 			},
 			{
-				"buttons": 1736,
-				"events": "10c9e5a37741441229224ddcae0547527ad28181739c2bea229b5c8cb09d362f",
-				"foes": 27,
-				"hash": "e663402e4f0ebb1f4e69ebf426ad7b11d4db5dc868e59ee7881b0c861117293f",
+				"buttons": 2133,
+				"events": "b8a5cbc03a3b3c01c0b042a5d71142c4c0dc09c8bb4167fc563d455699a977b6",
+				"foes": 5,
+				"hash": "5334e5e64f67dfee2140db8b4f98d029702fe893662a245247752b38742bf777",
 				"heartstone_health": 20,
 				"tick": 46800,
 				"towers": 19,
 				"wave": 20
 			},
 			{
-				"buttons": 1950,
-				"events": "964bf3feacaf866e864f7d441a51874a41042eb248a2083452606d41325a5397",
-				"foes": 21,
-				"hash": "df5d14a876c4818ae61398bc95c957c1db7b971157288665e42dfca88751768d",
+				"buttons": 2196,
+				"events": "edd1ffd2a2e15bf852d305e7db83f33975ce409a9eb9592448ca8839ed2c422c",
+				"foes": 2,
+				"hash": "22e9ebbc4ae789bed9502e3fcca0ce3a651f8af87700464c3c8819765ed1f3db",
 				"heartstone_health": 20,
 				"tick": 47400,
 				"towers": 19,
 				"wave": 20
 			},
 			{
-				"buttons": 2091,
-				"events": "be9d4450b1b7f0aabaf953354ee08194195444b41181f2ec1bfffc0cd39506e9",
-				"foes": 10,
-				"hash": "c360154346023846a5fac47175481bcebe6d9fbff35582ba409cc38d018867c4",
+				"buttons": 2217,
+				"events": "34e1fcf3c7807435843b47eefe8118395309f8dea09b09674975edbb6312c899",
+				"foes": 1,
+				"hash": "8dea8caf9f22d17ab05bc4969f93f767c4db65ac6617911115f84a053ef1c93a",
 				"heartstone_health": 20,
 				"tick": 48000,
-				"towers": 19,
-				"wave": 20
-			},
-			{
-				"buttons": 2196,
-				"events": "148880b4b9b62c563862cfb7d06bec9708aaca124ab2db5bcb7a3e2662aa6fc0",
-				"foes": 5,
-				"hash": "a6eabc113ecb445722986ddb67445e7eb0b7145eaa4853ae24ef62eb5cadec0d",
-				"heartstone_health": 20,
-				"tick": 48600,
-				"towers": 19,
-				"wave": 20
-			},
-			{
-				"buttons": 2238,
-				"events": "0db000ec12266b2b287f459e27dbc9d539db43e2b4fab6386a56562170955bff",
-				"foes": 3,
-				"hash": "432742c47bd4cf9c020eb25f89622db1415dfc49e126d65a78935e5804a150c5",
-				"heartstone_health": 20,
-				"tick": 49200,
-				"towers": 19,
-				"wave": 20
-			},
-			{
-				"buttons": 2280,
-				"events": "fe3ba05ffc7a0395f6c341cca107e62bb598abb17176e869e8937a2c80291dfd",
-				"foes": 1,
-				"hash": "8d851548b61408a6156f2fca22f08c94ae72a084ac93936760af97fecb558bd5",
-				"heartstone_health": 20,
-				"tick": 49800,
-				"towers": 19,
-				"wave": 20
-			},
-			{
-				"buttons": 2280,
-				"events": "1fc86784a0069c763923079db3b6a1ccb3275ad86a125ce2b0f79367503a7709",
-				"foes": 1,
-				"hash": "eda87a67031d46f034d03ad7b60f9704baa18fb179f15f8e3a7e8d2f6e4ec4cf",
-				"heartstone_health": 20,
-				"tick": 50400,
-				"towers": 19,
-				"wave": 20
-			},
-			{
-				"buttons": 2280,
-				"events": "454397da8d0ea461743e6ac50719405e33f09ea1de948f59b17fd4c177e49663",
-				"foes": 1,
-				"hash": "818108c0a92b30ee83fc91b196ea4208d9eb62ce93814d8f66bb90bb3e689436",
-				"heartstone_health": 20,
-				"tick": 51000,
 				"towers": 19,
 				"wave": 20
 			}
@@ -2189,8 +2069,8 @@
 				0,
 				"build",
 				"spoolGuard",
-				9,
-				16
+				21,
+				17
 			],
 			[
 				0,
@@ -2200,402 +2080,402 @@
 				1,
 				"build",
 				"spoolGuard",
-				8,
-				11
+				37,
+				16
 			],
 			[
 				2,
 				"build",
 				"spoolGuard",
-				19,
-				16
-			],
-			[
-				604,
-				"build",
-				"spoolGuard",
-				13,
-				16
-			],
-			[
-				766,
-				"launch_wave"
-			],
-			[
-				1387,
-				"build",
-				"spoolGuard",
-				26,
-				5
-			],
-			[
-				1604,
-				"build",
-				"spoolGuard",
-				37,
+				9,
 				17
 			],
 			[
-				1604,
+				733,
+				"build",
+				"spoolGuard",
+				13,
+				17
+			],
+			[
+				933,
 				"launch_wave"
 			],
 			[
-				2426,
+				1746,
 				"build",
 				"spoolGuard",
-				6,
-				0
+				16,
+				17
 			],
 			[
-				2457,
-				"launch_wave"
-			],
-			[
-				2898,
+				1986,
 				"build",
 				"spoolGuard",
-				21,
-				4
-			],
-			[
-				4403,
-				"build",
-				"spoolGuard",
-				30,
-				4
-			],
-			[
-				4995,
-				"launch_wave"
-			],
-			[
-				5479,
-				"build",
-				"spoolGuard",
-				3,
+				27,
 				5
 			],
 			[
-				6816,
-				"build",
-				"spoolGuard",
-				21,
-				10
+				1986,
+				"launch_wave"
 			],
 			[
-				7835,
+				3055,
 				"build",
 				"spoolGuard",
-				24,
-				19
-			],
-			[
-				9175,
-				"build",
-				"spoolGuard",
-				34,
-				0
-			],
-			[
-				10487,
-				"build",
-				"spoolGuard",
-				36,
+				1,
 				6
 			],
 			[
-				10487,
+				3115,
 				"launch_wave"
 			],
 			[
-				10932,
+				3356,
 				"build",
 				"spoolGuard",
-				31,
-				7
-			],
-			[
-				12072,
-				"upgrade",
-				1
-			],
-			[
-				12671,
-				"launch_wave"
-			],
-			[
-				12941,
-				"upgrade",
-				2
-			],
-			[
-				13372,
-				"upgrade",
-				3
-			],
-			[
-				14961,
-				"upgrade",
-				14
-			],
-			[
-				14961,
-				"launch_wave"
-			],
-			[
-				15387,
-				"upgrade",
-				27
-			],
-			[
-				15695,
-				"upgrade",
-				28
-			],
-			[
-				16851,
-				"upgrade",
-				43
-			],
-			[
-				17854,
-				"upgrade",
-				60
-			],
-			[
-				17854,
-				"launch_wave"
-			],
-			[
-				18347,
-				"upgrade",
-				61
-			],
-			[
-				19083,
-				"upgrade",
-				82
-			],
-			[
-				20027,
-				"upgrade",
-				90
-			],
-			[
-				21086,
-				"upgrade",
-				91
-			],
-			[
-				21335,
-				"launch_wave"
-			],
-			[
-				21668,
-				"upgrade",
-				92
-			],
-			[
-				22081,
-				"upgrade",
-				93
-			],
-			[
-				22340,
-				"upgrade",
-				114
-			],
-			[
-				24442,
-				"upgrade",
-				1
-			],
-			[
-				25062,
-				"upgrade",
-				2
-			],
-			[
-				25169,
-				"launch_wave"
-			],
-			[
-				25425,
-				"upgrade",
-				3
-			],
-			[
-				25861,
-				"upgrade",
-				14
-			],
-			[
-				26813,
-				"upgrade",
-				27
-			],
-			[
-				26885,
-				"launch_wave"
-			],
-			[
-				27386,
-				"upgrade",
-				28
-			],
-			[
-				27774,
-				"upgrade",
-				43
-			],
-			[
-				28718,
-				"upgrade",
-				60
-			],
-			[
-				28718,
-				"launch_wave"
-			],
-			[
-				29247,
-				"upgrade",
-				61
-			],
-			[
-				29757,
-				"upgrade",
-				82
-			],
-			[
-				30266,
-				"upgrade",
-				90
-			],
-			[
-				30618,
-				"launch_wave"
-			],
-			[
-				30907,
-				"upgrade",
-				91
-			],
-			[
-				31208,
-				"upgrade",
-				92
-			],
-			[
-				31622,
-				"upgrade",
-				93
-			],
-			[
-				31894,
-				"upgrade",
-				114
-			],
-			[
-				31894,
-				"launch_wave"
-			],
-			[
-				32309,
-				"build",
-				"spoolGuard",
-				31,
+				7,
 				11
 			],
 			[
-				32569,
-				"upgrade",
-				397
-			],
-			[
-				33042,
-				"upgrade",
-				397
-			],
-			[
-				33379,
+				4367,
 				"build",
 				"spoolGuard",
-				26,
-				13
+				25,
+				0
 			],
 			[
-				33803,
-				"upgrade",
-				411
-			],
-			[
-				34596,
-				"upgrade",
-				411
-			],
-			[
-				34912,
-				"build",
-				"spoolGuard",
-				3,
-				15
-			],
-			[
-				34912,
+				4367,
 				"launch_wave"
 			],
 			[
-				35271,
-				"upgrade",
-				412
-			],
-			[
-				35567,
-				"upgrade",
-				412
-			],
-			[
-				35726,
+				5424,
 				"build",
 				"spoolGuard",
 				31,
-				16
+				4
 			],
 			[
-				35885,
+				6473,
+				"build",
+				"spoolGuard",
+				22,
+				11
+			],
+			[
+				7597,
+				"build",
+				"spoolGuard",
+				4,
+				20
+			],
+			[
+				8110,
+				"launch_wave"
+			],
+			[
+				8267,
+				"build",
+				"spoolGuard",
+				35,
+				0
+			],
+			[
+				8853,
+				"build",
+				"spoolGuard",
+				37,
+				6
+			],
+			[
+				10369,
+				"build",
+				"spoolGuard",
+				7,
+				7
+			],
+			[
+				10369,
+				"launch_wave"
+			],
+			[
+				11019,
+				"upgrade",
+				1
+			],
+			[
+				12837,
+				"upgrade",
+				2
+			],
+			[
+				13893,
+				"upgrade",
+				3
+			],
+			[
+				13893,
+				"launch_wave"
+			],
+			[
+				14350,
+				"upgrade",
+				14
+			],
+			[
+				14748,
+				"upgrade",
+				27
+			],
+			[
+				16077,
+				"upgrade",
+				28
+			],
+			[
+				16353,
+				"launch_wave"
+			],
+			[
+				16642,
+				"upgrade",
+				43
+			],
+			[
+				16974,
+				"upgrade",
+				56
+			],
+			[
+				17311,
+				"upgrade",
+				61
+			],
+			[
+				18366,
+				"upgrade",
+				89
+			],
+			[
+				18717,
+				"launch_wave"
+			],
+			[
+				19026,
+				"upgrade",
+				90
+			],
+			[
+				19283,
+				"upgrade",
+				91
+			],
+			[
+				19593,
+				"upgrade",
+				108
+			],
+			[
+				20698,
+				"upgrade",
+				113
+			],
+			[
+				22994,
+				"upgrade",
+				114
+			],
+			[
+				22995,
+				"upgrade",
+				1
+			],
+			[
+				23151,
+				"launch_wave"
+			],
+			[
+				23490,
+				"upgrade",
+				2
+			],
+			[
+				23969,
+				"upgrade",
+				3
+			],
+			[
+				24309,
+				"launch_wave"
+			],
+			[
+				24658,
+				"upgrade",
+				14
+			],
+			[
+				25103,
+				"upgrade",
+				27
+			],
+			[
+				26341,
+				"upgrade",
+				28
+			],
+			[
+				26393,
+				"launch_wave"
+			],
+			[
+				26758,
+				"upgrade",
+				43
+			],
+			[
+				27154,
+				"upgrade",
+				56
+			],
+			[
+				27760,
+				"upgrade",
+				61
+			],
+			[
+				28768,
+				"launch_wave"
+			],
+			[
+				29063,
+				"upgrade",
+				89
+			],
+			[
+				29495,
+				"upgrade",
+				90
+			],
+			[
+				30000,
+				"upgrade",
+				91
+			],
+			[
+				30775,
+				"upgrade",
+				108
+			],
+			[
+				30775,
+				"launch_wave"
+			],
+			[
+				31360,
+				"upgrade",
+				113
+			],
+			[
+				31729,
+				"upgrade",
+				114
+			],
+			[
+				31904,
+				"build",
+				"spoolGuard",
+				37,
+				9
+			],
+			[
+				32268,
+				"upgrade",
+				410
+			],
+			[
+				33081,
+				"upgrade",
+				410
+			],
+			[
+				33526,
+				"build",
+				"spoolGuard",
+				37,
+				13
+			],
+			[
+				33966,
+				"upgrade",
+				411
+			],
+			[
+				34221,
+				"launch_wave"
+			],
+			[
+				34486,
+				"upgrade",
+				411
+			],
+			[
+				34588,
+				"build",
+				"spoolGuard",
+				27,
+				14
+			],
+			[
+				34726,
+				"upgrade",
+				448
+			],
+			[
+				35266,
+				"upgrade",
+				448
+			],
+			[
+				35941,
+				"build",
+				"spoolGuard",
+				33,
+				19
+			],
+			[
+				36487,
 				"upgrade",
 				453
 			],
 			[
-				36570,
+				36873,
+				"launch_wave"
+			],
+			[
+				36940,
 				"upgrade",
 				453
 			],
 			[
-				36820,
+				39305,
 				"launch_wave"
 			],
 			[
-				40075,
+				41193,
 				"launch_wave"
 			],
 			[
-				42802,
-				"launch_wave"
-			],
-			[
-				46589,
+				44018,
 				"launch_wave"
 			]
 		],
 		"final": {
-			"buttons": 2533,
-			"events": "5f8dc82fb368ba26da69c027c351fd7c1bc1cc66a12e1d3c503d27458c1ed621",
+			"buttons": 2470,
+			"events": "72b4a6b3b664c29fd6b34455a52585fea6c098bfa64927b38a0d33bb45e51f43",
 			"foes": 0,
-			"hash": "41e0aa1d483a05c699ad44976ea3d55c5c95e8abf33b50c4bdd3442196171a92",
+			"hash": "7a424c8864688906c1292fee75d0eb0b20ab1b425eece8fa91ed1f2d0ab93264",
 			"heartstone_health": 20,
-			"tick": 51417,
+			"tick": 48281,
 			"towers": 19,
 			"wave": 20
 		},
@@ -2603,8 +2483,8 @@
 		"max_waves": 20,
 		"outcome": "won",
 		"profile": "spoolOnly",
-		"seed": 3,
-		"ticks": 51417
+		"seed": 17,
+		"ticks": 48281
 	},
 	{
 		"checkpoints": [
@@ -2762,7 +2642,7 @@
 				"buttons": 40,
 				"events": "6cf283b27812d7ef4deacb351a2b65b0ba93d4e7fd2a0b0bbe994e5db87cc06d",
 				"foes": 6,
-				"hash": "593d58a40d5e93c104c46798b24720a827ae508aa852f396098e939d3032559b",
+				"hash": "6f967275636c6287fa9650417aeec702c5afc55b82291a8851f961ecc8d7758c",
 				"heartstone_health": 20,
 				"tick": 9000,
 				"towers": 9,
@@ -2772,7 +2652,7 @@
 				"buttons": 68,
 				"events": "bdc0a9fa00ac270810161bbdf24b13dd3f8d4de0bd25bf8670fb52a91bd0b7e7",
 				"foes": 13,
-				"hash": "52b7877646e1f1497a400074ce58d0f878009571c93c2360b1ab94066fdeb761",
+				"hash": "6078bbc9f44b298b35408bab4ec5bfe79687266193d20458748d253b4910b943",
 				"heartstone_health": 20,
 				"tick": 9600,
 				"towers": 9,
@@ -2782,7 +2662,7 @@
 				"buttons": 6,
 				"events": "e58de834dac501c5d65e0bd9a0891a87d6d658f5da883d2c6d2cd7771130620f",
 				"foes": 6,
-				"hash": "b4f122c6ceee5e3b995be6e5204be305f256331cf9310c3cd4d41c345f117d08",
+				"hash": "08ea6710b5b7a5745d1cd416f06fb35972d42e90b87a43893363a9d039be57f9",
 				"heartstone_health": 20,
 				"tick": 10200,
 				"towers": 10,
@@ -2792,7 +2672,7 @@
 				"buttons": 34,
 				"events": "59eb638bc119ec540314c42a9cf09f32224c2c8d264dd76f46aa459d3bf6e017",
 				"foes": 4,
-				"hash": "2609e0549ec9e27ee0532c6561dcb132ed7fc8e29acac8b684b737aba3170f21",
+				"hash": "e7055a01b14e1986f36519dd048cc2b9ae376aa443d20e2498f9b07f62918eaa",
 				"heartstone_health": 20,
 				"tick": 10800,
 				"towers": 10,
@@ -2802,7 +2682,7 @@
 				"buttons": 62,
 				"events": "aaff43a5eefd1a64dd0e1a735c51ce648f6e5dc7e71e64475a047804579425e7",
 				"foes": 2,
-				"hash": "3ca95419e7f0e79d81388778230694ae840f874c74806db847797d3bda1608c7",
+				"hash": "0308c181a29d8525aa8609d53630e376063a46cc293813c23e36becf20e7ad54",
 				"heartstone_health": 20,
 				"tick": 11400,
 				"towers": 10,
@@ -2812,7 +2692,7 @@
 				"buttons": 17,
 				"events": "ee578eea76659afbf805261b86e924088aec4d0e20e5b7743a3f170337ceb6ab",
 				"foes": 22,
-				"hash": "722a91e4d91928b2cb2c14cc9e92b8a4c7e27c2498b6646670cd98f1972c5b54",
+				"hash": "43af8f9b0afd0fb933a711f37b3431930c7543b6ce37fddb9ef8afe7f7913793",
 				"heartstone_health": 20,
 				"tick": 12000,
 				"towers": 11,
@@ -2822,7 +2702,7 @@
 				"buttons": 19,
 				"events": "8a66e21a3b9ad12314387696f30aeae2df222f67de03f25ad4415c89411677e2",
 				"foes": 9,
-				"hash": "38b9915fe8fa6d849933a747fd6a90f8a2c4f1c287ada4d03ba421ef34ad0ae7",
+				"hash": "e15a7d00e8d104b1e863ab0edcfaaf40e75b6fa7c4ca247ae7afc89c261d4989",
 				"heartstone_health": 20,
 				"tick": 12600,
 				"towers": 12,
@@ -2832,7 +2712,7 @@
 				"buttons": 42,
 				"events": "3cd19075e3e74e9113d481472558d7824968a3dd309f2cc37fe0f97f23a48504",
 				"foes": 5,
-				"hash": "78170b85e8be7293dc8fe29eda4969662b95841a8d9ee3487669a99754f10751",
+				"hash": "161aa9f341826e9869884e77fe85f6e93eba2635508517683eac21af3d2ba22d",
 				"heartstone_health": 20,
 				"tick": 13200,
 				"towers": 12,
@@ -2842,7 +2722,7 @@
 				"buttons": 22,
 				"events": "e1c4e77bd45f8818db1c0c30c88043414b3855add7e8dd72c44afe0927bbc87f",
 				"foes": 3,
-				"hash": "8417c1dfcdefca3b0cd1edbca28c416c748469d24816bb11a1a7d7ed3bf54680",
+				"hash": "67b42b9829a5c3b946355736895908ac0c7861405cec2b0f1b2f8ae22909366e",
 				"heartstone_health": 20,
 				"tick": 13800,
 				"towers": 13,
@@ -2852,7 +2732,7 @@
 				"buttons": 37,
 				"events": "ce19051b5d19db227aeec656c2659d5c5ffdc671e72fba23381a43e35d70c012",
 				"foes": 2,
-				"hash": "7a1ee4093e7fa388ce7fdaa387c42c22f8b2d0d3d7b9781dd387af95916cb5b2",
+				"hash": "550c6fb27bd396ac1fcfcd3fd111f2c798802c163e555648b04d909d8763cf87",
 				"heartstone_health": 20,
 				"tick": 14400,
 				"towers": 13,
@@ -2862,7 +2742,7 @@
 				"buttons": 16,
 				"events": "16f2eea477ac737874e30b2045fbd2142713cb3e9fef69e521c8c5f1aa598215",
 				"foes": 10,
-				"hash": "cc1535927a6c41b0dce96e70c627f2b157dd4b9383fd4c9a41de04fd8bfc3691",
+				"hash": "f0310e945fd08526612b07d1d6984120a3cf41df28a3ce66d296906c0f53dfcd",
 				"heartstone_health": 20,
 				"tick": 15000,
 				"towers": 14,
@@ -2872,7 +2752,7 @@
 				"buttons": 3,
 				"events": "ccc932a892f3747abfc98c164bc939d036bebbf21e48331f9e4158d0586f4c52",
 				"foes": 6,
-				"hash": "937d4df70a12128fd6b1da855e77128fc981ef6845fa4cb8a59dd0cc634d4efb",
+				"hash": "91e943851956e56840319015cf32ad347f52a7178f02e3d128b7b477f58e4d87",
 				"heartstone_health": 20,
 				"tick": 15600,
 				"towers": 15,
@@ -2882,7 +2762,7 @@
 				"buttons": 13,
 				"events": "e49e3e12cc73f980c702a696ff15bf29e598f38b84f41fb2b0264a2e6f6b58e5",
 				"foes": 4,
-				"hash": "a9d1a48de6f8688e30585872a2e9adec8d5c5565d14e8d17baca9ca651de8cc2",
+				"hash": "cd8f64cd9c0155e4063a10e12cb17b5fa8bc3a25e4a112d59d086ce76e82c0ae",
 				"heartstone_health": 20,
 				"tick": 16200,
 				"towers": 15,
@@ -2892,7 +2772,7 @@
 				"buttons": 43,
 				"events": "8a7be436b5626d00f41011d2eabe2095d323b41c1459767d6e34086a835b1680",
 				"foes": 2,
-				"hash": "6ceae2d7038fdfcf85408854481f3ce842720177240ec4efa76ade4cf4d2b5b3",
+				"hash": "c703830ee2b0c1db4989d3d8da188565b3f2298cd5d5746094c00a17cfd9ac70",
 				"heartstone_health": 20,
 				"tick": 16800,
 				"towers": 15,
@@ -2902,7 +2782,7 @@
 				"buttons": 58,
 				"events": "b38e9d4e90d78853d9a86d1ac5115930e5168508c78ff12abdf666ef70dc0b2e",
 				"foes": 1,
-				"hash": "44121cde489c61a4bce7f99bbc7de529416da7c3463496fd53bdb29c3465c020",
+				"hash": "dbf7192bb807114778986c3908edfb8725929f8aa7aa5b3f2a259aa42f1bb60e",
 				"heartstone_health": 20,
 				"tick": 17400,
 				"towers": 15,
@@ -2912,7 +2792,7 @@
 				"buttons": 59,
 				"events": "9a27396913f0a4e97018010bcdb87b7149975fb474e1bfe0c3c37afb2b977e52",
 				"foes": 23,
-				"hash": "f7929ad7ca3da2d0c2172efa3f86f110ee0bd6e1dcfdaa2dcc3cac5c9fae5b2b",
+				"hash": "073418e56d00ca8f470a22ee6a5ca7325569fc156130059385c6bd068327b835",
 				"heartstone_health": 20,
 				"tick": 18000,
 				"towers": 15,
@@ -2922,7 +2802,7 @@
 				"buttons": 56,
 				"events": "e83b3102940cea25c0f18fe45f95807f15ec84488c0f0a2637808e078ade389c",
 				"foes": 13,
-				"hash": "73aaeb23cbaf9e21e759c70edf1560e717f78594fbf07eb33b8c231405879dff",
+				"hash": "d3d1275b1923f13a978792b07d84a46426e8a62c4c96ac31047f53851b00d97d",
 				"heartstone_health": 20,
 				"tick": 18600,
 				"towers": 15,
@@ -2932,7 +2812,7 @@
 				"buttons": 56,
 				"events": "88ea9bcbee3d136216968fe1510b68736cbfc47f108d961b1cbb18cf309636af",
 				"foes": 13,
-				"hash": "08d641e3a906d54cfb0e2ea84a720088d94a8e5cfb611378ac853894e0db35be",
+				"hash": "ea622616fa64dc26e4fe97503ac355ccceed86774eb8b463992658ac0880337f",
 				"heartstone_health": 20,
 				"tick": 19200,
 				"towers": 15,
@@ -2942,7 +2822,7 @@
 				"buttons": 26,
 				"events": "b96b4c79d4ae6cb805209e91bfe07f4460c1211de92ffe5fdee07128e3c289b3",
 				"foes": 11,
-				"hash": "a658f813500696a424b1109bc082e14f732cbcbfb1a1390113f938d2cf0fa32a",
+				"hash": "4db9ebf6e49c34056aa726569191a427741aa67b24947888198281e31a11c793",
 				"heartstone_health": 20,
 				"tick": 19800,
 				"towers": 15,
@@ -2952,7 +2832,7 @@
 				"buttons": 11,
 				"events": "dfa293d42c23b17c91f10752f9fce8a09ffbad4ef725d91c4d1ab4be768103e5",
 				"foes": 5,
-				"hash": "845c15f8e100dcb176ea8dedf62f26094cbfd8d276886e78f0c028fe72d51bb1",
+				"hash": "e06513e944d363f3a41ae29dd15f32144ea71fc86c0fb1cc29f253ec0265dcf0",
 				"heartstone_health": 17,
 				"tick": 20400,
 				"towers": 15,
@@ -2962,7 +2842,7 @@
 				"buttons": 41,
 				"events": "fa1ba4cbce903b1b85dcf54273d014a00ead0c2a9d7760103349a86bc5c3f294",
 				"foes": 3,
-				"hash": "bb17e74184f0f9a7d2848de32017ddf10004d7de5551585232cfcf27f862efbc",
+				"hash": "7968d3692cf5d33721dfb067bf23e20095165f10e24a4034964f26fdccc397c2",
 				"heartstone_health": 17,
 				"tick": 21000,
 				"towers": 15,
@@ -2972,7 +2852,7 @@
 				"buttons": 11,
 				"events": "58f299ee35834fef4c7bc4f7c2ec36229a0ec1006d5fc76fb5c433f6029018aa",
 				"foes": 1,
-				"hash": "16cefadc9eca6e06853a7f4d016f9b3a651e02a4ab695bb1fb6b4409b7240668",
+				"hash": "3c3ef9e03d9486d997bfb1affd6a6af777653b188b994269960ba8e3d5aba256",
 				"heartstone_health": 17,
 				"tick": 21600,
 				"towers": 15,
@@ -2982,7 +2862,7 @@
 				"buttons": 11,
 				"events": "422cdb4c35b3c431f0ea6664315c1b429086ab2042f7ab98c0e079f6bcc8264d",
 				"foes": 1,
-				"hash": "db4355e57e0fe55e40bef3b57f8397c66950e76c182fa1805ca7a988cf86156a",
+				"hash": "b95d58cd4b1b20b0e23f618aea37b235045d05d5674e2cec063ea044a5da34ee",
 				"heartstone_health": 17,
 				"tick": 22200,
 				"towers": 15,
@@ -2992,7 +2872,7 @@
 				"buttons": 14,
 				"events": "70c84f7edead2bd1c586aa2a88b01b87bda9fdf625a303b274e2f25465c55b0a",
 				"foes": 22,
-				"hash": "c5dfcb7fd051400241fe3ca8e1b48b41c38e2f88eea60b6808b979909148926f",
+				"hash": "860db9e30476201a3549f343ea310cc2660b2bffe405c647f4e5a9ddd008a5df",
 				"heartstone_health": 17,
 				"tick": 22800,
 				"towers": 15,
@@ -3002,7 +2882,7 @@
 				"buttons": 21,
 				"events": "bc6bbe091fecb58077fb6e9fa17951f3d93c013e062876824cf57431603eb80a",
 				"foes": 15,
-				"hash": "b5e97905233de8dbed0103991c18466e79cd4d0ddac018ad7535b1a98d4ea1a9",
+				"hash": "147162794a3a0214539ae5773a55afd172f7a1e4554df1bbd3fbdef4c0730e32",
 				"heartstone_health": 17,
 				"tick": 23400,
 				"towers": 15,
@@ -3012,7 +2892,7 @@
 				"buttons": 41,
 				"events": "69234cc56762521b65a7d53938040df4cc285ea718777a21cff50431257d07eb",
 				"foes": 11,
-				"hash": "4bff71e084dd518cdc14354bf438c90c819d3206a7d46986a5e42d3e7c1b4cc6",
+				"hash": "53eac2f18d3b4dbf343e538d80795a04d466687679b1026f709309e8f7204c70",
 				"heartstone_health": 17,
 				"tick": 24000,
 				"towers": 15,
@@ -3022,7 +2902,7 @@
 				"buttons": 73,
 				"events": "9cd6706da15cb37bf177e0ed3d63fcdb8924bc24302f8bb3b99d7baf99fb18aa",
 				"foes": 9,
-				"hash": "8e4444709c50789b3319265bee026b599505200480af52aea60c7c84a318f784",
+				"hash": "e954eaa67bcca7842bcd25009aa08fd0c2c7d48dd7001e9871cb8dc5fd116c53",
 				"heartstone_health": 17,
 				"tick": 24600,
 				"towers": 15,
@@ -3032,7 +2912,7 @@
 				"buttons": 15,
 				"events": "a3641e241f0cba91e1dee5824d69659c3cefb9666b22b7ab3fce50775f58a85d",
 				"foes": 4,
-				"hash": "1c7d4ca964994f69ca8152dbae308eac23c50587a3d094124f3717e8ad6f9bb7",
+				"hash": "bb48e163ac0e88c87412a06bf06e12570ba05cdc3d05a08121295d7525cd85f6",
 				"heartstone_health": 14,
 				"tick": 25200,
 				"towers": 15,
@@ -3042,7 +2922,7 @@
 				"buttons": 47,
 				"events": "7377baca565899543194b25099d1bce82e39ef5354e6dbda468cc4a096fd4acb",
 				"foes": 2,
-				"hash": "e3fa5b7ffb3c929214be4c26d20fa6e6f482f5c7ffdaa0c85fa290ad62112a63",
+				"hash": "ff6716b189d6b0ead4c626a2e110fbc428c583dc3c8651a8773cf7577a8d6a85",
 				"heartstone_health": 14,
 				"tick": 25800,
 				"towers": 15,
@@ -3052,7 +2932,7 @@
 				"buttons": 63,
 				"events": "0c8de66c64ecfaf7e113a33eed8bb0557a165c0ccb425d471349570fbd80db46",
 				"foes": 1,
-				"hash": "8f8bff72f9d309a563dba6a9a5e693efd86fbbb9adaa6e49b1981941e6454e48",
+				"hash": "ceefd08a38510a3517050451461576c5cac4610bd447bf14bc5b14101417fced",
 				"heartstone_health": 14,
 				"tick": 26400,
 				"towers": 15,
@@ -3062,27 +2942,27 @@
 				"buttons": 73,
 				"events": "bca23c18d0863b635e8a521fa38f27de9836df3d86c9ea52a10d6e5512ff8417",
 				"foes": 5,
-				"hash": "68f9fca193b28e77cf0fc78c011b26ef2191745263950add55acf0733779b3a6",
+				"hash": "2195820728c2dd833e3c20f724528481608e819b5403f3a6291b0aba8c3ce1cf",
 				"heartstone_health": 14,
 				"tick": 27000,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 18,
-				"events": "8fe80eee3fbbb3a24d729a1984906e5b3bd564e99844fa66a3c8020119a06136",
-				"foes": 23,
-				"hash": "ab12051943f2402d987a1028f5c7a6078368ce07bd7976d9104b579305dbc6f5",
+				"buttons": 8,
+				"events": "9ed6455ded4300ed04bfec8e20ef2966f973436571b404fbff7b10ec9c71bfd6",
+				"foes": 25,
+				"hash": "7f4fc67cec10bf444b8270b2bdbea158287819985e0d593575db4b98a1d8a878",
 				"heartstone_health": 14,
 				"tick": 27600,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 8,
-				"events": "f1fb18cf04f1ac5cae1440d9fb7867484a0b32a62cf911cb496c339e0becd1f2",
-				"foes": 13,
-				"hash": "8bc3c0e748a90eb9bb28e9ad7c2ebbfde2b5c73a00423e08631f22229fbe7fe7",
+				"buttons": 85,
+				"events": "c750a8d633f1fb0268a431d6ffd5bbc2bd8d634dd5e760646e208d3fff433ffe",
+				"foes": 14,
+				"hash": "d3a7c592ce8e4bf6cb262fb1b51fe07bd7d32c6408955b4ea1d9bb7d7f58400d",
 				"heartstone_health": 14,
 				"tick": 28200,
 				"towers": 15,
@@ -3090,213 +2970,133 @@
 			},
 			{
 				"buttons": 49,
-				"events": "b270ce1064d3067e5a7a816e2c8d5d0ca98c1fbbd1640d82cbb5936d30c90681",
+				"events": "33cd20a52ab6b0c3bc37053773e82be5190d77635d9552f2edc96b9c1ff6f071",
 				"foes": 10,
-				"hash": "4c094e0f3be01b7016554c7dd45dd90c7706e215898e61dd81295f6a4cdd7351",
+				"hash": "c4738df7bb290d0be4fa6ba5d12662cbb1b6910c95fd4f728b521347ac69f788",
 				"heartstone_health": 14,
 				"tick": 28800,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 65,
-				"events": "1379a63ff9cd4ae2489fd1a6d7a6ebab0fe1a3aac810470674be68de9838123f",
-				"foes": 7,
-				"hash": "7169d903e61a0f36a40b095d76b5696ace9938a07b14af2c4b2c0b8f2e9e6488",
+				"buttons": 49,
+				"events": "efb495de347ea32ee745bb62be49c5e272c6690b196cff07a27694ad6c5e6ce8",
+				"foes": 8,
+				"hash": "f5cfa84961022395d88bd87a972bf0d01885c5ac4df589e1479595c914eafa36",
 				"heartstone_health": 12,
 				"tick": 29400,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 23,
-				"events": "0dbe10a0294dab1db6627b122740da1eb878f1c7cb1f4b6d0f6c54999204bf9d",
-				"foes": 4,
-				"hash": "3b25d6813b345ad7dba5dfccecd210e194217bd442601d14f149a2a03f56f25a",
+				"buttons": 7,
+				"events": "6da8e5730d72c234bbba283c4639305c55339aa8ccd911b7655d42a57eab8f09",
+				"foes": 5,
+				"hash": "bcee5892ca26c09d59b3f19c173074ef8e24d46771845c0e33eb31d6c84243d4",
 				"heartstone_health": 12,
 				"tick": 30000,
 				"towers": 15,
 				"wave": 11
 			},
 			{
-				"buttons": 28,
-				"events": "962a4e76c24ed8edd89d2438f956045379192432c640a4c4a3627dddbe1606d2",
-				"foes": 17,
-				"hash": "464f14a48d731d3aaeeeebbaba0d35827b140631a275462d26223b85345d1501",
-				"heartstone_health": 10,
+				"buttons": 7,
+				"events": "b9e146145c5f908b732a909e431fdd181d8741df4441900ac9defe7d7a36cd53",
+				"foes": 15,
+				"hash": "0f70fce80b954180e5dbaec7492262b104f12fad7113b99fcfb9f9e74c6b8188",
+				"heartstone_health": 8,
 				"tick": 30600,
 				"towers": 15,
 				"wave": 12
 			},
 			{
-				"buttons": 54,
-				"events": "cb91857f5a28e04285a29e1f01fe272f8cd29b0a3a06c3bed72408dc43f8339e",
+				"buttons": 38,
+				"events": "0d607743422b33698739ae3858ab1497ba7a5798b13b8c2b5156f9d7d5a74a74",
 				"foes": 10,
-				"hash": "8a8ef293873e642f20494919fec93f86a6ed15676973a863c7a35e07ed2c7ffc",
-				"heartstone_health": 10,
+				"hash": "9fbaecad8f0fca3bec4736e6c3d31f788c9d8fa544fbced9c67d81d8741eb44f",
+				"heartstone_health": 8,
 				"tick": 31200,
 				"towers": 15,
 				"wave": 12
 			},
 			{
-				"buttons": 88,
-				"events": "46c9602153a100f993861ac96f7ddf9f694251951c6eb05f816b8934ed81c46d",
-				"foes": 8,
-				"hash": "b9f8f28f2239f2916b64046edee6a1c3fa9d3bdfeeb53135afaa3e4f3c740def",
-				"heartstone_health": 10,
+				"buttons": 55,
+				"events": "2c2c64175bf13dda2d787790326b47ab7bf9b40fee6c81b2ead795ea37388fb3",
+				"foes": 9,
+				"hash": "3e06025ac071a2b298310b43db8429be3fe64258cb930ecc86a742cd91f671d8",
+				"heartstone_health": 8,
 				"tick": 31800,
 				"towers": 15,
 				"wave": 12
 			},
 			{
-				"buttons": 29,
-				"events": "3048982b998413ee0729c45aed6eddd5a42356e82f3dfb9cea32f3ef878ef58d",
-				"foes": 5,
-				"hash": "359eaf141e9e1f08e98bdb6addb5a986966bd50dc077f7eb1af0a333f84b0e11",
-				"heartstone_health": 10,
+				"buttons": 89,
+				"events": "d265bfb2f7926cccfc514c3889cb07973d11b68a32f85801f300edcf62429026",
+				"foes": 7,
+				"hash": "a14315ca49a3291b644642f657ec79c5814821705a86d64a477a5390b227d443",
+				"heartstone_health": 8,
 				"tick": 32400,
 				"towers": 15,
 				"wave": 12
 			},
 			{
-				"buttons": 11,
-				"events": "425bfb7a59c3011b319a741e2a8cae4abec448efb294e40b847598b107e7dcb6",
-				"foes": 9,
-				"hash": "66f981b0a5e74f489f573e5c026cb5993ff80e160208496f87af2f958151777a",
-				"heartstone_health": 8,
+				"buttons": 39,
+				"events": "c98167b145dfc101b9b2ae057f6d62dc0745f70758856ce7be0617bf51d9d00c",
+				"foes": 1,
+				"hash": "ebfa0f0ebfa5371cb775d0dfab8bfd08798b40545c41e098d389c2f558dcd532",
+				"heartstone_health": 6,
 				"tick": 33000,
 				"towers": 15,
-				"wave": 13
+				"wave": 12
 			},
 			{
-				"buttons": 64,
-				"events": "6d3b54da93effca8d7c6e65007dac14319353376a00b75a2765a8482b97fd68d",
-				"foes": 23,
-				"hash": "9e43d793ebd9ada5f30c290b223d8ca39eaead515f851abc3f634658d8411e27",
-				"heartstone_health": 8,
+				"buttons": 10,
+				"events": "ea983b3d5b60aabac95b4b669aad4fa94ac60a23eb4578b496f07667f17f2325",
+				"foes": 24,
+				"hash": "6c72084837952e6d2beb6740a39a173129d8652340c0959c4a710cd26f4fee86",
+				"heartstone_health": 6,
 				"tick": 33600,
 				"towers": 15,
 				"wave": 13
 			},
 			{
-				"buttons": 20,
-				"events": "e7c173de5be8ee1124f3f6a39fb90f408fad78c5f336a55d5323a58822d71aa5",
-				"foes": 13,
-				"hash": "26b30623c98a6ef8fb5cd8264a54cdcad137b4494ac7571d927b06b12ca46c8d",
-				"heartstone_health": 8,
+				"buttons": 66,
+				"events": "f8ac5a24e78b72137a61fac6b04cbc16d23b3e8bb79d2a73dd6522e16c5fe799",
+				"foes": 21,
+				"hash": "8e9ca1a632351ee16248cc25cff031a968e70eef54527b1b2edc493ecefdc74b",
+				"heartstone_health": 6,
 				"tick": 34200,
 				"towers": 15,
 				"wave": 13
 			},
 			{
-				"buttons": 63,
-				"events": "8724cf3ce0f0d790347752a71bfad8558dfeca9718df37da7fc5b974af5973b4",
-				"foes": 10,
-				"hash": "3e2ae0cfa8cff14e62a86d1f0acb8f0711a9a25132cfb75537177ac388ed2a6f",
-				"heartstone_health": 8,
+				"buttons": 30,
+				"events": "6a06d338a1e5cc578f7111471b19a659bfc7962c42b02fdd8655c4b1b46b2f16",
+				"foes": 11,
+				"hash": "68808c60b8c3614c7edb27633fde736be1ce594b67a1689f7c73d2ec9201d07f",
+				"heartstone_health": 6,
 				"tick": 34800,
 				"towers": 15,
 				"wave": 13
 			},
 			{
-				"buttons": 30,
-				"events": "80aabd9a5ffc607d3df0516eef13b3a7981299e817d61b1af047a0053745566a",
-				"foes": 5,
-				"hash": "305a57c13e1f8991230b6c554d5b621ac1611b37085097e8d33ec0f7a2f06514",
-				"heartstone_health": 8,
+				"buttons": 81,
+				"events": "b7f18056e482e86513d04e89fec0eea040b45f7e4cd21a2caea8b2f0dd7266f8",
+				"foes": 8,
+				"hash": "95b639488bbb359a7a1efe5685e2388fafa2b90ee71cb4b1d6bb36ad48ba3333",
+				"heartstone_health": 6,
 				"tick": 35400,
 				"towers": 15,
 				"wave": 13
 			},
 			{
-				"buttons": 12,
-				"events": "b00ffa0ed413a78eeaa23854d3d4317f15a8e0473c0e82131ee25b238344171e",
-				"foes": 3,
-				"hash": "2efe326782f0bcd371a024cf64249ab33adf37c57478288e0d0b560d545ada37",
-				"heartstone_health": 4,
+				"buttons": 31,
+				"events": "cf29f5627c33b1be67ced3bf006fa72a0e430ea4d3fd6db4c5c3e53c72bc648d",
+				"foes": 4,
+				"hash": "d1cc3b9631d33abbec375c30bf52c66443e575f8c79196659c3885bc92c21962",
+				"heartstone_health": 6,
 				"tick": 36000,
 				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 71,
-				"events": "1a6de8b85611ebbba0f6f7426a130d347efe88eb21fec43e51ac1709e0468b25",
-				"foes": 26,
-				"hash": "c45d1e6c70fe36dabcfbdd6e2aae8d550b87797d335eb8161f6e6a85a66d873b",
-				"heartstone_health": 4,
-				"tick": 36600,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 68,
-				"events": "b82bf5c4bc46ae981953eca8980f4f0b97341f0cc98c1a158e2ed0b0326f818b",
-				"foes": 9,
-				"hash": "8cddcb8f7386a741a28507cb17c462d99c9b3b091390c0f78c6134aee070207b",
-				"heartstone_health": 4,
-				"tick": 37200,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 104,
-				"events": "9e4f9a83d9db5a286d42818bd9f335a01d16bfa1ad09c9c993173cf254ed164e",
-				"foes": 7,
-				"hash": "54e6ebc8bd3a15607cb674ca46550c3bed2d12196c11e61cb9465c1ad66cd057",
-				"heartstone_health": 4,
-				"tick": 37800,
-				"towers": 15,
-				"wave": 14
-			},
-			{
-				"buttons": 131,
-				"events": "1c8adfc1c5db4eb3c11c09f611b3364663938abe861935b3628f4eec7c86d6ce",
-				"foes": 0,
-				"hash": "830df3ae4287c62c72e7477d14a4b7dca48ca800feff1eaddfa67451b3e1c752",
-				"heartstone_health": 4,
-				"tick": 38400,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 158,
-				"events": "374e6a1f46735a3569b3cde3570b75a10c757bdb4915cb9325e060785efb2f2d",
-				"foes": 48,
-				"hash": "547ba2a64d72024fd44243b0538c33d886c14ba9f8652627a607337b12bead8e",
-				"heartstone_health": 4,
-				"tick": 39000,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 90,
-				"events": "2ed1c793c16fe21d8a6f7db9176786289426b5ac68895e04cd4448b3f440425e",
-				"foes": 26,
-				"hash": "d2d2f858dd68e2f31276361ccd49d82dd13c0c6fc4e3e5a5ad67147ebff148a9",
-				"heartstone_health": 3,
-				"tick": 39600,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 15,
-				"events": "a08506fc8a459e777ada094c979e49a80e505ad3f2a9f736603b390651328480",
-				"foes": 13,
-				"hash": "dd58dbf500e0d196e35ef2868247d7095627608b8497a34c1341227cf3260e01",
-				"heartstone_health": 1,
-				"tick": 40200,
-				"towers": 15,
-				"wave": 15
-			},
-			{
-				"buttons": 115,
-				"events": "e4a07390ab414b2604f4d9155eb887a1eedab63690797d93ed8efe0d24db30c4",
-				"foes": 7,
-				"hash": "f3723552b8937606c1be2b12cd936c57665de32bc1dd93b053fafdc229501372",
-				"heartstone_health": 1,
-				"tick": 40800,
-				"towers": 15,
-				"wave": 15
+				"wave": 13
 			}
 		],
 		"commands": [
@@ -3380,8 +3180,8 @@
 				8773,
 				"build",
 				"spoolGuard",
-				30,
-				6
+				29,
+				5
 			],
 			[
 				8886,
@@ -3423,8 +3223,8 @@
 				14722,
 				"build",
 				"thimbleMortar",
-				30,
-				0
+				34,
+				2
 			],
 			[
 				14722,
@@ -3434,8 +3234,8 @@
 				15595,
 				"build",
 				"prismSpire",
-				34,
-				2
+				20,
+				6
 			],
 			[
 				17653,
@@ -3500,113 +3300,75 @@
 				"launch_wave"
 			],
 			[
-				27406,
+				27410,
 				"upgrade",
 				86
 			],
 			[
-				28175,
+				28366,
 				"upgrade",
 				109
 			],
 			[
-				29779,
+				29957,
 				"upgrade",
 				110
 			],
 			[
-				30418,
+				30441,
 				"upgrade",
 				135
 			],
 			[
-				30418,
+				30441,
 				"launch_wave"
 			],
 			[
-				30961,
+				30989,
 				"upgrade",
 				160
 			],
 			[
-				32223,
+				32610,
 				"upgrade",
 				1
 			],
 			[
-				32794,
+				33151,
+				"launch_wave"
+			],
+			[
+				33423,
 				"upgrade",
 				26
 			],
 			[
-				32794,
-				"launch_wave"
-			],
-			[
-				33854,
+				34482,
 				"upgrade",
 				41
 			],
 			[
-				35182,
+				35724,
 				"upgrade",
 				87
-			],
-			[
-				35983,
-				"upgrade",
-				88
-			],
-			[
-				35983,
-				"launch_wave"
-			],
-			[
-				36755,
-				"upgrade",
-				133
-			],
-			[
-				37953,
-				"upgrade",
-				134
-			],
-			[
-				38395,
-				"launch_wave"
-			],
-			[
-				39072,
-				"upgrade",
-				2
-			],
-			[
-				40013,
-				"upgrade",
-				25
-			],
-			[
-				41040,
-				"upgrade",
-				58
 			]
 		],
 		"final": {
-			"buttons": 27,
-			"events": "9d000d969e2d833d52f2b9d1a0e4e7d69aa70b78e1ce94b69c5d758692e0b5ba",
-			"foes": 2,
-			"hash": "33f455552b0a3f99b82a1eb36aae2e76d58825d72568eddae86f8f670e325262",
+			"buttons": 48,
+			"events": "4f85fc52fae876327113914f2e8af772c3b4858c9befe386fa4fb9a71b5c8194",
+			"foes": 0,
+			"hash": "7fc530ff7d8ef01b8432b91f6acde68acca186f9e1041419898c8e981d718222",
 			"heartstone_health": 0,
-			"tick": 41184,
+			"tick": 36288,
 			"towers": 15,
-			"wave": 15
+			"wave": 13
 		},
 		"layout": "valley",
 		"max_waves": 20,
 		"outcome": "lost",
 		"profile": "mix",
 		"seed": 2,
-		"ticks": 41184
+		"ticks": 36288
 	},
 	{
 		"checkpoints": [

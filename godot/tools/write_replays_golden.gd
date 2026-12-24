@@ -7,13 +7,13 @@
 extends SceneTree
 
 ## Seed, bot profile and waves on the layout valley, the game board since #458 (foes at half pace,
-## the Knight's skills): two won runs (spoolOnly 2 and 3), lost runs (mix 2, mortarHeavy 7,
+## the Knight's skills): two won runs (spoolOnly 7 and 17), lost runs (mix 2, mortarHeavy 7,
 ## guardMix 3), a run stopped at the wave cap (prismHeavy) and each strategy. A game must end inside
-## the bot's thirty minutes, which the half pace makes tight. guardMix 3 builds Guard Tents and a
-## Mess Tent, so the barracks tick path is covered.
+## the bot's thirty minutes, which the half pace makes tight: both wins end at least 10% under
+## that. guardMix 3 builds Guard Tents and a Mess Tent, so the barracks tick path is covered.
 const GAMES := [
-	[2, "spoolOnly", 20],
-	[3, "spoolOnly", 20],
+	[7, "spoolOnly", 20],
+	[17, "spoolOnly", 20],
 	[2, "mix", 20],
 	[7, "mortarHeavy", 20],
 	[3, "prismHeavy", 6],

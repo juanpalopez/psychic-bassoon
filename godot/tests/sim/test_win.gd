@@ -124,15 +124,15 @@ func test_no_wave_can_be_launched_after_the_win_wave() -> void:
 
 
 func test_the_scripted_bot_wins_a_20_wave_run() -> void:
-	# seed 3 on the layout valley (#458, foes at half pace) with the spool-only profile, 20 Heartstone
-	# health left, inside the bot's thirty minutes (seed 5 no longer is since #661)
-	var result := BotRunner.play(3, PROFILES.PROFILES.spoolOnly, 20)
+	# seed 17 on the layout valley (#458, foes at half pace) with the spool-only profile, 20
+	# Heartstone health left, 10% inside the bot's thirty minutes (#661)
+	var result := BotRunner.play(17, PROFILES.PROFILES.spoolOnly, 20)
 	assert_eq(result.waves_cleared, 20)
 	assert_true(result.won)
 	assert_false(result.over)
 
 
 func test_the_win_replays_identically() -> void:
-	var a := BotRunner.play(3, PROFILES.PROFILES.spoolOnly, 20)
-	var b := BotRunner.play(3, PROFILES.PROFILES.spoolOnly, 20)
+	var a := BotRunner.play(17, PROFILES.PROFILES.spoolOnly, 20)
+	var b := BotRunner.play(17, PROFILES.PROFILES.spoolOnly, 20)
 	assert_eq(a, b)
