@@ -29,6 +29,6 @@ Upload with an image grant, submit once with a stable `idempotency_key`, poll un
 5. Build held items from their own pictures and give each to one bone.
 6. The model faces +X, feet at z = 0, one unit tall. The script prints triangles, the worst edge stretch per clip and how often items cut into the body.
 
-Targets: crowd foe about 1,500 triangles, hero about 5,000, boss about 5,000, tower 1,500 to 3,000 per level.
+Targets: crowd foe 800 to 1,200 triangles (the Orc needed 1,938 for clean folds: say so in the PR and measure 80 on the phone), hero about 5,000, boss about 5,000, tower 1,500 to 3,000 per level.
 
 Two strongest bone weights per vertex is all the crowd shader reads, so paint weights for two.

@@ -67,7 +67,7 @@ Read `references/animation.md` before setting a single key. It holds the rules t
 
 ## 8 Game
 
-- GLB in `godot/assets/models/`, a row in `assets/CREDITS.md` that names Tripo when it was used, and `node scripts/check-assets.mjs` green. The asset folder has a size budget: check the room left before you start, not at the end.
+- GLB in `godot/assets/models/`, a row in `assets/CREDITS.md` that names Tripo when it was used, and `pnpm check:assets` green. The asset folder has a size budget: check the room left before you start, not at the end.
 - Tests: the clips a unit needs exist, death plays to its end and the unit then leaves, triangles are within the target. Goldens and `godot/sim` do not change for art.
 - Captures at the closest zoom, the start zoom and the overview, next to units that already look right.
 - 60 fps with 80 foes on the owner's phone is the hard limit. Triangle and size budgets are targets; a PR over one says why.

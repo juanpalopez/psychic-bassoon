@@ -40,7 +40,7 @@ Every foe and hero has one, and it is part of the design, not a fall-over at the
 - One walk clip plays per stride length walked, and the game board halves foe speed. Give slow foes long clips with evenly moving feet; a hold in a walk makes the feet slide.
 - The blow of an attack clip sits at half of the clip.
 - The lowest point of the rest pose stands on the road. A flyer's height lives in its root bone.
-- A foe that content says cannot be blocked, or does no damage, never plays an attack.
+- A foe that content says cannot be blocked, or does no damage, never plays an attack. The Golem has damage in its content but cannot be held, so it has no attack clip either.
 
 ## Boxy units are puppets
 

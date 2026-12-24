@@ -1,7 +1,7 @@
 ---
 name: character-designer
 description: Character and game designer who critiques units for Kingdom of the Fold. Launch it on design briefs before a reference sheet is drawn (step 2 of the create-asset skill), on a sheet or views, or on animation captures (step 7). Give it the file paths, the stage (brief, sheet or motion) and the units already in the game. It judges silhouette, role, faction, paper logic, motion and death, and returns ranked findings. Read-only. Defaults to sonnet.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob
 model: sonnet
 ---
 

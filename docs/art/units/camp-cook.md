@@ -1,6 +1,6 @@
 # Camp Cook (hero, not yet in `heroes.gd`)
 
-Type: hero, support. Heals nearby troops; Boiling Stew Splash burns and slows foes in an area. Tickets #275 and #300. The hero has a design but is not playable yet; numbers come from the roster.
+Type: hero, support. Rations and Morale heals the guards nearby; Hearty Helping feeds the three nearest towers, which then hit harder for a while. It does no damage to foes. Tickets #275 and #300. The hero has a design but is not playable yet; numbers come from the roster.
 
 - **Reads as:** a round, wide friend in blue with a giant ladle. As tall as the Knight without the plume, wider, no shield.
 - **Paper idea:** an apron folded from a stained recipe page and a tall chef's hat pleated like a cupcake case.
@@ -12,5 +12,5 @@ Type: hero, support. Heals nearby troops; Boiling Stew Splash burns and slows fo
 - **Colours:** kingdom blue `#2f5cc0`, cream `#f3e3c0`, kraft `#b98a5a`, dark handle `#5a3a22`, ochre `#e0a23c`, stew `#d9662b`.
 - **Attitude:** warm, loud, moves like someone who carries pots all day.
 - **Idle:** stirs the pot over the shoulder, tastes. **Run:** a bouncy trot, hat and pot swing late.
-- **Attack:** a backhand with the ladle. **Ability:** scoops from the pot, a big wind-up, throws a wide arc of stew.
+- **Attack:** a backhand with the ladle. **Ability:** scoops from the pot, a big wind-up, and tosses steaming bowls to the nearest towers.
 - **Fall:** sits down hard and tips onto one side, the hat pops off and rolls. **Rise:** pushes up and puts the hat back on.
