@@ -12,11 +12,19 @@ codex exec --skip-git-repo-check -s workspace-write -C "$dir" -i "$dir/style.png
 
 > Use your built-in image generation tool once to make one landscape image, then save it in the current directory as `<id>-sheet.png`. Do nothing else. The attached sheet is the style and layout to match: a papercraft game character sheet on cream paper. New character: **<name>**, <one-line role>. <Body, proportions against the Goblin and the Knight>. <Head and face>. <Clothes and materials>. <Weapon or props>. <Palette with hex values>. Panels: large hero pose at the left; turnaround (front, three-quarter, side, rear); head and expressions (idle, attack, hurt); each held item from the front and the side; parts taken apart; material close-ups; and a small row with three key poses: <attack wind-up>, <attack hit>, <defeated>. Handmade look: thick matt card, visible fibre, folded planes, corrugated edges where the card is cut, bevelled chunky shapes, no plastic, no metal shine. The same design in every panel. Few and short labels.
 
-## Body view
+## Master pictures (edits, not new drawings)
 
-> … make one square image, save it as `<view>.png`. The attached sheet shows the character. Draw only this character, <front | left side | back> view, exact orthographic view at chest height, T-pose with arms straight out to the sides, legs a little apart, **empty open hands or fists, no weapon, no shield, no cape**, whole body in frame with a margin, plain light grey background, flat even light, no ground shadow, no text. Same proportions, colours and details as the sheet.
+Give the approved picture as the input and say what changes; everything else stays.
 
-Give the approved front view as a second picture when you make the left and back views; it keeps them in step.
+> Edit the attached picture. Same character, same details, same proportions, same straight camera without perspective. Change only the pose: both arms hang 30 degrees out from the body, as mirrored copies, with upper arm, forearm and hand as separate blocks with a thin dark gap at the joints and background visible between arm and trunk. Empty hands.
+
+> Turn the same figure to show a straight view of its left side. All heights stay exactly as in this picture: top of head, shoulders, waist, hem, knees and feet.
+
+> … its straight back view. We see only the back of the head: no face, no eyes, no mask.
+
+> Removal edit, not a new drawing: same camera, same size and position of everything that stays. Take off <armour or clothes>, leaving <plain body>.
+
+Start the back view from an approved back picture when there is one, so that straps and stamps survive. Compare the output file with the input: the tool sometimes returns the input unchanged.
 
 ## Item view
 

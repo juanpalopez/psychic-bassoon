@@ -5,7 +5,7 @@ description: Create or redo a game asset for Kingdom of the Fold, from idea to a
 
 # Create an asset
 
-One asset goes through eight steps. Each step leaves a file, so work can stop and carry on in another session. The person who owns the game approves the look at three gates; everything between gates runs without asking.
+One asset goes through eight steps. Each step leaves a file, so work can stop and carry on in another session. The person who owns the game approves the look at four gates; everything between gates runs without asking.
 
 | Step | Output | Who |
 | --- | --- | --- |
@@ -13,12 +13,13 @@ One asset goes through eight steps. Each step leaves a file, so work can stop an
 | 2 Critique | findings in the brief | `character-designer` agent |
 | 3 Sheet | `<art>/<id>/sheet/<id>-sheet.png` | Codex image tool |
 | **Gate A** | owner approves the sheet | owner |
-| 4 Views | `<art>/<id>/views/*.png` | Codex image tool |
-| **Gate B** | owner approves the views and the credits to spend | owner |
-| 5 Model | `<art>/<id>/models/` raw, then a low-poly GLB | Tripo or Blender |
-| 6 Rig and clips | GLB with clips, and a clip GIF | Sonnet agent, Blender script |
+| 4 Masters | `<art>/<id>/v2/master_{front,left,back}.png` and `v2/parts/*.png` | Codex image tool |
+| **Gate B** | owner approves the pictures and any credits to spend | owner |
+| 5 Model | a game GLB of separate pieces, and a still picture beside the master | Blender script; surface from Tripo |
+| **Gate C** | owner approves the still model | owner |
+| 6 Rig and clips | GLB with clips, and an MP4 of each clip | Sonnet agent, Blender script |
 | 7 Critique in motion | findings, then fixes | `character-designer` agent |
-| **Gate C** | owner approves the GIF and an in-game capture | owner |
+| **Gate D** | owner approves the clips and an in-game capture | owner |
 | 8 Game | PR with GLB, CREDITS row, tests, captures | Sonnet agent, then review |
 
 `<art>` is the owner's art folder outside the repo (`$KINGDOM_ART`, by default `~/code/kingdom-art`, with `foes/`, `heroes/`, `towers/`, `map/`). This repo is public: sheets, views and raw Tripo models never go into it. Signed URLs, upload grants and object keys never go into files, logs or messages.
@@ -31,11 +32,11 @@ Choose the type; it decides the rest:
 
 | Type | Rest pose | Clips | How the game draws it |
 | --- | --- | --- | --- |
-| Biped foe | T-pose, empty hands | walk, attack, hit, die | crowd: poses baked in a texture (`FoeClips`) |
+| Biped foe | arms 30 degrees out, empty hands | walk, attack, hit, die | crowd: poses baked in a texture (`FoeClips`) |
 | Flyer | wings flat and spread, seen from above, front and side | fly, hit, die; attack only if content gives it damage | crowd |
-| Boss | T-pose or A-pose | walk, attack, hit, die, plus phase or summon | crowd path works; skinned node if it needs more bones |
-| Hero | T-pose, empty hands | idle, run, attack, ability, hit, fall, rise | skinned node (`knight_model.gd`) |
-| Guard | T-pose, empty hands | idle, walk, strike, fall, rise | skinned node |
+| Boss | arms 30 degrees out, empty hands | walk, attack, hit, die, plus phase or summon | crowd path works; skinned node if it needs more bones |
+| Hero | arms 30 degrees out, empty hands | idle, run, attack, ability, hit, fall, rise | skinned node (`knight_model.gd`) |
+| Guard | arms 30 degrees out, empty hands | idle, walk, strike, fall, rise | skinned node |
 | Tower | no rig; separate parts | idle, fire, reload | parts moved by code |
 | Prop | none | none, or a shader | `MultiMesh` |
 
@@ -47,13 +48,18 @@ Start the `character-designer` agent with the briefs, all in one call when sever
 
 Use the prompt in `references/image-prompts.md`, with an approved sheet as the style picture. Look at the result yourself before anybody else sees it: right number of limbs, the same design in every view, props as in the brief, paper and not plastic. Regenerate a bad one; do not explain it away.
 
-## 4 Views
+## 4 Master pictures and parts
 
-Tripo builds what it sees. Make front, left and back of the body in its rest pose with **empty hands**, and one picture for every held or moving item. A weapon in the hand becomes one lump with the hand and cannot be animated. Check that the views agree with each other (belt height, colours, which side a pouch is on) and that front and back are not mirrored copies.
+The first Corrugated Orc failed here: its part pictures had thin arms and a box trunk that the sheet did not have, so the model came out "almost like a big cube". The pictures must agree with each other before anybody models from them.
+
+1. **One master:** front, left and back of the whole figure, at one scale, in a relaxed pose with the arms about 30 degrees from the body and empty hands. **Edit the approved picture; do not redraw it.** A redraw drifts to a generic figure and loses the character the owner liked.
+2. **The bare body**, by removing clothes and armour from the master. Then each piece of armour, clothing, shield and weapon alone.
+3. A loose piece must keep the proportions it has on the full figure. When it does not, the master wins.
+4. Look at every picture. Known faults: a "back" view with a face on it, a side view that is a copy of the front, legs that grow, and patterns or writing that disappear.
 
 ## 5 Model and texture
 
-Read `references/models.md`. Short version: Tripo HD for organic bodies, Blender scripts for boxy parts, towers and anything flat; then Blender cuts the triangles and bakes one map. Tripo's own rig is a last choice, since it bent the shield and fused the sword.
+Read `references/models.md`. Short version: boxy and folded units are modelled in Blender as separate rigid pieces from the master outlines, and Tripo supplies the card surface. Tripo builds the body only for lumpy, organic shapes. Show the still model beside the master before any animation: moving a model that the owner does not like is wasted work.
 
 ## 6 and 7 Rig, clips and motion critique
 

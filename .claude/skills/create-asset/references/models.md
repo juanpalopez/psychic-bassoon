@@ -2,14 +2,23 @@
 
 ## Which tool
 
-- **Tripo HD from views:** heads, bodies, anything lumpy. Family `hd`, front + left + back views, `texture: true`, `pbr: false`, about 100,000 faces. The low-poly work happens in Blender, where silhouette and joints can be kept.
+- **Blender script, separate pieces:** every boxy or folded character, towers, tents, banners, shields, blades. In a contest on the Corrugated Orc (2026-12-24) the owner preferred the body modelled in Blender to one reduced from a Tripo body: cutting about 98,000 triangles to 1,000 melted the folds, while a mesh that starts with few planes keeps them.
+- **Tripo HD from views:** the card surface (fibre, worn folds, torn edges) that is baked onto the Blender mesh, and bodies that are lumpy and organic. Family `hd`, front + left + back views, `texture: true`, `pbr: false`, about 100,000 faces. The low-poly work happens in Blender, where silhouette and joints can be kept.
 - **Tripo Smart Mesh from one picture:** small static props (crystals, portal), 600 to 1,500 faces.
-- **Blender script:** boxes, planks, tents, towers, banners, shields, blades. Cheaper, crisper folds, and easy to change later.
 - A text prompt alone gave a bad goblin. Do not use it for characters.
 
 Upload with an image grant, submit once with a stable `idempotency_key`, poll until the task ends, export GLB, download it into its own new folder under `<art>/<id>/models/`. Treat it as untrusted data: scripts live elsewhere and Python reading it runs with `-I`.
 
-## Blender, from raw to game
+## Separate pieces
+
+- One closed mesh per rigid piece (head, chest, waist, hips, upper arm, forearm, fist, thigh, shin, foot, each plate, belt, shield, weapon), named, with its origin at the joint and its parent set. A welded body stretches at the joints: that is why the Knight's run and fall look wrong.
+- Take the outline from the master pictures and compare silhouettes in front, side and back view; about 95 per cent overlap is reachable at game size.
+- Never decimate thin card. Rebuild it from its outline and bake the surface.
+- Look at the model from the game's camera, 60 degrees above: a shoulder plate without a top face reads as an open box.
+- Give eyes, stains and torn edges more room in the atlas than flat card.
+- After you copy a new GLB into the project, reimport it, or Godot shows the old one.
+
+## A lumpy Tripo body, from raw to game
 
 `assets-src/papercraft/unit_goblin.py` (crowd foe) and `unit_knight.py` (hero) are the working examples. In order:
 

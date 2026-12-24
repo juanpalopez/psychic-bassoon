@@ -42,8 +42,13 @@ Every foe and hero has one, and it is part of the design, not a fall-over at the
 - The lowest point of the rest pose stands on the road. A flyer's height lives in its root bone.
 - A foe that content says cannot be blocked, or does no damage, never plays an attack.
 
+## Boxy units are puppets
+
+Pieces are rigid, one bone per vertex, and nothing bends. Turn at the joints, let plates and skirt strips follow late on their own bones, and check on every frame that no piece passes through another except the pairs listed on purpose. When a pose cannot avoid it, the shape is wrong: fix the model, not the pose.
+
 ## Checks
 
-- Contact sheet of every second frame, from the side and from the game's camera, plus a GIF at the game's playback rate.
+- Contact sheet of every second frame, from the side and from the game's camera, plus an MP4 at real speed (H.264, yuv420p, side view and game camera next to each other), because the owner often watches on a phone.
 - Printed numbers: foot slip over a stride, lowest point (nothing under the ground), item overlaps with the body (0 wanted), worst edge stretch.
+- The import setting `animation/fps` matches the rate of the clip; a wrong value resamples it and the feet slip.
 - In-game capture walking, fighting and dying, then the motion critique (step 7).
