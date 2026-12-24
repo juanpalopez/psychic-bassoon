@@ -24,7 +24,7 @@ Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner
 | Attack | a thick card tube slams down, hard and dry, with a low thud | the club lands at half of the clip (0.83 s into 1.67 s) | every 1.6 s while held |
 | Death | the shield slaps down quietly, then the body falls with one heavy cardboard landing | shield at 0.25 s, body at 0.63 s (clip 1.25 s); the plates landing at 0.79 s stay silent | often from the middle waves |
 
-- **Voice:** a low, tired grunt on every second slam. In one death in three a soft groan of about half a second starts just after the hit, 10 dB under the fall; the other deaths have no voice.
+- **Voice:** a short, low, tired grunt on one slam in three, 10 dB under it. In one death in three a soft groan of about half a second starts just after the hit, 10 dB under the fall; the other deaths have no voice.
 - **Direction:** "Heavy tube" for the slam and "Softer groan" for the death, picked by the owner on 2026-12-24. A groan of a full second on every death was too much.
 - **Silent:** walk (a crowd foe) and hit (he barely moves, and it would play all the time).
 - **Never like:** the Golem's boxes: the Orc is one heavy landing, not a collapse.

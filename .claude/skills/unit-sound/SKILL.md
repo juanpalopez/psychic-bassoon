@@ -58,7 +58,7 @@ A prop without moving parts skips that step: its sound, if it has one, is made a
 1. One ElevenLabs prompt for each layer, one sound per prompt, in the materials of the table. Describe what is heard, not what is seen. Four takes each.
 2. Measure the takes before you download them: length, peak, start of the attack, main frequencies. Throw out takes that are nearly silent or start cut off.
 3. Place the best layers on the times of the cue sheet. The hit of the sound falls on the contact frame, so a wind-up sound starts before it.
-4. Make three or four variations of every sound that repeats. A death voice stays short (about half a second), about 10 dB under the fall, and in at most one death in three (owner, 2026-12-24: a full-second groan on every Orc death was too much).
+4. Make three or four variations of every sound that repeats. A foe's voice stays short (about half a second), about 10 dB under the blow or the fall, and on at most one in three of them (owner, 2026-12-24: a full-second groan on every Orc death was too much, and the attack grunt had to be softer too).
 5. Put the result on the clip video and in the busy passage, next to the sketch the owner picked. A tool can measure a sound but not judge it, so say that nobody has listened to it yet.
 
 If a clip changes later, measure its cues again and move the layers. A new generation is needed only when the length or the material changed.
