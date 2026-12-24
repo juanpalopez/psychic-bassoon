@@ -16,9 +16,18 @@ const KINDS: Array[String] = ["pine", "broadleaf", "shrub", "boulder", "dirt", "
 ## The props flat on the ground, which cast no shadow (a blade of grass is one two-sided triangle).
 const GROUND_COVER: Array[String] = ["dirt", "grass"]
 
-## How tall a pine stands (cells at scale 1) and how many folded cards it wears.
-const PINE_HEIGHT := 1.28
-const PINE_CARDS := 18
+## How tall a pine stands (cells at scale 1).
+const PINE_HEIGHT := 1.5
+## A pine's skirts from the lowest up: the height its leaves hang from, the height of their tips,
+## their reach (a share of the pine's radius) and how many there are.
+const PINE_SKIRTS: Array[Vector4] = [
+	Vector4(0.72, 0.16, 1.0, 7.0),
+	Vector4(1.02, 0.5, 0.8, 6.0),
+	Vector4(1.3, 0.84, 0.58, 5.0),
+	Vector4(1.52, 1.14, 0.36, 4.0),
+]
+## Half a leaf's width at its shoulder, as a share of its reach.
+const PINE_LEAF_WIDTH := 0.46
 
 static var _meshes := {}
 
@@ -69,9 +78,10 @@ static func triangles(kind: String, light: bool) -> int:
 	return mesh(kind, light).surface_get_array_len(0) / 3
 
 
-## A woodland pine: big leaf-shaped cards folded down their middle, hung round a dark core in a
-## spiral so that no two hems line up (level rings read as a Christmas tree), on a short trunk.
-## The light pine is one cone in the same colours, its hem hanging unevenly.
+## A woodland pine after the owner's picture: skirts of broad pointed leaves of folded card, each
+## skirt hanging over the next, on a short stout trunk. Each leaf is folded down its middle and
+## bent at the shoulder, with a bright tip; the leaves stray in reach, droop and turn, so no hem
+## is a level ring (that read as a Christmas tree). The light pine is one cone in its colours.
 static func _pine(facets: FacetMesh, light: bool) -> void:
 	var reach: float = LOOKS.PROP_RADIUS["pine"]
 	var apex := Vector3(0.03, PINE_HEIGHT, 0.02)
@@ -87,30 +97,47 @@ static func _pine(facets: FacetMesh, light: bool) -> void:
 			)
 			facets.triangle(apex, hem[k], hem[(k + 1) % hem.size()], tone, inside)
 		return
-	_trunk(facets, 0.055, 0.26)
-	var core := _ring(4, reach * 0.5, 0.2, 0.0, 6)
-	for k in 4:
-		var shade := TerrainPalette.PINE_SHADE.darkened(0.3)
-		facets.triangle(apex, core[k], core[(k + 1) % 4], shade, inside)
-	for card in PINE_CARDS:
-		# from the lowest card to the topmost, a golden turn apart
-		var share := float(card) / float(PINE_CARDS - 1)
-		var stray := _facet(card, 2, 5)
-		var out := Vector3.RIGHT.rotated(Vector3.UP, 2.4 * float(card) + 0.25 * stray)
-		var side := out.cross(Vector3.UP)
-		var width := reach * lerpf(0.5, 0.2, share)
-		var far := reach * lerpf(1.0, 0.26, share) * (1.0 + 0.1 * stray)
-		var tip_y := lerpf(0.1, 0.92, share) + 0.05 * stray
-		var root := (
-			out * 0.02 + Vector3(0.0, minf(tip_y + lerpf(0.62, 0.36, share), PINE_HEIGHT), 0.0)
-		)
-		var tip := out * far + Vector3(0.0, tip_y, 0.0)
-		var shoulder := root.lerp(tip, 0.6) - out * 0.03
-		var tone := TerrainPalette.PINE_SHADE.lerp(TerrainPalette.PINE, 0.3 + 0.6 * share)
-		tone = tone.lightened(0.05 * maxf(stray, 0.0))
-		# the fold runs from the root to the tip, so its two halves catch the light apart
-		facets.triangle(root, shoulder + side * width, tip, tone.lightened(0.09), inside)
-		facets.triangle(root, tip, shoulder - side * width, tone.darkened(0.12), inside)
+	_trunk(facets, 0.075, 0.3)
+	var core := _ring(5, reach * 0.42, 0.3, 0.0, 6)
+	for k in core.size():
+		var shade := TerrainPalette.PINE_SHADE.darkened(0.35)
+		facets.triangle(apex, core[k], core[(k + 1) % core.size()], shade, inside)
+	var turn := 0.0
+	for tier in PINE_SKIRTS.size():
+		var skirt := PINE_SKIRTS[tier]
+		var leaves := int(skirt.w)
+		turn += 0.7
+		for leaf in leaves:
+			var stray := _facet(leaf + 11 * tier, 2, 5)
+			var bend := _facet(leaf + 7 * tier, 4, 9)
+			var out := Vector3.RIGHT.rotated(
+				Vector3.UP, turn + TAU * (float(leaf) + 0.22 * stray) / float(leaves)
+			)
+			_leaf(facets, skirt, out, Vector2(stray, bend), inside)
+
+
+## One leaf of a pine's skirt (`PINE_SKIRTS`), hanging toward `out`; `stray` varies its reach and
+## its droop (-1 to 1 each).
+static func _leaf(
+	facets: FacetMesh, skirt: Vector4, out: Vector3, stray: Vector2, inside: Vector3
+) -> void:
+	var far: float = LOOKS.PROP_RADIUS["pine"] * skirt.z * (0.9 + 0.1 * stray.x)
+	var side := out.cross(Vector3.UP) * far * PINE_LEAF_WIDTH
+	var root := Vector3(0.0, skirt.x, 0.0)
+	var tip := out * far + Vector3(0.0, skirt.y + 0.06 * stray.y, 0.0)
+	# the shoulder stands up and out from the straight line, so the leaf arches like bent card
+	var ridge := root.lerp(tip, 0.55) + out * far * 0.08 + Vector3(0.0, 0.07, 0.0)
+	var left := root.lerp(tip, 0.62) + side - Vector3(0.0, 0.05, 0.0)
+	var right := root.lerp(tip, 0.62) - side - Vector3(0.0, 0.05, 0.0)
+	var tone := TerrainPalette.PINE_SHADE.lerp(
+		TerrainPalette.PINE, 0.45 + 0.3 * skirt.x / PINE_HEIGHT + 0.15 * stray.x
+	)
+	var deep := tone.darkened(0.3)
+	var bright := tone.lerp(TerrainPalette.PINE_TIP, 0.55)
+	facets.shaded_triangle([root, left, ridge], [deep, bright, tone], inside)
+	facets.shaded_triangle([ridge, left, tip], [tone, bright, TerrainPalette.PINE_TIP], inside)
+	facets.shaded_triangle([root, ridge, right], [deep, tone.darkened(0.12), deep], inside)
+	facets.shaded_triangle([ridge, tip, right], [tone.darkened(0.12), bright, deep], inside)
 
 
 ## A round broadleaf: a lumpy faceted crown (an icosahedron pulled about), lighter on top, on a
