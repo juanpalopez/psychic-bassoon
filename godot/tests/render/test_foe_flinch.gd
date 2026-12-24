@@ -53,7 +53,7 @@ func test_a_hurt_goblin_leans_back_on_the_board() -> void:
 	game.tick_count += 1
 	view.update(game, 0.0)
 	assert_almost_eq(up, 0.0, 1e-6)
-	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), FoesView.FLINCH_LEAN, 1e-6)
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), FoeFlinch.LEAN, 1e-6)
 
 
 ## The same through the sim: a tower's steady damage on a real foe, drawn twice a tick with
@@ -72,7 +72,7 @@ func _leans_under(type: String, ticks: int) -> Array[int]:
 		for draw in 2:
 			view.update(scene.game, draw / 2.0, hold)
 			var now := view.drawn_tilt("scrapGoblin", 0)
-			if now > was and now == FoesView.FLINCH_LEAN:
+			if now > was + 1e-4 and is_equal_approx(now, FoeFlinch.LEAN):
 				started.append(scene.game.tick_count)
 			was = now
 	assert_lt(foe.hp, foe.max_hp, "the tower did hit it")
@@ -107,12 +107,12 @@ func test_the_health_bar_stays_over_the_foe_while_it_leans() -> void:
 	var scene := _flinching()
 	var view: FoesView = scene.view
 	var bars: FoeBars = view.get_node("HealthBars")
-	assert_eq(view.drawn_tilt("scrapGoblin", 0), FoesView.FLINCH_LEAN)
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), FoeFlinch.LEAN, 1e-5)
 	var leaning := bars.drawn_position(0)
 	var feet := view.drawn_position("scrapGoblin", 0)
 	scene.game.tick_count += FoeFlinch.TICKS
 	view.update(scene.game, 0.0)
-	assert_eq(view.drawn_tilt("scrapGoblin", 0), 0.0)
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, 1e-5)
 	assert_eq(bars.bar_count(), 1)
 	assert_almost_eq(bars.drawn_position(0), leaning, Vector3.ONE * 1e-4)
 	assert_almost_eq(Vector2(leaning.x, leaning.z), Vector2(feet.x, feet.z), Vector2.ONE * 1e-4)
@@ -126,8 +126,58 @@ func test_a_fallen_goblin_and_the_next_in_its_place_do_not_lean() -> void:
 	game.tick_count += 1
 	view.update(game, 0.0)
 	assert_eq(view.dying_count(), 1)
-	assert_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, "the fallen")
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, 1e-5, "the fallen")
 	FoeSpawner.spawn(game, "scrapGoblin", 1, 0)
 	game.tick_count += 1
 	view.update(game, 0.0)
-	assert_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, "a new foe")
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, 1e-5, "a new foe")
+
+
+func test_a_lean_tips_the_top_away_from_the_way_it_faces() -> void:
+	for yaw: float in [0.0, 1.0, PI, -2.0]:
+		var upright := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * 2.5)
+		var facing := Vector3(sin(yaw), 0.0, cos(yaw))
+		var up := FoeFlinch.leaned(upright, 1.0).y.normalized()
+		assert_almost_eq(up.dot(facing), -sin(FoeFlinch.LEAN), 1e-5)
+		assert_almost_eq(up.dot(Vector3.UP), cos(FoeFlinch.LEAN), 1e-5)
+		assert_almost_eq(
+			FoeFlinch.tilt_of(FoeFlinch.leaned(upright, 0.5)), FoeFlinch.LEAN / 2, 1e-5
+		)
+		assert_true(FoeFlinch.leaned(upright, 0.0).is_equal_approx(upright), "no lean")
+
+
+func test_only_the_foes_with_clips_lean() -> void:
+	var view: FoesView = add_child_autofree(FoesView.new())
+	var game := Game.create(42, 16, 11)
+	var types := ["scrapGoblin", "corrugatedOrc", "inkShaman", "razorMoth", "cardboardGolem"]
+	var foes: Array[Foe] = []
+	for type: String in types:
+		assert_true(view.uses_model(type), type)
+		foes.append(FoeSpawner.spawn(game, type, 1, 0))
+	view.update(game, 0.0)
+	for foe in foes:
+		foe.hp -= 1.0
+	game.tick_count += 1
+	view.update(game, 0.0)
+	for type: String in types:
+		var expected := FoeFlinch.LEAN if type == "scrapGoblin" else 0.0
+		assert_almost_eq(view.drawn_tilt(type, 0), expected, 1e-5, type)
+
+
+func test_an_ended_game_leaves_no_foe_leaning() -> void:
+	var scene := _flinching()
+	scene.game.over = true
+	scene.view.update(scene.game, 0.0)
+	assert_almost_eq(scene.view.drawn_tilt("scrapGoblin", 0), 0.0, 1e-5)
+
+
+func test_a_reset_view_forgets_the_old_games_blows() -> void:
+	var scene := _flinching()
+	var view: FoesView = scene.view
+	view.reset()
+	var game := Game.create(42, 16, 11)
+	var foe := FoeSpawner.spawn(game, "scrapGoblin", 1, 0)
+	assert_eq(foe.id, scene.foe.id, "a new game uses the ids again")
+	foe.hp -= 9.0
+	view.update(game, 0.0)
+	assert_almost_eq(view.drawn_tilt("scrapGoblin", 0), 0.0, 1e-5)

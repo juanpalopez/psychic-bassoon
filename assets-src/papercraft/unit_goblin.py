@@ -119,7 +119,7 @@ def clip(name,n,fn):
     arm.animation_data_create(); arm.animation_data.action=None
     for f in range(n+1): pose(f,**fn(f))
     a=arm.animation_data.action; a.name=name; acts[name]=(a,n)
-# walk: a hunched scurry. Contact at 0 (left) and 8 (right): even frames, the only ones 12 a second shows, a dip on each, the body over the
+# walk: a hunched scurry. Contact at 0 (left) and 8 (right): even frames, a dip on each, the body over the
 # standing foot; the free arm swings wide, the scraper drags low; head, ears, hood come late.
 def walk(f):
     u=f/WALK; w=lambda lag,k=1:cos(2*pi*k*(u-lag/WALK))

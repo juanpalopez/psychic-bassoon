@@ -11,6 +11,9 @@ const TICKS := 5
 const GAP_TICKS := 15
 ## The lean of a flinch that is wearing off.
 const EASING := 0.5
+## A foe that is hit leans back this far (radians) from its feet for a moment. Its feet go on
+## walking, so it needs no clip of its own.
+const LEAN := 0.3
 
 ## By foe id: the last tick seen, its health then, whether it was losing it and when the
 ## last flinch began.
@@ -19,9 +22,10 @@ var _seen := {}
 
 ## How far the foe leans, 0 to 1, when it shows `hp` at `tick`.
 func lean(id: int, hp: float, tick: int) -> float:
-	var foe: Dictionary = _seen.get_or_add(
-		id, {"tick": tick, "hp": hp, "hurt": false, "start": -GAP_TICKS}
-	)
+	# not `get_or_add`: that would build the record on every draw
+	if not _seen.has(id):
+		_seen[id] = {"tick": tick, "hp": hp, "hurt": false, "start": -GAP_TICKS}
+	var foe: Dictionary = _seen[id]
 	if tick != foe.tick:
 		var hurt: bool = hp < foe.hp
 		if hurt and not foe.hurt and tick - foe.start >= GAP_TICKS:
@@ -33,6 +37,17 @@ func lean(id: int, hp: float, tick: int) -> float:
 	if age >= TICKS:
 		return 0.0
 	return 1.0 if age < HOLD_TICKS else EASING
+
+
+## `basis` (a model that faces its own +Z) tipped back from its feet by `share` of `LEAN`.
+static func leaned(basis: Basis, share: float) -> Basis:
+	return basis * Basis(Vector3.RIGHT, -LEAN * share)
+
+
+## How far back (radians) a model drawn with `basis` leans; negative is forward.
+static func tilt_of(basis: Basis) -> float:
+	var facing := basis.x.normalized().cross(Vector3.UP)
+	return asin(clampf(-basis.y.normalized().dot(facing), -1.0, 1.0))
 
 
 ## Drops the foes that are not in `drawn` (by id) any more.

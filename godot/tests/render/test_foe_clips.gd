@@ -31,11 +31,12 @@ func test_a_model_without_a_skeleton_has_no_clips() -> void:
 	assert_null(FoeClips.from_file("res://no/such.glb"))
 
 
-func test_clips_step_twelve_times_a_second() -> void:
+func test_clips_play_every_keyed_pose_at_twenty_four_a_second() -> void:
 	var clips := FoeClips.from_file(GOBLIN)
 	var first := clips.row("walk", 0.0, true)
-	assert_eq(clips.row("walk", 0.07, true), first)
-	assert_eq(clips.row("walk", 0.09, true), first + 2)
+	assert_eq(clips.row("walk", 0.04, true), first, "held, not blended")
+	for frame in 16:
+		assert_eq(clips.row("walk", frame / 24.0, true), first + frame)
 
 
 ## The first pose of a clip, put on by hand as the shader does.
@@ -228,7 +229,6 @@ func test_the_blade_lands_where_the_view_expects_it() -> void:
 				ahead = maxf(ahead, points[v].z)
 		reach.append(ahead)
 	var strike := int(round(FoesView.STRIKE_AT * frames))
-	assert_eq(strike % 2, 0, "a pose the crowd shows at 12 a second")
 	assert_gt(reach[strike], reach.max() - 0.02)
 	assert_lt(reach[strike - 2], reach[strike] - 0.15, "and it got there fast")
 
@@ -249,12 +249,12 @@ func test_a_dead_goblin_ends_flat_on_the_road_and_soon_goes() -> void:
 		for at in _frame(clips, "die", frame):
 			assert_gt(at.y, -0.02, "nothing under the road at frame %d" % frame)
 	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.2)
-	# at the 12 poses the crowd shows, it is already down half a second in
+	# it is already down half a second in
 	var seen := clips.row("die", 0.5, false) - clips.row("die", 0.0, false)
 	assert_lt(_height(_frame(clips, "die", seen)), 0.6 * _height(_frame(clips, "die", 0)))
 
 
-## The clips step, so an import at another rate would show an earlier pose at the blow.
+## Poses are held, so an import at another rate would show an earlier one at the blow.
 func test_the_goblin_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
 	var config := ConfigFile.new()
 	assert_eq(config.load(GOBLIN + ".import"), OK)

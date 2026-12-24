@@ -54,9 +54,6 @@ const PHASE_APART := 0.37
 const STRIKE_AT := 0.5
 ## Seconds a fallen foe lies there after its death clip.
 const LIE_SECONDS := 0.3
-## A foe that is hit leans back this far (radians) from its feet for a moment (`FoeFlinch`).
-## Its feet go on walking, so it needs no clip of its own.
-const FLINCH_LEAN := 0.3
 ## The clips reach past the rest pose by up to this much (metres), for the culling.
 const CLIP_MARGIN := 1.0
 
@@ -81,7 +78,7 @@ var _models := {}
 ## The way each foe last walked (radians about the vertical axis), by foe id.
 var _yaws := {}
 var _drawn_yaws := {}
-var _drawn_tilts := {}
+var _drawn_bases := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
@@ -149,7 +146,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_colours[type] = _filled(Color.WHITE)
 		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
-		_drawn_tilts[type] = _filled(0.0)
+		_drawn_bases[type] = _filled(Basis.IDENTITY)
 	_bars = FoeBars.new()
 	add_child(_bars)
 
@@ -179,7 +176,7 @@ func drawn_yaw(type: String, index: int) -> float:
 
 ## How far back instance `index` of a model type leans from a blow (radians).
 func drawn_tilt(type: String, index: int) -> float:
-	return _drawn_tilts[type][index]
+	return FoeFlinch.tilt_of(_drawn_bases[type][index])
 
 
 ## How many health bars are drawn.
@@ -303,12 +300,17 @@ func _draw_dying(game_seconds: float) -> void:
 		var multimesh: MultiMesh = _multimeshes[fallen.type]
 		var scale: float = _models[fallen.type].scale
 		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
-		multimesh.set_instance_transform(index, Transform3D(basis, fallen.at))
+		_place(fallen.type, index, Transform3D(basis, fallen.at))
 		multimesh.set_instance_color(index, fallen.colour)
-		_drawn_tilts[fallen.type][index] = 0.0  # the fallen do not flinch
 		var row: int = _clips[fallen.type].row("die", fallen.age, false)
 		_drawn_rows[fallen.type][index] = row
 		multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
+
+
+## Writes where an instance is drawn, and keeps its basis to read back.
+func _place(type: String, index: int, at: Transform3D) -> void:
+	(_multimeshes[type] as MultiMesh).set_instance_transform(index, at)
+	_drawn_bases[type][index] = at.basis
 
 
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
@@ -373,13 +375,13 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			position.y = GROUND + lift + float(model.foot)
 			head_y = GROUND + lift + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
-			var lean := _flinch.lean(
-				foe.id, foe.hp if hold == null else hold.shown_hp(foe), game.tick_count
-			)
-			basis = basis * Basis(Vector3.RIGHT, -FLINCH_LEAN * lean)
-			_drawn_tilts[foe.type][index] = FLINCH_LEAN * lean
-		multimesh.set_instance_transform(index, Transform3D(basis, position))
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
+		# only foes with clips react, and none is left leaning on the board of an ended game
+		if _clips.has(foe.type):
+			var share := _flinch.lean(foe.id, hp, game.tick_count)
+			if not (game.over or game.won):
+				basis = FoeFlinch.leaned(basis, share)
+		_place(foe.type, index, Transform3D(basis, position))
 		var standing := foe.alive or (hold != null and hold.is_ghost(foe.id))
 		var health := FoeBars.share(hp, foe.max_hp)
 		var base: Color = (
