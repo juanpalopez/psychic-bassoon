@@ -125,22 +125,24 @@ static func dress(mesh: Mesh, grounded: bool = true) -> Mesh:
 ## `dress`, but a surface with a colour map keeps the map: the painted paper with mipmaps (the
 ## import keeps an embedded map without them), glowing where the vertex alpha is below 1.
 static func dress_mapped(mesh: Mesh, grounded: bool = true) -> Mesh:
-	var imported: BaseMaterial3D = null
-	if mesh != null:
-		imported = mesh.surface_get_material(0) as BaseMaterial3D
-	if imported == null or imported.albedo_texture == null:
-		return dress(mesh, grounded)
+	if mesh == null:
+		return null
+	for i in mesh.get_surface_count():
+		var imported := mesh.surface_get_material(i) as BaseMaterial3D
+		if imported == null or imported.albedo_texture == null:
+			return dress(mesh, grounded)
 	var key := [mesh, grounded, "mapped"]
 	if _dressed.has(key):
 		return _dressed[key]
-	var map := imported.albedo_texture.get_image()
-	map.generate_mipmaps()
-	var paint := material("painted_map").duplicate() as ShaderMaterial
-	paint.set_shader_parameter("colour_map", ImageTexture.create_from_image(map))
-	paint.set_shader_parameter("lift", MAPPED_LIFT)
-	paint.set_shader_parameter("glow", MAPPED_GLOW)
 	var copy := mesh.duplicate() as Mesh
-	copy.surface_set_material(0, paint if grounded else hovering(paint))
+	for i in mesh.get_surface_count():
+		var map := (mesh.surface_get_material(i) as BaseMaterial3D).albedo_texture.get_image()
+		map.generate_mipmaps()
+		var paint := material("painted_map").duplicate() as ShaderMaterial
+		paint.set_shader_parameter("colour_map", ImageTexture.create_from_image(map))
+		paint.set_shader_parameter("lift", MAPPED_LIFT)
+		paint.set_shader_parameter("glow", MAPPED_GLOW)
+		copy.surface_set_material(i, paint if grounded else hovering(paint))
 	_dressed[key] = copy
 	return copy
 
