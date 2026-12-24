@@ -132,7 +132,7 @@ static func pieces(loops: Array[PackedVector2Array]) -> Array[PackedVector2Array
 	var holes: Array[PackedVector2Array] = []
 	var slices: Array[float] = [-1e4, 1e4]
 	for loop in loops:
-		if RoadUnion._area(loop) > 0.0:
+		if RoadUnion.area(loop) > 0.0:
 			outers.append(loop)
 			continue
 		holes.append(loop)
@@ -146,11 +146,11 @@ static func pieces(loops: Array[PackedVector2Array]) -> Array[PackedVector2Array
 	var parts: Array[PackedVector2Array] = []
 	for outer in outers:
 		for k in slices.size() - 1:
-			var slab := RoadUnion._corners(Rect2(slices[k], -1e4, slices[k + 1] - slices[k], 2e4))
+			var slab := RoadUnion.corners(Rect2(slices[k], -1e4, slices[k + 1] - slices[k], 2e4))
 			var cut: Array[PackedVector2Array] = []
 			cut.append_array(Geometry2D.intersect_polygons(outer, slab))
 			for hole in holes:
-				RoadUnion._subtract(cut, hole)
+				RoadUnion.subtract(cut, hole)
 			parts.append_array(cut)
 	return parts
 
