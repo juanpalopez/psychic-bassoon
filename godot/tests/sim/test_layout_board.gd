@@ -49,10 +49,12 @@ func test_two_road_crossings_and_no_hero_only_bridge() -> void:
 		assert_true(map.hero_bridges.is_empty(), "no hero bridge, seed %d" % map_seed)
 
 
-func test_sockets_stay_between_16_and_20() -> void:
+func test_sockets_stay_between_18_and_20() -> void:
 	for map_seed in _seeds:
 		var count := Game.create_on_layout_valley(map_seed).map.sockets.size()
-		assert_between(count, 16, 20, "seed %d" % map_seed)
+		assert_between(
+			count, LAYOUT.SOCKET_TOTAL_RANGE.x, LAYOUT.SOCKET_TOTAL_RANGE.y, "seed %d" % map_seed
+		)
 
 
 func test_the_layout_board_takes_its_foe_pace_from_the_content() -> void:

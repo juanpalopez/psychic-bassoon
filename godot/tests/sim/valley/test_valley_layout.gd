@@ -1,5 +1,7 @@
 extends GutTest
 
+const LAYOUT := preload("res://content/valley/layout_rules.gd")
+
 const SEEDS: Array[int] = [1, 42, 2026, 104729, 4294967295]
 ## A layout is drawn and stitched until one passes (a fraction of a second a seed), so the sweeps
 ## sample the seeds 1..3000.
@@ -181,15 +183,19 @@ func test_the_stitched_stand_in_valley_passes_the_checks_for_every_seed() -> voi
 		_stitch_problems(seed)
 
 
-## Measured on seeds 1..300 at 40 by 24 (#480): every seed stitches, and the sockets stay between
-## 23 and 31 (the six regions' own ranges, 4-5, 4-5, 5-6, 2-4, 4-5 and 5-6, which do not grow with
-## the board). The 2.0 band (#446) draws the top of every range on seed 16: 5+5+6+4+5+6.
-func test_every_seed_to_300_stitches_with_16_to_20_sockets() -> void:
+## Every seed stitches at 40 by 24 (#480) with the six regions' own numbers of blocks, which do not
+## grow with the board (#661: 18 to 20 together).
+func test_every_seed_to_300_stitches_with_18_to_20_sockets() -> void:
 	for seed in range(1, 301):
 		var map := MapGen.generate_layout_valley(seed)
 		assert_not_null(map, "seed %d" % seed)
 		if map != null:
-			assert_between(map.sockets.size(), 16, 20, "seed %d" % seed)
+			assert_between(
+				map.sockets.size(),
+				LAYOUT.SOCKET_TOTAL_RANGE.x,
+				LAYOUT.SOCKET_TOTAL_RANGE.y,
+				"seed %d" % seed
+			)
 
 
 func test_seeds_that_once_failed_to_stitch_now_do() -> void:

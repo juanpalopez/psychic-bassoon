@@ -335,6 +335,7 @@ static func _draw(
 	layout.road_width = ROAD.ROAD_WIDTH_CELLS
 	layout.lane_gap = LAYOUT.LANE_GAP
 	layout.lane_run = LAYOUT.LANE_RUN
+	layout.bare_run_max = LAYOUT.MAIN_BARE_RUN_MAX
 	layout.section_attempts = LAYOUT.SECTION_ATTEMPTS
 	layout.hero_caps.assign(data["tuning"]["hero_caps"])
 	for river: Dictionary in data["rivers"]:

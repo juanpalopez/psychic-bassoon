@@ -1,6 +1,6 @@
 ## Region 1, Sunken Meadow: the open meadow, bottom left (#410). One large walkable area the
 ## spline road wanders through in wide bends, a few boulder clusters that never cut the walkable
-## ground and three or four socket blocks around the road.
+## ground and three socket blocks around the road.
 class_name SunkenMeadowRegion
 extends ValleySection
 

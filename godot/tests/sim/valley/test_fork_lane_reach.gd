@@ -166,7 +166,7 @@ func test_the_placer_covers_a_bend_of_the_lower_lane_and_reaches_both_lanes() ->
 		result.heights.resize(40 * 30)
 		result.regions.resize(40 * 30)
 		result.walkable.resize(40 * 30)
-		SectionSockets.place(result, Vector2i(1, 1), Rng.create(seed), [] as Array[Rect2i])
+		SectionSpread.place(result, Vector2i(1, 1), Rng.create(seed), [] as Array[Rect2i])
 		var bends := SectionSockets.bends(result.branch, result.bend_run)
 		assert_false(bends.is_empty())
 		for bend in bends:

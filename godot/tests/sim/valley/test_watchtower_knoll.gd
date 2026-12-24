@@ -4,6 +4,7 @@
 extends GutTest
 
 const VALLEY := preload("res://content/valley/layouts/valley.gd")
+const LAYOUT := preload("res://content/valley/layout_rules.gd")
 const KNOLL := preload("res://content/valley/watchtower_knoll_rules.gd")
 const MAP_RULES := preload("res://content/map_rules.gd")
 ## The zones the test layout lists the knoll in, and the least seeds of the 30 it must be placed on
@@ -235,7 +236,7 @@ func test_the_knoll_is_placed_on_most_of_30_seeds_and_every_seed_stitches() -> v
 			continue
 		placed += 1
 		assert_eq(on.sockets.size(), off.sockets.size() + 1, "seed %d: one socket more" % seed)
-		assert_between(on.sockets.size(), 16, KNOLL.SOCKET_TOTAL_MAX)
+		assert_between(on.sockets.size(), LAYOUT.SOCKET_TOTAL_RANGE.x, KNOLL.SOCKET_TOTAL_MAX)
 	gut.p("the knoll was placed on %d of %d seeds" % [placed, SEEDS.size()])
 	assert_gte(placed, PLACED_LEAST, "placed on %d of %d seeds" % [placed, SEEDS.size()])
 

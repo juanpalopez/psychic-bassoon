@@ -7,9 +7,9 @@ const SOCKET_MIN := 4
 const SOCKET_MAX := 4
 ## At least this many socket blocks have their centre within `MERGE_COVER_REACH` cells of the
 ## road cell where the feeder joins (tight: 4.5 centre to centre), so the merge has coverage.
-## Two of the region's blocks, so the others go to the bare road and the feeder (#661).
+## Three, not four: four tight blocks (a gap of one cell between them) do not fit beside a road.
 ## `FEEDER_JOIN_MAX_PERCENT` does not apply: the valley joins late, in this region.
-const MERGE_COVER_MIN := 2
+const MERGE_COVER_MIN := 3
 const MERGE_COVER_REACH := 4.5
 ## The feeder starts on the top row within this many steps of the board's top right corner cell.
 const START_REACH := 3
