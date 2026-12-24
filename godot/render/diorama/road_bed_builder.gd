@@ -21,9 +21,6 @@ const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 const FORK := preload("res://content/valley/road_bed_rules.gd")
 ## Salt for `CellHash`, so the planks draw their own values.
 const SALT_PLANK := 13
-## How far back inside a piece its end samples the ground (cells), so a cut end on a cell's edge
-## reads the cell it belongs to.
-const SAMPLE_INSET := 0.02
 
 
 ## The bed and the bridges for `map`, along `routes` (the game's `Route`s, `routes[0]` the main
@@ -282,58 +279,6 @@ static func _bed_cut(bridge: GameMap.Bridge, road_width: float) -> Rect2:
 	return cell.grow_individual(across, along, across, along)
 
 
-## The pieces of `line` outside every rectangle in `cuts`, each cut exactly at a rectangle's edge.
-static func _clip_out(line: PackedVector2Array, cuts: Array[Rect2]) -> Array[PackedVector2Array]:
-	var pieces: Array[PackedVector2Array] = []
-	var piece := PackedVector2Array()
-	for k in line.size() - 1:
-		var a := line[k]
-		var b := line[k + 1]
-		var inside: Array[Vector2] = []
-		for rect in cuts:
-			var span := _segment_in_rect(a, b, rect)
-			if span.x < span.y:
-				inside.append(span)
-		inside.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.x < q.x)
-		var t := 0.0
-		for span in inside:
-			if span.x > t:
-				if piece.is_empty():
-					piece.append(a.lerp(b, t))
-				piece.append(a.lerp(b, span.x))
-			if piece.size() >= 2:
-				pieces.append(piece)
-			piece = PackedVector2Array()
-			t = maxf(t, span.y)
-		if t < 1.0:
-			if piece.is_empty():
-				piece.append(a.lerp(b, t))
-			piece.append(b)
-	if piece.size() >= 2:
-		pieces.append(piece)
-	return pieces
-
-
-## The share of the segment from `a` to `b` inside `rect`, as (enter, leave); empty when
-## enter >= leave (Liang-Barsky).
-static func _segment_in_rect(a: Vector2, b: Vector2, rect: Rect2) -> Vector2:
-	var enter := 0.0
-	var leave := 1.0
-	var d := b - a
-	for axis in 2:
-		var low := rect.position[axis]
-		var high := rect.end[axis]
-		if absf(d[axis]) < 1e-9:
-			if a[axis] < low or a[axis] > high:
-				return Vector2(1.0, 0.0)
-			continue
-		var t0 := (low - a[axis]) / d[axis]
-		var t1 := (high - a[axis]) / d[axis]
-		enter = maxf(enter, minf(t0, t1))
-		leave = minf(leave, maxf(t0, t1))
-	return Vector2(clampf(enter, 0.0, 1.0), clampf(leave, 0.0, 1.0))
-
-
 ## The round yard the main road ends on, as (x, y) its middle in sim cells and z its radius
 ## (0 when the map has no road). Where the Heartstone's whole block stands at the road's level it
 ## is a flagstone yard under the block (`HEART_YARD_RADIUS` round its middle, at most half the
@@ -375,20 +320,6 @@ static func _wet_cells(map: GameMap) -> Dictionary:
 	for bridge in map.bridges:
 		wet.erase(bridge.cell)
 	return wet
-
-
-## `width` out from `from` along `direction`, cut short where the line enters a wet cell (but
-## never narrower than the lip is wide, so the cross section keeps its shape).
-static func _dry_width(from: Vector2, direction: Vector2, width: float, wet: Dictionary) -> float:
-	if wet.is_empty():
-		return width
-	var reach := LOOKS.BED_DRY_STEP
-	while reach < width:
-		var at := from + direction * reach
-		if wet.has(Vector2i(floori(at.x), floori(at.y))):
-			return maxf(reach - LOOKS.BED_DRY_STEP, LOOKS.LIP_WIDTH + LOOKS.LIP_CREST)
-		reach += LOOKS.BED_DRY_STEP
-	return width
 
 
 ## A sim position (cells) at a world height.

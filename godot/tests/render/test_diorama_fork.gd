@@ -162,7 +162,7 @@ func test_the_thinner_bed_stays_within_a_twentieth_of_a_cell_of_the_finer_line()
 		assert_lt(points_coarse, points_fine, "layout seed %d: fewer points" % map_seed)
 
 
-## The thinner bed's cut at a bridge (`_clip_out`) holds next to long chords: no bed vertex lies
+## The thinner bed's cut at a bridge holds next to long chords: no bed vertex lies
 ## inside a bridge cell, so no bed hangs over the gap (#523).
 func test_the_thinner_bed_stops_at_every_bridge() -> void:
 	for map_seed in SEEDS:

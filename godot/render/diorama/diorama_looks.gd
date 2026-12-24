@@ -4,8 +4,8 @@
 class_name DioramaLooks
 extends RefCounted
 
-## The road bed, in cells. A bed is `ROAD_WIDTH` wide, its edges wander by up to `ROAD_WOBBLE`
-## either way (a worn edge, still inside the road cells), and it sits `BED_LIFT` above the
+## The road bed, in cells. A bed is `ROAD_WIDTH` wide (`ROAD_WOBBLE` is the slack the cuts and the
+## scenery leave round its edge), and it sits `BED_LIFT` above the
 ## terrain top, under where the foes walk (`TerrainField.ROAD_HEIGHT`), with a paper lip
 ## `LIP_HEIGHT` above it along each edge, so it reads as a bed sunk between its lips. The lip's
 ## crest is `LIP_CREST` in from the outer edge and it falls to the bed over `LIP_WIDTH`; the outer
@@ -14,8 +14,6 @@ extends RefCounted
 ## wide band carries its own.
 const ROAD_WIDTH := 0.9
 const ROAD_WOBBLE := 0.025
-## How far along the road the wobble changes its mind, in cells.
-const ROAD_WOBBLE_LENGTH := 1.3
 const BED_LIFT := 0.006
 const LIP_HEIGHT := 0.12
 const LIP_CREST := 0.03
@@ -23,8 +21,6 @@ const LIP_WIDTH := 0.09
 ## How wide the curb is painted, from the outer edge in (cells).
 const CURB_WIDTH := 0.16
 const EDGE_LIFT := 0.002
-## How finely a bed edge is checked for reaching over the water, in cells (#461).
-const BED_DRY_STEP := 0.05
 ## Drawing only: the route's polyline is rounded by this many corner-cutting passes (Chaikin),
 ## then thinned to points at most `ROAD_STEP` apart where it runs straight, and no further than
 ## `ROAD_BEND_DEGREES` off line where it bends.
@@ -37,9 +33,6 @@ const ROAD_RUN_OUT := 0.75
 ## A point of a later route this close to an earlier route's line is on that road already (the
 ## second route runs on the main road after the join).
 const JOIN_EPSILON := 0.02
-## A later route's bed lies this much lower than the main road's, so the two never z-fight
-## where they meet.
-const JOIN_DROP := 0.003
 ## The round flagstone yard under the Heartstone: its radius in cells (inside the 2x2 block), or,
 ## when part of the block stands on a higher terrace, the round end of the road in its last cell.
 const HEART_YARD_RADIUS := 0.92
