@@ -26,7 +26,7 @@ func _draw(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 		result.river.append(cell)
 		result.set_walkable(cell, false)
 		blocked.append(Rect2i(cell, Vector2i.ONE))
-	SectionSockets.place(result, socket_range(), rng, blocked)
+	SectionSpread.place(result, socket_range(), rng, blocked)
 	SectionGround.paint(result, MARCH.TERRACE_GAP, MARCH.FOREST_GAP)
 	return result
 

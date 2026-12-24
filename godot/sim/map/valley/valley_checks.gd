@@ -121,6 +121,8 @@ static func valley_problems(
 				)
 	if plan != null and plan.lane_gap > 0:
 		found.append_array(_lane_problems(results, plan.lane_gap, plan.lane_run))
+	if plan != null and plan.bare_run_max > 0:
+		found.append_array(_bare_run_problems(results, plan.bare_run_max))
 	if plan == null:
 		found.append_array(HeroGraph.problems(results))
 	else:
@@ -272,6 +274,41 @@ static func _covered_anywhere(results: Array[SectionResult], bend: Vector2i) -> 
 	for result in results:
 		if _covered(result, bend):
 			return true
+	return false
+
+
+## A stretch of more than `most` main road cells with no socket of any section in reach (#661):
+## one problem, for the section that holds most of the longest one.
+static func _bare_run_problems(results: Array[SectionResult], most: int) -> Array[Problem]:
+	var run: Array[int] = []
+	var longest: Array[int] = []
+	for result in results:
+		var reach := SectionSockets.coverage_reach(result.road_width)
+		for cell in result.road:
+			if _cell_in_reach(results, cell, reach):
+				run = []
+				continue
+			run.append(result.id)
+			if run.size() > longest.size():
+				longest = run
+	if longest.size() <= most:
+		return []
+	var holder := longest[0]
+	for id in longest:
+		if longest.count(id) > longest.count(holder):
+			holder = id
+	return [
+		Problem.make(
+			holder, "%d road cells with no socket in reach, want %d" % [longest.size(), most]
+		)
+	]
+
+
+static func _cell_in_reach(results: Array[SectionResult], cell: Vector2i, reach: float) -> bool:
+	for result in results:
+		for anchor in result.sockets:
+			if SectionSockets.centre_gap(anchor, cell) <= reach:
+				return true
 	return false
 
 

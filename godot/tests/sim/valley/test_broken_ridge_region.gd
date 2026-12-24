@@ -29,7 +29,8 @@ func test_a_high_block_on_the_plateau_and_the_rest_low() -> void:
 		if not ValleyChecks.section_problems(drawn[0].slots[ID], result, drawn[1]).is_empty():
 			failed += 1
 			continue
-		assert_between(result.sockets.size(), 2, 4, "seed %d" % seed)
+		var range := drawn[1].socket_range() as Vector2i
+		assert_between(result.sockets.size(), range.x, range.y, "seed %d" % seed)
 		assert_eq(result.socket_tags.count(SectionResult.Tag.HIGH), 1, "seed %d" % seed)
 		for index in result.sockets.size():
 			var high: bool = result.socket_tags[index] == SectionResult.Tag.HIGH

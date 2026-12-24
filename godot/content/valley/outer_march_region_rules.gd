@@ -1,9 +1,9 @@
 ## Numbers for the Outer March on its 2D region (#408): low, flat ground around the composed road
-## (#434), four or five sockets and forest at the region's outer edges.
+## (#434), two sockets and forest at the region's outer edges.
 extends RefCounted
 
-const SOCKET_MIN := 4
-const SOCKET_MAX := 5
+const SOCKET_MIN := 2
+const SOCKET_MAX := 2
 ## Ground this far from the road is a low terrace; forest grows from `FOREST_GAP` (not under
 ## `FOREST_ROAD_GAP` of the road).
 const TERRACE_GAP := 3

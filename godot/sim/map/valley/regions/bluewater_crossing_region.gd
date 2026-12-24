@@ -171,7 +171,7 @@ func _place_sockets(result: SectionResult, rng: Rng, blocked: Array[Rect2i]) -> 
 		result.sockets.clear()
 		result.socket_levels.clear()
 		result.socket_tags.clear()
-		SectionSockets.place(result, socket_range(), rng, blocked)
+		SectionSpread.place(result, socket_range(), rng, blocked)
 		var on_west := result.sockets.any(func(anchor: Vector2i) -> bool: return anchor.x < bank_x)
 		if result.sockets.size() >= BLUEWATER.SOCKET_MIN and (on_west or not west):
 			return

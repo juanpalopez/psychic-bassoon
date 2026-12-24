@@ -46,6 +46,13 @@ const BEND_RUN := 2
 const LANE_GAP := 5
 const LANE_RUN := 12
 
+## The longest run of main road cells with no socket in a level 1 Spool Guard's reach (#661, the
+## owner's cap): a valley with a longer run draws a section again.
+const MAIN_BARE_RUN_MAX := 15
+## The fewest and most tower sockets of a layout valley: the six regions' own ranges as they come
+## out over the seeds (#661).
+const SOCKET_TOTAL_RANGE := Vector2i(18, 20)
+
 ## The share of its content speed every foe walks on the layout valley, set on its map by the
 ## stitcher (`GameMap.foe_pace`). Applied to the layout valley only. 0.5 puts the median time under
 ## fire at 0.91 (main road) and 0.98 (lower lane) of the strip valley's, from the #460 sweep

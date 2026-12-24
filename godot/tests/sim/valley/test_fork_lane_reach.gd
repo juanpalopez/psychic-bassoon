@@ -10,11 +10,17 @@ const CROSSING := ValleyLayout.Region.BLUEWATER_CROSSING
 const SEEDS: Array[int] = [1, 7, 42, 99, 2026, 3001]
 
 
+## The first draw of a region that passes its checks, as the stitcher takes it.
 func _attempt(seed: int, region: int) -> Array:
 	var layout := ValleyLayout.generate(seed, 40, 24)
 	var slot := layout.slots[region]
 	var section := ValleyLayout.sections()[region]
-	return [slot, section, section.generate(slot, layout.rng_for(region, 0))]
+	var result: SectionResult = null
+	for attempt in ValleyLayout.LAYOUT.SECTION_ATTEMPTS:
+		result = section.generate(slot, layout.rng_for(region, attempt))
+		if ValleyChecks.section_problems(slot, result, section).is_empty():
+			break
+	return [slot, section, result]
 
 
 func _lane_result() -> SectionResult:
@@ -160,7 +166,7 @@ func test_the_placer_covers_a_bend_of_the_lower_lane_and_reaches_both_lanes() ->
 		result.heights.resize(40 * 30)
 		result.regions.resize(40 * 30)
 		result.walkable.resize(40 * 30)
-		SectionSockets.place(result, Vector2i(1, 1), Rng.create(seed), [] as Array[Rect2i])
+		SectionSpread.place(result, Vector2i(1, 1), Rng.create(seed), [] as Array[Rect2i])
 		var bends := SectionSockets.bends(result.branch, result.bend_run)
 		assert_false(bends.is_empty())
 		for bend in bends:

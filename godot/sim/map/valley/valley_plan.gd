@@ -73,6 +73,8 @@ var road_width: float = 0.0
 ## closer than `lane_gap` cells in a straight line (0: no rule, the strip valley).
 var lane_gap: int = 0
 var lane_run: int = 0
+## The longest run of road cells with no socket in reach (0: no rule, the strip valley).
+var bare_run_max: int = 0
 ## Where each river of the layout starts and stops (`GameMap.river_ends`, #588); empty for the
 ## strip valley.
 var river_ends: Array[GameMap.RiverEnd] = []

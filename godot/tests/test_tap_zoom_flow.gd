@@ -229,10 +229,34 @@ func _small_and_big(main: Node) -> Array[Vector2i]:
 	return [small, big]
 
 
+## `_small_and_big` in the start view, or else in the first view near the spawn that has both: the
+## few sockets of the board (#661) do not put a pair in every view.
+func _view_with_small_and_big(main: Node) -> Array[Vector2i]:
+	var pair := _small_and_big(main)
+	for view: Array in _views_from_the_spawn(main):
+		if pair[0] != GameMap.NO_SOCKET and pair[1] != GameMap.NO_SOCKET:
+			return pair
+		_rig(main).show_point(view[0], view[1])
+		pair = _small_and_big(main)
+	return pair
+
+
+## Points around the spawn, each at a few zooms near the start view's.
+func _views_from_the_spawn(main: Node) -> Array:
+	var game: GameState = main.game()
+	var spawn := BoardSpace.cell_to_world(game.map.path[0].x, game.map.path[0].y)
+	var views: Array = []
+	for across in [6.0, 3.0, 9.0, 12.0, 15.0, 18.0]:
+		for down in [0.0, 3.0, -3.0, 6.0, -6.0]:
+			for zoom_level in [0.72, 0.7, 0.68]:
+				views.append([spawn + Vector3(across, 0.0, down), zoom_level])
+	return views
+
+
 func test_a_tap_on_another_socket_during_a_flight_selects_that_socket() -> void:
 	var main: Node = await _main()
-	# the start view: sockets low on the screen are 44 pt, some high up are not
-	var pair := _small_and_big(main)
+	# sockets low on the screen are 44 pt, some high up are not
+	var pair := _view_with_small_and_big(main)
 	assert_ne(pair[0], GameMap.NO_SOCKET, "a small socket on screen")
 	assert_ne(pair[1], GameMap.NO_SOCKET, "a big socket on screen")
 	_tap_socket(main, pair[0])
@@ -248,14 +272,11 @@ func test_a_tap_on_another_socket_during_a_flight_selects_that_socket() -> void:
 
 func test_a_flight_from_a_closer_zoom_never_zooms_out() -> void:
 	var main: Node = await _main()
-	var game: GameState = main.game()
-	var spawn := BoardSpace.cell_to_world(game.map.path[0].x, game.map.path[0].y)
 	# a zoom above what a centred socket needs, where a socket high on the screen is still
 	# drawn under 44 pt: its flight only needs to centre it
-	for offset in [6.0, 3.0, 9.0, 12.0, 15.0, 18.0]:
-		for zoom_level in [0.72, 0.7, 0.68]:
-			if _flight_from(main, spawn + Vector3(offset, 0.0, 0.0), zoom_level):
-				return
+	for view: Array in _views_from_the_spawn(main):
+		if _flight_from(main, view[0], view[1]):
+			return
 	fail_test("no socket on screen was small yet needed less zoom than the view had")
 
 

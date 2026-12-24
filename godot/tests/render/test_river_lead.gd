@@ -81,6 +81,6 @@ func test_the_game_boards_lead_starts_from_the_rivers_cells_on_the_edge() -> voi
 	# ends are mid-map; the run past the map starts from the river's cells on the board's edges
 	var map := MapGen.game_map(1)
 	var field := TerrainField.from_map(map)
-	assert_eq(map.river[0], Vector2i(12, 11))
-	assert_eq(map.river[map.river.size() - 1], Vector2i(13, 10))
-	assert_eq(field._river_ends(), [Vector2i(11, 0), Vector2i.UP, Vector2i(16, 23), Vector2i.DOWN])
+	assert_eq(map.river[0], Vector2i(16, 11))
+	assert_eq(map.river[map.river.size() - 1], Vector2i(17, 10))
+	assert_eq(field._river_ends(), [Vector2i(14, 0), Vector2i.UP, Vector2i(17, 23), Vector2i.DOWN])

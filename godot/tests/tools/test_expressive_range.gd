@@ -69,7 +69,7 @@ func test_measure_pins_the_layout_valley_of_seed_seven() -> void:
 	assert_eq(r["main_hash"], "13d1103205af")
 	assert_eq(r["lower_hash"], "dc699823e812")
 	assert_ne(r["main_hash"], r["lower_hash"], "the lower lane is a route of its own")
-	assert_eq(r["sockets"], 26)
+	assert_eq(r["sockets"], 20)
 	assert_eq(r["road_length"], 81)
 	assert_eq(r["sequence"], "sweep,sweep,bridge,sweep,ridge_wrap,landmark,landmark")
 	assert_eq(r["lane_sequence"], "sweep,bridge,sweep")
