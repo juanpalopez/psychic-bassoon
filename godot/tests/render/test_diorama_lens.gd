@@ -122,10 +122,12 @@ func test_a_quality_cap_keeps_the_shadows_short() -> void:
 	camera.global_position = Vector3(0.0, 110.0 * sin(deg_to_rad(62.0)), 0.0)
 	var sun := DirectionalLight3D.new()
 	autofree(sun)
+	sun.shadow_blur = 2.0
 	var lens := DioramaLens.new()
 	lens.shadow_cap = 70.0
 	lens.follow(camera, null, null, sun)
-	assert_almost_eq(sun.directional_shadow_max_distance, 70.0, 1e-4, "the overview casts none")
+	assert_almost_eq(sun.directional_shadow_max_distance, 70.0, 1e-4, "the cap holds")
+	assert_almost_eq(sun.shadow_blur, DioramaLens.shadow_blur(2.0, 70.0), 1e-4)
 	camera.global_position = Vector3(0.0, 36.0 * sin(deg_to_rad(62.0)), 0.0)
 	lens.follow(camera, null, null, sun)
 	assert_almost_eq(

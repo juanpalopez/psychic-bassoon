@@ -26,10 +26,11 @@ float card_there(vec2 at, float soft) {
 }
 
 // The edge's colour at `along` metres and `down` (0 to 1 of a card `thick` metres thick).
-// `ray` is the way the eye looks there: along the edge, down, and into the card.
-vec3 card_flutes(float along, float down, float thick, vec3 ray) {
-	float soft = clamp(fwidth(down) * 1.2, 0.03, 0.5);
-	float fine = fwidth(along / thick) / flute_width;
+// `ray` is the way the eye looks there: along the edge, down, and into the card. `widths` are
+// the pixel's `fwidth` of `down` and of `along / thick`, taken where every pixel runs.
+vec3 card_flutes(float along, float down, float thick, vec3 ray, vec2 widths) {
+	float soft = clamp(widths.x * 1.2, 0.03, 0.5);
+	float fine = widths.y / flute_width;
 	vec2 at = vec2(along / thick, down);
 	float front = card_there(at, soft);
 	vec3 face = down < LINER_TOP ? liner_colour * 1.08 : (down > LINER_LOW ? liner_colour * 0.72 : web_colour);

@@ -49,7 +49,7 @@ var _hero_view := HeroView.new()
 var _hero_selected := false
 var _whirl := HeroAbilityButton.new()
 var _glow_shown := false
-## How many foes the phone check keeps walking (the `?stress=` page parameter), 0 for none.
+## How many foes the phone check keeps walking (the `--stress=` launch argument), 0 for none.
 var _stress_foes := 0
 ## Play the 32 by 20 strip valley, the game board until #458 (`--strip-valley`, a debug flag).
 var _strip_valley := false
@@ -203,13 +203,16 @@ func _process(delta: float) -> void:
 	_hold.advance(game_seconds)
 	for i in _hold.take_landed_kills():
 		_audio.play_sfx(SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED])
-	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
+	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
+	var knight_offset := _hero_view.drawn_offset()
+	_foes.hero_offset = Vector2(knight_offset.x, knight_offset.z)
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
 	_sync_hero(game_seconds)
-	_guards.update(_game, _hero_view.head() if _game.hero != null else Vector3.INF)
+	var hero_head := _hero_view.head() if _game.hero != null else Vector3.INF
+	_guards.update(_game, hero_head, _foes.drawn_at)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
-	_shots.show_beams(_game, _board.surface_height)
+	_shots.show_beams(_game, _board.socket_top)
 	_audio.set_music(SoundMap.music_for(_game))
 	_update_launch_button()
 	_sync_intro()
@@ -371,7 +374,17 @@ func _sync_hero(game_seconds: float) -> void:
 	if _game.hero == null or not _game.hero.alive:
 		_hero_selected = false
 	var foe := Melee.held_foe(_game, _game.hero) if _game.hero != null else null
-	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds)
+	var seen := _drawn_cells(foe.id) if foe != null else Vector2.INF
+	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds, seen)
+
+
+## Where a foe is drawn, in sim cells, or `Vector2.INF` when it has not been.
+func _drawn_cells(foe_id: int) -> Vector2:
+	var at := _foes.drawn_at(foe_id)
+	if not at.is_finite():
+		return Vector2.INF
+	var origin := BoardSpace.point_to_world(0.0, 0.0)
+	return Vector2(at.x - origin.x, at.z - origin.z)
 
 
 ## Whether the hero is selected.
@@ -544,7 +557,7 @@ func _start(map_seed: int) -> void:
 	_paused_before_overlay = false
 	if _flow.is_active():
 		_flow.skip()
-	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
+	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
 	_update_launch_button()
 	# a run starts on the spawn side, at a zoom where its sockets can be tapped (#328)
 	_frame_start_view()
@@ -693,7 +706,8 @@ func _after_tick(game: GameState) -> void:
 		if event.kind == GameEvent.Kind.HERO_ENGAGED:
 			met = event.foe_id
 		elif event.kind == GameEvent.Kind.FOE_KILLED and event.foe_id == met:
-			_hero_view.strike_down(Vector2(event.x, event.y))
+			var seen := _drawn_cells(event.foe_id)
+			_hero_view.strike_down(seen if seen.is_finite() else Vector2(event.x, event.y))
 		if event.kind == GameEvent.Kind.COMMAND_REJECTED:
 			_show_message(RejectText.of(event.reason))
 		elif event.kind == GameEvent.Kind.TOWER_FIRED:
@@ -719,7 +733,7 @@ func _after_tick(game: GameState) -> void:
 func _draw_shot(game: GameState, event: GameEvent) -> void:
 	for tower in game.towers:
 		if tower.id == event.tower_id:
-			var surface := _board.surface_height(Vector2i(tower.col, tower.row))
+			var surface := _board.socket_top(Vector2i(tower.col, tower.row))
 			var from := ShotsView.muzzle(tower, surface, game.map.footprint)
 			var to := ShotsView.body_point(event.x, event.y)
 			var kind := ShotsView.kind_for(tower.type)
@@ -741,8 +755,8 @@ func _tour_param() -> String:
 	return value if value is String and (value as String).length() <= 4 else ""
 
 
-## One query parameter of the page as a String (empty for `?name`), or null when it is absent
-## or the game is not on the web.
+## One launch argument as a String (empty for a bare `--name`), or null when it is absent. A web
+## build reads the page's query parameter instead.
 func _url_param(param_name: String) -> Variant:
 	if not OS.has_feature("web"):
 		return LaunchArgs.value(OS.get_cmdline_user_args(), param_name)

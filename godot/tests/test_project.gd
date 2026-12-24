@@ -149,7 +149,7 @@ func test_a_built_tower_stands_on_its_socket() -> void:
 	(main.get_node("Hud/BuildMenu") as BuildMenu).tower_buttons()[0].pressed.emit()
 	main._process(0.05)
 	var view := main.get_node("Towers").get_child(0) as TowerView
-	var top := (main.get_node("Board") as Board).surface_height(socket)
+	var top := (main.get_node("Board") as Board).socket_top(socket)
 	assert_almost_eq(view.position.y, top, 1e-5)
 
 

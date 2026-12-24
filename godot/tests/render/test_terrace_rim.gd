@@ -88,3 +88,9 @@ func _split_ends(bucket: MeshBucket) -> int:
 				elif ends[from].distance_to(bucket.vertices[outer]) > 1e-4:
 					split += 1
 	return split
+
+
+func test_the_shaders_card_is_as_thick_as_the_cap() -> void:
+	var ground := load("res://render/paper/paper_ground.gdshader") as Shader
+	var wanted := "uniform float cap_deep = %s;" % TerraceBuilder.CAP_DEEP
+	assert_true(ground.code.contains(wanted), wanted)

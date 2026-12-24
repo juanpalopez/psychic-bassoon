@@ -87,7 +87,7 @@ func test_the_socket_circles_wear_the_paper_look() -> void:
 
 
 func test_what_marks_a_socket_shows_above_its_disc() -> void:
-	assert_gt(CellHighlight.LIFT + CellHighlight.SIZE.y / 2.0, Board.DISC_HEIGHT)
+	assert_gt(CellHighlight.LIFT - CellHighlight.SIZE.y / 2.0, Board.DISC_HEIGHT)
 	assert_gt(RangeRing.LIFT, Board.DISC_HEIGHT)
 	assert_gt(SocketGlow.LIFT, Board.DISC_HEIGHT)
 
@@ -138,3 +138,20 @@ func test_the_whole_board_keeps_to_its_share_of_the_draw_calls() -> void:
 		)
 		assert_lte(counts["drawn"], 80, "seed %d: surfaces drawn" % map_seed)
 		assert_lte(counts["shadows"], 38, "seed %d: surfaces in the shadow map" % map_seed)
+
+
+func test_a_tower_stands_on_top_of_its_socket_disc() -> void:
+	var board := _board(7920)
+	var anchor := board.map.sockets[0]
+	assert_almost_eq(
+		board.socket_top(anchor), board.surface_height(anchor) + Board.DISC_HEIGHT, 1e-6
+	)
+
+
+func test_the_drawn_ground_is_given_the_contact_shade() -> void:
+	var ground := PaperLook.material("paper_ground")
+	for uniform: String in ["contact_map", "contact_corner", "contact_size"]:
+		ground.set_shader_parameter(uniform, null)
+	_board(7920)
+	for uniform: String in ["contact_map", "contact_corner", "contact_size"]:
+		assert_not_null(ground.get_shader_parameter(uniform), uniform)

@@ -38,6 +38,8 @@ var _swinging := false
 var _swing_at := Vector2.ZERO
 # the foe it held at the last call
 var _held: Foe
+# and where that foe was drawn (cells)
+var _held_at := Vector2.ZERO
 var _was_alive := true
 var _was_at := Vector2.ZERO
 var _was_ready_in := 0.0
@@ -93,8 +95,9 @@ func strike_down(at: Vector2) -> void:
 	_time = begin
 
 
-## Shows `hero`, `game_seconds` later than the last call; `foe` is the one it holds, or null.
-func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
+## Shows `hero`, `game_seconds` later than the last call; `foe` is the one it holds, or null,
+## and `foe_seen` where that foe is drawn (cells; `Vector2.INF` for where the game has it).
+func show_hero(hero: Hero, foe: Foe, game_seconds: float, foe_seen := Vector2.INF) -> void:
 	var at := Vector2(hero.x, hero.y)
 	if hero != _hero:
 		_forget(hero, at)
@@ -113,10 +116,11 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 		elif clip == "attack" and _held != null and not _held.alive:
 			# the last blow felled it: the swing runs on to its end
 			_swinging = true
-			_swing_at = Vector2(_held.x, _held.y)
+			_swing_at = _held_at
 		var reach := Vector2.ZERO
 		if foe != null:
-			reach = Vector2(foe.x, foe.y) - at
+			_held_at = foe_seen if foe_seen.is_finite() else Vector2(foe.x, foe.y)
+			reach = _held_at - at
 		elif _swinging:
 			reach = _swing_at - at
 		if reach != Vector2.ZERO:

@@ -31,10 +31,12 @@ const FALLBACK_COLOUR := Color("cccccc")
 ## scaled to that height times `UnitSize.DRAWN`
 ## with its feet on the road and faces +Z at yaw 0, wears the painted
 ## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
-## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips may
-## name its `stride`, the cells one round of its walk was keyed for, so its feet do not slide.
+## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips also
+## has its `stride`, the cells one round of its walk was keyed for (its speed on the game board
+## times the seconds of the clip), so its feet do not slide.
 const MODELS := {
-	"scrapGoblin": {"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8},
+	"scrapGoblin":
+	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
 	"corrugatedOrc":
 	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
@@ -46,9 +48,8 @@ const DEFAULT_YAW := PI / 2.0
 
 ## How much of the way to a new heading a foe turns each tick (a corner takes a few ticks).
 const HEADING_EASE := 0.2
-## How far (in cells) a foe with clips walks in one round of its walk clip, so its feet do not
-## slide whatever its speed, and how far apart in the clip two neighbours are.
-const STRIDE := 0.62 * UnitSize.DRAWN
+## The `stride` of a model that names none, and how far apart in the walk two neighbours are.
+const STRIDE := 0.8
 const PHASE_APART := 0.37
 ## Where in the attack clip the blade lands, as a share of the clip.
 const STRIKE_AT := 0.5
@@ -59,6 +60,12 @@ const CLIP_MARGIN := 1.0
 
 ## Whether foes are moved by their `FoeSpread` offset (tests turn it off to read sim points).
 var spread_enabled := true
+## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
+var hero_offset := Vector2.ZERO
+## The yaw of each foe turned from its walk, while it is held and until it has turned back.
+var _looks := {}
+## Where each foe was last drawn, by id.
+var _spots := {}
 
 var _multimeshes := {}
 var _tick_seen := -1
@@ -78,6 +85,7 @@ var _models := {}
 ## The way each foe last walked (radians about the vertical axis), by foe id.
 var _yaws := {}
 var _drawn_yaws := {}
+var _drawn_bases := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
@@ -88,6 +96,7 @@ var _standing := {}
 var _dying: Array[Dictionary] = []
 # how many of each type's drawn instances are fallen foes
 var _fallen_drawn := {}
+var _flinch := FoeFlinch.new()
 ## The health bars over the hurt foes (one MultiMesh for all of them).
 var _bars: FoeBars
 
@@ -144,6 +153,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_colours[type] = _filled(Color.WHITE)
 		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
+		_drawn_bases[type] = _filled(Basis.IDENTITY)
 	_bars = FoeBars.new()
 	add_child(_bars)
 
@@ -169,6 +179,11 @@ func mesh_of(type: String) -> Mesh:
 ## The way instance `index` of a model type faces (radians about the vertical axis).
 func drawn_yaw(type: String, index: int) -> float:
 	return _drawn_yaws[type][index]
+
+
+## How far back instance `index` of a model type leans from a blow (radians).
+func drawn_tilt(type: String, index: int) -> float:
+	return FoeFlinch.tilt_of(_drawn_bases[type][index])
 
 
 ## How many health bars are drawn.
@@ -209,10 +224,13 @@ func reset() -> void:
 	_previous.clear()
 	_current.clear()
 	_yaws.clear()
+	_looks.clear()
+	_spots.clear()
 	_headings.clear()
 	_standing.clear()
 	_dying.clear()
 	_fallen_drawn.clear()
+	_flinch.reset()
 	_bars.begin()
 	_bars.finish()
 	for type in _multimeshes:
@@ -244,14 +262,53 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 	for id in _headings.keys():
 		if not alive.has(id):
 			_headings.erase(id)
+	_flinch.keep(alive)
 	for id in _yaws.keys():
 		if not alive.has(id):
 			_yaws.erase(id)
+	# only the foes turned from their walk, so few
+	if not _looks.is_empty():
+		for id in _looks.keys():
+			if not alive.has(id):
+				_looks.erase(id)
+
+
+## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
+func drawn_at(foe_id: int) -> Vector3:
+	return _spots.get(foe_id, Vector3.INF)
+
+
+## Turns each held foe towards its holder (a chasing one to the hero), and each released one
+## back to the way it walks, `share` of the way. A foe that died keeps its look: only living
+## foes turn. The spread heading is not touched.
+func _turn_to_holders(game: GameState, share: float) -> void:
+	for foe in game.foes:
+		var held := foe.engaged_guard_id != -1 or FoeFacing.chases_hero(game, foe)
+		if not foe.alive or not (held or _looks.has(foe.id)):
+			continue
+		var walked: Vector2 = _current[foe.id] - _previous[foe.id]
+		var road: float = _yaws.get(foe.id, DEFAULT_YAW)
+		if walked.length_squared() > 1e-9:
+			road = atan2(walked.x, walked.y)
+		var spot := drawn_at(foe.id)
+		var yaw := FoeFacing.next_yaw(
+			_looks.get(foe.id, road),
+			road,
+			held,
+			Vector2(spot.x, spot.z),
+			FoeFacing.holder_point(game, foe, hero_offset),
+			share
+		)
+		if not held and absf(angle_difference(yaw, road)) < FoeFacing.SETTLED:
+			_looks.erase(foe.id)
+		else:
+			_looks[foe.id] = yaw
 
 
 ## A foe that got through to the Heartstone is gone without a fall.
 func forget(foe_id: int) -> void:
 	_standing.erase(foe_id)
+	_flinch.forget(foe_id)
 
 
 ## How many fallen foes are playing their death clip.
@@ -289,11 +346,17 @@ func _draw_dying(game_seconds: float) -> void:
 		var multimesh: MultiMesh = _multimeshes[fallen.type]
 		var scale: float = _models[fallen.type].scale
 		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
-		multimesh.set_instance_transform(index, Transform3D(basis, fallen.at))
+		_place(fallen.type, index, Transform3D(basis, fallen.at))
 		multimesh.set_instance_color(index, fallen.colour)
 		var row: int = _clips[fallen.type].row("die", fallen.age, false)
 		_drawn_rows[fallen.type][index] = row
 		multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
+
+
+## Writes where an instance is drawn, and keeps its basis to read back.
+func _place(type: String, index: int, at: Transform3D) -> void:
+	(_multimeshes[type] as MultiMesh).set_instance_transform(index, at)
+	_drawn_bases[type][index] = at.basis
 
 
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
@@ -305,6 +368,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		hold.observe(game)
 	var drawn: Array[Foe] = game.foes if hold == null else hold.drawn_foes(game)
 	if game.tick_count != _tick_seen:
+		var ticks := 1 if _tick_seen < 0 else game.tick_count - _tick_seen
 		_tick_seen = game.tick_count
 		var next := {}
 		for foe in game.foes:
@@ -315,10 +379,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		_previous = before
 		_current = next
 		_ease_headings(game, drawn)
+		_turn_to_holders(game, FoeFacing.eased(HEADING_EASE, ticks))
 	var blend := clampf(alpha, 0.0, 1.0)
 	for type in _used:
 		_used[type] = 0
 	_frame += 1
+	_spots.clear()
 	_bars.begin()
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
@@ -352,14 +418,20 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
 				_yaws[foe.id] = atan2(walked.x, walked.y)
-			var yaw: float = _yaws.get(foe.id, DEFAULT_YAW)
+			var yaw: float = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
 			position.y = GROUND + lift + float(model.foot)
 			head_y = GROUND + lift + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
-		multimesh.set_instance_transform(index, Transform3D(basis, position))
+		_spots[foe.id] = position
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
+		# only foes with clips react, and none is left leaning on the board of an ended game
+		if _clips.has(foe.type):
+			var share := _flinch.lean(foe.id, hp, game.tick_count)
+			if not (game.over or game.won):
+				basis = FoeFlinch.leaned(basis, share)
+		_place(foe.type, index, Transform3D(basis, position))
 		var standing := foe.alive or (hold != null and hold.is_ghost(foe.id))
 		var health := FoeBars.share(hp, foe.max_hp)
 		var base: Color = (

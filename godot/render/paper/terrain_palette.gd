@@ -23,7 +23,6 @@ const GORGE_BED := Color("4a3a2a")
 const ROAD := Color("d2b08a")
 const ROAD_EDGE := Color("b98a5a")
 const ROAD_JOINT := Color("b08d67")
-const ROAD_LIP := Color("7d5836")
 ## The bridges: mid brown card planks and the shadow between them, the darker side beams and
 ## legs, the posts, the pale caps and rails, and the rope bindings.
 const PLANK := Color("ad845a")

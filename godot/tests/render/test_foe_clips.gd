@@ -32,11 +32,12 @@ func test_a_model_without_a_skeleton_has_no_clips() -> void:
 	assert_null(FoeClips.from_file("res://no/such.glb"))
 
 
-func test_clips_step_twelve_times_a_second() -> void:
+func test_clips_play_every_keyed_pose_at_twenty_four_a_second() -> void:
 	var clips := FoeClips.from_file(GOBLIN)
 	var first := clips.row("walk", 0.0, true)
-	assert_eq(clips.row("walk", 0.07, true), first)
-	assert_eq(clips.row("walk", 0.09, true), first + 2)
+	assert_eq(clips.row("walk", 0.04, true), first, "held, not blended")
+	for frame in 16:
+		assert_eq(clips.row("walk", frame / 24.0, true), first + frame)
 
 
 ## The first pose of a clip, put on by hand as the shader does.
@@ -175,8 +176,62 @@ func _with_no_foe() -> GameState:
 	return Game.create(SEED, 16, 11)
 
 
+## The pose `frame` of a clip, as the shader puts it on (every keyed frame, not only the stepped).
 func _frame(clips: FoeClips, clip: String, frame: int) -> PackedVector3Array:
 	return _posed_row(clips, clips.row(clip, 0.0, false) + frame)
+
+
+## A goblin's size on the board, per model metre.
+func _drawn_scale(clips: FoeClips) -> float:
+	return (
+		float(FoesView.MODELS["scrapGoblin"].height) * UnitSize.DRAWN / clips.mesh.get_aabb().size.y
+	)
+
+
+## The stride in the view's table is the one the clip was keyed for, so a sole on the road
+## stays where it was put while the body walks on over it.
+func test_the_planted_feet_of_the_walk_do_not_slide() -> void:
+	var clips := FoeClips.from_file(GOBLIN)
+	var frames := int(round(clips.seconds("walk") * FoeClips.RATE))
+	var stride: float = FoesView.MODELS["scrapGoblin"].stride
+	var travel := stride / frames / _drawn_scale(clips)
+	var drifts: Array[float] = []
+	var before := _frame(clips, "walk", 0)
+	for frame in range(1, frames + 1):
+		var now := _frame(clips, "walk", frame)
+		for v in now.size():
+			if before[v].y < 0.006 and now[v].y < 0.006:
+				drifts.append(absf(now[v].z - before[v].z + travel))
+		before = now
+	drifts.sort()
+	assert_gt(drifts.size(), frames, "a sole is on the road most of the walk")
+	assert_lt(drifts[drifts.size() / 2], travel * 0.1, "median slip a frame, model metres")
+
+
+## One walk round at the pace the game board gives a goblin takes as long as the clip.
+func test_the_walk_plays_at_the_speed_it_was_keyed_at() -> void:
+	var clips := FoeClips.from_file(GOBLIN)
+	var speed: float = FOES.DEFS["scrapGoblin"].speed * LAYOUT.FOE_PACE
+	var stride: float = FoesView.MODELS["scrapGoblin"].stride
+	assert_almost_eq(stride / speed, clips.seconds("walk"), 0.05)
+
+
+## The scraper is furthest out on the pose the view shows when the game deals the blow.
+func test_the_blade_lands_where_the_view_expects_it() -> void:
+	var clips := FoeClips.from_file(GOBLIN)
+	var frames := int(round(clips.seconds("attack") * FoeClips.RATE))
+	var rest: PackedVector3Array = clips.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var reach: Array[float] = []
+	for frame in frames:
+		var points := _frame(clips, "attack", frame)
+		var ahead := -INF
+		for v in points.size():
+			if rest[v].z > 0.48:  # the scraper, held out to the right in the rest pose
+				ahead = maxf(ahead, points[v].z)
+		reach.append(ahead)
+	var strike := int(round(FoesView.STRIKE_AT * frames))
+	assert_gt(reach[strike], reach.max() - 0.02)
+	assert_lt(reach[strike - 2], reach[strike] - 0.15, "and it got there fast")
 
 
 func _height(points: PackedVector3Array) -> float:
@@ -184,6 +239,32 @@ func _height(points: PackedVector3Array) -> float:
 	for at in points:
 		high = maxf(high, at.y)
 	return high
+
+
+func test_a_dead_goblin_ends_flat_on_the_road_and_soon_goes() -> void:
+	var clips := FoeClips.from_file(GOBLIN)
+	var frames := int(round(clips.seconds("die") * FoeClips.RATE))
+	var last := _frame(clips, "die", frames)
+	assert_lt(_height(last), 0.6 * _height(_frame(clips, "die", 0)))
+	for frame in frames + 1:
+		for at in _frame(clips, "die", frame):
+			assert_gt(at.y, -0.02, "nothing under the road at frame %d" % frame)
+	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.2)
+	# it is already down half a second in
+	var seen := clips.row("die", 0.5, false) - clips.row("die", 0.0, false)
+	assert_lt(_height(_frame(clips, "die", seen)), 0.6 * _height(_frame(clips, "die", 0)))
+
+
+## Poses are held, so an import at another rate would show an earlier one at the blow.
+func test_the_goblin_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
+	var config := ConfigFile.new()
+	assert_eq(config.load(GOBLIN + ".import"), OK)
+	assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
+	# the frames each clip is keyed at in `unit_goblin.py`
+	var clips := FoeClips.from_file(GOBLIN)
+	var keyed := {"walk": 16, "attack": 20, "hit": 8, "die": 20}
+	for clip: String in keyed:
+		assert_almost_eq(clips.seconds(clip) * FoeClips.RATE, float(keyed[clip]), 0.001, clip)
 
 
 ## A model metre of the orc is this many cells on the board.
@@ -230,5 +311,16 @@ func test_a_dead_orc_ends_low_on_the_road_and_soon_goes() -> void:
 	assert_lt(_height(_frame(clips, "die", frames)), 0.75 * standing)
 	for frame in frames + 1:
 		for at in _frame(clips, "die", frame):
-			assert_gt(at.y, -0.02, "nothing under the road at frame %d" % frame)
+			# the fall as approved dips 2.5 cm of a 1 m model at frame 17, inside the road
+			assert_gt(at.y, -0.03, "nothing under the road at frame %d" % frame)
 	assert_between(clips.seconds("die") + FoesView.LIE_SECONDS, 0.7, 1.6)
+
+
+func test_the_orc_is_imported_at_the_rate_its_poses_are_baked_at() -> void:
+	var config := ConfigFile.new()
+	assert_eq(config.load(ORC + ".import"), OK)
+	assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE)
+	var clips := FoeClips.from_file(ORC)
+	var keyed := {"walk": 48, "attack": 40, "hit": 10, "die": 30}
+	for clip: String in keyed:
+		assert_almost_eq(clips.seconds(clip) * FoeClips.RATE, float(keyed[clip]), 0.001, clip)

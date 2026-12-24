@@ -23,6 +23,10 @@ const LOOK_AHEAD := 0.5
 const LOOPS: Array[String] = ["idle", "strike"]
 
 var _bars := FoeBars.new()
+## The tick the guards were last turned on.
+var _tick_seen := -1
+## guard id -> the foe it last held.
+var _last_foe := {}
 ## guard id -> the share of its health left.
 var _shares := {}
 var _nodes := {}
@@ -48,19 +52,29 @@ func reset() -> void:
 	_state.clear()
 	_falling.clear()
 	_shares.clear()
+	_tick_seen = -1
+	_last_foe.clear()
 	_bars.begin()
 	_bars.finish()
 
 
 ## Shows each guard of the game at its post, adds the new ones and drops the gone, and draws
 ## the health bars: the guards', then the hero's at `hero_head` (world; `Vector3.INF` for none).
-func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
+## A guard holding a foe turns to where it is drawn: `foe_at` takes its id and gives that point.
+func update(
+	game: GameState, hero_head: Vector3 = Vector3.INF, foe_at: Callable = Callable()
+) -> void:
+	var ticks := 1 if _tick_seen < 0 else game.tick_count - _tick_seen
+	_tick_seen = game.tick_count
 	_bars.begin()
 	var seen := {}
 	for guard in game.guards:
 		seen[guard.id] = true
 		var node: Node3D = _nodes.get(guard.id)
-		if node == null:
+		var made := node == null
+		if not guard.alive:
+			_last_foe.erase(guard.id)
+		if made:
 			node = _make()
 			_nodes[guard.id] = node
 			add_child(node)
@@ -73,9 +87,23 @@ func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
 		var ahead := route.position_at(maxf(guard.post - LOOK_AHEAD, 0.0))
 		var toward := BoardSpace.point_to_world(ahead.x, ahead.y) - world
 		var turned := node.get_child(0) as Node3D
-		if toward.length() > 1e-6:
-			# the model turns; the root and its health bar stay square to the camera
+		# the model turns; the root and its health bar stay square to the camera
+		if made and toward.length() > 1e-6:
 			turned.rotation.y = atan2(toward.x, toward.z)
+		elif ticks > 0 and guard.alive and toward.length() > 1e-6:
+			var target := _target_of(game, guard)
+			var spot := Vector3.INF
+			if target >= 0 and foe_at.is_valid():
+				spot = foe_at.call(target)
+			# a foe a tower killed still stands until the shot lands: the guard stays on it
+			turned.rotation.y = FoeFacing.next_yaw(
+				turned.rotation.y,
+				atan2(toward.x, toward.z),
+				guard.foe_id >= 0 or spot.is_finite(),
+				Vector2(world.x, world.z),
+				Vector2(spot.x, spot.z),
+				FoeFacing.eased(FoesView.HEADING_EASE, ticks)
+			)
 		_follow(guard, node)
 		var health := FoeBars.share(guard.hp, guard.max_hp)
 		_shares[guard.id] = health
@@ -89,12 +117,34 @@ func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
 			_state.erase(id)
 			_falling.erase(id)
 			_shares.erase(id)
+			_last_foe.erase(id)
 			remove_child(gone)
 			gone.queue_free()
 	# added last, so the guards' bars stay still while the knight steps in to strike
 	if hero_head.is_finite() and game.hero != null and game.hero.alive:
 		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
 	_bars.finish()
+
+
+## The foe the guard looks at: the one it holds, else the one it held if that was killed, else
+## -1. A foe let go alive is forgotten, so its later death does not turn the guard.
+func _target_of(game: GameState, guard: Guard) -> int:
+	if guard.foe_id >= 0:
+		_last_foe[guard.id] = guard.foe_id
+		return guard.foe_id
+	var last: int = _last_foe.get(guard.id, -1)
+	if last >= 0 and _walks(game, last):
+		_last_foe.erase(guard.id)
+		return -1
+	return last
+
+
+## Whether the foe is still in the game.
+func _walks(game: GameState, foe_id: int) -> bool:
+	for foe in game.foes:
+		if foe.id == foe_id:
+			return foe.alive
+	return false
 
 
 ## Moves the falls on by `delta` seconds: a guard whose fall is over is hidden.

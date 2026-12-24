@@ -17,7 +17,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
 
 - **Shape.** The terrain is a valley in terraces: grassy shelves stepped down to the road, canyon walls folded from tall slabs of brown paper under one torn edge of corrugated card (owner, 2026-12-23), and a river in a gorge. Each top is one sheet of green paper under painted paper blades (`paper_ground.gdshader`; owner, 2026-12-23). The grass, road and rock come from painted tiles with mipmaps, so they do not shimmer far away; the palette still sets their colour (`tile_tone.gdshaderinc`). The faces are faceted and low-poly (big triangles, flat-shaded within a facet, soft between facets through vertex colour). The world carries on past the playable area and fades into haze. There is no edge, rim or plinth.
 - **Road.** Painted flagstones of card on warm sand, with their own contact shade, between two raised curbs of corrugated card (owner, 2026-12-23). It curves through corners and over the terraces. Bridges are chunky card planks on side beams, with capped and rope-bound corner posts, a pale rail on short balusters and square legs over the gorge, with room for the guards who hold them.
-- **River and sockets.** The river is strips of blue paper sliding downstream, with torn white paper at the banks. A socket is a round disc of thick card with a stitched edge (owner, 2026-12-23).
+- **River and sockets.** The river is strips of blue paper sliding downstream, with torn white paper at the banks. A socket is a round cork disc with a stitched edge and a pressed crown (owner, 2026-12-23).
 - **Scatter.** Forest patches of faceted cone pines and round broadleaf trees, grey-brown boulders split into facets, dirt patches and grass tufts that sway as gusts cross the field (`breeze.gdshaderinc`, 12 poses a second). It is dense outside the play area and sparse beside the road. Props never cover a socket, the road or a bridge.
 - **Water.** Light-to-deep blue with a soft sheen and white foam where it breaks. It is the one surface allowed to be glossy.
 
@@ -31,7 +31,7 @@ The kingdom is a world the Grand Crafter folded out of paper and card. There is 
   - Ink Shaman: purple and hooded, with a cool magic glow.
   - Razor Moth: origami, with crisp folded wings.
   - Knight of Cardboard (the hero): blue.
-- **Movement.** Characters and projectiles step at 12 fps like stop-motion (the Knight at 24; the Spool Guard, which shoots several times a second, blends its clips; owner, 2026-12-23), while the camera moves smoothly at 60.
+- **Movement.** Characters and projectiles step at 12 fps like stop-motion (the foes with clips at 24, each pose held and never blended, owner, 2026-12-24; the Knight is meant to as well, but his import still resamples to 30, #630; the Spool Guard, which shoots several times a second, blends its clips; owner, 2026-12-23), while the camera moves smoothly at 60.
 - **Towers.** Towers keep their spool, tent, prism, thimble and kitchen forms, rebuilt in the same chunky card language. Each tier adds a visible part.
 
 ## Light, colour and atmosphere
@@ -79,7 +79,7 @@ The light and post live in `main.tscn` (#95): the warm sun with soft shadows, th
 - `docs/art/diorama/mock-24x16.jpg`: the look-dev mock (24x16 cells, before the owner chose 32x20). It shows the game on `main` at the time, then the mock zoomed out, at the game camera, and close in on the rope bridge.
 - `docs/art/diorama/mock-early.jpg`: the first look-dev pass (terraces and cliffs).
 - `assets-src/diorama_lookdev/`: the Blender script that built the mock (`diorama_lookdev.py`), the mock board (`board_large.py` and `board_large.json`) and the post pass (`post.py`, numpy). It covers marching-squares terraces, corrugated walls with a soil lip, road beds forced flat, and bridges along the road polyline over gorge spans. The post pass reads a multilayer EXR and applies depth fog, height fog, glow, ACES, the grade and a depth-based tilt-shift. Its values are the starting point for #95 and #327.
-- The owner's character references (the green goblin, the blue knight, the foe sheet) are kept by the owner and are not in the repo. They may be used as input to Tripo (owner, 2026-12-23, `docs/lessons/2026-12-23-tripo-for-assets.md`); keep them, and the raw generated models, out of the public repo unless the owner says otherwise.
+- The owner's character references (the green goblin, the blue knight, the foe sheet) are kept by the owner and are not in the repo. They may be used as input to Tripo (owner, 2026-12-23, `docs/lessons/2026-12-23-tripo-for-assets.md`) and to the image tools of Codex and Grok (owner, 2026-12-24, `docs/lessons/2026-12-24-codex-and-grok-images.md`); keep them, and the raw generated models, out of the public repo unless the owner says otherwise.
 
 ## Roster companion
 
