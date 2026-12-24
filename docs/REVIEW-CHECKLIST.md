@@ -15,7 +15,7 @@ PRs are small (at most 300 changed production lines, #349), so a cheaper model i
 
 **Escalation.** If you cannot judge the change at your tier (a Light review meets sim logic, a Standard review meets the tick loop, the PRNG or a token), stop and reply `ESCALATE: <reason>`; the caller reruns one tier up. Do not give a verdict you cannot support. When unsure which tier, take the lower one; escalate when the review says so, or when the first review found a blocker in sim, security or release code. A Light review never clears a PR that changes `godot/sim` logic.
 
-Rough cost of one review: Light about 50k tokens (measured on 2026-12-24, what the agent loads included), Standard 30k to 40k, Deep 50k to 75k. A sim PR that does not touch the tick loop, the PRNG, seeds or snapshots is Standard even without `scripts/mutate.py` results, but the reviewer then checks that its tests can fail.
+Rough cost of one review: Light about 50k tokens and Standard 60k to 135k (measured on 2026-12-24, what the agent loads included); Deep costs more (not measured lately). A sim PR that does not touch the tick loop, the PRNG, seeds or snapshots is Standard even without `scripts/mutate.py` results, but the reviewer then checks that its tests can fail.
 
 ## What the caller sends the reviewer
 
