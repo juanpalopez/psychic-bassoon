@@ -50,6 +50,9 @@ uniform float edge_light = 1.0;
 uniform float cap_deep = 0.24;
 group_uniforms;
 
+// The painted strip's colour that leaves the liners as they are.
+const vec3 STRIP_LIGHT = vec3(0.80, 0.36, 0.07);
+
 // The tiles' mean colours (linear), so a tile only shades the colour it lies on.
 const vec3 GRASS_MEAN = vec3(0.232, 0.277, 0.034);
 const vec3 ROCK_MEAN = vec3(0.504, 0.192, 0.049);
@@ -142,9 +145,10 @@ void fragment() {
 	} else if (part == 2) {
 		vec3 axis = abs(up_world.x) > abs(up_world.z) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
 		vec3 ray = edge_ray(normalize(at_world - CAMERA_POSITION_WORLD), up_world, axis);
-		colour = card_flutes(dot(at_world, axis), UV.y, cap_deep, ray);
+		vec2 widths = vec2(fwidth(UV.y), fwidth(dot(at_world, axis) / cap_deep));
+		colour = card_flutes(dot(at_world, axis), UV.y, cap_deep, ray, widths);
 		// fibre and small tears from the painted strip, so the liners are not flat colour
-		colour *= mix(vec3(1.0), card_edge(dot(at_world, axis), 0.02) / vec3(0.80, 0.36, 0.07), 0.35);
+		colour *= mix(vec3(1.0), card_edge(dot(at_world, axis), 0.02) / STRIP_LIGHT, 0.35);
 	} else {
 		colour = rock(along_wall(at_world, up_world), UV.y, COLOR.rgb);
 	}

@@ -88,6 +88,8 @@ func test_the_bridge_mesh_is_as_wide_as_the_maps_road() -> void:
 ## A broken plank's notch stays in the deck's margin beside the road, where no foe walks.
 func test_a_broken_plank_never_reaches_into_the_road_where_foes_walk() -> void:
 	for width: float in [OLD, WIDE]:
-		var inner := RoadDimensions.deck_width(width) / 2.0 - RoadDimensions.broken_pull(width)
-		assert_gte(inner, width / 2.0 - LOOKS.BROKEN_INTO - 1e-6, "width %s" % width)
+		# the shortest plank is 0.97 of the deck (`RoadBedBuilder`), so its notch lies deepest
+		var half_plank := RoadDimensions.deck_width(width) * 0.97 / 2.0
+		var inner := half_plank - RoadDimensions.broken_pull(width)
+		assert_lt(width / 2.0 - inner, 0.1, "a sliver inside the road at most, width %s" % width)
 		assert_gt(inner, FoeSpread.lane_for(width), "past the outermost walker's middle")

@@ -129,6 +129,11 @@ func surface_height(cell: Vector2i) -> float:
 	return diorama.field.surface_height(cell)
 
 
+## The top of the card disc on the socket whose block starts at `cell`: where its tower stands.
+func socket_top(cell: Vector2i) -> float:
+	return surface_height(cell) + DISC_HEIGHT
+
+
 ## The transform drawn for the index-th socket overlay (centred on its block, on its level).
 func socket_transform(index: int) -> Transform3D:
 	return _socket_transforms[index]
@@ -290,9 +295,10 @@ func _marker(
 
 ## The ink that seeps out of the portal onto the start of `route`, between the road's curbs.
 func _use_spawn_ink(marker: MeshInstance3D, route: Array) -> void:
-	var inward := Vector2(route[1] - route[0])
+	var index := map.routes.find(route)
+	var inward := Vector2(diorama.field.entering(index))
 	var door := Vector2(route[0]) + Vector2(0.5, 0.5) - inward * Landmarks.PORTAL_BACK
-	var walked: Route = diorama.field.routes[map.routes.find(route)]
+	var walked: Route = diorama.field.routes[index]
 	var line := RoadBedBuilder.centrelines([walked] as Array[Route])[0]
 	var width := map.road_width - 2.0 * LOOKS.CURB_WIDTH
 	marker.position.y = 0.0

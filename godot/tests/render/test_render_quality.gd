@@ -138,14 +138,27 @@ func test_high_keeps_what_the_scene_set_up() -> void:
 func test_only_the_phone_caps_the_shadow_reach() -> void:
 	assert_eq(RenderQuality.shadow_cap(RenderQuality.Level.HIGH), INF)
 	assert_eq(RenderQuality.shadow_cap(RenderQuality.Level.PHONE), RenderQuality.PHONE_SHADOW_REACH)
-	assert_gt(RenderQuality.PHONE_SHADOW_REACH, 140.0, "past the top of the overview")
 
 
 func test_a_phone_game_keeps_its_shadows_within_the_phone_reach() -> void:
+	# a phone's landscape screen, not the headless window's shape
+	var window := get_tree().root
+	var was := window.size
+	window.size = Vector2i(2556, 1179)
 	var main := _main_at(RenderQuality.Level.PHONE)
+	var rig := main.get_node("CameraRig") as CameraRig
+	rig.set_zoom(0.0)
 	await wait_frames(2)
 	var sun := main.get_node("Sun") as DirectionalLight3D
 	assert_lte(sun.directional_shadow_max_distance, RenderQuality.PHONE_SHADOW_REACH)
+	var camera := rig.camera()
+	var down := camera.global_basis.z.y
+	var needed := DioramaLens.shadow_reach(
+		camera.global_position.y / down, rad_to_deg(asin(down)), camera.fov
+	)
+	assert_gt(needed, 100.0, "the overview is far off")
+	assert_gte(RenderQuality.PHONE_SHADOW_REACH, needed, "past the top of the overview")
+	window.size = was
 
 
 func test_the_game_applies_the_phone_default_when_it_starts() -> void:
