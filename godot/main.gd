@@ -204,9 +204,12 @@ func _process(delta: float) -> void:
 	for i in _hold.take_landed_kills():
 		_audio.play_sfx(SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED])
 	_towers.sync(_game.towers, _board.surface_height, _game.map.footprint)
+	var knight_offset := _hero_view.drawn_offset()
+	_foes.hero_offset = Vector2(knight_offset.x, knight_offset.z)
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
 	_sync_hero(game_seconds)
-	_guards.update(_game, _hero_view.head() if _game.hero != null else Vector3.INF)
+	var hero_head := _hero_view.head() if _game.hero != null else Vector3.INF
+	_guards.update(_game, hero_head, _foes.drawn_at)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
 	_shots.show_beams(_game, _board.surface_height)
@@ -371,7 +374,17 @@ func _sync_hero(game_seconds: float) -> void:
 	if _game.hero == null or not _game.hero.alive:
 		_hero_selected = false
 	var foe := Melee.held_foe(_game, _game.hero) if _game.hero != null else null
-	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds)
+	var seen := _drawn_cells(foe.id) if foe != null else Vector2.INF
+	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds, seen)
+
+
+## Where a foe is drawn, in sim cells, or `Vector2.INF` when it has not been.
+func _drawn_cells(foe_id: int) -> Vector2:
+	var at := _foes.drawn_at(foe_id)
+	if not at.is_finite():
+		return Vector2.INF
+	var origin := BoardSpace.point_to_world(0.0, 0.0)
+	return Vector2(at.x - origin.x, at.z - origin.z)
 
 
 ## Whether the hero is selected.
@@ -693,7 +706,8 @@ func _after_tick(game: GameState) -> void:
 		if event.kind == GameEvent.Kind.HERO_ENGAGED:
 			met = event.foe_id
 		elif event.kind == GameEvent.Kind.FOE_KILLED and event.foe_id == met:
-			_hero_view.strike_down(Vector2(event.x, event.y))
+			var seen := _drawn_cells(event.foe_id)
+			_hero_view.strike_down(seen if seen.is_finite() else Vector2(event.x, event.y))
 		if event.kind == GameEvent.Kind.COMMAND_REJECTED:
 			_show_message(RejectText.of(event.reason))
 		elif event.kind == GameEvent.Kind.TOWER_FIRED:

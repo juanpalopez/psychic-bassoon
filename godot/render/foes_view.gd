@@ -57,6 +57,8 @@ const CLIP_MARGIN := 1.0
 
 ## Whether foes are moved by their `FoeSpread` offset (tests turn it off to read sim points).
 var spread_enabled := true
+## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
+var hero_offset := Vector2.ZERO
 
 var _multimeshes := {}
 var _tick_seen := -1
@@ -76,6 +78,10 @@ var _models := {}
 ## The way each foe last walked (radians about the vertical axis), by foe id.
 var _yaws := {}
 var _drawn_yaws := {}
+## The yaw of each foe turned from its walk, while it is held and until it has turned back.
+var _looks := {}
+## Where each foe was last drawn, by id.
+var _spots := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
@@ -206,6 +212,8 @@ func reset() -> void:
 	_previous.clear()
 	_current.clear()
 	_yaws.clear()
+	_looks.clear()
+	_spots.clear()
 	_headings.clear()
 	_standing.clear()
 	_dying.clear()
@@ -244,6 +252,44 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 	for id in _yaws.keys():
 		if not alive.has(id):
 			_yaws.erase(id)
+
+
+## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
+func drawn_at(foe_id: int) -> Vector3:
+	return _spots.get(foe_id, Vector3.INF)
+
+
+## Turns each held foe towards its holder, and each released one back to the way it walks. A
+## foe that died keeps its look: only living foes turn. The spread heading is not touched.
+func _turn_to_holders(game: GameState, drawn: Array[Foe]) -> void:
+	for foe in game.foes:
+		var held := foe.engaged_guard_id != -1
+		if not foe.alive or not (held or _looks.has(foe.id)):
+			continue
+		var walked: Vector2 = _current[foe.id] - _previous[foe.id]
+		var road: float = _yaws.get(foe.id, DEFAULT_YAW)
+		if walked.length_squared() > 1e-9:
+			road = atan2(walked.x, walked.y)
+		var spot := drawn_at(foe.id)
+		var yaw := FoeFacing.next_yaw(
+			_looks.get(foe.id, road),
+			road,
+			held,
+			Vector2(spot.x, spot.z),
+			FoeFacing.holder_point(game, foe, hero_offset),
+			HEADING_EASE
+		)
+		if not held and absf(angle_difference(yaw, road)) < FoeFacing.SETTLED:
+			_looks.erase(foe.id)
+		else:
+			_looks[foe.id] = yaw
+	var alive := {}
+	for foe in drawn:
+		alive[foe.id] = true
+	for id in _spots.keys():
+		if not alive.has(id):
+			_spots.erase(id)
+			_looks.erase(id)
 
 
 ## A foe that got through to the Heartstone is gone without a fall.
@@ -312,6 +358,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		_previous = before
 		_current = next
 		_ease_headings(game, drawn)
+		_turn_to_holders(game, drawn)
 	var blend := clampf(alpha, 0.0, 1.0)
 	for type in _used:
 		_used[type] = 0
@@ -349,13 +396,14 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
 				_yaws[foe.id] = atan2(walked.x, walked.y)
-			var yaw: float = _yaws.get(foe.id, DEFAULT_YAW)
+			var yaw: float = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
 			position.y = GROUND + lift + float(model.foot)
 			head_y = GROUND + lift + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		multimesh.set_instance_transform(index, Transform3D(basis, position))
+		_spots[foe.id] = position
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		var standing := foe.alive or (hold != null and hold.is_ghost(foe.id))
 		var health := FoeBars.share(hp, foe.max_hp)

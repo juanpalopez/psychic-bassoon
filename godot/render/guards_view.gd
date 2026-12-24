@@ -23,6 +23,8 @@ const LOOK_AHEAD := 0.5
 const LOOPS: Array[String] = ["idle", "strike"]
 
 var _bars := FoeBars.new()
+## The tick the guards were last turned on.
+var _tick_seen := -1
 ## guard id -> the share of its health left.
 var _shares := {}
 var _nodes := {}
@@ -48,19 +50,26 @@ func reset() -> void:
 	_state.clear()
 	_falling.clear()
 	_shares.clear()
+	_tick_seen = -1
 	_bars.begin()
 	_bars.finish()
 
 
 ## Shows each guard of the game at its post, adds the new ones and drops the gone, and draws
 ## the health bars: the guards', then the hero's at `hero_head` (world; `Vector3.INF` for none).
-func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
+## A guard holding a foe turns to where it is drawn: `foe_at` takes its id and gives that point.
+func update(
+	game: GameState, hero_head: Vector3 = Vector3.INF, foe_at: Callable = Callable()
+) -> void:
+	var ticked := game.tick_count != _tick_seen
+	_tick_seen = game.tick_count
 	_bars.begin()
 	var seen := {}
 	for guard in game.guards:
 		seen[guard.id] = true
 		var node: Node3D = _nodes.get(guard.id)
-		if node == null:
+		var made := node == null
+		if made:
 			node = _make()
 			_nodes[guard.id] = node
 			add_child(node)
@@ -73,9 +82,22 @@ func update(game: GameState, hero_head: Vector3 = Vector3.INF) -> void:
 		var ahead := route.position_at(maxf(guard.post - LOOK_AHEAD, 0.0))
 		var toward := BoardSpace.point_to_world(ahead.x, ahead.y) - world
 		var turned := node.get_child(0) as Node3D
-		if toward.length() > 1e-6:
-			# the model turns; the root and its health bar stay square to the camera
+		# the model turns; the root and its health bar stay square to the camera
+		if made and toward.length() > 1e-6:
 			turned.rotation.y = atan2(toward.x, toward.z)
+		elif ticked and guard.alive and toward.length() > 1e-6:
+			var held := guard.foe_id >= 0
+			var spot := Vector3.INF
+			if held and foe_at.is_valid():
+				spot = foe_at.call(guard.foe_id)
+			turned.rotation.y = FoeFacing.next_yaw(
+				turned.rotation.y,
+				atan2(toward.x, toward.z),
+				held,
+				Vector2(world.x, world.z),
+				Vector2(spot.x, spot.z),
+				FoesView.HEADING_EASE
+			)
 		_follow(guard, node)
 		var health := FoeBars.share(guard.hp, guard.max_hp)
 		_shares[guard.id] = health
