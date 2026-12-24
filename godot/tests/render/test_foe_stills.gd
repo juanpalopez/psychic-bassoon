@@ -116,17 +116,35 @@ func test_the_moth_flies_over_the_road() -> void:
 	view.update(game, 0.0)
 	var scale := view.drawn_scale("razorMoth", 0)
 	var low := view.mesh_of("razorMoth").get_aabb().position.y * scale
-	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, FoesView.GROUND + 0.35, 1e-5)
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, FoesView.GROUND + 1.05, 1e-5)
 
 
-## Its wings span 1.2 cells on the board.
+## Its wings span 1.68 cells on the board (1.4 times the first still; owner).
 func test_the_moth_is_as_wide_as_designed() -> void:
 	var view := _view()
 	var game := Game.create(42, 16, 11)
 	FoeSpawner.spawn(game, "razorMoth", 1, 0)
 	view.update(game, 0.0)
 	var wide := view.mesh_of("razorMoth").get_aabb().size.x * view.drawn_scale("razorMoth", 0)
-	assert_almost_eq(wide, 1.2, 0.01)
+	assert_almost_eq(wide, 1.68, 0.01)
+
+
+## Its legs pass over a Goblin's head, and a road wide enough for foes side by side shows a
+## curb beside it.
+func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	for type: String in ["scrapGoblin", "razorMoth"]:
+		FoeSpawner.spawn(game, type, 1, 0)
+	view.update(game, 0.0)
+	var goblin := view.mesh_of("scrapGoblin").get_aabb()
+	var head := view.drawn_position("scrapGoblin", 0).y
+	head += goblin.end.y * view.drawn_scale("scrapGoblin", 0)
+	var moth := view.mesh_of("razorMoth").get_aabb()
+	var scale := view.drawn_scale("razorMoth", 0)
+	var feet := view.drawn_position("razorMoth", 0).y + moth.position.y * scale
+	assert_gt(feet, head)
+	assert_lt(moth.size.x * scale, preload("res://content/valley/road_rules.gd").ROAD_WIDTH_CELLS)
 
 
 ## The head leans forward, so the tips of the feelers, its highest points, are ahead (+Z).
@@ -192,7 +210,7 @@ func test_a_surface_with_no_map_is_dressed_as_dress_would() -> void:
 	assert_eq(paint.shader, PaperLook.material("painted_map").shader)
 
 
-## The game spreads flyers in height; the Moth is drawn that much over its own 0.35.
+## The game spreads flyers in height; the Moth is drawn that much over its own 1.05.
 func test_the_moth_is_lifted_by_its_place_in_the_crowd() -> void:
 	var view := FoesView.new()
 	add_child_autofree(view)
@@ -202,7 +220,7 @@ func test_the_moth_is_lifted_by_its_place_in_the_crowd() -> void:
 	var lift := FoeSpread.offset(game.foes[0].id, Vector2.RIGHT, true).y
 	assert_gt(lift, 0.0)
 	var low := view.mesh_of("razorMoth").get_aabb().position.y * view.drawn_scale("razorMoth", 0)
-	var want := FoesView.GROUND + 0.35 + lift
+	var want := FoesView.GROUND + 1.05 + lift
 	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, want, 1e-5)
 
 

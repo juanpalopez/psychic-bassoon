@@ -42,7 +42,7 @@ const MODELS := {
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
 	"razorMoth":
-	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.35, "fly": 0.35},
+	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.49, "fly": 1.05},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
 const DEFAULT_YAW := PI / 2.0
