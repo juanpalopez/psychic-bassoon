@@ -59,6 +59,10 @@ const CLIP_MARGIN := 1.0
 var spread_enabled := true
 ## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
 var hero_offset := Vector2.ZERO
+## The yaw of each foe turned from its walk, while it is held and until it has turned back.
+var _looks := {}
+## Where each foe was last drawn, by id.
+var _spots := {}
 
 var _multimeshes := {}
 var _tick_seen := -1
@@ -78,10 +82,6 @@ var _models := {}
 ## The way each foe last walked (radians about the vertical axis), by foe id.
 var _yaws := {}
 var _drawn_yaws := {}
-## The yaw of each foe turned from its walk, while it is held and until it has turned back.
-var _looks := {}
-## Where each foe was last drawn, by id.
-var _spots := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
