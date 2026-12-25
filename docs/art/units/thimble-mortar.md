@@ -63,6 +63,8 @@ The owner asked for a Blender greybox that settles design, colours, practicality
 
 The owner asked to go from the approved greybox straight to the final model and its shader, without a new sheet or master pictures.
 
+![The three levels, and the shot at level III, drawn by the game](../thimble-mortar-model.jpg)
+
 - 2,273 triangles with the parts of all three levels, against the 3,000 limit; five parts, of which the two balls share a mesh. No texture of its own: it wears the Spool Guard's sheet, with two new tiles (grey card, and grey card with dimples).
 - The paper ball grows with the level (owner, 2026-12-25): its radius is 0.125, 0.145 and 0.165 at levels I to III, on top of the 12% that the whole tower grows a level; the ball in flight is 0.18, 0.22 and 0.26 cells. The barrel stays as it is. The loader is built for the biggest ball, and a smaller one lies on a thicker floor. Measured again: the head's turning radius is 0.81 at level I and 1.01 at level III, and the barrel still touches only its pencil stubs.
 - The paper puff is part of the barrel's mesh; `TowerView` spreads it for three frames after a shot.
