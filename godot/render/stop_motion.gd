@@ -1,6 +1,6 @@
-## Plays the models' clips like stop-motion: the clips are keyed at 12 frames a second
-## (`assets-src/papercraft/towers_export.py`), and stepping between those keys instead of
-## blending them is what makes the papercraft look hand-animated while the camera moves
+## Plays the models' clips like stop-motion: the clips are keyed at 12 frames a second, or 24 for
+## the Thimble Mortar (`assets-src/papercraft/towers_export.py`), and stepping between those keys
+## instead of blending them is what makes the papercraft look hand-animated while the camera moves
 ## smoothly.
 class_name StopMotion
 extends RefCounted
@@ -37,6 +37,16 @@ static func part(node: Node, suffix: String) -> Node3D:
 		if found != null:
 			return found
 	return null
+
+
+## Every mesh under `node`.
+static func meshes(node: Node) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(meshes(child))
+	return found
 
 
 ## Swaps the imported materials of every mesh under `node` for the papercraft looks.

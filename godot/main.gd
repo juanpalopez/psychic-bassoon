@@ -737,7 +737,7 @@ func _draw_shot(game: GameState, event: GameEvent) -> void:
 			var from := ShotsView.muzzle(tower, surface, game.map.footprint)
 			var to := _hit_point(event)
 			var kind := ShotsView.kind_for(tower.type)
-			_shots.add_shot(from, to, event.splash, kind)
+			_shots.add_shot(from, to, event.splash, kind, tower.level)
 			if not from.is_equal_approx(to):
 				_hold.hold(event, ShotsView.landing_of(kind, from, to))
 			return

@@ -80,7 +80,7 @@ Keep the HUD in a `CanvasLayer`; it is not part of the world geometry. The inter
 - **Route geometry:** grid route data is converted into curves that are the source of truth for enemy movement, range, hits and visuals. Do not merely smooth the rendered line while enemies follow square corners.
 - **Primary route:** one continuous main enemy route from a visible spawn to the Heartkeep, with long sweeps, S-bends, U-turns, ridge edges, open firing lanes and purposeful chokepoints.
 - **Later-wave feeder:** a secondary source follows a distinct route and joins the main route before the final defence. It adds pressure without turning the experience into a branching maze; exact activation wave belongs in wave content.
-- **Tower sites:** approximately 24–30 potential 2 × 2 cell sockets on a large valley. They are deliberately spaced and placed within useful reach of the road, not on every non-road cell.
+- **Tower sites:** 18 to 20 potential 2 × 2 cell sockets on the 40 by 24 game board (#661). They are deliberately spaced and placed within useful reach of the road, not on every non-road cell.
 - **Elevation:** a valley floor, lower terraces, intermediate shelves and scarce high ground. Current high-ground rules give the highest socket level +15% range where supported.
 - **River:** a blue river in a gorge that crosses the enemy road only at purposefully placed bridges. Bridges must leave usable ground at both ends.
 - **Walkability:** the hero moves over designated walkable terrain away from the enemy road. Water and tall cliffs block movement unless a bridge or authored transition connects them.
@@ -143,7 +143,7 @@ Only one directly controlled hero should be active at a time in the initial rele
 - **Knight of Cardboard:** frontline defender; passive **Rally Cry** buffs nearby allies; active **Blade Whirl** deals close-range area damage (15 s GDD cooldown).
 - **Camp Cook:** support hero that makes towers stronger; attacks with the ladle; passive **Rations and Morale** heals nearby guards, also while they fight; active **Hearty Helping** throws a bowl of stew to the nearest towers, which deal more damage for a few seconds (owner, 2026-12-23).
 - **Foldrunner** *(proposed):** mobile hunter; passive **Roadwise** improves movement around the route and reduces some ground-control penalties; active **Severing Dash** cuts through a target line.
-- **Lantern Scribe:** a young wizard who attacks from afar and hits flyers but holds no foe; passive **Clear Script** stops the Ink Shaman's aura near the hero; active **Lantern Flare** damages foes around the hero and pins flyers there (owner, 2026-12-23).
+- **Lantern Scribe:** a young wizard who attacks from afar and hits flyers but holds no foe; passive **Clear Script** stops the Ink Shaman's heal and speed near the hero (from its aura today, and from its Ink Smoke once that replaces the aura); active **Lantern Flare** damages foes around the hero and pins flyers there (owner, 2026-12-23).
 
 Exact hero stats and detailed effects are listed in `docs/UNIT_ROSTER.md`. Hero progression should improve abilities and add broad visible paper/armour components, not simply scale the model.
 
@@ -155,7 +155,7 @@ The enemy roster expands from five established archetypes to twelve. Established
 |---|---|
 | Scrap Goblin | Fast low-health swarm; tests single-target coverage and splash |
 | Corrugated Orc | Slow armoured bruiser; tests sustained damage and armour answers |
-| Ink Shaman | Heals and accelerates nearby enemies; priority support target |
+| Ink Shaman | Heals and accelerates nearby enemies (a constant aura today, **Ink Smoke** once built); priority support target |
 | Razor Moth | Flyer that bypasses ground blockers; explicit anti-air check |
 | Cardboard Golem | Established boss; heavy, un-blockable, spawns Goblins on defeat |
 | Tackrunner *(proposed)* | Sudden speed burst; tests reaction and interception |
@@ -166,6 +166,15 @@ The enemy roster expands from five established archetypes to twelve. Established
 | The Binder *(proposed)* | Summoner boss with capped adds and a readable support effect |
 | Inkheart Colossus *(proposed)* | Multi-phase final boss and full-roster test |
 
+### Foe changes (approved; not in the game yet)
+
+The owner approved these on 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). Numbers are in `docs/UNIT_ROSTER.md`.
+
+- **Ink Shaman, Ink Smoke:** it replaces the constant aura. The Shaman throws a bottle that bursts into low violet smoke on the road: foes in it heal and walk faster (not the Cardboard Golem, Razor Moths or Ink Shamans), and guards and heroes lose health. It throws only when there is a reason, then after a random wait, never on a fixed timer, and a wind-up and a mark on the spot warn of it. One rule to learn: violet smoke feeds foes and burns paper defenders.
+- **Razor Moth, heart cut:** it hovers close to the Heartstone, then cuts it, so the player sees what hurt them and gets a last shot: towers can shoot it while it hovers.
+- **Cardboard Golem, Ink Slam:** both fists hit the ground; ink splashes and slows heroes nearby, and a gob blots the nearest shooting tower. Guards are not slowed, and a control cap limits how long a tower or a hero is held back.
+- **Faster Orcs and Golem,** so that a full game takes about 33 minutes.
+
 ### Captains
 
 A captain is a mid-size leader that walks with its group and has one clear skill, announced by a wind-up, a ring on the ground and a sound (owner, 2026-12-23). The **Orc Warchief** plants its shield and gives nearby orcs armour (**Shield Plant**). The **Goblin Boss** blows a huge horn, and nearby goblins run faster and cannot be newly held (**Horn Charge**). A hero that holds a captain stops the skill, and the effect ends when the captain dies. There is at most one captain a wave, never beside the Cardboard Golem. Captains are variants of their group's foe, so they do not count among the twelve archetypes. Numbers are in `docs/UNIT_ROSTER.md`.
@@ -173,6 +182,7 @@ A captain is a mid-size leader that walks with its group and has one clear skill
 ### Wave principles
 
 - The standard run uses 20 waves as its current design target.
+- A full game should take 33 minutes (the median of the scripted bot's games; 34 or less passes a sweep; owner, 2026-12-25).
 - Introduce one new core mechanic at a time and telegraph flyers, support enemies, hazards and boss phases before they cause pressure.
 - Mix roles rather than only scaling health and speed.
 - Provide counters but avoid a single mandatory tower composition.

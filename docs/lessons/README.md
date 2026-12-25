@@ -9,10 +9,13 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk with a turning top of coloured bobbins | assets | none | docs/art/units/prism-spire.md |
+| 2026-12-25 | decision | Give the Shaman Ink Smoke, the Moth a heart cut and the Golem Ink Slam, and aim for a 33 minute game | sim | none | GDD.md, UNIT_ROSTER.md |
+| 2026-12-25 | decision | Use the chosen moves of the Shaman, Moth, Golem and Camp Cook | assets | none | docs/art/units/ |
 | 2026-12-24 | decision | Give the layout valley fewer sockets, placed where the road is bare | sim | none | |
 | 2026-12-24 | lesson | When a model's height or footprint changes, check every effect that aims at a fixed point on it | render | none | |
 | 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |
 | 2026-12-24 | decision | Define a unit's sound with its sheet and moves, and generate it after the motion | assets | skill | `.claude/skills/unit-sound/`, `.claude/skills/create-asset/`, GDD.md |
+| 2026-12-24 | decision | Settle a tower's design, colours, working and motion in Blender before drawing it | assets | skill | `.claude/skills/create-asset/` |
 | 2026-12-24 | decision | Animate a unit in boxes before drawing or modelling it | assets | skill | `.claude/skills/create-asset/`, `.claude/skills/unit-animate/` |
 | 2026-12-24 | decision | Keep held items aligned and gripped in every clip | assets | skill | `.claude/skills/unit-animate/references/clips.md` |
 | 2026-12-24 | decision | Allow the image tools of Codex and Grok | assets | checklist | CLAUDE.md, docs/REVIEW-CHECKLIST.md |

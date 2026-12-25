@@ -30,4 +30,4 @@ Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner
 - **Voice:** warm and loud: a short hearty laugh for the ability, an "oof" in the fall. No words.
 - **Silent:** idle stir, run, and Rations and Morale (a constant heal).
 - **Never like:** the Kitchen Mess Tent, which has a lantern and rations but no ladle hits.
-- **Motion:** greybox not approved yet; the hero is not in the game.
+- **Motion:** greybox moves approved by the owner on 2026-12-25; the hero is not in the game.
