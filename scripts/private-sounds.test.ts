@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
@@ -92,6 +93,31 @@ describe('private sounds', () => {
     expect(added()).toEqual(['sfx_a_fire_1.ogg']);
   });
 
+  it.each(['empty', 'without a HEAD'])(
+    'never touches the game repo when the clone is %s',
+    state => {
+      publish('sfx_a_fire_1.ogg');
+      writeFileSync(join(game, 'work.txt'), 'committed');
+      git(game, 'add', 'work.txt');
+      git(game, 'commit', '-q', '-m', 'game');
+      const head = git(game, 'rev-parse', 'HEAD');
+      writeFileSync(join(game, 'work.txt'), 'not committed');
+      const clone = join(game, '.private-sounds');
+      if (state === 'empty') {
+        mkdirSync(join(clone, '.git'), {recursive: true});
+      } else {
+        expect(add(sounds).status).toBe(0);
+        rmSync(join(clone, '.git/HEAD'));
+      }
+      expect(add(sounds).status).toBe(0);
+      expect(added()).toEqual(['sfx_a_fire_1.ogg']);
+      expect(git(game, 'rev-parse', 'HEAD')).toBe(head);
+      expect(readFileSync(join(game, 'work.txt'), 'utf8')).toBe(
+        'not committed'
+      );
+    }
+  );
+
   it('finds the sound repo beside the origin of the game', () => {
     publish('sfx_a_fire_1.ogg');
     git(
@@ -144,6 +170,7 @@ describe('private sound check', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'pkd-sounds-'));
     git(dir, 'init', '-q');
+    writeFileSync(join(dir, '.sounds-version'), '1'.repeat(40));
   });
   afterEach(() => {
     rmSync(dir, {recursive: true, force: true});
@@ -170,6 +197,8 @@ describe('private sound check', () => {
 
   it('rejects a bad pin', () => {
     writeFileSync(join(dir, '.sounds-version'), 'main');
+    expect(check(dir)).toBe(1);
+    rmSync(join(dir, '.sounds-version'));
     expect(check(dir)).toBe(1);
   });
 

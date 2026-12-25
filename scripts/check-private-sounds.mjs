@@ -27,7 +27,7 @@ for (const path of found) {
 }
 const pin = join(repo, '.sounds-version');
 const badPin =
-  existsSync(pin) && !/^[0-9a-f]{40}\s*$/.test(readFileSync(pin, 'utf8'));
+  !existsSync(pin) || !/^[0-9a-f]{40}\s*$/.test(readFileSync(pin, 'utf8'));
 if (badPin) console.error('.sounds-version is not a full commit id');
 if (found.length > 0 || badPin) process.exit(1);
 console.log('No private sound is tracked.');

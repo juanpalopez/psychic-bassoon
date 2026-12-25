@@ -307,7 +307,7 @@ jobs:
           unzip -q build/macos/papercraft-kingdom-defense.zip -d "$RUNNER_TEMP/macos"
           wanted="$(find godot/private_sounds -name '*.ogg' | wc -l)"
           for build in build/linux build/windows "$RUNNER_TEMP/macos"; do
-            held="$(grep -rhoaE "private_sounds/sfx_[a-z0-9_]+\.ogg" "$build" | sort -u | wc -l)"
+            held="$(grep -rhoaE "private_sounds/[A-Za-z0-9_-]+\.ogg" "$build" | sort -u | wc -l)"
             if [ "$held" -ne "$wanted" ]; then
               echo "::error::${held} of ${wanted} private sounds are in the export in ${build}."
               exit 1

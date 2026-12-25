@@ -13,6 +13,11 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+# git must never act on the game repo for the sound repo: a clone with a damaged .git makes it
+# look in the folder above, and a git hook names the game repo in the environment
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+GIT_CEILING_DIRECTORIES="$(pwd -P)"
+export GIT_CEILING_DIRECTORIES
 TARGET="godot/private_sounds"
 CLONE=".private-sounds"
 REPO="kingdom-of-the-fold-audio"
@@ -34,7 +39,7 @@ else
   fi
   export GIT_TERMINAL_PROMPT=0
   export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
-  [ -d "$CLONE/.git" ] || git init -q "$CLONE"
+  git init -q "$CLONE" # also repairs a damaged one
   if ! git -C "$CLONE" cat-file -e "${ref}^{commit}" 2>/dev/null \
     && ! git -C "$CLONE" fetch -q --depth 1 "${url:-none}" "$ref"; then
     echo "::warning::Could not fetch the private sounds (see the lines above): this build plays only the public ones." >&2
