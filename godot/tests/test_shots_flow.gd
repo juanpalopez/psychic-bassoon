@@ -235,6 +235,8 @@ func test_a_killed_foe_stands_and_snaps_as_the_dart_lands() -> void:
 	var main := await _main()
 	main._input(_press())
 	var audio: AudioPlayer = main._audio
+	# the public sounds only: a build with the private ones may add a grunt
+	audio.private_sounds.exists = func(_path: String) -> bool: return false
 	var game: GameState = main.game()
 	var scene := TowerFireKit.scene("spoolGuard", 1, false, game)
 	var foe := TowerFireKit.foe(game, scene.near)

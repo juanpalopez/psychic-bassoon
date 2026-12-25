@@ -36,6 +36,18 @@ const EVENT_SOUNDS := {
 	GameEvent.Kind.GUARD_FELL: "thimble_clink",
 }
 const BOSS_FOE := "cardboardGolem"
+## The private effects' names (`sfx_<moment>_<variation>.ogg`, see `PrivateSounds`) by the
+## foe that dies and by the tower that fires. Moments without an event (blows, a shell
+## landing) have none.
+const PRIVATE_DEATHS := {
+	"scrapGoblin": "scrap_goblin_death",
+	"corrugatedOrc": "corrugated_orc_death",
+}
+const PRIVATE_FIRE := {"thimbleMortar": "thimble_mortar_fire"}
+## The grunt heard with a death, on `GRUNT_CHANCE` of them. The Orc's groan is inside one of
+## its three death files instead, so it needs none here.
+const PRIVATE_GRUNTS := {"scrapGoblin": "scrap_goblin_grunt"}
+const GRUNT_CHANCE := 1.0 / 3.0
 
 
 ## The sound key of an event, or "" when it is silent.
@@ -48,6 +60,17 @@ static func sfx_for(event: GameEvent, game: GameState) -> String:
 	if event.kind == GameEvent.Kind.FOE_SPAWNED:
 		return "stamp_thud_boss_step" if event.foe_type == BOSS_FOE else ""
 	return EVENT_SOUNDS.get(event.kind, "")
+
+
+## The private moment of an event, or "" when only the public sound exists for it.
+static func private_for(event: GameEvent, game: GameState) -> String:
+	if event.kind == GameEvent.Kind.FOE_KILLED:
+		return PRIVATE_DEATHS.get(event.foe_type, "")
+	if event.kind == GameEvent.Kind.TOWER_FIRED:
+		for tower in game.towers:
+			if tower.id == event.tower_id:
+				return PRIVATE_FIRE.get(tower.type, "")
+	return ""
 
 
 ## The music key for the game's state: the boss tune on a boss wave while it runs, the wave

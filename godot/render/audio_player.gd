@@ -12,6 +12,8 @@ const MUSIC_VOLUME_DB := -8.0
 
 ## Milliseconds since start; tests replace it so they never wait on the wall clock.
 var clock: Callable = Time.get_ticks_msec
+## The effects a build may carry besides the public ones.
+var private_sounds := PrivateSounds.new()
 
 var _unlocked := false
 var _muted := false
@@ -108,21 +110,38 @@ func set_music(key: String) -> void:
 	_apply_music()
 
 
-func play_sfx(key: String) -> void:
-	if not _unlocked or _muted or key == "":
-		return
+## Plays a variation of the private `moment` when the build has one, and otherwise the
+## public sound `key`. Returns whether a sound started.
+func play_sfx(key: String, moment: String = "") -> bool:
+	if not _unlocked or _muted:
+		return false
+	var path := private_sounds.pick(moment)
+	# variations of one moment share its gap, as one public key does
+	var gap_key := key if path == "" else moment
+	if gap_key == "":
+		return false
 	var now: int = clock.call()
-	if _last_msec.has(key) and now - int(_last_msec[key]) < SFX_MIN_GAP_MSEC:
-		return
-	_last_msec[key] = now
-	var stream := _load("sfx/sfx_" + key)
+	if _last_msec.has(gap_key) and now - int(_last_msec[gap_key]) < SFX_MIN_GAP_MSEC:
+		return false
+	_last_msec[gap_key] = now
+	var stream := _load("sfx/sfx_" + key) if path == "" else load(path) as AudioStream
 	if stream == null:
-		return
+		return false
 	_sfx_count += 1
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % _voices.size()
 	voice.stream = stream
 	voice.play()
+	return true
+
+
+## A foe's death, and with some of them its grunt.
+func play_death(foe_type: String) -> void:
+	var played := play_sfx(
+		SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED], SoundMap.PRIVATE_DEATHS.get(foe_type, "")
+	)
+	if played and private_sounds.rng.randf() < SoundMap.GRUNT_CHANCE:
+		play_sfx("", SoundMap.PRIVATE_GRUNTS.get(foe_type, ""))
 
 
 func _apply_music() -> void:

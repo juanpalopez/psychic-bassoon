@@ -204,8 +204,8 @@ func _process(delta: float) -> void:
 	# shots and the hits they hold back age in game time, so at 2x and 3x they keep up
 	var game_seconds := delta * float(ticks_speed)
 	_hold.advance(game_seconds)
-	for i in _hold.take_landed_kills():
-		_audio.play_sfx(SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED])
+	for foe_type in _hold.take_landed_kills():
+		_audio.play_death(foe_type)
 	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
 	var knight_offset := _hero_view.drawn_offset()
 	_foes.hero_offset = Vector2(knight_offset.x, knight_offset.z)
@@ -701,8 +701,11 @@ func _after_tick(game: GameState) -> void:
 	for event in game.events:
 		# a kill whose shot is still flying snaps when the shot lands (see _process)
 		var held := event.kind == GameEvent.Kind.FOE_KILLED and _hold.hold_kill(event.foe_id)
-		if not held:
-			_audio.play_sfx(SoundMap.sfx_for(event, game))
+		if event.kind == GameEvent.Kind.FOE_KILLED:
+			if not held:
+				_audio.play_death(event.foe_type)
+		else:
+			_audio.play_sfx(SoundMap.sfx_for(event, game), SoundMap.private_for(event, game))
 		_crow.deliver(CrowAlerts.text_for(event))
 		_tell_intro(event)
 		# a foe the hero fells in one blow is met and gone in the same tick
