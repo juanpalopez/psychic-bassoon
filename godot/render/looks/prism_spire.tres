@@ -8,3 +8,5 @@ body_colour = Color(0.945, 0.769, 0.059, 1)
 pip_colour = Color(1, 1, 0.8, 1)
 model_path = "res://assets/models/towers/prism_spire.glb"
 model_scale = 1.0
+spins = true
+muzzle_share = 0.98

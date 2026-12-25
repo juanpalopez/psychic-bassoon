@@ -5,13 +5,10 @@ extends GutTest
 
 const SCENE := preload("res://render/tower_view.tscn")
 const TOWERS := preload("res://content/towers.gd")
-## The clip each tower plays when the game asks it to act.
+## The clip each tower plays when the game asks it to act. The Prism Spire has no clips: its
+## top turns for as long as its beam holds a foe (`SpireMotion`).
 const ACTIONS := {
-	"spoolGuard": "fire",
-	"thimbleMortar": "fire",
-	"prismSpire": "fire",
-	"guardTent": "deploy",
-	"messTent": "serve"
+	"spoolGuard": "fire", "thimbleMortar": "fire", "guardTent": "deploy", "messTent": "serve"
 }
 
 
@@ -84,7 +81,7 @@ func test_only_the_base_of_a_tower_casts_a_shadow() -> void:
 
 
 func test_every_tower_idles_and_has_its_action_clip() -> void:
-	for id in TOWERS.TOWER_IDS:
+	for id: String in ACTIONS:
 		var view := _view(0, id)
 		assert_eq(view.clip(), "idle", id)
 		var player := StopMotion.player_of(view)
@@ -94,7 +91,7 @@ func test_every_tower_idles_and_has_its_action_clip() -> void:
 
 
 func test_the_clips_step_like_stop_motion_unless_the_look_is_smooth() -> void:
-	for id in TOWERS.TOWER_IDS:
+	for id: String in ACTIONS:
 		var smooth := TowerLooks.for_type(id).smooth
 		var between := Animation.INTERPOLATION_LINEAR if smooth else Animation.INTERPOLATION_NEAREST
 		var player := StopMotion.player_of(_view(0, id))
@@ -109,7 +106,7 @@ func test_the_clips_step_like_stop_motion_unless_the_look_is_smooth() -> void:
 
 
 func test_the_stepped_clips_are_keyed_on_whole_frames() -> void:
-	for id in TOWERS.TOWER_IDS:
+	for id: String in ACTIONS:
 		if TowerLooks.for_type(id).smooth:
 			continue
 		# the mortar reloads within 21 frames, so its shot needs a finer step
@@ -126,7 +123,7 @@ func test_the_stepped_clips_are_keyed_on_whole_frames() -> void:
 func test_every_clip_keys_the_same_tracks() -> void:
 	# a clip without a track that another clip has would leave that part wherever the last
 	# clip put it (or reset it), so every clip keys every channel any clip moves
-	for id in TOWERS.TOWER_IDS:
+	for id: String in ACTIONS:
 		var player := StopMotion.player_of(_view(0, id))
 		var union := {}
 		var sets := {}
@@ -149,7 +146,7 @@ func test_every_clip_keys_the_same_tracks() -> void:
 func test_the_parts_stand_where_the_model_puts_them_when_a_clip_starts() -> void:
 	# a part a clip leaves alone must not drop to the model's origin (Godot resets channels
 	# that some clip keys when the playing clip has no track for them)
-	for id in TOWERS.TOWER_IDS:
+	for id: String in ACTIONS:
 		var look := TowerLooks.for_type(id)
 		var fresh := ModelLoader.scene(look.model_path).instantiate()
 		var view := _view(0, id)
@@ -251,3 +248,26 @@ func test_the_camp_cook_model_has_the_heros_clips() -> void:
 		assert_true(player.has_animation(clip), clip)
 	assert_lte(_meshes(cook).size(), 3)
 	cook.free()
+
+
+func test_the_prism_spire_turns_and_lights_up_only_while_its_beam_holds_a_foe() -> void:
+	var view := _view(2, "prismSpire")
+	view.set_process(false)
+	var head := StopMotion.part(view.get_node("Model"), "_Head")
+	var crystal := StopMotion.part(view.get_node("Model"), "_Crystal") as MeshInstance3D
+	var rest := head.basis
+	view.advance(1.0)
+	assert_true(head.basis.is_equal_approx(rest), "still while no foe is near")
+	assert_eq(crystal.get_instance_shader_parameter("lit"), 0.0)
+	var sunk := crystal.position.y
+	view.locked = true
+	for i in 10:
+		view.advance(0.1)
+	assert_false(head.basis.is_equal_approx(rest), "it turns at work")
+	assert_eq(crystal.get_instance_shader_parameter("lit"), 1.0)
+	assert_gt(crystal.position.y, sunk, "the crystal is up")
+	view.locked = false
+	for i in 60:
+		view.advance(0.1)
+	assert_eq(crystal.get_instance_shader_parameter("lit"), 0.0, "asleep again")
+	assert_almost_eq(crystal.position.y, sunk, 1e-4)

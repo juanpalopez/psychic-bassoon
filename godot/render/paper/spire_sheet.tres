@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://render/paper/craft_sheet.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper/spire_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper/paper_noise.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/paper_noise = ExtResource("3")
+shader_parameter/sheet = ExtResource("2")
+shader_parameter/lift = 2.25
+shader_parameter/shade_cool = Color(0.86, 0.8, 0.84, 1)
+shader_parameter/shade_fill = 0.8
+shader_parameter/contact = 0.5
+shader_parameter/contact_direct = 0.3

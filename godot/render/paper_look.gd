@@ -7,7 +7,8 @@
 ## wants (`PK_Painted` for vertex-colour paper with contact baked in its alpha, `PK_Magic` for
 ## the cool glow, `PK_PencilRing`, ...); props put their colours in the vertex colours on one
 ## `PK_PaperVC` surface, and the towers and units on one `PK_Craft` surface a part (`PK_Glass`
-## for glass, `PK_Sheet` for one covered from the painted materials of `craft_sheet.png`).
+## for glass, `PK_Sheet` for one covered from the painted materials of `craft_sheet.png`,
+## `PK_SheetSpire` for the Prism Spire, which has a sheet of its own).
 ## `dress` swaps every imported surface material for its shader, and gives any other surface the
 ## plain painted paper in its imported colour, or the magic glow in its emission colour when the
 ## model gave it one. Every look is one material shared by every mesh, so the board stays a
@@ -23,6 +24,9 @@ const MAPPED_LIFT := 0.9
 const MAPPED_GLOW := 0.1
 const NOISE := preload("res://assets/textures/paper/paper_noise.png")
 const SHEET := preload("res://assets/textures/paper/craft_sheet.png")
+## The Prism Spire's material: `craft_sheet` with a sheet of its own, whose deep blues and greens
+## need more light than the other towers' wood, most of all on the sides away from the sun.
+const SPIRE := preload("res://render/paper/spire_sheet.tres")
 ## The torn edge of a sheet of card, on the curbs, the cliffs' rims and the sockets.
 const CARD_EDGE := preload("res://assets/textures/paper/card_edge.webp")
 ## The painted tiles a shader reads besides, by shader and uniform.
@@ -53,13 +57,14 @@ const LOOKS := {
 	"PK_BlotInk": "blot_ink",
 	"PK_PaperVC": "paper_vc",
 	"PK_Craft": "craft_vc",
+	"PK_SheetSpire": "spire_sheet",
 	"PK_Sheet": "craft_sheet",
 	"PK_Glass": "glass",
 	"PK_Painted": "painted",
 	"PK_Magic": "painted_magic",
 }
 
-static var _materials := {}
+static var _materials := {"spire_sheet": SPIRE}
 static var _dressed := {}
 
 

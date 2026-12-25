@@ -20,3 +20,7 @@ extends Resource
 ## Whether the clips blend between their keys instead of stepping: a tower that shoots several
 ## times a second has no time for steps.
 @export var smooth := false
+## Whether the model's Head turns and its Crystal rises while its beam holds a foe (`SpireMotion`).
+@export var spins := false
+## Where up the drawn model a shot or beam leaves it, as a share of its height.
+@export var muzzle_share := 0.8
