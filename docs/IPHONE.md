@@ -58,6 +58,9 @@ git checkout main && git pull             # the latest merged game
 scripts/ios-run.sh
 ```
 
+The script also fetches the private sound effects when your `gh` login can read their
+repository (`scripts/fetch-private-audio.sh`); without that the game plays its public sounds.
+
 **Keep the iPhone unlocked** while it runs. A locked phone refuses the build, the install and
 the launch, so before each of those steps the script waits up to 2 minutes for you to unlock
 it. You can give it longer with `PKD_UNLOCK_WAIT=600 scripts/ios-run.sh`.

@@ -13,7 +13,7 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:assets": "node scripts/check-assets.mjs",
+    "check:assets": "node scripts/check-assets.mjs && node scripts/check-private-audio.mjs",
     "check:sim-purity": "node scripts/check-sim-purity.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

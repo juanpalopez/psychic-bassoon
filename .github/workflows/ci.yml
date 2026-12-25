@@ -8,6 +8,14 @@ on:
         description: Also export the Windows and macOS builds (the release workflow sets it)
         type: boolean
         default: false
+      private-audio:
+        description: Build with the private sound effects (only the release workflow sets it)
+        type: boolean
+        default: false
+    secrets:
+      PRIVATE_AUDIO_DEPLOY_KEY:
+        description: Read-only deploy key of the private sound repository
+        required: false
   push:
     branches: [main]
 
@@ -175,6 +183,15 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
+
+      # Tag releases only (release.yml): a pull request or a push to main never gets the key.
+      # Before setup-godot, whose import picks the files up. Without the secret the script
+      # says so and the build carries the public sounds.
+      - name: Fetch the private sounds
+        if: inputs.private-audio
+        env:
+          PKD_AUDIO_DEPLOY_KEY: ${{ secrets.PRIVATE_AUDIO_DEPLOY_KEY }}
+        run: bash scripts/fetch-private-audio.sh
 
       - uses: ./.github/actions/setup-godot
 

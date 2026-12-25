@@ -38,6 +38,10 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       all-desktop: true
+      private-audio: true
+    # this one secret only, never `inherit`
+    secrets:
+      PRIVATE_AUDIO_DEPLOY_KEY: ${{ secrets.PRIVATE_AUDIO_DEPLOY_KEY }}
 
   release:
     name: release
