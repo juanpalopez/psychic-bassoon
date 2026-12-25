@@ -6,3 +6,6 @@ dist
 godot/.godot/
 build/
 *.translation
+# sounds from the private repo (scripts/add-private-sounds.sh)
+godot/private_sounds/
+.private-sounds/

@@ -20,6 +20,7 @@ godot --headless --path godot -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexi
 scripts/run-gut-parallel.sh                          # the whole GUT suite, one Godot process per test script; half the cores up to 4 (on CI one per core up to 8; -j or GUT_JOBS overrides); reruns a crashed run once and reports it; prints the slowest scripts
 godot --path godot -- --stress=80 --fps             # from #319: the phone-check crowd and the fps overlay
 godot --path godot -- --strip-valley --seed=7      # #458: play the old 32 by 20 strip valley for that seed (debug flag, for one alpha; the default board is the 40 by 24 layout valley)
+scripts/add-private-sounds.sh                        # put the private sound repo's effects (commit in .sounds-version) in godot/private_sounds; ios-run.sh and the release build run it (#694)
 scripts/ios-run.sh                                   # export the Xcode project, build, install and launch on a connected iPhone (macOS with Xcode)
 mkdir -p build/linux && godot --headless --path godot --export-release "Linux" ../build/linux/papercraft-kingdom-defense.x86_64   # desktop export, as CI runs it
 ```
@@ -34,6 +35,7 @@ Repo checks and tooling (TypeScript and Node):
 pnpm install
 pnpm test         # Vitest (repo scripts)
 pnpm check:assets # godot/assets against assets/CREDITS.md
+pnpm check:private-sounds # no sound of the private repo is tracked here
 pnpm check:fixtures # the frozen fixtures against fixtures/SHA256SUMS
 pnpm lint         # Prettier check + ESLint + tsc --noEmit
 pnpm format       # Prettier --write (run before committing)

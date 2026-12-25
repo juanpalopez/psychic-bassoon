@@ -8,6 +8,10 @@ on:
         description: Also export the Windows and macOS builds (the release workflow sets it)
         type: boolean
         default: false
+    secrets:
+      SOUNDS_DEPLOY_KEY:
+        description: Read-only key of the private sound repo (only the release workflow passes it)
+        required: false
   push:
     branches: [main]
 
@@ -107,6 +111,9 @@ jobs:
       - name: Asset budget and credits
         run: pnpm check:assets
 
+      - name: No private sound in this repo
+        run: pnpm check:private-sounds
+
       - name: Frozen fixtures
         run: pnpm check:fixtures
 
@@ -175,6 +182,36 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
+
+      # The private sounds go in before the import, and only for a release: never for a pull
+      # request or a push to main, whose builds nobody gets.
+      - name: Read the sound version
+        id: sounds
+        if: inputs.all-desktop
+        env:
+          SOUNDS_DEPLOY_KEY: ${{ secrets.SOUNDS_DEPLOY_KEY }}
+        run: |
+          echo "ref=$(tr -d '[:space:]' < .sounds-version)" >> "$GITHUB_OUTPUT"
+          if [ -n "$SOUNDS_DEPLOY_KEY" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No SOUNDS_DEPLOY_KEY secret: this release plays only the public sounds."
+          fi
+
+      - name: Check out the private sounds
+        if: steps.sounds.outputs.found == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: juanpalopez/kingdom-of-the-fold-audio
+          ref: ${{ steps.sounds.outputs.ref }}
+          ssh-key: ${{ secrets.SOUNDS_DEPLOY_KEY }}
+          path: .private-sounds
+          lfs: false
+          persist-credentials: false
+
+      - name: Add the private sounds to the project
+        if: steps.sounds.outputs.found == 'true'
+        run: bash scripts/add-private-sounds.sh .private-sounds
 
       - uses: ./.github/actions/setup-godot
 
@@ -263,6 +300,17 @@ jobs:
             echo "::error::The macOS export has no .app with a .pck"
             exit 1
           fi
+
+      - name: Check that the exports hold the private sounds
+        if: steps.sounds.outputs.found == 'true'
+        run: |
+          unzip -q build/macos/papercraft-kingdom-defense.zip -d "$RUNNER_TEMP/macos"
+          for build in build/linux build/windows "$RUNNER_TEMP/macos"; do
+            if ! grep -rqa "private_sounds/sfx_" "$build"; then
+              echo "::error::The private sounds are not in the export in ${build}."
+              exit 1
+            fi
+          done
 
       - name: Upload the desktop export
         # only the release workflow uses it
