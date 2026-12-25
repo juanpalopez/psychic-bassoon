@@ -246,3 +246,35 @@ func test_a_flyer_rises_over_the_cell_it_is_on_and_not_over_its_mirror() -> void
 	flyer.surface = func(cell: Vector2i) -> float: return HIGH if cell == Vector2i(15, 10) else 0.0
 	assert_gt(flyer.raise_at(BoardSpace.point_to_world(15.5, 10.5), FLY, 0.8), 0.0)
 	assert_eq(flyer.raise_at(BoardSpace.point_to_world(0.5, 0.5), FLY, 0.8), 0.0)
+
+
+func test_a_fallen_flyer_folds_away_to_nothing_at_the_end() -> void:
+	var end := 2.0
+	assert_eq(FlyerDraw.fold_share(end - FlyerDraw.FOLD_SECONDS, end), 1.0, "whole until then")
+	assert_between(FlyerDraw.fold_share(end - FlyerDraw.FOLD_SECONDS / 2.0, end), 0.2, 0.8)
+	assert_almost_eq(FlyerDraw.fold_share(end, end), FlyerDraw.FOLD_LEAST, 1e-6)
+
+
+func test_a_body_folds_about_where_it_lies_not_about_its_origin() -> void:
+	var lies := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 1.7), Vector3(3, 2, 1))
+	var body := Vector3(0.1, -0.5, 0.2)
+	var small := FlyerDraw.folded(lies, body, 0.25)
+	assert_true((small * body).is_equal_approx(lies * body), "the body does not move")
+	assert_almost_eq(small.basis.x.length(), 1.7 * 0.25, 1e-5)
+
+
+func test_a_fallen_flyer_stays_to_fold_and_is_then_gone() -> void:
+	var view := _view()
+	var game := _with_flyer()
+	view.update(game, 0.0)
+	var whole := view.drawn_scale("razorMoth", 0)
+	_kill(game)
+	view.update(game, 0.0)
+	var lain := FoeClips.from_file(MODELS.scrapGoblin.path).seconds("die") + FoesView.LIE_SECONDS
+	view.update(game, 0.0, null, lain)
+	assert_almost_eq(view.drawn_scale("razorMoth", 0), whole, 1e-5, "it lies whole first")
+	view.update(game, 0.0, null, FlyerDraw.FOLD_SECONDS * 0.75)
+	assert_eq(view.dying_count(), 1)
+	assert_lt(view.drawn_scale("razorMoth", 0), whole * 0.5)
+	view.update(game, 0.0, null, FlyerDraw.FOLD_SECONDS)
+	assert_eq(view.dying_count(), 0)

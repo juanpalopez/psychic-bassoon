@@ -43,7 +43,13 @@ const MODELS := {
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
 	"razorMoth":
-	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.49, "fly": 1.05},
+	{
+		"path": "res://assets/models/enemies/razor_moth.glb",
+		"height": 0.49,
+		"fly": 1.05,
+		"stride": 0.917,
+		"contrast": 1.2,
+	},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
 const DEFAULT_YAW := PI / 2.0
@@ -152,6 +158,8 @@ func _init(models: Dictionary = MODELS) -> void:
 				"middle": box.get_center().y,
 			}
 			multimesh.mesh = mesh
+			if _flies(type):
+				_models[type]["rest"] = clips.end_centre("die")
 		else:
 			var capsule := CapsuleMesh.new()
 			capsule.radius = CAPSULE_RADIUS
@@ -383,11 +391,17 @@ func _pose_row(clips: FoeClips, foe: Foe, stride: float) -> int:
 	return clips.row("walk", rounds * clips.seconds("walk"), true)
 
 
+## The seconds after it is struck that a fallen foe is no longer drawn.
+func _gone_after(type: String) -> float:
+	var lain: float = _clips[type].seconds("die") + LIE_SECONDS
+	return lain + (FlyerDraw.FOLD_SECONDS if _flies(type) else 0.0)
+
+
 ## Draws the fallen: a foe with clips that was drawn last time and not in this frame fell.
 func _draw_dying(game_seconds: float) -> void:
 	for i in range(_dying.size() - 1, -1, -1):
 		_dying[i].age += game_seconds
-		if _dying[i].age >= _clips[_dying[i].type].seconds("die") + LIE_SECONDS:
+		if _dying[i].age >= _gone_after(_dying[i].type):
 			_dying.remove_at(i)
 	for id: int in _standing.keys():
 		if _standing[id].frame != _frame:
@@ -414,6 +428,7 @@ func _draw_dying(game_seconds: float) -> void:
 		var multimesh: MultiMesh = _multimeshes[fallen.type]
 		_place(fallen.type, index, lies)
 		_drawn_positions[fallen.type][index] = lies.origin
+		_drawn_scales[fallen.type][index] = lies.basis.get_scale().x
 		multimesh.set_instance_color(index, fallen.colour)
 		var row: int = _clips[fallen.type].row("die", fallen.age, false)
 		_drawn_rows[fallen.type][index] = row
@@ -441,16 +456,20 @@ func _fallen_middle(fallen: Dictionary, lies: Transform3D) -> Vector3:
 
 
 ## Where a fallen flyer is drawn: down to the ground under it as its death clip falls, losing
-## its lean on the way so that it comes to rest flat.
+## its lean on the way so that it comes to rest flat, and at the end folding away.
 func _fallen_flyer(fallen: Dictionary, basis: Basis) -> Transform3D:
 	var model: Dictionary = _models[fallen.type]
 	var at: Vector3 = fallen.at
 	var fall: float = _clips[fallen.type].seconds("die") * FlyerDraw.LAND_SHARE
-	at.y += FlyerDraw.landing_drop(flyers.ground_at(at), fallen.age, fall, fallen.raised)
+	var ground := flyers.ground_at(at + basis * model.rest)
+	at.y += FlyerDraw.landing_drop(ground, fallen.age, fall, fallen.raised)
 	if fallen.age < fall * FlyerDraw.SHADOW_SHARE_OF_FALL:
 		flyers.shade(at, model.half)
 	var lean := FlyerDraw.LEAN * (1.0 - smoothstep(0.0, fall, fallen.age))
-	return FlyerDraw.leaned_to_camera(basis, at, model.middle, FlyerDraw.toward_camera(self), lean)
+	var toward := FlyerDraw.toward_camera(self)
+	var lies := FlyerDraw.leaned_to_camera(basis, at, model.middle, toward, lean)
+	var share := FlyerDraw.fold_share(fallen.age, _gone_after(fallen.type))
+	return FlyerDraw.folded(lies, model.rest, share)
 
 
 ## Writes where an instance is drawn, and keeps its basis to read back.

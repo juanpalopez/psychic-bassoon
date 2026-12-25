@@ -123,3 +123,4 @@ Promote a lesson when it has happened twice, or when one failure was costly. Pic
 6. Fill in `promoted-to`, update the index row, and use the commit type `ci`, `docs` or `chore`, referencing the lesson file.
 | 2026-10-25 | lesson | Test a HUD control inside its real node tree, not only its pure functions | ui | checklist | docs/REVIEW-CHECKLIST.md |
 | 2026-12-13 | lesson | Do not read the first and last river cell as the river's ends | render | none | docs/lessons/2026-12-13-river-cells-not-in-flow-order.md |
+| 2026-12-25 | decision | The Razor Moth flies with slow, even flaps and falls like a leaf | assets | none | docs/lessons/2026-12-25-razor-moth-flight-and-death.md |
