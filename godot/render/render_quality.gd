@@ -28,6 +28,8 @@ const PHONE_DOF_AMOUNT := 0.6
 ## map in the overview (about 106 m away), so they never drop out while the player zooms (at
 ## 70 m the owner saw them go).
 const PHONE_SHADOW_REACH := 170.0
+## The most 3D pixels per screen point below HIGH (the DPR cap of the render budget).
+const MAX_PIXELS_PER_POINT := 2.0
 const BASE_DOF_META := &"scene_dof_blur_amount"
 const DOF_QUALITY := {
 	Level.LOW: RenderingServer.DOF_BLUR_QUALITY_VERY_LOW,
@@ -87,6 +89,14 @@ static func passes(level: Level) -> Dictionary:
 ## The farthest the sun's shadows may reach from the camera at a level (INF for no cap).
 static func shadow_cap(level: Level) -> float:
 	return PHONE_SHADOW_REACH if level == Level.PHONE else INF
+
+
+## The 3D render scale at a level on a screen with `screen_scale` pixels per point. The HUD is
+## not scaled.
+static func scale_3d(level: Level, screen_scale: float) -> float:
+	if level == Level.HIGH or screen_scale <= 0.0:
+		return 1.0
+	return minf(1.0, MAX_PIXELS_PER_POINT / screen_scale)
 
 
 ## Turns the costly passes off below HIGH; HIGH keeps what the scene set up.

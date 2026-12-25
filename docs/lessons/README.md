@@ -8,6 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |
 | 2026-12-25 | decision | Give the Shaman Ink Smoke, the Moth a heart cut and the Golem Ink Slam, and aim for a 33 minute game | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-25 | decision | Use the chosen moves of the Shaman, Moth, Golem and Camp Cook | assets | none | docs/art/units/ |
 | 2026-12-25 | decision | Keep the ElevenLabs sounds in a private repo and copy them into builds | assets | none | CLAUDE.md |

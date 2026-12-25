@@ -103,6 +103,9 @@ func _ready() -> void:
 	var level: int = RenderQuality.from_platform() if render_quality < 0 else render_quality
 	RenderQuality.apply(level as RenderQuality.Level, _world.environment, _sun, _tilt_shift())
 	_lens.shadow_cap = RenderQuality.shadow_cap(level as RenderQuality.Level)
+	get_viewport().scaling_3d_scale = RenderQuality.scale_3d(
+		level as RenderQuality.Level, DisplayServer.screen_get_scale()
+	)
 	var from_url: Variant = _seed_from_url()
 	var launch_args := OS.get_cmdline_user_args()
 	_strip_valley = LaunchArgs.strip_valley(launch_args)

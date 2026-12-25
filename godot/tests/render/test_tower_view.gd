@@ -56,6 +56,17 @@ func test_each_tier_adds_a_visible_pip() -> void:
 		assert_eq(_view(level).pip_count(), level + 1, "level %d" % level)
 
 
+func test_the_pips_are_one_mesh_that_casts_no_shadow() -> void:
+	var view := _view(2)
+	var pips := view.get_node("Pips").get_children()
+	assert_eq(pips.size(), 1, "one draw for every pip")
+	var pip := pips[0] as MeshInstance3D
+	assert_eq(pip.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var wide := 3.0 * TowerView.PIP_SIZE + 2.0 * TowerView.PIP_GAP
+	assert_almost_eq(pip.mesh.get_aabb().size.x, wide, 1e-5)
+	assert_almost_eq(pip.mesh.get_aabb().get_center().length(), 0.0, 1e-5)
+
+
 func test_the_body_is_coloured_by_the_looks_colour() -> void:
 	for type in ["spoolGuard", "thimbleMortar", "prismSpire"]:
 		var view := _view(0, 0.3, type)

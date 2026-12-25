@@ -62,6 +62,16 @@ func test_this_desktop_reads_as_high() -> void:
 	assert_eq(RenderQuality.from_platform(), RenderQuality.Level.HIGH)
 
 
+func test_a_phone_draws_3d_at_no_more_than_two_pixels_a_point() -> void:
+	var phone := RenderQuality.Level.PHONE
+	assert_almost_eq(RenderQuality.scale_3d(phone, 3.0), 0.667, 0.001)
+	assert_almost_eq(RenderQuality.scale_3d(RenderQuality.Level.LOW, 3.0), 0.667, 0.001)
+	assert_eq(RenderQuality.scale_3d(phone, 2.0), 1.0)
+	assert_eq(RenderQuality.scale_3d(phone, 1.0), 1.0)
+	assert_eq(RenderQuality.scale_3d(RenderQuality.Level.HIGH, 3.0), 1.0, "a desktop is not cut")
+	assert_eq(RenderQuality.scale_3d(phone, 0.0), 1.0, "no screen scale to go by")
+
+
 func test_the_phone_default_turns_the_costly_passes_off() -> void:
 	var environment := Environment.new()
 	environment.ssao_enabled = true
@@ -186,3 +196,15 @@ func test_the_scene_sets_up_the_diorama_light_and_post() -> void:
 	assert_gt(environment.fog_height_density, 0.0, "height fog that settles low")
 	assert_true(environment.adjustment_enabled, "the grade")
 	assert_not_null(environment.adjustment_color_correction, "the warm/cool split")
+
+
+func test_the_game_sets_the_3d_scale_of_its_viewport_when_it_starts() -> void:
+	var viewport := get_viewport()
+	var was := viewport.scaling_3d_scale
+	viewport.scaling_3d_scale = 0.5
+	_main_at(RenderQuality.Level.PHONE)
+	var wanted := RenderQuality.scale_3d(
+		RenderQuality.Level.PHONE, DisplayServer.screen_get_scale()
+	)
+	assert_almost_eq(viewport.scaling_3d_scale, wanted, 0.001)
+	viewport.scaling_3d_scale = was

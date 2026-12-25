@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the game for a connected iPhone and runs it there (macOS with Xcode only).
 #
-#   scripts/ios-run.sh
+#   scripts/ios-run.sh                                   # a debug build
+#   scripts/ios-run.sh --stress=80 --fps                 # any arguments go to the game
+#   PKD_RELEASE=1 scripts/ios-run.sh --stress=80 --fps   # a release build, to judge the frame rate
 #
 # 1. Finds the first connected physical iPhone (or PKD_DEVICE).
 # 2. Godot exports the Xcode project to build/ios/PapercraftKD.xcodeproj (the "iOS" preset).
@@ -11,6 +13,7 @@
 # The Apple team id is personal, so it never lives in the repo: the script reads it from
 # PKD_TEAM_ID or ~/.config/pkd/team_id, writes it into godot/export_presets.cfg only for the
 # export, and always puts the committed preset back. Other settings:
+#   PKD_RELEASE      1 builds release (default: debug)
 #   PKD_DEVICE       the iPhone's UDID (default: the first connected physical iPhone)
 #   PKD_UNLOCK_WAIT  seconds to wait for a locked iPhone to be unlocked (default 120)
 #   PKD_DERIVED      Xcode's derived data (default ~/Library/Developer/Xcode/DerivedData/PapercraftKD-ios)
@@ -32,6 +35,13 @@ PRESET="godot/export_presets.cfg"
 TEAM_KEY="application/app_store_team_id"
 TEAM_FILE="${HOME}/.config/pkd/team_id"
 UNLOCK_WAIT="${PKD_UNLOCK_WAIT:-120}"
+if [ "${PKD_RELEASE:-}" = "1" ]; then
+  export_flag="--export-release"
+  configuration="Release"
+else
+  export_flag="--export-debug"
+  configuration="Debug"
+fi
 
 cd "$(dirname "$0")/.."
 GODOT_VERSION="$(tr -d '[:space:]' < .godot-version)"
@@ -139,7 +149,7 @@ echo "==> Exporting the Xcode project with Godot"
 # ignored by git, so start from an empty folder every time.
 rm -rf build/ios
 mkdir -p build/ios
-"$godot_bin" --headless --path godot --export-debug iOS "../${PROJECT}" \
+"$godot_bin" --headless --path godot "$export_flag" iOS "../${PROJECT}" \
   || fail "the Godot export failed: read the Godot ERROR lines above this one. If they name a missing template, install the ${GODOT_VERSION} export templates (Editor → Manage Export Templates)."
 restore_preset
 [ -d "$PROJECT" ] || fail "Godot did not write ${PROJECT}."
@@ -163,7 +173,7 @@ wait_until_unlocked() {
 
 echo "==> Building with xcodebuild"
 wait_until_unlocked
-xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration "$configuration" \
   -destination "id=${device}" -derivedDataPath "$DERIVED" \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
   DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic "CODE_SIGN_IDENTITY=Apple Development" \
@@ -171,13 +181,13 @@ xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
   || fail "xcodebuild failed. For a signing error, sign in to your Apple ID in Xcode → Settings → Accounts and run this again with the iPhone connected."
 
 app=""
-for candidate in "$DERIVED"/Build/Products/Debug-iphoneos/*.app; do
+for candidate in "$DERIVED/Build/Products/${configuration}-iphoneos"/*.app; do
   if [ -d "$candidate" ]; then
     app="$candidate"
     break
   fi
 done
-[ -n "$app" ] || fail "no .app in ${DERIVED}/Build/Products/Debug-iphoneos after the build."
+[ -n "$app" ] || fail "no .app in ${DERIVED}/Build/Products/${configuration}-iphoneos after the build."
 
 wait_until_unlocked
 
@@ -188,7 +198,16 @@ xcrun devicectl device install app --device "$device" "$app" \
 wait_until_unlocked
 
 echo "==> Launching ${BUNDLE_ID}"
-if ! xcrun devicectl device process launch --device "$device" "$BUNDLE_ID"; then
+# --terminate-existing restarts a running game, so that it reads this run's arguments. They go
+# after "++", which Godot also takes as the start of the user's arguments: a "--" would be
+# eaten by devicectl.
+launch() {
+  xcrun devicectl device process launch --terminate-existing --device "$device" "$BUNDLE_ID" "$@"
+}
+if [ "$#" -gt 0 ]; then
+  set -- ++ "$@"
+fi
+if ! launch "$@"; then
   fail "the launch failed. On the first install, trust the developer on the iPhone in Settings → General → VPN & Device Management, then run this again."
 fi
 
