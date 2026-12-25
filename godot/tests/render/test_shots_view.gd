@@ -119,6 +119,27 @@ func test_a_pellet_in_flight_is_drawn_on_its_arc_and_goes_when_it_lands() -> voi
 	assert_true(view.shot_burst(0).visible, "and burst")
 
 
+func test_a_pellet_is_bigger_at_each_level() -> void:
+	var last := 0.0
+	for level in 3:
+		var view := _view()
+		view.add_shot(FROM, TO, 0.95, ShotsView.Kind.PELLET, level)
+		view.update(1.0 / ShotsView.FPS + 1e-4)
+		var radius := view.shot_body(0).basis.get_scale().x
+		assert_almost_eq(radius, ShotsView.PELLET_RADII[level], 1e-5)
+		assert_gt(radius, last)
+		last = radius
+
+
+func test_a_dart_in_a_pellets_old_slot_keeps_its_own_size() -> void:
+	var view := _view()
+	view.add_shot(FROM, TO, 0.95, ShotsView.Kind.PELLET, 2)
+	for i in ShotsView.MAX_SHOTS:
+		view.add_shot(FROM, TO, 0.0)
+	assert_eq(view.shot_kind(0), ShotsView.Kind.DART)
+	assert_almost_eq(view.shot_body(0).basis.get_scale().x, ShotsView.DART_SCALE, 1e-5)
+
+
 func test_a_landing_pellet_bursts_in_a_ring_as_wide_as_its_splash() -> void:
 	var view := _view()
 	view.add_shot(FROM, TO, 0.95, ShotsView.Kind.PELLET)

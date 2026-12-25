@@ -8,15 +8,15 @@
 #
 # What a level adds is in the same mesh and hidden by the shader, so it costs no draw call: UV2.x
 # holds the code (craft_sheet.gdshader reads it).
-TM_ALWAYS, TM_FROM_2, TM_FROM_3, TM_ONLY_2, TM_PUFF = 0, 1, 2, 3, 4
+TM_ALWAYS, TM_FROM_2, TM_FROM_3, TM_ONLY_2, TM_PUFF, TM_ONLY_1, TM_SHOT = 0, 1, 2, 3, 4, 5, 6
 TM_FPS = 24
 TM_BUTTON = 0.285                             # the button's underside: the head turns here
 TM_AXLE, TM_FORE = 0.80, -0.20                # the axle's height, and how far forward it stands
 TM_REST, TM_BACK = 22.0, -55.0                # the barrel's lean from upright: at rest, and to load
 TM_BIG = 1.15
-TM_BALL = 0.11
-TM_WAIT = Vector((0, TM_FORE + 0.70, 1.09))   # where the next ball waits
-TM_BOX = TM_WAIT + Vector((0.32, 0, 0.05))    # inside the matchbox
+TM_BALLS = 0.125, 0.145, 0.165                # the ball's radius at each level; the shader (BALL_SIZE) grows it
+TM_WAIT = Vector((-0.08, TM_FORE + 0.70, 1.145))   # where the next ball waits
+TM_BOX = TM_WAIT + Vector((0.335, 0, 0.052))    # inside the matchbox
 TM_EDGE = 0.62                                # the button's edge, over which the head tips
 
 
@@ -164,13 +164,16 @@ def build_thimble_mortar(c, at):
     tm_board(h, (-0.50, F + 0.625, 0.845), (0.50, F + 0.765, 0.925), CARD, H, 0.014)       # the beam
     tm_board(h, (-0.40, F + 0.65, 0.46), (0.40, F + 0.72, 0.60), CARD, H, 0.014)           # a plank that ties the sides
     # the trough runs across, down from the matchbox to the middle
-    T = H @ Matrix.Translation(TM_WAIT) @ Matrix.Rotation(math.radians(-9), 4, "Y"); B = TM_BALL
-    tm_board(h, (-0.17, -0.12, -B - 0.03), (0.24, 0.13, -B), WOOD, T, 0.004)
-    tm_board(h, (-0.17, 0.12, -B - 0.03), (0.24, 0.165, 0.045), WOOD, T, 0.008)
-    tm_board(h, (-0.215, -0.12, -B - 0.03), (-0.165, 0.165, 0.025), WOOD, T, 0.008)
-    tm_board(h, (-0.17, -0.138, -B - 0.03), (0.24, -0.115, -0.07), PENCIL, T, 0.006)        # a low lip: the ball hops over it
-    tm_board(h, (0.20, F + 0.65, 0.915), (0.42, F + 0.755, 0.985), CARD, H, 0.006)
-    x0, x1, y0, y1, z0, z1 = 0.19, 0.435, -0.155, 0.155, -B - 0.045, 0.145                 # the matchbox, open to the trough
+    T = H @ Matrix.Translation(TM_WAIT) @ Matrix.Rotation(math.radians(-9), 4, "Y"); B = TM_BALLS[2]
+    tm_board(h, (-0.18, -0.17, -B - 0.03), (0.24, 0.175, -B), WOOD, T, 0.004)
+    for code, r in ((TM_ONLY_1, TM_BALLS[0]), (TM_ONLY_2, TM_BALLS[1])):                    # a smaller ball lies on a thicker floor
+        with tm_level(h, code):
+            cover(h, [T @ Vector(v) for v in ((-0.18, -0.16, -r), (0.24, -0.16, -r), (0.24, 0.17, -r), (-0.18, 0.17, -r))], WOOD)
+    tm_board(h, (-0.18, 0.17, -B - 0.03), (0.24, 0.215, 0.045), WOOD, T, 0.008)
+    tm_board(h, (-0.225, -0.17, -B - 0.03), (-0.175, 0.215, 0.025), WOOD, T, 0.008)
+    tm_board(h, (-0.18, -0.188, -B - 0.03), (0.24, -0.16, -0.085), PENCIL, T, 0.006)        # a low lip: the ball hops over it
+    tm_board(h, (0.14, F + 0.65, 0.915), (0.42, F + 0.755, 0.965), CARD, H, 0.006)
+    x0, x1, y0, y1, z0, z1 = 0.19, 0.50, -0.18, 0.18, -B - 0.045, 0.195                  # the matchbox, open to the trough
     P = lambda x, y, z: T @ Vector((x, y, z))
     lid = 0.012
     cover(h, [P(x0, y0 + lid, z1), P(x1 - lid, y0 + lid, z1), P(x1 - lid, y1 - lid, z1), P(x0, y1 - lid, z1)], tone(BLUE, 1.05))
@@ -185,13 +188,13 @@ def build_thimble_mortar(c, at):
     for q in ([P(x0, y0, z0), P(x0, y0, z1), P(x0, y0 + 0.022, z1), P(x0, y0 + 0.022, z0)], [P(x0, y1 - 0.022, z0), P(x0, y1 - 0.022, z1), P(x0, y1, z1), P(x0, y1, z0)],
               [P(x0, y0, z1 - 0.022), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z1 - 0.022)]):
         cover(h, q, tone(BLUE, 0.8))
-    cover(h, [P(x0 + 0.006, y1, z0), P(x0 + 0.006, y0, z0), P(x0 + 0.006, y0, z1), P(x0 + 0.006, y1, z1)], DARK)
+    cover(h, [P(x0 + 0.05, y1, z0), P(x0 + 0.05, y0, z0), P(x0 + 0.05, y0, z1), P(x0 + 0.05, y1, z1)], DARK)
     mid = (x0 + x1) / 2
-    tm_crown(h, 0.135, 0.105, PAPER, T @ Matrix.Translation((mid, -0.05, z1 + 0.003)))
-    tm_crown(h, 0.135, 0.105, PAPER, T @ Matrix.Translation((mid, y1 + 0.003, -0.055)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(math.pi, 4, "Y"))
+    tm_crown(h, 0.17, 0.13, PAPER, T @ Matrix.Translation((mid, -0.06, z1 + 0.003)))
+    tm_crown(h, 0.17, 0.13, PAPER, T @ Matrix.Translation((mid, y1 + 0.003, -0.055)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(math.pi, 4, "Y"))
     # the pennant on its post
-    tm_board(h, (-0.50, F + 0.655, 0.92), (-0.425, F + 0.73, 1.30), CARD, H, 0.01)
-    flag = [(-0.425, 1.09), (-0.21, 1.105), (-0.27, 1.185), (-0.21, 1.265), (-0.425, 1.28)]
+    tm_board(h, (-0.50, F + 0.655, 0.92), (-0.425, F + 0.73, 1.35), CARD, H, 0.01)
+    flag = [(-0.425, 1.15), (-0.265, 1.165), (-0.315, 1.24), (-0.265, 1.315), (-0.425, 1.33)]
     for q in ([flag[0], flag[1], flag[2], flag[4]], [flag[4], flag[2], flag[3]]):
         cover(h, [H @ Vector((x, F + 0.69, z)) for x, z in q], BLUE)
     head = rest(h.build(c, (0, 0, TM_BUTTON), base))
@@ -230,12 +233,13 @@ def build_thimble_mortar(c, at):
     def skin_of(i, j):
         i %= n; dent = 0.9 + 0.2 * hash01(i, j, 7, 31) if 0 < j < m else 0.95
         r, z = math.sin(math.pi * j / m), -math.cos(math.pi * j / m)
-        return Vector((r * math.cos(TAU * i / n), r * math.sin(TAU * i / n), z)) * TM_BALL * dent
-    for j in range(m):
-        for i in range(n):
-            q = [skin_of(i, j), skin_of(i + 1, j), skin_of(i + 1, j + 1), skin_of(i, j + 1)]
-            q = [q[0], q[2], q[3]] if j == 0 else (q[:3] if j == m - 1 else q)
-            cover(g, q, tone(WHITE, 0.90 + 0.10 * hash01(i, j, 3, 5)))
+        return Vector((r * math.cos(TAU * i / n), r * math.sin(TAU * i / n), z)) * TM_BALLS[0] * dent
+    with tm_level(g, TM_SHOT):
+        for j in range(m):
+            for i in range(n):
+                q = [skin_of(i, j), skin_of(i + 1, j), skin_of(i + 1, j + 1), skin_of(i, j + 1)]
+                q = [q[0], q[2], q[3]] if j == 0 else (q[:3] if j == m - 1 else q)
+                cover(g, q, tone(WHITE, 0.90 + 0.10 * hash01(i, j, 3, 5)))
     loaded, waiting = tm_pose(TM_LAST)["ThimbleMortar_BallA"], tm_pose(TM_LAST)["ThimbleMortar_BallB"]
     ball_a = g.build(c, loaded[0], head); ball_a.rotation_euler = [math.radians(v) for v in loaded[1]]; rest(ball_a)
     ball_b = bpy.data.objects.new("ThimbleMortar_BallB", ball_a.data); c.objects.link(ball_b)

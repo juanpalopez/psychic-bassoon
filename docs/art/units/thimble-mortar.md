@@ -42,7 +42,7 @@ Voices are wordless (owner, 2026-12-24), and a tower has none.
 - **Silent:** idle, aiming, the pennant, and the reload: it is quiet, it repeats after every shot, and it would take one of the eight shared voices. Built, upgraded and sold use the sounds every tower shares.
 - **Never like:** the Spool Guard's wooden snap (higher and drier), the Orc's club (harder, no hollow ring), the Golem's steps (deeper and slower), the bright thimble clink of a falling guard, or the paper tear of a foe reaching the Heartstone.
 - **Length:** fire and impact together stay under 0.8 s, so at normal speed one tower does not overlap itself. At 3x it does.
-- **Made:** on 2026-12-25 from ElevenLabs takes, in two directions. The owner picked B, the padded puff, over A, the hollow tube, on 2026-12-25. The files stay in the project folder and out of this public repo until the licence question is settled.
+- **Made:** on 2026-12-25 from ElevenLabs takes, in two directions. The owner picked B, the padded puff, over A, the hollow tube, on 2026-12-25. The files stay out of this public repo: the licence allows them inside the game, not as loose files (owner, 2026-12-25: they go in a private repo, and the build adds them).
 - **The game needs, in the sound PR:** a choice between variations, a sound at the landing, and a priority so that a crowd of shots does not push out rarer sounds. Today `SoundMap` has one sound for each tower and none for a landing.
 
 ## Critique (2026-12-24)
@@ -63,7 +63,8 @@ The owner asked for a Blender greybox that settles design, colours, practicality
 
 The owner asked to go from the approved greybox straight to the final model and its shader, without a new sheet or master pictures.
 
-- 2,269 triangles with the parts of all three levels, against the 3,000 limit; five parts, of which the two balls share a mesh. No texture of its own: it wears the Spool Guard's sheet, with two new tiles (grey card, and grey card with dimples).
+- 2,273 triangles with the parts of all three levels, against the 3,000 limit; five parts, of which the two balls share a mesh. No texture of its own: it wears the Spool Guard's sheet, with two new tiles (grey card, and grey card with dimples).
+- The paper ball grows with the level (owner, 2026-12-25): its radius is 0.125, 0.145 and 0.165 at levels I to III, on top of the 12% that the whole tower grows a level; the ball in flight is 0.18, 0.22 and 0.26 cells. The barrel stays as it is. The loader is built for the biggest ball, and a smaller one lies on a thicker floor. Measured again: the head's turning radius is 0.81 at level I and 1.01 at level III, and the barrel still touches only its pencil stubs.
 - The paper puff is part of the barrel's mesh; `TowerView` spreads it for three frames after a shot.
 - The `character-designer` agent judged the model and asked for colour changes only. Done: a lighter, neutral thimble, a darker button, a paler gold, whiter balls, a higher hop of the ball. Turned down: a longer pennant, because it would leave the turning circle.
 
