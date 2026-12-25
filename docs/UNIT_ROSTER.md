@@ -208,7 +208,7 @@ The kit is the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-lantern-
 
 - **Body:** 180 HP; armour 0; speed 1.5 cells/s; respawn 15 s.
 - **Attack — magic bolt:** 28 damage every 1 s; range 2.5 cells; hits flyers. The Scribe holds no foe.
-- **Passive — Clear Script:** the Ink Shaman's heal and speed do not work on foes within 2 cells.
+- **Passive — Clear Script:** the Ink Shaman's heal and speed (its aura today, its Ink Smoke once built) do not work on foes within 2 cells.
 - **Active — Lantern Flare:** 50 magic damage within 2 cells, and flyers there are pinned for 3 s; 18 s cooldown. Bosses are not pinned.
 - **Strength:** the only hero that reaches Razor Moths and breaks up Shaman formations.
 - **Weakness:** fragile, and cannot stop a foe that breaks through.
@@ -228,6 +228,26 @@ Values below are from `godot/content/foes.gd`; they are not new tuning proposals
 | Ink Shaman | Support | 60 | 0.90 | 0 | 10 | 1 | 1.6-cell aura; heals 4% max HP/s and adds 25% speed; auras do not stack |
 | Razor Moth | Flyer | 35 | 1.10 | 0 | 7 | 1 | Flies directly toward objective; only anti-air towers can hit it |
 | Cardboard Golem | Boss | 850 | 0.42 | 6 | 110 | 6 | Heavy, un-blockable; spawns four Scrap Goblins on defeat |
+
+### Approved foe changes (not in the game yet)
+
+The owner's decision of 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). The table above is what the game does today. All new numbers are starting values, to be tuned with headless runs; those marked *guess* have not been tried in any run. Distances are in map cells, centre to centre. Rewards do not change.
+
+| Foe | Today | Approved |
+|---|---|---|
+| Corrugated Orc | 130 HP, speed 0.57 | 110 HP, speed 0.75 |
+| Cardboard Golem | speed 0.42 | speed 0.50, and Ink Slam |
+| Ink Shaman | 60 HP, constant aura | 120 HP, Ink Smoke (no aura) |
+| Razor Moth | flies into the Heartstone | hovers, then cuts |
+| Orc Warchief (captain, below) | speed 0.5, 260 HP | speed 0.75, 220 HP (*guess*) |
+
+- **Ink Smoke:** thrown up to 3 cells at the spot that covers most foes, at least 2. Radius 1.3, lasts 4 s. Foes in it heal 5% of max HP a second and walk 25% faster. Guards and heroes in it lose 8 health a second (*guess*), growing like foe blows, and never lose the last point. Smokes do not add up.
+- **When it throws:** the Shaman rests 7 s after a throw (1.5 s when new). It then needs a reason: it, or a foe within 3 cells, is hurt, and a valid spot exists. It waits a random 0.5 to 3 s (0.3 to 1.2 s the first time), stops, winds up for 1 s and throws; the bottle flies for 0.5 s. The spot is fixed when the wind-up starts. Death, a freeze or a hero's hold stops the wind-up.
+- **Limits:** one wind-up at a time on the board, 3 s between throws, two smokes at most. Each Shaman has its own seeded random stream.
+- **Heart cut:** the Razor Moth hovers 1 cell from the Heartstone's middle for 2.5 s, then cuts 1 health and is gone. Its flight is unchanged.
+- **Ink Slam** (Golem; all *guess*): every 14 s, with a 1.5 s wind-up and 0.5 s to recover. Heroes within 2 cells are slowed by 30% for 3 s; guards are not. The nearest shooting tower within 3.5 cells is blotted for 4 s, or until a tap.
+- **Control cap, for every foe:** one blotted tower at a time, which is then safe for 10 s. A slowed hero is then safe for 6 s. Slows never add up. Shamans, Moths and captains neither blot nor slow.
+- **Goal:** a full game takes 33 minutes (median of the bot games).
 
 ### Proposed enemy additions
 
@@ -254,7 +274,7 @@ The owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-foe-captains.md`). 
 
 - **Orc Warchief — Shield Plant:** stops and plants its shield; orcs within 1.5 cells gain +4 armour for 5 s; 12 s cooldown. Counter with magic damage. Visual: a torn rust and ochre back banner and a double-width shield.
 - **Goblin Boss — Horn Charge:** goblins within 2 cells run 50% faster for 3 s and cannot be newly held; 10 s cooldown. Counter with splash and slows. Visual: one huge curled card horn held above the head.
-- **Rules:** a 1 s wind-up; a freeze or a hero's hold stops the skill; its effect ends the instant the captain dies; speed takes the stronger of horn and Shaman, never the sum; at most one captain a wave, replacing a rolled foe, never in a Golem wave.
+- **Rules:** a 1 s wind-up; a freeze or a hero's hold stops the skill; its effect ends the instant the captain dies; speed takes the stronger of horn and Shaman (aura today, Ink Smoke once built), never the sum; at most one captain a wave, replacing a rolled foe, never in a Golem wave.
 
 ### Threat/counter principles
 
