@@ -1,4 +1,5 @@
 import {execFileSync, spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
@@ -200,6 +201,31 @@ describe('private sound check', () => {
     expect(check(dir)).toBe(1);
     rmSync(join(dir, '.sounds-version'));
     expect(check(dir)).toBe(1);
+  });
+
+  it.each([
+    ['content', (hash: string) => hash],
+    [
+      'Git LFS pointer',
+      (hash: string) =>
+        `version https://git-lfs.github.com/spec/v1\noid sha256:${hash}\nsize 9\n`,
+    ],
+  ])('rejects a renamed private sound, by its %s', (kind, tracked) => {
+    // no test may hold a private sound, so the script runs beside a list of its own
+    const script = join(dir, 'tool', 'check-private-sounds.mjs');
+    mkdirSync(join(dir, 'tool'));
+    copyFileSync('scripts/check-private-sounds.mjs', script);
+    const sound = 'not really a sound';
+    const hash = createHash('sha256').update(sound).digest('hex');
+    writeFileSync(join(dir, 'tool/private-sounds.sha256'), `${hash}  a.ogg\n`);
+    writeFileSync(
+      join(dir, 'clip.bin'),
+      kind === 'content' ? sound : tracked(hash)
+    );
+    git(dir, 'add', 'clip.bin');
+    const run = spawnSync('node', [script, dir], {encoding: 'utf8'});
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('clip.bin');
   });
 
   it('accepts a public sound', () => {

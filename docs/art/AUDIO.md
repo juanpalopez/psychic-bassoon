@@ -18,7 +18,7 @@ Everything sounds like something on a craft table: paper, card, thread, rubber b
 
 An effect's name is `sfx_<unit>_<moment>_<variation>.ogg`, or `sfx_<moment>_<variation>.ogg` for a sound of no unit. The variation is a number from 1.
 
-The effects were made on the owner's paid account. ElevenLabs' sound effects terms allow them inside a game but not as separate files, so this public repository cannot hold them; generated music follows the same rule. Builds, local and released, are to copy them in from a pinned commit of the private repository (#694), so a new sound needs the pin moved, and the public set stays as the fallback (owner, 2026-12-25, `docs/lessons/2026-12-25-private-sounds-in-builds.md`).
+The effects were made on the owner's paid account. ElevenLabs' sound effects terms allow them inside a game but not as separate files, so this public repository cannot hold them; generated music follows the same rule. Builds, local and released, copy the effects in from the commit of the private repository pinned in `.sounds-version`, so a new sound needs the pin moved, and the public set stays as the fallback (owner, 2026-12-25, `docs/lessons/2026-12-25-private-sounds-in-builds.md`).
 
 ## Mix
 
