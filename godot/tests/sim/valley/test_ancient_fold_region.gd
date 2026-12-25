@@ -93,6 +93,7 @@ func test_the_feeder_joins_inside_the_region_and_keeps_clear_of_the_road() -> vo
 
 
 func test_at_least_three_tight_sockets_cover_the_join() -> void:
+	assert_eq(FOLD.MERGE_COVER_MIN, 3, "the number the name says")
 	for seed in range(1, LAST_SEED + 1, STEP):
 		var result := _draw(seed)
 		var near := 0

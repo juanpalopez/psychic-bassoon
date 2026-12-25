@@ -5,9 +5,9 @@ extends RefCounted
 ## Socket blocks kept (least, most), one of them on the plateau; the layout often leaves room for
 ## only two.
 const SOCKETS_LEAST := 2
-const SOCKETS_MOST := 4
+const SOCKETS_MOST := 3
 ## The low blocks placed before the plateau (least, most), so the plateau never takes their room.
-const LOW_BLOCKS := Vector2i(1, 3)
+const LOW_BLOCKS := Vector2i(1, 2)
 ## The ridge top's terrace (the range bonus level).
 const RIDGE_LEVEL := 2
 ## Cells (Chebyshev) around the high block that rise onto the plateau, as many terraces above

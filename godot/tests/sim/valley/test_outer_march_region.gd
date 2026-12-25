@@ -26,13 +26,13 @@ func test_the_valley_builds_with_no_problems_for_seeds_1_to_300() -> void:
 		assert_not_null(map, "seed %d" % seed)
 
 
-func test_some_attempt_of_the_budget_passes_the_section_checks_with_four_or_five_blocks() -> void:
+func test_some_attempt_of_the_budget_passes_the_section_checks_with_its_blocks() -> void:
 	var first_failures := 0
 	for seed in range(1, LAST_SEED + 1):
 		var layout := ValleyLayout.generate(seed, 40, 24)
 		var slot := layout.slots[ValleyLayout.Region.OUTER_MARCH]
 		var section := OuterMarchRegion.new()
-		assert_eq(section.socket_range(), Vector2i(4, 5))
+		assert_eq(section.socket_range(), Vector2i(2, 2))
 		var passed := false
 		for attempt in ATTEMPTS:
 			var result := section.generate(slot, layout.rng_for(slot.id, attempt))

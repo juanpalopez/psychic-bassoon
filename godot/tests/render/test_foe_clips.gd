@@ -28,7 +28,10 @@ func test_the_model_has_its_clips_one_after_another() -> void:
 
 
 func test_a_model_without_a_skeleton_has_no_clips() -> void:
-	assert_null(FoeClips.from_file("res://assets/models/enemies/ink_shaman.glb"))
+	# the Heartstone never gets a skeleton (a still foe may, once its clips come)
+	var heartstone := Board.HEARTSTONE_MODEL
+	assert_not_null(ModelLoader.mesh(heartstone), "a model that is there")
+	assert_null(FoeClips.from_file(heartstone))
 	assert_null(FoeClips.from_file("res://no/such.glb"))
 
 

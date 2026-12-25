@@ -212,7 +212,7 @@ func _process(delta: float) -> void:
 	_guards.update(_game, hero_head, _foes.drawn_at)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
-	_shots.show_beams(_game, _board.socket_top)
+	_shots.show_beams(_game, _board.socket_top, _foes.hit_at)
 	_audio.set_music(SoundMap.music_for(_game))
 	_update_launch_button()
 	_sync_intro()
@@ -712,7 +712,7 @@ func _after_tick(game: GameState) -> void:
 			_show_message(RejectText.of(event.reason))
 		elif event.kind == GameEvent.Kind.TOWER_FIRED:
 			_draw_shot(game, event)
-			_towers.fire(event.tower_id, ShotsView.body_point(event.x, event.y))
+			_towers.fire(event.tower_id, _hit_point(event))
 		elif (
 			event.kind == GameEvent.Kind.ABILITY_USED
 			and game.hero != null
@@ -735,12 +735,33 @@ func _draw_shot(game: GameState, event: GameEvent) -> void:
 		if tower.id == event.tower_id:
 			var surface := _board.socket_top(Vector2i(tower.col, tower.row))
 			var from := ShotsView.muzzle(tower, surface, game.map.footprint)
-			var to := ShotsView.body_point(event.x, event.y)
+			var to := _hit_point(event)
 			var kind := ShotsView.kind_for(tower.type)
 			_shots.add_shot(from, to, event.splash, kind)
 			if not from.is_equal_approx(to):
 				_hold.hold(event, ShotsView.landing_of(kind, from, to))
 			return
+
+
+## Where the shot of a TOWER_FIRED event ends: on its target as drawn.
+func _hit_point(event: GameEvent) -> Vector3:
+	var drawn := _foes.hit_at(event.foe_id)
+	# a foe spawned and shot in the same tick has not been drawn, and one height for all
+	# would pass under a flyer and stop at a boss's feet
+	if not drawn.is_finite():
+		drawn = _foes.hit_undrawn(_shot_type(event.foe_id), event.x, event.y)
+	return ShotsView.body_point(event.x, event.y, drawn, event.splash > 0.0)
+
+
+## The type of the foe a shot was at, also when that shot killed it this tick.
+func _shot_type(foe_id: int) -> String:
+	for foe in _game.foes:
+		if foe.id == foe_id:
+			return foe.type
+	for event in _game.events:
+		if event.kind == GameEvent.Kind.FOE_KILLED and event.foe_id == foe_id:
+			return event.foe_type
+	return ""
 
 
 func _show_message(text: String) -> void:

@@ -4,7 +4,7 @@ extends RefCounted
 
 ## Socket blocks the region keeps, as (least, most).
 const SOCKET_MIN := 4
-const SOCKET_MAX := 5
+const SOCKET_MAX := 4
 ## At least this many socket blocks have their centre within `MERGE_COVER_REACH` cells of the
 ## road cell where the feeder joins (tight: 4.5 centre to centre), so the merge has coverage.
 ## Three, not four: four tight blocks (a gap of one cell between them) do not fit beside a road.

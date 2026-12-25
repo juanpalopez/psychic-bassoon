@@ -1,6 +1,6 @@
 ## Region 1, Sunken Meadow: the open meadow, bottom left (#410). One large walkable area the
 ## spline road wanders through in wide bends, a few boulder clusters that never cut the walkable
-## ground and four or five socket blocks around the road.
+## ground and three socket blocks around the road.
 class_name SunkenMeadowRegion
 extends ValleySection
 
@@ -44,7 +44,7 @@ func _draw(slot: ValleyPlan.Slot, rng: Rng) -> SectionResult:
 		result.set_walkable(cell, false)
 		blocked.append(Rect2i(cell, Vector2i.ONE))
 		taken[cell] = true
-	SectionSockets.place(result, socket_range(), rng, blocked)
+	SectionSpread.place(result, socket_range(), rng, blocked)
 	for anchor in result.sockets:
 		for dy in 2:
 			for dx in 2:

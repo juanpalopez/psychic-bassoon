@@ -8,7 +8,8 @@
 extends RefCounted
 
 ## The towers the bot builds before it upgrades: the most sockets the 16 by 11 board had, so the
-## bot plays the bigger valley (24 to 30 sockets, #320) the way it played the smaller board.
+## bot plays a bigger valley the way it played the smaller board (#320): the layout valley holds 18
+## to 20 sockets (#661), so it fills most of them before it upgrades.
 const MAX_TOWERS := 15
 const PROFILE_IDS: Array[String] = ["spoolOnly", "mortarHeavy", "prismHeavy", "mix", "guardMix"]
 

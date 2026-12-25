@@ -25,7 +25,7 @@ func _try_lows(slot: ValleyPlan.Slot, road: Array[Vector2i], rng: Rng) -> Sectio
 	base.road = road
 	# the band rules measure from the curve, so the checks while drawing see the final one
 	base.road_curve = RoadSpline.build(slot.spine)
-	SectionSockets.place(base, REGION.LOW_BLOCKS, rng, reserved(slot))
+	SectionSpread.place(base, REGION.LOW_BLOCKS, rng, reserved(slot))
 	var sites := SectionSockets.candidates(base, reserved(slot))
 	for i in range(sites.size() - 1, 0, -1):
 		var j := rng.next_int(i + 1)

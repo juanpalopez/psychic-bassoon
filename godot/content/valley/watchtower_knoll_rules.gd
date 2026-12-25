@@ -13,9 +13,9 @@ const RING := 1
 ## many cells of the socket's centre (a straight stretch, not a bend).
 const ROAD_CELLS := 8
 const ROAD_REACH := 6.0
-## The board never holds more sockets than this with the knoll (24 to 31 on the layout valley;
-## the six regions place 22 to 30 on their own).
-const SOCKET_TOTAL_MAX := 31
+## The board never holds more sockets than this with the knoll: the sum of the six regions'
+## most (they place 18 to 20 on their own, #661).
+const SOCKET_TOTAL_MAX := 20
 ## Anchors tried for one map, in the order the piece's stream shuffles them, before the map is
 ## built without the knoll.
 const TRIES := 8

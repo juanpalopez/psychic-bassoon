@@ -17,6 +17,10 @@ class_name PaperLook
 extends RefCounted
 
 const SHADERS := "res://render/paper/"
+## A model with its own painted map and no clips yet is lit as `painted_clips` lights the ones
+## with clips, so its colours stay the same when its clips come.
+const MAPPED_LIFT := 0.9
+const MAPPED_GLOW := 0.1
 const NOISE := preload("res://assets/textures/paper/paper_noise.png")
 const SHEET := preload("res://assets/textures/paper/craft_sheet.png")
 ## The torn edge of a sheet of card, on the curbs, the cliffs' rims and the sockets.
@@ -114,6 +118,32 @@ static func dress(mesh: Mesh, grounded: bool = true) -> Mesh:
 	var copy := mesh.duplicate() as Mesh
 	for i in copy.get_surface_count():
 		copy.surface_set_material(i, look_for(mesh.surface_get_material(i), grounded))
+	_dressed[key] = copy
+	return copy
+
+
+## `dress`, but a surface with a colour map keeps the map: the painted paper with mipmaps (the
+## import keeps an embedded map without them), glowing where the vertex alpha is below 1. A
+## surface with no map gets the look `dress` would give it.
+static func dress_mapped(mesh: Mesh, grounded: bool = true) -> Mesh:
+	if mesh == null:
+		return null
+	var key := [mesh, grounded, "mapped"]
+	if _dressed.has(key):
+		return _dressed[key]
+	var copy := mesh.duplicate() as Mesh
+	for i in mesh.get_surface_count():
+		var imported := mesh.surface_get_material(i) as BaseMaterial3D
+		if imported == null or imported.albedo_texture == null:
+			copy.surface_set_material(i, look_for(mesh.surface_get_material(i), grounded))
+			continue
+		var map := imported.albedo_texture.get_image()
+		map.generate_mipmaps()
+		var paint := material("painted_map").duplicate() as ShaderMaterial
+		paint.set_shader_parameter("colour_map", ImageTexture.create_from_image(map))
+		paint.set_shader_parameter("lift", MAPPED_LIFT)
+		paint.set_shader_parameter("glow", MAPPED_GLOW)
+		copy.surface_set_material(i, paint if grounded else hovering(paint))
 	_dressed[key] = copy
 	return copy
 

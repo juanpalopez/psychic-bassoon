@@ -27,21 +27,22 @@ const COLOURS := {
 }
 const FALLBACK_COLOUR := Color("cccccc")
 ## The foes drawn with a model from `godot/assets/models/enemies` instead of a capsule
-## (greybox models by the owner): its file and how tall it stands, in cells. A model is
-## scaled to that height times `UnitSize.DRAWN`
-## with its feet on the road and faces +Z at yaw 0, wears the painted
-## paper of `PaperLook` in its materials' colours (the instance colour multiplies it, so the
-## foe is darkened as it is hurt); a missing file leaves the capsule. A foe with clips also
-## has its `stride`, the cells one round of its walk was keyed for (its speed on the game board
-## times the seconds of the clip), so its feet do not slide.
+## (the owner's models): its file and how tall it stands, in cells. A model is
+## scaled to that height times `UnitSize.DRAWN` with its feet on the road, faces +Z at yaw 0
+## and wears the painted paper of `PaperLook` in its colour map or its materials' colours
+## (the instance colour multiplies it, so the foe is darkened as it is hurt); a missing file
+## leaves the capsule. A foe with clips also has its `stride`, the cells one round of its walk
+## was keyed for (its speed on the game board times the seconds of the clip), so its feet do
+## not slide. A flyer has `fly`, how far its lowest point is over the road.
 const MODELS := {
 	"scrapGoblin":
 	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
 	"corrugatedOrc":
 	{"path": "res://assets/models/enemies/corrugated_orc.glb", "height": 1.2, "stride": 0.57},
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
-	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.0},
-	"razorMoth": {"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.8},
+	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
+	"razorMoth":
+	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.49, "fly": 1.05},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
 const DEFAULT_YAW := PI / 2.0
@@ -66,6 +67,8 @@ var hero_offset := Vector2.ZERO
 var _looks := {}
 ## Where each foe was last drawn, by id.
 var _spots := {}
+# the point half way up each of them, where a shot ends
+var _middles := {}
 ## foe id -> the frame its spot is of. Entries are kept, so a frame allocates nothing.
 var _spot_frames := {}
 
@@ -112,8 +115,8 @@ func _init(models: Dictionary = MODELS) -> void:
 		var grounded: bool = not FOES.DEFS[type].get("flying", false)
 		var clips: FoeClips = FoeClips.from_file(models[type].path) if models.has(type) else null
 		var mesh := (
-			PaperLook.dress(ModelLoader.mesh(models[type].path), grounded)
-			if models.has(type)
+			PaperLook.dress_mapped(ModelLoader.mesh(models[type].path), grounded)
+			if models.has(type) and clips == null
 			else null
 		)
 		if clips != null:
@@ -129,6 +132,7 @@ func _init(models: Dictionary = MODELS) -> void:
 				"foot": -box.position.y * scale,
 				"height": float(models[type].height) * UnitSize.DRAWN,
 				"stride": float(models[type].get("stride", STRIDE)),
+				"fly": float(models[type].get("fly", 0.0)),
 			}
 			multimesh.mesh = mesh
 		else:
@@ -228,6 +232,7 @@ func reset() -> void:
 	_yaws.clear()
 	_looks.clear()
 	_spots.clear()
+	_middles.clear()
 	_spot_frames.clear()
 	_headings.clear()
 	_standing.clear()
@@ -270,6 +275,7 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 		for id in _spots.keys():
 			if not alive.has(id):
 				_spots.erase(id)
+				_middles.erase(id)
 				_spot_frames.erase(id)
 	for id in _yaws.keys():
 		if not alive.has(id):
@@ -284,6 +290,22 @@ func _ease_headings(game: GameState, drawn: Array[Foe]) -> void:
 ## Where the foe was last drawn (world), or `Vector3.INF` when it has not been.
 func drawn_at(foe_id: int) -> Vector3:
 	return _spots[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
+
+
+## Where a shot or beam ends on the foe: half way up it as it was last drawn (in its place
+## in the crowd, a flyer over the road), or `Vector3.INF` when it has not been drawn.
+func hit_at(foe_id: int) -> Vector3:
+	return _middles[foe_id] if _spot_frames.get(foe_id, -1) == _frame else Vector3.INF
+
+
+## `hit_at` for a foe of `type` that was never drawn, at its sim position: the same height,
+## without its place in the crowd, which only a draw decides. `Vector3.INF` without a model.
+func hit_undrawn(type: String, sim_x: float, sim_y: float) -> Vector3:
+	if not _models.has(type):
+		return Vector3.INF
+	var model: Dictionary = _models[type]
+	var at := BoardSpace.point_to_world(sim_x, sim_y)
+	return Vector3(at.x, GROUND + float(model.fly) + float(model.height) / 2.0, at.z)
 
 
 ## Turns each held foe towards its holder (a chasing one to the hero), and each released one
@@ -420,7 +442,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		var scale := foe.radius / CAPSULE_RADIUS
 		var basis := Basis.from_scale(Vector3(scale, scale, scale))
 		position.y = GROUND + lift + CAPSULE_HEIGHT * scale / 2.0
-		var head_y := GROUND + lift + CAPSULE_HEIGHT * scale
+		var base_y := GROUND + lift
+		var head_y := base_y + CAPSULE_HEIGHT * scale
 		if _models.has(foe.type):
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
@@ -428,10 +451,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			var yaw: float = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
-			position.y = GROUND + lift + float(model.foot)
-			head_y = GROUND + lift + float(model.height)
+			position.y = GROUND + lift + float(model.fly) + float(model.foot)
+			base_y += float(model.fly)
+			head_y = base_y + float(model.height)
 			_drawn_yaws[foe.type][index] = yaw
 		_spots[foe.id] = position
+		_middles[foe.id] = Vector3(position.x, (base_y + head_y) / 2.0, position.z)
 		_spot_frames[foe.id] = _frame
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		# only foes with clips react, and none is left leaning on the board of an ended game

@@ -21,12 +21,12 @@ func _drawn(seed: int) -> Array:
 	return [layout, section, result]
 
 
-func test_four_or_five_low_blocks_that_pass_the_checks() -> void:
+func test_three_low_blocks_that_pass_the_checks() -> void:
 	var failed := 0
 	for seed in range(1, SWEEP + 1):
 		var drawn := _drawn(seed)
 		var result: SectionResult = drawn[2]
-		assert_between(result.sockets.size(), 4, 5, "seed %d" % seed)
+		assert_between(result.sockets.size(), 3, 3, "seed %d" % seed)
 		assert_eq(result.socket_levels.count(0), result.sockets.size())
 		if not ValleyChecks.section_problems(drawn[0].slots[ID], result, drawn[1]).is_empty():
 			failed += 1
