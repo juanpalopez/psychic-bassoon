@@ -13,6 +13,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-25 | lesson | Run the CI game-time command after a change to foe numbers | ci | none | |
 | 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |
+| 2026-12-25 | lesson | Import an animated GLB with the animation optimizer off | assets | ci-check | godot/tests/render/test_glb_imports.gd |
 | 2026-12-25 | decision | Give the Shaman Ink Smoke, the Moth a heart cut and the Golem Ink Slam, and aim for a 33 minute game | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-25 | decision | Use the chosen moves of the Shaman, Moth, Golem and Camp Cook | assets | none | docs/art/units/ |
 | 2026-12-25 | decision | Keep the ElevenLabs sounds in a private repo and copy them into builds | assets | none | CLAUDE.md |
