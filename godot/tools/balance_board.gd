@@ -4,6 +4,9 @@
 class_name BalanceBoard
 extends RefCounted
 
+const RULES := preload("res://content/game_rules.gd")
+const TICKS_PER_MINUTE := RULES.TICK_RATE * 60
+
 
 ## The game for a seed on a board. Null (with an error) when the board cannot be made. A
 ## `pace` above 0 sets the map's foe pace before any tick, so no foe has spawned yet (a foe takes
@@ -41,14 +44,16 @@ static func _game_for(board: String, map_seed: int, layout_id: StringName) -> Ga
 
 
 ## Plays `map_seed` on `board` with `profile` like `BotRunner.play`, and returns the same
-## record (empty when the board cannot be made). `pace` and `layout_id` are
+## record (empty when the board cannot be made), with two more keys (#682): `lost`, the
+## Heartstone health each foe type took, and `cut`, true when the time limit stopped a game
+## that had neither ended nor cleared its waves. `pace` and `layout_id` are
 ## `game_for`'s (`layout_id` names a layout of the library, empty for the seed's pick).
 static func play(
 	board: String,
 	map_seed: int,
 	profile: Dictionary,
 	max_waves: int,
-	max_ticks: int = BotRunner.DEFAULT_MAX_TICKS,
+	max_ticks: int = BalanceArgs.DEFAULT_MINUTES * TICKS_PER_MINUTE,
 	pace: float = 0.0,
 	layout_id: StringName = &""
 ) -> Dictionary:
@@ -65,6 +70,8 @@ static func play(
 	var since_clear := {"kills": 0, "leaks": 0, "ticks": 0}
 	var waves_cleared := 0
 	var ticks := 0
+	var lost := {}
+	var health := game.heartstone_health
 	while ticks < max_ticks and not game.over and not game.won and waves_cleared < max_waves:
 		act.call(game)
 		Game.tick(game)
@@ -78,6 +85,7 @@ static func play(
 				GameEvent.Kind.FOE_LEAKED:
 					leaks += 1
 					since_clear.leaks += 1
+					health = BalanceReport.count_loss(lost, health, event.foe_type, event.leak)
 				GameEvent.Kind.COMMAND_REJECTED:
 					rejected += 1
 				GameEvent.Kind.WAVE_CLEARED:
@@ -116,14 +124,15 @@ static func play(
 		"ticks": ticks,
 		"waves": waves,
 		"unfinished": since_clear,
+		"lost": lost,
+		"cut": not (game.over or game.won) and waves_cleared < max_waves and ticks >= max_ticks,
 	}
 
 
 ## The run `balance_run.gd` makes for one seed and one profile, from the parsed options: the
-## board (`default` when none is given), the waves and the pace. The tool calls this and nothing
-## else, so a test of it covers what the command line does.
+## board (`default` when none is given), the waves, the pace and the time limit. The tool calls
+## this and nothing else, so a test of it covers what the command line does.
 static func play_for_args(args: Dictionary, map_seed: int, profile: Dictionary) -> Dictionary:
 	var board: String = args.board if args.board != "" else "default"
-	return play(
-		board, map_seed, profile, args.waves, BotRunner.DEFAULT_MAX_TICKS, args.pace, args.layout
-	)
+	var max_ticks: int = args.minutes * TICKS_PER_MINUTE
+	return play(board, map_seed, profile, args.waves, max_ticks, args.pace, args.layout)

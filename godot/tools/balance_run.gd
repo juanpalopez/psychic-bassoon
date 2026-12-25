@@ -10,8 +10,10 @@
 ## a wave took to clear, kills, leaks, towers, Buttons), the mean road length and
 ## a table of what each wave is made of. `--board=strip|layout|default` plays the
 ## strip valley, the layout valley or the game's default board (no option is the
-## default board and the output is as before); `--pace=` sets the foe pace of the map
-## (`GameMap.foe_pace`, a number above 0; no option keeps the board's own pace).
+## default board); `--pace=` sets the foe pace of the map (`GameMap.foe_pace`, a number
+## above 0; no option keeps the board's own pace). `--minutes=` is the time limit of one game
+## (default 120). Each row ends with the Heartstone health each foe type took; each profile,
+## and all games together, get the median length and the lost health by foe type (#682).
 extends SceneTree
 
 const PROFILES := preload("res://content/bot_profiles.gd")
@@ -34,9 +36,10 @@ func _init() -> void:
 	print(
 		(
 			"profile        seed  cleared  died  heart  sockets  towers  levels(0/1/2)"
-			+ "  buttons  kills  leaks  minutes"
+			+ "  buttons  kills  leaks  minutes  lost"
 		)
 	)
+	var every: Array[Dictionary] = []
 	for id in args.profiles:
 		var cleared: Array[int] = []
 		var results: Array[Dictionary] = []
@@ -50,7 +53,7 @@ func _init() -> void:
 			cleared.append(r.waves_cleared)
 			print(
 				(
-					"%-14s %4d  %7d  %4d  %5d  %7d  %6d  %d/%d/%d  %9d  %5d  %5d  %7.1f"
+					"%-14s %4d  %7d  %4d  %5d  %7d  %6d  %d/%d/%d  %9d  %5d  %5d  %7.1f  %s"
 					% [
 						id,
 						map_seed,
@@ -65,14 +68,19 @@ func _init() -> void:
 						r.buttons,
 						r.kills,
 						r.leaks,
-						float(r.ticks) / 30.0 / 60.0,
+						BalanceReport.minutes(r.ticks),
+						BalanceReport.lost_cell(r.lost),
 					]
 				)
 			)
 		cleared.sort()
 		print("%-14s median waves cleared: %d" % [id, cleared[cleared.size() / 2]])
+		print("\n".join(BalanceReport.summary_lines(id, results)))
+		every.append_array(results)
 		if args.detail:
 			_print_waves(id, results, max_waves, pace)
+	if args.profiles.size() > 1:
+		print("\n".join(BalanceReport.summary_lines("all games", every)))
 	if args.detail:
 		_print_road_length(seeds, args.board)
 		_print_composition(seeds[0], max_waves, board, args.board != "", pace)
