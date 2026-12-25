@@ -29,11 +29,15 @@ const SPIRE_SMALL := 0.75
 ## after half a turn, so an even number brings them to rest with the ring.
 const REEL := -2.0
 
+## The merged pip meshes by pip count.
+static var _pip_meshes: Dictionary = {}
+
 var tower_id := -1
 ## Whether the tower's beam holds a foe now.
 var locked := false
 
 var _height := 0.0
+var _pip_count := 0
 var _has_model := false
 var _aims := false
 var _player: AnimationPlayer
@@ -172,7 +176,7 @@ func body_colour() -> Color:
 
 
 func pip_count() -> int:
-	return _pips.get_child_count()
+	return _pip_count
 
 
 ## Moves the clips on by `delta` seconds: a finished action goes back to idling once the
@@ -234,18 +238,30 @@ func _show_puff() -> void:
 		part.set_instance_shader_parameter("puff", spread)
 
 
+## All the pips are one mesh that casts no shadow, so a tower's tier costs one draw.
 func _build_pips(count: int, look: TowerLook) -> void:
 	for child in _pips.get_children():
 		_pips.remove_child(child)
 		child.queue_free()
+	_pip_count = count
 	var material := StandardMaterial3D.new()
 	material.albedo_color = look.pip_colour
-	var step := PIP_SIZE + PIP_GAP
-	for i in count:
-		var pip := MeshInstance3D.new()
+	var pips := MeshInstance3D.new()
+	pips.mesh = _pip_mesh(count)
+	pips.material_override = material
+	pips.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pips.position = Vector3(0.0, _height + PIP_SIZE, 0.0)
+	_pips.add_child(pips)
+
+
+## `count` pips in a row, centred on the origin, built once for each count.
+static func _pip_mesh(count: int) -> ArrayMesh:
+	if not _pip_meshes.has(count):
 		var cube := BoxMesh.new()
 		cube.size = Vector3(PIP_SIZE, PIP_SIZE, PIP_SIZE)
-		pip.mesh = cube
-		pip.material_override = material
-		pip.position = Vector3((float(i) - float(count - 1) / 2.0) * step, _height + PIP_SIZE, 0.0)
-		_pips.add_child(pip)
+		var tool := SurfaceTool.new()
+		for i in count:
+			var x := (float(i) - float(count - 1) / 2.0) * (PIP_SIZE + PIP_GAP)
+			tool.append_from(cube, 0, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
+		_pip_meshes[count] = tool.commit()
+	return _pip_meshes[count]

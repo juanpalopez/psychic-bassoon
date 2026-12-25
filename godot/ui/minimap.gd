@@ -8,6 +8,10 @@ extends Control
 signal jump_requested(world: Vector2)
 
 const RULES := preload("res://content/indicators.gd")
+## The width of the disc texture, in pixels.
+const DISC_PIXELS := 64
+
+static var _disc: ImageTexture
 
 ## Where the camera looks now, in world units (the rig's pan), drawn as a ring.
 var view_at := Vector2.ZERO
@@ -28,6 +32,8 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_marks.clip_contents = true
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# the disc is drawn far smaller than it is, so it needs its mipmaps
+	_marks.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_marks)
 	_marks.draw.connect(_draw_marks)
 
@@ -104,7 +110,25 @@ func _draw_marks() -> void:
 			var points := RULES.MINIMAP_RING_POINTS
 			_marks.draw_arc(mark.at, mark.radius, 0.0, TAU, points, colour, mark.width)
 		else:
-			_marks.draw_circle(mark.at, mark.radius, colour)
+			# one texture for every dot, so they batch; `draw_circle` draws each on its own
+			var half := Vector2(mark.radius, mark.radius)
+			_marks.draw_texture_rect(disc(), Rect2(mark.at - half, half * 2.0), false, colour)
+
+
+## A white disc with a soft edge, to be tinted by each dot's colour.
+static func disc() -> ImageTexture:
+	if _disc == null:
+		var image := Image.create_empty(DISC_PIXELS, DISC_PIXELS, false, Image.FORMAT_RGBA8)
+		var radius := DISC_PIXELS / 2.0
+		for y in DISC_PIXELS:
+			for x in DISC_PIXELS:
+				var away := Vector2(x + 0.5 - radius, y + 0.5 - radius).length()
+				var pixel := Color.WHITE
+				pixel.a = clampf(radius - away, 0.0, 1.0)
+				image.set_pixel(x, y, pixel)
+		image.generate_mipmaps()
+		_disc = ImageTexture.create_from_image(image)
+	return _disc
 
 
 func _pixel(sim: Vector2) -> Vector2:

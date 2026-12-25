@@ -22,6 +22,7 @@ godot --path godot -- --stress=80 --fps             # from #319: the phone-check
 godot --path godot -- --strip-valley --seed=7      # #458: play the old 32 by 20 strip valley for that seed (debug flag, for one alpha; the default board is the 40 by 24 layout valley)
 scripts/add-private-sounds.sh                        # put the private sound repo's effects (commit in .sounds-version) in godot/private_sounds; ios-run.sh and the release build run it (#694)
 scripts/ios-run.sh                                   # export the Xcode project, build, install and launch on a connected iPhone (macOS with Xcode)
+PKD_RELEASE=1 scripts/ios-run.sh --stress=80 --fps   # the same as a release build; arguments go to the game (the iPhone frame-rate check)
 mkdir -p build/linux && godot --headless --path godot --export-release "Linux" ../build/linux/papercraft-kingdom-defense.x86_64   # desktop export, as CI runs it
 ```
 

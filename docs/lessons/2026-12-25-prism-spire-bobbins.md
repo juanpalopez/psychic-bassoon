@@ -5,7 +5,7 @@ status: accepted
 decided-by: owner
 links: [#300, #693]
 ---
-# Make the Prism Spire a folded obelisk with a turning top of coloured bobbins
+# Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal
 
 ## Context
 The owner asked for the Prism Spire from scratch: a critique of its written sheet first, then image sheets. Six inspiration boards were drawn, because the first written design (a paper lighthouse) was only one idea.
