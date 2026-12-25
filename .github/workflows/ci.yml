@@ -261,10 +261,10 @@ jobs:
         run: |
           start=$SECONDS
           "$GODOT" --headless --path godot -s tools/balance_run.gd -- \
-            --seeds=7 --profiles=guardMix --waves=20 | tee game.log
+            --seeds=7 --profiles=guardMix --waves=20 --minutes=30 | tee game.log
           elapsed=$((SECONDS - start))
           echo "A whole bot game took ${elapsed} s (budget ${BUDGET_SECONDS} s)"
-          if ! awk '$1 == "guardMix" && $2 == 7 && $3 >= 12 && ($4 > 0 || $3 >= 20) && $NF >= 20.0 && $NF < 30.0 { found = 1 } END { exit !found }' game.log; then
+          if ! awk '$1 == "guardMix" && $2 == 7 && $3 >= 12 && ($4 > 0 || $3 >= 20) && $12 >= 20.0 && $12 < 30.0 { found = 1 } END { exit !found }' game.log; then
             echo "::error::The bot game did not end (the Heartstone did not fall) inside the bot's thirty minutes"
             exit 1
           fi
