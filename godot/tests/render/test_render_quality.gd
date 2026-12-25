@@ -196,3 +196,15 @@ func test_the_scene_sets_up_the_diorama_light_and_post() -> void:
 	assert_gt(environment.fog_height_density, 0.0, "height fog that settles low")
 	assert_true(environment.adjustment_enabled, "the grade")
 	assert_not_null(environment.adjustment_color_correction, "the warm/cool split")
+
+
+func test_the_game_sets_the_3d_scale_of_its_viewport_when_it_starts() -> void:
+	var viewport := get_viewport()
+	var was := viewport.scaling_3d_scale
+	viewport.scaling_3d_scale = 0.5
+	_main_at(RenderQuality.Level.PHONE)
+	var wanted := RenderQuality.scale_3d(
+		RenderQuality.Level.PHONE, DisplayServer.screen_get_scale()
+	)
+	assert_almost_eq(viewport.scaling_3d_scale, wanted, 0.001)
+	viewport.scaling_3d_scale = was

@@ -18,8 +18,7 @@ does its shadow pass. `draw_circle` is a polygon, and "Polygon's can't be batche
 (`renderer_canvas_render_rd.cpp`).
 
 ## What we learnt
-The fps overlay's "draws" is a lower bound on a phone: a mesh with two surfaces counts once. Small
-helper meshes and canvas circles add up faster than models do.
+The fps overlay's "draws" is a lower bound on a phone: a mesh with two surfaces counts once.
 
 ## Rule next time
 Count an extra draw for each extra surface, give every new helper mesh an explicit `cast_shadow`, and
