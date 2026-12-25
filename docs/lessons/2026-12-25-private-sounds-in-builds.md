@@ -12,7 +12,7 @@ promote: none
 The sound effects were made on the owner's paid ElevenLabs account. Its sound effects terms allow them inside a game but not as separate files (<https://elevenlabs.io/sound-effects-terms>, read on 2026-12-25), and this repository is public.
 
 ## Decision
-The picked files live in the private repository `juanpalopez/kingdom-of-the-fold-audio`. Local builds and public releases copy them in. The sounds committed here stay as the fallback. CLAUDE.md (Assets), `docs/art/AUDIO.md` and `unit-sound` carry it.
+The picked files, generated music and the ledger of prompts and credits live in the private repository `juanpalopez/kingdom-of-the-fold-audio`. Local builds and public releases are to copy the sounds in from a pinned commit of it (#694). The sounds committed here stay as the fallback. CLAUDE.md (Assets), `docs/art/AUDIO.md` and `unit-sound` carry it.
 
 ## Alternatives considered
 - Commit them here: the files would be offered on their own.

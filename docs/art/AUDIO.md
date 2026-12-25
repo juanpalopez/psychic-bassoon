@@ -13,9 +13,12 @@ Everything sounds like something on a craft table: paper, card, thread, rubber b
 | Sounds | Where | Credits |
 | --- | --- | --- |
 | The public set: the owner's greybox effects and the music | `godot/assets/audio/`, committed | a row each in `assets/CREDITS.md` |
-| Effects made with ElevenLabs | `sfx/sfx_<unit>_<moment>_<variation>.ogg` in the private repository `juanpalopez/kingdom-of-the-fold-audio`; never in this one | its README |
+| Effects made with ElevenLabs | `sfx/` in the private repository `juanpalopez/kingdom-of-the-fold-audio`; never in this one | its README |
+| Generated music, and the ledger of prompts and credits | the same private repository; never in this one | its README |
 
-The effects were made on the owner's paid account. ElevenLabs' sound effects terms allow them inside a game but not as separate files, so this public repository cannot hold them. Builds copy them in, local and released, and the public set stays as the fallback (owner, 2026-12-25, `docs/lessons/2026-12-25-private-sounds-in-builds.md`; #694).
+An effect's name is `sfx_<unit>_<moment>_<variation>.ogg`, or `sfx_<moment>_<variation>.ogg` for a sound of no unit. The variation is a number from 1.
+
+The effects were made on the owner's paid account. ElevenLabs' sound effects terms allow them inside a game but not as separate files, so this public repository cannot hold them; generated music follows the same rule. Builds, local and released, are to copy them in from a pinned commit of the private repository (#694), so a new sound needs the pin moved, and the public set stays as the fallback (owner, 2026-12-25, `docs/lessons/2026-12-25-private-sounds-in-builds.md`).
 
 ## Mix
 
@@ -84,7 +87,7 @@ Proposals; none has been made. `T` is appended to each prompt marked `+ T`: "Dry
 - **Size.** The music is 5.8 of the 5.9 MB of public audio.
 - **Verdict.** Replacing them is **not worth the credits yet**. Length and loudness are sound (2 LU apart), and the faults above are fixed for nothing by a cross-fade, resume position and a re-cut with `assets-src/audio/make_music_loops.sh` using a longer `TAIL_CUT`, so the loop ends before the loud close. Replace them if the owner dislikes how they sound, or wants three layers in one key and tempo that cross-fade mid-bar, which these were not made for (key and tempo were not measured).
 
-**Replacement, if wanted.** Three loops of 90 s: D minor, 96 BPM, 4/4, so 36 bars is exactly 90 s. A model may not hold key or tempo, so check each take before buying the next. About 900 credits a minute as read on 2026-12-24: 1,350 a loop, 4,050 for the three. Music has its own licence terms; read them before shipping a track.
+**Replacement, if wanted.** Three loops of 90 s: D minor, 96 BPM, 4/4, so 36 bars is exactly 90 s. A model may not hold key or tempo, so check each take before buying the next. About 900 credits a minute as read on 2026-12-24: 1,350 a loop, 4,050 for the three. Music has its own licence terms; read them before shipping a track. A generated track goes to the private sound repository, not here.
 
 | Key | Prompt |
 | --- | --- |
