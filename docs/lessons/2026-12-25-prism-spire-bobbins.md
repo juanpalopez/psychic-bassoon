@@ -13,6 +13,8 @@ The owner asked for the Prism Spire from scratch: a critique of its written shee
 ## Decision
 A mix of board 5 (Origami Obelisk) and board 6 (Bobbin Loom): threads of different colours feed the crystal and make its colour, and the top may turn while the tower attacks. The details, such as one more bobbin for each level, are Claude's and wait for the owner's approval of the sheet and the motion. `docs/art/units/prism-spire.md` carries the design.
 
+After the first film in the game the owner changed the motion the same day: the feeling of "hilanderas". Column and crystal stand still, the threads turn round them and power the crystal, which glows at work, and the beam looks like a laser.
+
 ## Alternatives considered
 - The lighthouse with shutters: dropped when the owner chose from the boards.
 - The pop-up castle: not for this tower; the owner sees it as an idea for a new Heartstone.

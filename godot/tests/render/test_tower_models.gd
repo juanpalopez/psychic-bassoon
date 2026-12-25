@@ -253,7 +253,7 @@ func test_the_camp_cook_model_has_the_heros_clips() -> void:
 func test_the_prism_spire_turns_and_lights_up_only_while_its_beam_holds_a_foe() -> void:
 	var view := _view(2, "prismSpire")
 	view.set_process(false)
-	var head := StopMotion.part(view.get_node("Model"), "_Head")
+	var head := StopMotion.part(view.get_node("Model"), "_Head") as MeshInstance3D
 	var crystal := StopMotion.part(view.get_node("Model"), "_Crystal") as MeshInstance3D
 	var rest := head.basis
 	view.advance(1.0)
@@ -266,6 +266,8 @@ func test_the_prism_spire_turns_and_lights_up_only_while_its_beam_holds_a_foe() 
 	assert_false(head.basis.is_equal_approx(rest), "it turns at work")
 	assert_eq(crystal.get_instance_shader_parameter("lit"), 1.0)
 	assert_gt(crystal.position.y, sunk, "the crystal is up")
+	assert_almost_eq(crystal.rotation, Vector3.ZERO, Vector3.ONE * 1e-4, "and never turns")
+	assert_ne(head.get_instance_shader_parameter("reel"), 0.0, "the bobbins turn on their pegs")
 	view.locked = false
 	for i in 60:
 		view.advance(0.1)

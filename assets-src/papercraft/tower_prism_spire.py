@@ -11,7 +11,7 @@ PS_TOP = 0.10                                 # the button's top, from here on a
 PS_RIM, PS_HOLE = 0.41, 0.12                  # where the bobbins stand, and how wide a hole is
 PS_BUD = 0.62                                 # the foot of the bud
 PS_CRYSTAL = 0.75                             # the crystal's foot at work
-PS_SUNK = 0.14                                # how far it sinks asleep
+PS_SUNK = 0.10                                # how far it sinks asleep
 PS_STEPS = 5                                  # the steps of a thread, which light up one after another
 PS_HOME = 45.0                                # the head's resting turn: two bobbins before, two behind
 
@@ -70,7 +70,8 @@ def ps_solid(p, sections, col, M=None, caps=(True, True), edge=None):
 
 class ps_lit:
     """The faces added inside light up at work: UV2.y holds the code the game's shader reads
-    (craft_sheet.gdshader), 2 for the crystal and 3 to 7 for a thread's steps from the bobbin up.
+    (craft_sheet.gdshader), 2 for the crystal, 3 to 7 for a yarn's steps
+    from the bobbin up, 8 for a bobbin that turns on its peg, 9 for what the crystal shines on.
     The exporter turns v over, so it is written as 1 - code."""
     def __init__(self, p, code):
         self.p, self.code = p, code
@@ -78,19 +79,33 @@ class ps_lit:
         self.n = len(self.p.bm.faces)
     def __exit__(self, *_):
         self.p.bm.faces.ensure_lookup_table()
-        for i, f in enumerate(self.p.bm.faces[self.n:]):
+        for f in self.p.bm.faces[self.n:]:
             for lp in f.loops:
-                lp[self.p.tier].uv[1] = 1.0 - (self.code + (i // 5 % PS_STEPS if self.code == 3 else 0))
+                lp[self.p.tier].uv[1] = 1.0 - (self.code)
 
 
-def ps_cord(p, a, b, r, col, sides=5):
-    """A twisted cord from `a` to `b`, the rope's picture laid along it."""
-    a, b = Vector(a), Vector(b); d = b - a; u = d.cross(Vector((0, 0, 1))).normalized(); w = u.cross(d).normalized()
-    at = [[a + d * k / PS_STEPS + (u * math.cos(TAU * i / sides) + w * math.sin(TAU * i / sides)) * r for i in range(sides + 1)] for k in range(PS_STEPS + 1)]
-    for k in range(PS_STEPS):
-        for i in range(sides):
-            uv = [(k / PS_STEPS, i / sides), (k / PS_STEPS, (i + 1) / sides), ((k + 1) / PS_STEPS, (i + 1) / sides), ((k + 1) / PS_STEPS, i / sides)]
-            p.face([at[k][i], at[k][i + 1], at[k + 1][i + 1], at[k + 1][i]], (*col[1], 0.0), "PK_SheetSpire", [on_sheet("rope", x, y) for x, y in uv], True)
+def ps_yarn(p, a0, r, col, level, sides=4):
+    """The yarn of the bobbin that stands at angle a0: drawn tight from the bobbin's side to the foot
+    of the column, and up round it into the bud. The turning ring carries it round, so it seems to
+    climb into the crystal. Each fifth of it has its own code for the light that runs up."""
+    n = 20; run = 5; at = []
+    side = Vector((PS_RIM - 0.05, -0.10, PS_TOP + 0.25)); foot = 0.175; turn0 = math.radians(-70)
+    start = Vector((foot * math.cos(turn0), foot * math.sin(turn0), PS_TOP + 0.09))
+    for k in range(run):
+        at.append(side.lerp(start, k / run))
+    for k in range(n - run + 1):
+        t = k / (n - run); turn = turn0 - math.radians(330) * t; out = foot - 0.055 * t
+        at.append(Vector((out * math.cos(turn), out * math.sin(turn), start.z + (PS_BUD + 0.03 - start.z) * t)))
+    at = [Matrix.Rotation(a0, 4, "Z") @ v for v in at]
+    rings = []
+    for k in range(n + 1):
+        d = (at[min(k + 1, n)] - at[max(k - 1, 0)]).normalized(); u = d.cross(Vector((0, 0, 1))).normalized(); w = u.cross(d)
+        rings.append([at[k] + (u * math.cos(TAU * (i + 0.5) / sides) + w * math.sin(TAU * (i + 0.5) / sides)) * r for i in range(sides + 1)])
+    for k in range(n):
+        with ps_lit(p, 3 + k * PS_STEPS // n), tm_level(p, level):    # the level first: it clears the light
+            for i in range(sides):
+                x = k % 4 / 4; uv = [(x, i / sides), (x, (i + 1) / sides), (x + 0.25, (i + 1) / sides), (x + 0.25, i / sides)]
+                p.face([rings[k][i], rings[k][i + 1], rings[k + 1][i + 1], rings[k + 1][i]], (*col[1], 0.0), "PK_SheetSpire", [on_sheet("rope", a, b) for a, b in uv], True)
 
 
 def ps_bobbin(p, M, col, wood):
@@ -188,27 +203,13 @@ def ps_model(c, at):
         for i in range(8):
             cover(b, [lo[i], lo[(i + 1) % 8], hi[(i + 1) % 8], hi[i]], tone(RED, t * (1.0, 0.94)[i % 2]), [(0.05, 0.1), (0.95, 0.1), (0.95, 0.9), (0.05, 0.9)])
     ps_round(b, [(r(high, 0.0), PS_HIGH), (0.43, PS_BUTTON)], 8, [COLLAR], a0=A0)
-    base = rest(ps_finish(b.build(c, at)))
-
-    # ---------------- Head: from here z counts from the button's underside ----------------
-    h = tm_part("PrismSpire_Head"); R = 0.565
-    ps_round(h, [(0.30, 0), (R - 0.012, 0), (R, 0.014), (R, PS_TOP - 0.014), (R - 0.014, PS_TOP), (R - 0.07, PS_TOP), (R - 0.076, PS_TOP - 0.008), (0, PS_TOP - 0.008)], 28,
-             [tone(BUTTON, 0.6), BUTTON, BUTTON, tone(BUTTON, 1.5), tone(BUTTON, 1.1), tone(BUTTON, 0.7), BUTTON])
-    TOP = PS_TOP - 0.008
-    for i in range(4):
-        a = TAU * i / 4; at_ = Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((PS_RIM, 0, 0))
-        for r, z, col in ((PS_HOLE - 0.012, TOP + 0.002, tone(BUTTON, 0.6)), (PS_HOLE - 0.03, TOP + 0.004, DARK)):
-            cover(h, [at_ @ Vector((x, y, z)) for x, y in circle(r, 10)], col)
-        with tm_level(h, CODES[i]):
-            ps_bobbin(h, at_ @ Matrix.Translation((0, 0, TOP)) @ Matrix.Rotation(0.3 * i, 4, "Z"), THREADS[i], HONEY)
-        with ps_lit(h, 3), tm_level(h, CODES[i]):
-            ps_cord(h, at_ @ Vector((-0.02, 0, TOP + 0.35)), Matrix.Rotation(a, 4, "Z") @ Vector((0.13, 0, PS_BUD + 0.015)), 0.045, ("rope", tuple(1.25 * c / max(1.0, 1.25 * max(THREADS[i])) for c in THREADS[i])))
-    # the post, and the collar where the threads end
-    sq = lambda r, z: ps_ring(r, z, 8, A0)
-    ps_solid(h, [sq(0.165, TOP), sq(0.125, PS_BUD - 0.06)], CARD, caps=(False, False))
-    ps_solid(h, [sq(0.15, PS_BUD - 0.075), sq(0.175, PS_BUD - 0.06), sq(0.175, PS_BUD + 0.01), sq(0.15, PS_BUD + 0.03)], tone(WOOD, 1.05))
+    TOP = PS_TOP - 0.008                                                 # the floor of the turning ring
+    # the column, the collar on it and the bud stand still, on the base
+    sq = lambda r, z: ps_ring(r, PS_BUTTON + z, 8, A0)
+    ps_solid(b, [sq(0.145, TOP), sq(0.09, PS_BUD)], CARD, caps=(False, False))
+    ps_solid(b, [sq(0.10, PS_BUD - 0.02), sq(0.13, PS_BUD), sq(0.13, PS_BUD + 0.02), sq(0.10, PS_BUD + 0.03)], tone(WOOD, 1.05))
     for i in range(4):                                                   # the bud: four thick petals, creased
-        X = Matrix.Rotation(TAU * (i + 0.5) / 4, 4, "Z"); col = CREAM if i % 2 == 0 else BLUE
+        X = Matrix.Translation((0, 0, PS_BUTTON)) @ Matrix.Rotation(TAU * (i + 0.5) / 4, 4, "Z"); col = CREAM if i % 2 == 0 else BLUE
         # (out, across, up): the foot, the shoulders and the tip
         o = [(0.10, -0.095, PS_BUD), (0.10, 0.095, PS_BUD), (0.215, 0.21, PS_BUD + 0.27), (0.29, 0.0, PS_BUD + 0.43), (0.215, -0.21, PS_BUD + 0.27)]
         mid = (0.262, 0.0, PS_BUD + 0.25); foot = (0.13, 0.0, PS_BUD); T = 0.034
@@ -217,11 +218,28 @@ def ps_model(c, at):
         for s, t in ((((0, 4), 3), 0.92), (((1, 2), 3), 1.0)):
             (f0, sh), tip = s; left = f0 == 0
             q = [out[f0], fo, mo, out[sh]] if left else [fo, out[f0], out[sh], mo]
-            cover(h, q, tone(col, t)); cover(h, [out[sh], mo, out[tip]] if left else [mo, out[sh], out[tip]], tone(col, t * 1.05))
+            cover(b, q, tone(col, t)); cover(b, [out[sh], mo, out[tip]] if left else [mo, out[sh], out[tip]], tone(col, t * 1.05))
             q = [fi, inn[f0], inn[sh], mi] if left else [inn[f0], fi, mi, inn[sh]]
-            cover(h, q, tone(col, t * 0.8)); cover(h, [mi, inn[sh], inn[tip]] if left else [inn[sh], mi, inn[tip]], tone(col, t * 0.86))
+            with ps_lit(b, 9):
+                cover(b, q, tone(col, t * 0.8)); cover(b, [mi, inn[sh], inn[tip]] if left else [inn[sh], mi, inn[tip]], tone(col, t * 0.86))
         for j, k in ((1, 2), (2, 3), (3, 4), (4, 0)):
-            cover(h, [out[j], inn[j], inn[k], out[k]], tone(col, 1.5 if i % 2 else 1.15))
+            cover(b, [out[j], inn[j], inn[k], out[k]], tone(col, 1.5 if i % 2 else 1.15))
+    base = rest(ps_finish(b.build(c, at)))
+
+    # ---------------- Head: from here z counts from the button's underside ----------------
+    h = tm_part("PrismSpire_Head"); R = 0.565
+    ps_round(h, [(0.30, 0), (R - 0.012, 0), (R, 0.014), (R, PS_TOP - 0.014), (R - 0.014, PS_TOP), (R - 0.07, PS_TOP), (R - 0.076, PS_TOP - 0.008), (0, PS_TOP - 0.008)], 28,
+             [tone(BUTTON, 0.6), BUTTON, BUTTON, tone(BUTTON, 1.5), tone(BUTTON, 1.1), tone(BUTTON, 0.7), BUTTON])
+    for i in range(4):
+        a = TAU * i / 4; at_ = Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((PS_RIM, 0, 0))
+        for r, z, col in ((PS_HOLE - 0.012, TOP + 0.002, tone(BUTTON, 0.6)), (PS_HOLE - 0.03, TOP + 0.004, DARK)):
+            cover(h, [at_ @ Vector((x, y, z)) for x, y in circle(r, 10)], col)
+        with ps_lit(h, 8), tm_level(h, CODES[i]):
+            M = at_ @ Matrix.Translation((0, 0, TOP)); ps_bobbin(h, M, THREADS[i], HONEY)
+            for side in (0, math.pi):                                    # two notches that show it turning
+                N = M @ Matrix.Rotation(side, 4, "Z")
+                cover(h, [N @ Vector(v) for v in ((0.085, -0.03, 0.345), (0.135, -0.03, 0.345), (0.135, 0.03, 0.345), (0.085, 0.03, 0.345))], tone(HONEY, 0.35))
+        ps_yarn(h, a, 0.04, ("rope", tuple(1.25 * c / max(1.0, 1.25 * max(THREADS[i])) for c in THREADS[i])), CODES[i])
     head = ps_finish(h.build(c, (0, 0, PS_BUTTON), base))
     head.rotation_euler = (0, 0, math.radians(PS_HOME)); rest(head)
 
@@ -240,7 +258,7 @@ def ps_model(c, at):
                 for m in range(len(q)):
                     n = (m + 1) % len(q); cover(g, [q[m], q[n], small[n], small[m]], tone(JEWEL, 1.12))
         cover(g, ps_ring(0.08, 0, 6)[::-1], tone(JEWEL, 0.6))
-    crystal = rest(ps_finish(g.build(c, (0, 0, PS_CRYSTAL), head)))
+    crystal = rest(ps_finish(g.build(c, (0, 0, PS_BUTTON + PS_CRYSTAL), base)))
     tm_occlude([base, head])
     return {o.name: o for o in (base, head, crystal)}
 

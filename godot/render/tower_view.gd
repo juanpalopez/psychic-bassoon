@@ -22,7 +22,12 @@ const MOST_HURRY := 4.0
 const PUFF: Array[float] = [0.8, 1.0, 0.55]
 const PUFF_FPS := 24.0
 ## How far the Prism Spire's crystal sinks into its bud asleep, in the model's own size.
-const SPIRE_SINK := 0.14
+const SPIRE_SINK := 0.1
+## How small the crystal is asleep, so that it fits into the bud.
+const SPIRE_SMALL := 0.75
+## How many times faster than the ring its bobbins turn on their pegs. A bobbin looks the same
+## after half a turn, so an even number brings them to rest with the ring.
+const REEL := -2.0
 
 var tower_id := -1
 ## Whether the tower's beam holds a foe now.
@@ -212,10 +217,12 @@ func _pose_spire() -> void:
 	_crystal.position = _crystal_rest + Vector3(0.0, lift, 0.0)
 	# as much narrower as it is taller
 	var thin := 1.0 / sqrt(_spire.stretch)
-	_crystal.scale = Vector3(thin, _spire.stretch, thin)
+	var size := lerpf(1.0, SPIRE_SMALL, _spire.sunk)
+	_crystal.scale = Vector3(thin, _spire.stretch, thin) * size
 	for part in _parts:
 		part.set_instance_shader_parameter("lit", _spire.light)
 		part.set_instance_shader_parameter("beat", _spire.beat)
+		part.set_instance_shader_parameter("reel", deg_to_rad(_spire.turn * REEL))
 
 
 func _show_puff() -> void:
