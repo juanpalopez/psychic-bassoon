@@ -42,7 +42,7 @@ Voices are wordless (owner, 2026-12-24), and a tower has none.
 - **Silent:** idle, aiming, the pennant, and the reload: it is quiet, it repeats after every shot, and it would take one of the eight shared voices. Built, upgraded and sold use the sounds every tower shares.
 - **Never like:** the Spool Guard's wooden snap (higher and drier), the Orc's club (harder, no hollow ring), the Golem's steps (deeper and slower), the bright thimble clink of a falling guard, or the paper tear of a foe reaching the Heartstone.
 - **Length:** fire and impact together stay under 0.8 s, so at normal speed one tower does not overlap itself. At 3x it does.
-- **Made:** on 2026-12-25 from ElevenLabs takes, in two directions (A hollow tube, B padded puff); the owner picks. The files stay in the project folder and out of this public repo until the licence question is settled.
+- **Made:** on 2026-12-25 from ElevenLabs takes, in two directions. The owner picked B, the padded puff, over A, the hollow tube, on 2026-12-25. The files stay in the project folder and out of this public repo until the licence question is settled.
 - **The game needs, in the sound PR:** a choice between variations, a sound at the landing, and a priority so that a crowd of shots does not push out rarer sounds. Today `SoundMap` has one sound for each tower and none for a landing.
 
 ## Critique (2026-12-24)
