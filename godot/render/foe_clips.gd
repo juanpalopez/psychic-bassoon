@@ -94,7 +94,10 @@ func _flat_mesh(source: Mesh) -> ArrayMesh:
 		custom.append(0.0)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+	# the vertex colours tint the paint, so a model that has them keeps them
+	for kind: int in [
+		Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR, Mesh.ARRAY_INDEX
+	]:
 		arrays[kind] = from[kind]
 	arrays[Mesh.ARRAY_CUSTOM0] = custom
 	var made := ArrayMesh.new()

@@ -40,13 +40,13 @@ func _at(view: FoesView, type: String, index: int) -> Vector3:
 
 func test_there_is_one_multimesh_per_foe_type_and_no_node_per_foe() -> void:
 	var view := _view()
-	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 1, "the types and the bars")
+	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 2, "the types, the bars, the shadows")
 	for type in FOES.FOE_IDS:
 		assert_true(view.get_node(type) is MultiMeshInstance3D, type)
 		assert_eq(_multimesh(view, type).instance_count, FoesView.MAX_PER_TYPE)
 		assert_eq(view.visible_count(type), 0)
 	view.update(_game_with([_foe(0, "scrapGoblin", 4.5, 3.5)] as Array[Foe]), 1.0)
-	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 1, "still no node per foe")
+	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 2, "still no node per foe")
 
 
 func test_each_foe_is_drawn_in_its_types_multimesh() -> void:
