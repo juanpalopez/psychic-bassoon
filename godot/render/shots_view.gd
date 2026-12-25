@@ -38,7 +38,7 @@ const SHOT_SECONDS := PELLET_SECONDS + BURST_SECONDS
 ## How thick the beam is with its glow at each level, in cells.
 const BEAM_WIDTHS: Array[float] = [0.12, 0.16, 0.21]
 ## How big the star is where the beam hits, against the beam's thickness.
-const STAR_SIZE := 2.5
+const STAR_SIZE := 1.5
 const RING_HEIGHT := 0.03
 ## Where a shot or beam ends for a foe with no drawn height, above the ground.
 const BODY_HEIGHT := 0.4 * UnitSize.DRAWN
