@@ -4,8 +4,7 @@ date: 2026-12-25
 status: accepted
 decided-by: owner
 links: [#694]
-promote: checklist
-promoted-to: CLAUDE.md
+promote: none
 ---
 # Keep the ElevenLabs sounds in a private repo and copy them into builds
 
