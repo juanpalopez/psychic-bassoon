@@ -22,8 +22,13 @@ const FLIGHT_DIP := 0.15
 const RISE_OVER := 1.0
 
 ## The height of the ground of a cell (`Board.surface_height`). Unset, the ground is the road's
-## height everywhere.
-var surface := Callable()
+## height everywhere. A board's ground does not change, so each cell is asked for once.
+var surface := Callable():
+	set(value):
+		surface = value
+		_heights.clear()
+# cell -> its height, kept: every flyer reads some 25 cells a frame
+var _heights := {}
 var _shaded := 0
 
 
@@ -81,7 +86,7 @@ func shadow_count() -> int:
 func ground_at(at: Vector3) -> float:
 	if not surface.is_valid():
 		return Board.ROAD_HEIGHT
-	return surface.call(Vector2i((Vector2(at.x, at.z) + BoardSpace.size() / 2.0).floor()))
+	return _height(Vector2i((Vector2(at.x, at.z) + BoardSpace.size() / 2.0).floor()))
 
 
 ## The most any cell about `at` raises a flyer that is `fly` over the road and reaches `half` to
@@ -94,10 +99,21 @@ func raise_at(at: Vector3, fly: float, half: float) -> float:
 	var most := 0.0
 	for row in range(floori(spot.y - reach), floori(spot.y + reach) + 1):
 		for col in range(floori(spot.x - reach), floori(spot.x + reach) + 1):
+			var ground := _height(Vector2i(col, row))
+			# most ground is too low to matter
+			if ground + FLIGHT_DIP - Board.ROAD_HEIGHT <= fly:
+				continue
 			var nearest := spot.clamp(Vector2(col, row), Vector2(col + 1, row + 1))
-			var ground: float = surface.call(Vector2i(col, row))
 			most = maxf(most, flight_raise(ground, spot.distance_to(nearest), fly, half))
 	return most
+
+
+func _height(cell: Vector2i) -> float:
+	var known: float = _heights.get(cell, INF)
+	if known == INF:
+		known = surface.call(cell)
+		_heights[cell] = known
+	return known
 
 
 ## The level way toward the camera of the viewport `node` is in.

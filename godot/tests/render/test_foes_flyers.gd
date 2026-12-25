@@ -163,3 +163,21 @@ func test_a_flyers_shadow_lies_straight_below_it_on_the_surface() -> void:
 		assert_eq(Vector2(at.origin.x, at.origin.z), Vector2(3.0, -2.0))
 		assert_almost_eq(at.origin.y, ground + FlyerDraw.SHADOW_LIFT, 1e-5)
 		assert_almost_eq(at.basis.x.length(), 0.6, 1e-5)
+
+
+func test_each_cells_height_is_asked_for_once_until_the_board_changes() -> void:
+	var asked := {"times": 0}
+	var ground := func(_cell: Vector2i) -> float:
+		asked.times += 1
+		return HIGH
+	var flyer := FlyerDraw.new(1)
+	autofree(flyer)
+	flyer.surface = ground
+	flyer.raise_at(Vector3.ZERO, FLY, 0.8)
+	var first: int = asked.times
+	assert_gt(first, 0)
+	flyer.raise_at(Vector3.ZERO, FLY, 0.8)
+	assert_eq(asked.times, first)
+	flyer.surface = ground
+	flyer.raise_at(Vector3.ZERO, FLY, 0.8)
+	assert_eq(asked.times, first * 2)
