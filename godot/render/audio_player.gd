@@ -140,7 +140,7 @@ func play_death(foe_type: String) -> void:
 	var played := play_sfx(
 		SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED], SoundMap.PRIVATE_DEATHS.get(foe_type, "")
 	)
-	if played and private_sounds.rng.randf() < SoundMap.GRUNT_CHANCE:
+	if played and private_sounds.comes_up(SoundMap.GRUNT_CHANCE):
 		play_sfx("", SoundMap.PRIVATE_GRUNTS.get(foe_type, ""))
 
 

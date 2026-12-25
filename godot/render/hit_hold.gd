@@ -9,6 +9,8 @@ class_name HitHold
 extends RefCounted
 
 const FOES := preload("res://content/foes.gd")
+## What most frames report, so that they allocate nothing.
+const NO_KILLS: Array[String] = []
 ## The shots on their way to each held foe, as [lands_at, hurt, tick]: `hurt` is the health
 ## it shows lost when it lands.
 var _pending := {}
@@ -190,6 +192,8 @@ func is_hidden_piece(id: int) -> bool:
 ## The foe types of the held kills that landed since the last call (each one's death sounds
 ## now).
 func take_landed_kills() -> Array[String]:
+	if _landed_kills.is_empty():
+		return NO_KILLS
 	var landed := _landed_kills.duplicate()
 	_landed_kills.clear()
 	return landed

@@ -34,7 +34,7 @@ func test_variations_are_the_numbered_files_that_exist() -> void:
 
 func test_every_variation_gets_picked() -> void:
 	var sounds := _player(["scrap_goblin_death"], 4).private_sounds
-	sounds.rng.seed = 1
+	sounds.dice.seed = 1
 	var picked := {}
 	for i in 100:
 		picked[sounds.pick("scrap_goblin_death")] = true
@@ -67,7 +67,7 @@ func test_a_goblin_grunts_on_about_one_death_in_three() -> void:
 		"scrap_goblin_death": PackedStringArray([PUBLIC]),
 		"scrap_goblin_grunt": PackedStringArray([PUBLIC]),
 	}
-	player.private_sounds.rng.seed = 7
+	player.private_sounds.dice.seed = 7
 	var now := [0]
 	player.clock = func() -> int: return now[0]
 	for i in 300:
