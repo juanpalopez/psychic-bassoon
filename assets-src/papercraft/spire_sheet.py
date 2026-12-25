@@ -15,7 +15,7 @@ TILES = {
 # where the pictures of the materials lie on the sheet: left, top, right, bottom
 CUTS = {
     "blue": (1420, 682, 1486, 747), "wood": (1212, 662, 1250, 748), "honey": (1214, 602, 1288, 628),
-    "cream": (1138, 648, 1168, 690), "thread": (174, 234, 211, 262), "rope": (1420, 646, 1500, 666), "dark": (812, 812, 838, 822),
+    "cream": (1138, 648, 1168, 690), "thread": (174, 238, 211, 261), "rope": (1420, 646, 1500, 666), "red": (214, 326, 274, 333), "dark": (812, 812, 838, 822),
 }
 PATCH = [(215.0, 415.5), (215.5, 476.0), (287.0, 471.5), (283.5, 412.0)]     # its corners, from the upper left down and round
 
@@ -68,9 +68,8 @@ def make(art, out):
     put("honey", fill(even(top, 10), *size("honey"), 2.4), 0.65)
     put("cream", strew(even(pic.crop(CUTS["cream"]), 12), *size("cream"), 2.4))
     put("dark", strew(even(pic.crop(CUTS["dark"]), 5), *size("dark"), 3.0))
-    red = pic.crop(CUTS["rope"]).resize(size("red"), Image.LANCZOS)
-    put("red", np.asarray(red, np.float32))
-    grey = np.asarray(red.convert("L"), np.float32)
+    put("red", strew(even(pic.crop(CUTS["red"]), 6), *size("red"), 3.0), 0.8)
+    grey = np.asarray(pic.crop(CUTS["rope"]).resize(size("rope"), Image.LANCZOS).convert("L"), np.float32)
     grey = grey.mean() + (grey - grey.mean()) * 0.65
     put("rope", np.clip(grey / np.percentile(grey, 90) * 235, 0, 255)[..., None])
     wound = pic.crop(CUTS["thread"]); a = np.asarray(wound.convert("L"), np.float32)

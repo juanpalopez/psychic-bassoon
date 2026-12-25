@@ -119,7 +119,7 @@ def build_prism_spire(c, at):
 def ps_model(c, at):
     K = 1 / 2.0                                                          # the shader lifts the sheet by as much
     WOOD, HONEY, DARK = ink("honey", K, (0.84, 0.89, 0.86)), ink("honey", K, (1.04, 1.10, 1.05)), ink("dark", 0.12)
-    BLUE, RED, CREAM, COLLAR = ink("blue", K, (1.60, 1.68, 1.58)), ink("red", K, (0.95, 1.12, 1.15)), ink("cream", 0.6, (1.0, 1.0, 0.92)), ink("dark", K, (0.95, 1.25, 1.7))
+    BLUE, RED, CREAM, COLLAR = ink("blue", K, (1.60, 1.68, 1.58)), ink("red", K, (0.95, 1.7, 1.5)), ink("cream", 0.6, (1.0, 1.0, 0.92)), ink("dark", K, (0.95, 1.25, 1.7))
     BUTTON, CARD = tone(WOOD, 0.92), WOOD
     THREADS = [(0.17, 0.36, 0.69), (0.68, 0.62, 0.48), (0.13, 0.42, 0.23), (0.78, 0.60, 0.09)]
     CODES = [TM_ALWAYS, TM_FROM_2, TM_ALWAYS, TM_FROM_3]
@@ -150,7 +150,7 @@ def ps_model(c, at):
                   [(0.5 + 0.3 * x0, 0), (0.5 + 0.3 * x1, 0), (0.5 + 0.2 * x1, 1), (0.5 + 0.2 * x0, 1)])
         if i % 2 == 0:                                                   # a cream diamond on every second side
             front = i == 6
-            z0, zm, z1, w = (0.64, 0.80, 1.00, 0.42) if front else (0.44, 0.68, 0.95, 0.36)
+            z0, zm, z1, w = (0.65, 0.795, 0.94, 0.42) if front else (0.46, 0.69, 0.92, 0.36)
             lo, hi = spot(z0, 0, 0.022), spot(z1, 0, 0.022)
             for s in (-1, 1):
                 side, f = spot(zm, s * w, 0.020), spot(zm, s * w, 0.0)
@@ -180,14 +180,14 @@ def ps_model(c, at):
         for i0, t in ((1, 0.86), (2, 1.05), (3, 1.18)):
             (x0, z0), (x1, z1) = side[i0], side[i0 + 1]
             cover(b, [X @ Vector(v) for v in ((x0, -(g - e), z0), (x0, g - e, z0), (x1, g - e, z1), (x1, -(g - e), z1))], tone(WOOD, t))
-    for k in range(1):                                                   # a band of red thread
-        z = 0.94 + 0.055 * k; r = lambda z_: (wall(z_) + fold) / FLAT
-        ring = [(r(z) - 0.004, z), (r(z) + 0.028, z + 0.015), (r(z) + 0.028, z + 0.065), (r(z) - 0.004, z + 0.08)]
-        for (r0, z0), (r1, z1), t in zip(ring, ring[1:], (0.7, 1.0, 1.15)):
-            lo, hi = ps_ring(r0, z0, 8, A0), ps_ring(r1, z1, 8, A0)
-            for i in range(8):
-                cover(b, [lo[i], lo[(i + 1) % 8], hi[(i + 1) % 8], hi[i]], tone(RED, t), [(0, 0), (1, 0), (1, 1), (0, 1)] if t == 1.0 else None)
-    ps_round(b, [(0.30, PS_HIGH), (0.385, PS_HIGH - 0.02), (0.40, PS_BUTTON)], 16, [COLLAR, COLLAR])
+    # the red ribbon lies flat on the slope and closes the body off right under the collar
+    low, high = PS_HIGH - 0.075, PS_HIGH + 0.004; r = lambda z, off: (wall(z) + fold + off) / FLAT
+    ring = [(r(low, -0.002), low), (r(low, 0.018), low + 0.004), (r(high, 0.018), high), (r(high, -0.02), high + 0.004)]
+    for (r0, z0), (r1, z1), t in zip(ring, ring[1:], (0.6, 1.0, 1.2)):
+        lo, hi = ps_ring(r0, z0, 8, A0), ps_ring(r1, z1, 8, A0)
+        for i in range(8):
+            cover(b, [lo[i], lo[(i + 1) % 8], hi[(i + 1) % 8], hi[i]], tone(RED, t * (1.0, 0.94)[i % 2]), [(0.05, 0.1), (0.95, 0.1), (0.95, 0.9), (0.05, 0.9)])
+    ps_round(b, [(r(high, 0.0), PS_HIGH), (0.43, PS_BUTTON)], 8, [COLLAR], a0=A0)
     base = rest(ps_finish(b.build(c, at)))
 
     # ---------------- Head: from here z counts from the button's underside ----------------
