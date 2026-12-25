@@ -26,7 +26,7 @@ func test_variations_are_the_numbered_files_that_exist() -> void:
 	var sounds := _player(["scrap_goblin_death"], 3).private_sounds
 	var paths := sounds.variations("scrap_goblin_death")
 	assert_eq(paths.size(), 3)
-	assert_eq(paths[0], "res://private_audio/sfx_scrap_goblin_death_1.ogg")
+	assert_eq(paths[0], "res://private_sounds/sfx_scrap_goblin_death_1.ogg")
 	assert_eq(sounds.variations("corrugated_orc_death").size(), 0)
 	assert_eq(sounds.pick("corrugated_orc_death"), "")
 	assert_eq(sounds.pick(""), "")

@@ -1,10 +1,10 @@
 ## The sound effects that are not in this repository (`docs/art/AUDIO.md`): a build carries
-## them in `res://private_audio/` when `scripts/fetch-private-audio.sh` brought them there.
+## them in `res://private_sounds/` when `scripts/add-private-sounds.sh` brought them there.
 ## It only says which files exist and picks one.
 class_name PrivateSounds
 extends RefCounted
 
-const DIRECTORY := "res://private_audio/"
+const DIRECTORY := "res://private_sounds/"
 ## More variations than any sound has.
 const MAX_VARIATIONS := 9
 
