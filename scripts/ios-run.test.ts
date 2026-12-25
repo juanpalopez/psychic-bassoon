@@ -21,6 +21,12 @@ for (const path of ['bin', 'scripts', 'godot', 'derived']) {
   mkdirSync(join(dir, path));
 }
 copyFileSync('scripts/ios-run.sh', join(dir, 'scripts/ios-run.sh'));
+// It adds the private sounds first; they have tests of their own.
+writeFileSync(
+  join(dir, 'scripts/add-private-sounds.sh'),
+  '#!/usr/bin/env bash\n'
+);
+chmodSync(join(dir, 'scripts/add-private-sounds.sh'), 0o755);
 writeFileSync(join(dir, '.godot-version'), '4.7.2\n');
 writeFileSync(
   join(dir, 'godot/export_presets.cfg'),
