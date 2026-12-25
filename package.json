@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:assets": "node scripts/check-assets.mjs",
+    "check:private-sounds": "node scripts/check-private-sounds.mjs",
     "check:sim-purity": "node scripts/check-sim-purity.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

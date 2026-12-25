@@ -1,0 +1,33 @@
+// Fails when a sound of the private sound repo is tracked in this public one. Their licence
+// allows them inside the game, not as loose files (owner, 2026-12-25). They are known by their
+// folder and by their name: sfx_<unit>_<moment>_<variation>.ogg ends in a number, and no
+// public sound does. iCloud may add " 2" to a copy, so the rules allow it. It also checks that
+// .sounds-version is a full commit id, so a bad pin fails here and not in a release.
+//
+//   node scripts/check-private-sounds.mjs [repo folder]
+import {execFileSync} from 'node:child_process';
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+const PRIVATE = [
+  /^godot\/private_sounds/,
+  /^\.private-sounds/,
+  /(^|\/)sfx_\w+_\d+( \d+)?\.(ogg|wav|mp3)(\.import)?$/i,
+];
+
+const repo = process.argv[2] ?? '.';
+const tracked = execFileSync('git', ['ls-files', '-z'], {
+  cwd: repo,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+}).split('\0');
+const found = tracked.filter(path => PRIVATE.some(rule => rule.test(path)));
+for (const path of found) {
+  console.error(`${path} belongs in the private sound repo, not in this one`);
+}
+const pin = join(repo, '.sounds-version');
+const badPin =
+  !existsSync(pin) || !/^[0-9a-f]{40}\s*$/.test(readFileSync(pin, 'utf8'));
+if (badPin) console.error('.sounds-version is not a full commit id');
+if (found.length > 0 || badPin) process.exit(1);
+console.log('No private sound is tracked.');
