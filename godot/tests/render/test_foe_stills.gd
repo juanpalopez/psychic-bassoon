@@ -18,6 +18,8 @@ const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024, "razorMoth": 512}
 ## places it by that origin, so a model exported off it walks beside the road.
 const OFF_CENTRE := 0.2
 const STILL := ["inkShaman", "cardboardGolem"]
+## How far under a Goblin's head the Moth's wing tips go at the bottom of a beat (cells).
+const GOBLIN_DIP := 0.13
 
 
 func _view() -> FoesView:
@@ -179,8 +181,8 @@ func test_the_moth_is_as_wide_as_designed() -> void:
 	assert_between(widest, 1.68, 1.8)
 
 
-## As it sets off its wings and legs are over a Goblin's head (at the bottom of a beat they dip
-## a little under it), and a road wide enough for foes side by side shows a curb beside it.
+## On every pose of its flight it is over a Goblin's head, but for the known dip of its wings at
+## the bottom of a beat; and a road wide enough for foes side by side shows a curb beside it.
 func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
 	var view := _view()
 	var game := Game.create(42, 16, 11)
@@ -190,10 +192,9 @@ func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
 	var goblin := view.mesh_of("scrapGoblin").get_aabb()
 	var head := view.drawn_position("scrapGoblin", 0).y - FoesView.GROUND
 	head += goblin.end.y * view.drawn_scale("scrapGoblin", 0)
-	var flight := _poses("walk")
-	assert_gt(_over_road(view, flight[0].position.y), head)
 	var road: float = preload("res://content/valley/road_rules.gd").ROAD_WIDTH_CELLS
-	for box in flight:
+	for box in _poses("walk"):
+		assert_gt(_over_road(view, box.position.y), head - GOBLIN_DIP)
 		assert_lt(box.size.x * view.drawn_scale("razorMoth", 0), road)
 
 
