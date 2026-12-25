@@ -105,3 +105,20 @@ func test_a_shot_leaves_every_drawn_tower_inside_its_upper_body() -> void:
 			var muzzle := ShotsView.muzzle(tower, 0.0, 2)
 			assert_gt(muzzle.y, view.body_height() * 0.5, "%s level %d" % [type, level])
 			assert_lte(muzzle.y, view.body_height(), "%s level %d" % [type, level])
+
+
+func test_a_higher_level_draws_a_thicker_beam_with_a_bigger_star() -> void:
+	var made := _beam_game()
+	var scene: TowerFireKit.Scene = made[0]
+	var view := _view()
+	var line := 0.0
+	var star := 0.0
+	for level in 3:
+		scene.tower.level = level
+		view.show_beams(scene.game, Callable())
+		var width := view.beam_line(0).basis.x.length()
+		assert_almost_eq(width, ShotsView.beam_width(level), 1e-5)
+		assert_gt(width, line)
+		assert_gt(view.beam_glow(0).scale.x, star)
+		line = width
+		star = view.beam_glow(0).scale.x

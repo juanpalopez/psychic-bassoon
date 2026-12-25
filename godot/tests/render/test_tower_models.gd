@@ -31,8 +31,9 @@ func _view(level: int, type: String, look: TowerLook = null, footprint: int = 2)
 	return view
 
 
+## The meshes that came with the model; the Spire's halo is light, not a part, and is hidden asleep.
 func _meshes(node: Node, found: Array[MeshInstance3D] = []) -> Array[MeshInstance3D]:
-	if node is MeshInstance3D:
+	if node is MeshInstance3D and node.name != &"Halo":
 		found.append(node)
 	for child in node.get_children():
 		_meshes(child, found)
@@ -273,3 +274,20 @@ func test_the_prism_spire_turns_and_lights_up_only_while_its_beam_holds_a_foe() 
 		view.advance(0.1)
 	assert_eq(crystal.get_instance_shader_parameter("lit"), 0.0, "asleep again")
 	assert_almost_eq(crystal.position.y, sunk, 1e-4)
+
+
+func test_the_spires_halo_is_drawn_only_at_work_and_casts_no_shadow() -> void:
+	var view := _view(0, "prismSpire")
+	view.set_process(false)
+	var halo := view.get_node("Model/Halo") as MeshInstance3D
+	assert_eq(halo.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert_true(halo.material_override is ShaderMaterial)
+	assert_false(halo.visible, "no draw while it sleeps")
+	view.locked = true
+	view.advance(0.1)
+	assert_true(halo.visible)
+	assert_eq(halo.get_instance_shader_parameter("lit"), 1.0)
+	view.locked = false
+	for i in 60:
+		view.advance(0.1)
+	assert_false(halo.visible, "dark again")
