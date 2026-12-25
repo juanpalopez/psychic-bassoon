@@ -34,5 +34,6 @@ void fragment() {
 	vec3 paint = texture(colour_map, UV).rgb * lift * COLOR.rgb;
 	paint = max((paint - 0.22) * contrast + 0.22, vec3(0.0));
 	PAINTED_PAPER(paint, 1.0, 0.0)
-	EMISSION = paint * glow;
+	// a model marks what glows in its vertex alpha, as in painted_map; one without colours reads 1
+	EMISSION = paint * (glow + 1.0 - COLOR.a);
 }

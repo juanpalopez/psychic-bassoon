@@ -181,3 +181,68 @@ func test_each_cells_height_is_asked_for_once_until_the_board_changes() -> void:
 	flyer.surface = ground
 	flyer.raise_at(Vector3.ZERO, FLY, 0.8)
 	assert_eq(asked.times, first * 2)
+
+
+func test_a_clip_model_glows_by_its_vertex_alpha_as_a_still_does() -> void:
+	var view := _view()
+	var paint := _paint(view, "razorMoth")
+	assert_string_contains(paint.shader.code, "EMISSION = paint * (glow + 1.0 - COLOR.a)")
+	# the clip foes have no vertex colours, so their alpha reads 1 and they do not glow more
+	for type: String in ["scrapGoblin", "razorMoth"]:
+		assert_null(view.mesh_of(type).surface_get_arrays(0)[Mesh.ARRAY_COLOR], type)
+
+
+func test_a_flyer_killed_over_high_ground_comes_to_rest_on_it() -> void:
+	var view := _view()
+	var game := _with_flyer()
+	view.update(game, 0.0)
+	var level := view.drawn_position("razorMoth", 0).y
+	view.flyers.surface = func(_cell: Vector2i) -> float: return HIGH
+	view.update(game, 0.0)
+	assert_gt(view.drawn_position("razorMoth", 0).y, level, "it had risen")
+	_kill(game)
+	view.update(game, 0.0)
+	view.update(game, 0.0, null, FoeClips.from_file(MODELS.scrapGoblin.path).seconds("die"))
+	# the clip is keyed over the road: only what the ground differs by, none of the rise
+	var want := level + HIGH - Board.ROAD_HEIGHT
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y, want, 1e-5)
+
+
+func test_a_flyer_leans_in_flight_and_lies_flat_when_it_has_landed() -> void:
+	var view := _view()
+	var game := _with_flyer()
+	view.update(game, 0.0)
+	var up := view.drawn_up("razorMoth", 0)
+	assert_almost_eq(up.angle_to(Vector3.UP), deg_to_rad(20.0), 1e-5)
+	# no camera in a test: it leans toward +Z
+	assert_gt(up.z, 0.0)
+	var die := FoeClips.from_file(MODELS.scrapGoblin.path).seconds("die")
+	_kill(game)
+	view.update(game, 0.0)
+	view.update(game, 0.0, null, die * FlyerDraw.LAND_SHARE / 2.0)
+	var falling := view.drawn_up("razorMoth", 0).angle_to(Vector3.UP)
+	assert_between(falling, deg_to_rad(5.0), deg_to_rad(15.0), "half way down")
+	view.update(game, 0.0, null, die / 2.0)
+	assert_almost_eq(view.drawn_up("razorMoth", 0).angle_to(Vector3.UP), 0.0, 1e-5, "flat")
+
+
+## The sim's cell (col, row) is the one the ground is asked for, at every corner of the board.
+func test_the_ground_under_a_point_is_asked_of_its_own_cell() -> void:
+	Game.create(42, 16, 11)
+	var flyer := FlyerDraw.new(1)
+	autofree(flyer)
+	# each cell's height names it
+	flyer.surface = func(cell: Vector2i) -> float: return cell.x + cell.y * 100.0
+	for cell: Vector2i in [Vector2i(0, 0), Vector2i(15, 0), Vector2i(0, 10), Vector2i(15, 10)]:
+		for inside: Vector2 in [Vector2(0.01, 0.01), Vector2(0.99, 0.99)]:
+			var at := BoardSpace.point_to_world(cell.x + inside.x, cell.y + inside.y)
+			assert_eq(flyer.ground_at(at), cell.x + cell.y * 100.0, str(cell, inside))
+
+
+func test_a_flyer_rises_over_the_cell_it_is_on_and_not_over_its_mirror() -> void:
+	Game.create(42, 16, 11)
+	var flyer := FlyerDraw.new(1)
+	autofree(flyer)
+	flyer.surface = func(cell: Vector2i) -> float: return HIGH if cell == Vector2i(15, 10) else 0.0
+	assert_gt(flyer.raise_at(BoardSpace.point_to_world(15.5, 10.5), FLY, 0.8), 0.0)
+	assert_eq(flyer.raise_at(BoardSpace.point_to_world(0.5, 0.5), FLY, 0.8), 0.0)

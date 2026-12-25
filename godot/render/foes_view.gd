@@ -97,6 +97,8 @@ var _models := {}
 var _yaws := {}
 var _drawn_yaws := {}
 var _drawn_bases := {}
+# the up axis of each instance as written, the camera's lean included
+var _drawn_ups := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
@@ -175,6 +177,7 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
 		_drawn_bases[type] = _filled(Basis.IDENTITY)
+		_drawn_ups[type] = _filled(Vector3.UP)
 	_bars = FoeBars.new()
 	add_child(_bars)
 	add_child(flyers)
@@ -206,6 +209,11 @@ func drawn_yaw(type: String, index: int) -> float:
 ## How far back instance `index` of a model type leans from a blow (radians).
 func drawn_tilt(type: String, index: int) -> float:
 	return FoeFlinch.tilt_of(_drawn_bases[type][index])
+
+
+## The way the top of instance `index` points as drawn, the camera's lean included.
+func drawn_up(type: String, index: int) -> Vector3:
+	return _drawn_ups[type][index]
 
 
 ## How many health bars are drawn.
@@ -449,6 +457,7 @@ func _fallen_flyer(fallen: Dictionary, basis: Basis) -> Transform3D:
 func _place(type: String, index: int, at: Transform3D) -> void:
 	(_multimeshes[type] as MultiMesh).set_instance_transform(index, at)
 	_drawn_bases[type][index] = at.basis
+	_drawn_ups[type][index] = at.basis.y.normalized()
 
 
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
