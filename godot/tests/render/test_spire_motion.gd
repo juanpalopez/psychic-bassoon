@@ -56,10 +56,24 @@ func test_without_a_foe_it_runs_down_to_its_resting_angle() -> void:
 		_play(motion, poses, true)
 		_play(motion, 24, false)
 		assert_eq(motion.mode, SpireMotion.Mode.ASLEEP, "after %d poses" % poses)
-		assert_eq([motion.sunk, motion.light, motion.turn], [1.0, 0.0, 0.0])
+		assert_eq([motion.sunk, motion.light], [1.0, 0.0])
+		assert_eq(fmod(motion.turn, SpireMotion.HOME_STEP), 0.0, "at a quarter")
 
 
-func test_the_run_down_never_turns_faster_than_before_and_ends_on_a_quarter() -> void:
+func test_the_button_never_jumps_from_waking_to_sleep_and_through_a_nap() -> void:
+	for poses in range(1, 41):
+		var motion := SpireMotion.new()
+		_play(motion, poses, true)
+		var before := motion.turn
+		var most := 0.0
+		for i in 24 + SpireMotion.NAP * 2:
+			_play(motion, 1, false)
+			most = maxf(most, absf(wrapf(motion.turn - before, -180.0, 180.0)))
+			before = motion.turn
+		assert_lt(most, SpireMotion.SPIN * 1.25, "after %d poses" % poses)
+
+
+func test_the_run_down_turns_at_most_a_quarter_faster_and_ends_on_a_quarter() -> void:
 	for from in range(0, 360, 7):
 		var poses := SpireMotion.slow_down(float(from))
 		var sum := float(from)

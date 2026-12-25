@@ -176,3 +176,12 @@ func test_every_painted_tile_is_a_uniform_of_its_shader_and_is_set() -> void:
 		for uniform: String in tiles:
 			assert_has(declared, uniform, "%s declares %s" % [look, uniform])
 			assert_eq(made.get_shader_parameter(uniform), tiles[uniform], uniform)
+
+
+func test_the_spires_own_sheet_is_not_taken_by_the_shared_one() -> void:
+	var spire := StandardMaterial3D.new()
+	spire.resource_name = "PK_SheetSpire"
+	var shared := StandardMaterial3D.new()
+	shared.resource_name = "PK_Sheet"
+	assert_ne(PaperLook.look_for(spire), PaperLook.look_for(shared))
+	assert_eq(PaperLook.look_for(spire), PaperLook.material("spire_sheet"))

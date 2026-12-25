@@ -32,7 +32,7 @@ const DIM_STEPS := 4.0
 const NAP := 48
 const NOTCH: Array[float] = [6.0, 12.0, 12.0, 12.0, 12.0, 6.0]
 
-## Degrees the button stands away from its resting angle.
+## Degrees the button has turned; it rests at any quarter, where its bobbins stand alike.
 var turn := 0.0
 ## How far the crystal is sunk: 0 at work, 1 asleep.
 var sunk := 1.0
@@ -48,6 +48,7 @@ var mode := Mode.ASLEEP
 var _time := 0.0
 var _pose := 0
 var _alone := 0
+var _rest := 0.0
 var _slow: Array[float] = []
 
 
@@ -89,7 +90,7 @@ func _nap() -> void:
 	light = 0.0
 	jump = 0.0
 	var at := _pose % NAP - (NAP - NOTCH.size())
-	turn = NOTCH[at] if at >= 0 else 0.0
+	turn = _rest + (NOTCH[at] if at >= 0 else 0.0)
 
 
 func _work() -> void:
@@ -114,7 +115,8 @@ func _run_down() -> void:
 	jump = 0.0
 	stretch = 1.0
 	if _pose + 1 == _slow.size():
-		turn = 0.0
+		_rest = fposmod(snappedf(turn, HOME_STEP), 360.0)
+		turn = _rest
 		_enter(Mode.ASLEEP)
 		_pose = -1
 

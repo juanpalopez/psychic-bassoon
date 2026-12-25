@@ -36,11 +36,11 @@ The sim reports no shot. The game reads which foe the tower is locked on, and da
 
 The top does not aim. The beam leaves the crystal in any direction, up to a Razor Moth as well as down to an Orc, and the spinning top says "at work" from every side.
 
-- **Asleep (loop, 4 s):** the button stands still, the crystal sits low in the bud, dull, breathing in light. Once in a loop the button turns a small notch and back. It always rests at the same angle, two bobbins in front and two behind, so that the level can be counted.
+- **Asleep (loop, 4 s):** the button stands still, the crystal sits low in the bud, dull and dark (a breath of light can come later). Once in a loop the button turns a small notch and back. It always rests at a quarter turn, two bobbins in front and two behind, so that the level can be counted.
 - **Wake (frames 0 to 6, 24 a second):** frame 0 the beam touches the foe at a third of its thickness, crystal and threads light up; frame 2 the crystal has popped up over the petals, 0.18 of a cell past its rest and stretched, and the beam is at full thickness; frame 4 it dips a little under; frame 6 it is at rest, while the button gathers speed.
 - **Spin (loop):** the button turns one round in 1.5 s, in held poses, 12 a second, so 20 degrees each. That is slow enough for the eye to follow one gold bobbin. The bobbins turn on their pegs twice as fast, the other way. The light runs up the threads into the crystal, by the shader.
 - **New foe:** nothing on the tower changes, only the beam moves over. A small four-pointed star marks where it hits, as part of the beam's mesh.
-- **Back to sleep (about 20 frames):** when there has been no foe for 0.8 s, the button runs down to its resting angle, the crystal sinks into the bud, slowly first, and the light goes out in four steps.
+- **Back to sleep (about 20 frames):** when there has been no foe for 0.8 s, the button runs down to the next quarter that it can reach softly, the crystal sinks into the bud, slowly first, and the light goes out in four steps.
 - **At 2x and 3x speed:** the clips follow a state, not a shot, so they keep their own time.
 - **Hit, death:** none. Towers are not attacked.
 - **Tested in the greybox (2026-12-25):** level III reaches 0.93 of a cell from its middle (limit 1) and is 3.3 tall; the boxes have 1,100 to 1,500 triangles. The beam leaves from the tip of the crystal. It clears the bobbins for an Orc 1.4, 1.7 and 1.9 cells away at levels I, II and III, and the petals from 2.0, 2.4 and 2.8. Nearer than that its glow brushes a petal in passing.
