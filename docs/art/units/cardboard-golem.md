@@ -1,8 +1,8 @@
 # Cardboard Golem (`cardboardGolem`)
 
-Type: boss. 850 hp, 0.42 cells a second, armour 6, cannot be blocked, lets out four Scrap Goblins at the moment it is defeated. Ticket #331.
+Type: boss. 850 hp, 0.50 cells a second, armour 6, cannot be blocked, lets out four Scrap Goblins at the moment it is defeated. Ticket #331.
 
-Approved 2026-12-25, not in the game yet: speed 0.50, and the **Ink Slam** skill (#680, `docs/UNIT_ROSTER.md`).
+Approved 2026-12-25, not in the game yet: the **Ink Slam** skill (#680, `docs/UNIT_ROSTER.md`).
 
 - **Reads as:** a pile of shipping boxes that stood up. The biggest shape on the board: 2.5 Goblins tall, top-heavy, long arms with knuckles near the ground.
 - **Paper idea:** every body part is a taped parcel box, and the crate on its upper back has something inside.

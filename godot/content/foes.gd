@@ -41,8 +41,8 @@ const DEFS := {
 	"corrugatedOrc":
 	{
 		"name": "Corrugated Orc",
-		"hp": 130,
-		"speed": 0.57,
+		"hp": 100,
+		"speed": 0.75,
 		"reward": 13,
 		"armor": 6,
 		"resist": 0,
@@ -56,7 +56,7 @@ const DEFS := {
 	{
 		"name": "Cardboard Golem",
 		"hp": 850,
-		"speed": 0.42,
+		"speed": 0.5,
 		"reward": 110,
 		"armor": 6,
 		"resist": 0,

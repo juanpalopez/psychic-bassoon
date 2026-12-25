@@ -47,7 +47,7 @@ A Guard Tent owns 2 guards. Each guard is a unit with hp, an attack and a **post
 | Respawn (s) | 6 | 5 | 4 |
 | Regen (hp per second) | 1.0 | 1.5 | 2.0 |
 
-Reading: a level-1 guard (120 hp, 16 damage a second) kills a wave-1 Scrap Goblin (20 hp) in two blows and takes about 6 damage. Against a Corrugated Orc (armor 6) a blow of 16 does 10: an early orc (130 hp) is held for about 13 seconds and killed, a wave 10 orc (785 hp, 17.8 per 1.6 s) wears a level-1 guard down in about 11 s and walks on. The first proposal's guards (4 damage a blow) did a quarter of that against orcs and, with the tent costing more than a Spool Guard, a bot that built tents lost every map (`docs/balance/tents-candidates-seeds-1-16.txt`); the numbers above make a build with one Guard Tent and one Mess Tent win 6 of 16 maps, in line with the other builds.
+Reading: a level-1 guard (120 hp, 16 damage a second) kills a wave-1 Scrap Goblin (20 hp) in two blows and takes about 6 damage. Against a Corrugated Orc (armor 6) a blow of 16 does 10: an early orc (100 hp) is held for about 10 seconds and killed, a wave 10 orc (604 hp, 17.8 per 1.6 s) wears a level-1 guard down in about 11 s and walks on. The first proposal's guards (4 damage a blow) did a quarter of that against orcs and, with the tent costing more than a Spool Guard, a bot that built tents lost every map (`docs/balance/tents-candidates-seeds-1-16.txt`); the numbers above make a build with one Guard Tent and one Mess Tent win 6 of 16 maps, in line with the other builds.
 
 ### Kitchen Mess Tent numbers (interim; the aura was first 2.2/2.5/2.8 cells, but only 36% of Guard Tents then had a free socket in reach, against 57% at 3.0, 66% at 3.3 and 87% at 3.6)
 

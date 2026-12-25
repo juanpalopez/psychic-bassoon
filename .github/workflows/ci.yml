@@ -255,7 +255,7 @@ jobs:
           # the guard mix on seed 7 (it builds Guard Tents and a Mess Tent, so the barracks, beam
           # and spec ticks are timed too) and requires a LONG game that ENDED: the Heartstone
           # fell (died column above 0, or wave 20 cleared), 12 or more waves were cleared (14 measured) and the game
-          # lasted 20.0 to under 30.0 minutes (24.8 measured). The lower bounds stop a game that
+          # lasted 18.0 to under 30.0 minutes (19.9 measured since the faster Orc and Golem, #683). The lower bounds stop a game that
           # died on wave 3 from passing; the upper one, a game that hit the thirty minute cap.
           BUDGET_SECONDS: "60"
         run: |
@@ -264,7 +264,7 @@ jobs:
             --seeds=7 --profiles=guardMix --waves=20 --minutes=30 | tee game.log
           elapsed=$((SECONDS - start))
           echo "A whole bot game took ${elapsed} s (budget ${BUDGET_SECONDS} s)"
-          if ! awk '$1 == "guardMix" && $2 == 7 && $3 >= 12 && ($4 > 0 || $3 >= 20) && $12 >= 20.0 && $12 < 30.0 { found = 1 } END { exit !found }' game.log; then
+          if ! awk '$1 == "guardMix" && $2 == 7 && $3 >= 12 && ($4 > 0 || $3 >= 20) && $12 >= 18.0 && $12 < 30.0 { found = 1 } END { exit !found }' game.log; then
             echo "::error::The bot game did not end (the Heartstone did not fall) inside the bot's thirty minutes"
             exit 1
           fi

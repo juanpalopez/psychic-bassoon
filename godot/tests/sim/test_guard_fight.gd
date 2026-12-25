@@ -104,7 +104,7 @@ func test_an_orc_is_held_and_worn_down_and_a_later_orc_beats_the_guard() -> void
 	var orc := GuardKit.foe_before_post(game, "corrugatedOrc", 0.3)
 	GuardKit.tick(game, 150)
 	# a blow of 16 against armor 6 does 10, about one a second: an early orc is worn down
-	assert_almost_eq(orc.hp, 130.0 - 50.0, 12.0)
+	assert_almost_eq(orc.hp, 100.0 - 50.0, 12.0)
 	var strong := GuardKit.game_with_tent()
 	strong.guards[1].alive = false
 	strong.guards[1].respawn_timer = 1000.0
@@ -180,7 +180,7 @@ func test_towers_keep_shooting_a_held_foe() -> void:
 		Game.tick(game)
 		shots += GuardKit.events_of(game, GameEvent.Kind.TOWER_FIRED).size()
 	assert_gt(shots, 0, "the Spool Guard has the held orc in reach")
-	assert_ne(orc.hp, 130.0)
+	assert_ne(orc.hp, 100.0)
 
 
 func test_fights_draw_no_random_numbers() -> void:

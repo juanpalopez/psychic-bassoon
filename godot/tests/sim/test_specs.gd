@@ -234,6 +234,9 @@ func test_the_skewer_hits_five_foes_in_a_band_nearest_first_for_full_damage_and_
 
 func _orc_at(scene: TowerFireKit.Scene, along: float, x: float, y: float) -> Foe:
 	var foe := TowerFireKit.foe(scene.game, along, "corrugatedOrc")
+	# tough enough to live through one Skewer, so the damage can be read
+	foe.max_hp = 200.0
+	foe.hp = 200.0
 	foe.x = x
 	foe.y = y
 	return foe

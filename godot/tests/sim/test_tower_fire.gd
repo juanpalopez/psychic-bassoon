@@ -168,9 +168,9 @@ func test_a_mortar_shell_hurts_every_foe_within_its_splash() -> void:
 	assert_gt(centre.distance_to(Vector2(far.x, far.y)), 0.95, "outside the blast")
 	Game.tick(game)
 	# 19 physical damage against 6 armor
-	assert_eq(target.hp, 130.0 - 13.0)
-	assert_eq(beside.hp, 130.0 - 13.0)
-	assert_eq(far.hp, 130.0)
+	assert_eq(target.hp, 100.0 - 13.0)
+	assert_eq(beside.hp, 100.0 - 13.0)
+	assert_eq(far.hp, 100.0)
 	var shots := TowerFireKit.kinds(game, GameEvent.Kind.TOWER_FIRED)
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0].splash, 0.95)

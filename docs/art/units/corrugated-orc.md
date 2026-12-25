@@ -1,8 +1,6 @@
 # Corrugated Orc (`corrugatedOrc`)
 
-Type: biped foe, armoured bruiser. 130 hp, 0.57 cells a second, armour 6, blow every 1.6 s, can be blocked. Ticket #330.
-
-Approved 2026-12-25, not in the game yet: 110 hp and speed 0.75.
+Type: biped foe, armoured bruiser. 100 hp, 0.75 cells a second, armour 6, blow every 1.6 s, can be blocked. Ticket #330.
 
 - **Reads as:** a walking wall in dark armour. Shoulders twice as wide as the Goblin's, a head taller, no neck, huge forearms, small legs.
 - **Paper idea:** armour made of torn shipping-box flaps with a thick pale corrugated edge all round, held by parcel tape.

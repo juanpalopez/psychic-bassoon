@@ -224,19 +224,20 @@ Values below are from `godot/content/foes.gd`; they are not new tuning proposals
 | Enemy | Role | HP | Speed cells/s | Armour | Reward | Leak | Behaviour |
 |---|---|---:|---:|---:|---:|---:|---|
 | Scrap Goblin | Swarm | 20 | 1.60 | 0 | 4 | 1 | Fast and fragile; blockable; weak to splash |
-| Corrugated Orc | Armoured bruiser | 130 | 0.57 | 6 | 13 | 2 | Slow and durable; blockable |
+| Corrugated Orc | Armoured bruiser | 100 | 0.75 | 6 | 13 | 2 | Slow and durable; blockable |
 | Ink Shaman | Support | 60 | 0.90 | 0 | 10 | 1 | 1.6-cell aura; heals 4% max HP/s and adds 25% speed; auras do not stack |
 | Razor Moth | Flyer | 35 | 1.10 | 0 | 7 | 1 | Flies directly toward objective; only anti-air towers can hit it |
-| Cardboard Golem | Boss | 850 | 0.42 | 6 | 110 | 6 | Heavy, un-blockable; spawns four Scrap Goblins on defeat |
+| Cardboard Golem | Boss | 850 | 0.50 | 6 | 110 | 6 | Heavy, un-blockable; spawns four Scrap Goblins on defeat |
 
 ### Approved foe changes (not in the game yet)
+
+The Corrugated Orc's speed 0.75 and the Cardboard Golem's speed 0.50 are in the game (#683) and in the table above. The Orc has 100 HP, the approved fallback: at the approved 110 HP one build of the bot won only 2 games of 16.
 
 The owner's decision of 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). The table above is what the game does today. All new numbers are starting values, to be tuned with headless runs; those marked *guess* have not been tried in any run. Distances are in map cells, centre to centre. Rewards do not change (from the approved proposal).
 
 | Foe | Today | Approved |
 |---|---|---|
-| Corrugated Orc | 130 HP, speed 0.57 | 110 HP, speed 0.75 |
-| Cardboard Golem | speed 0.42 | speed 0.50, and Ink Slam |
+| Cardboard Golem | no skill | Ink Slam |
 | Ink Shaman | 60 HP, constant aura | 120 HP, Ink Smoke (no aura) |
 | Razor Moth | flies into the Heartstone | hovers, then cuts |
 
@@ -247,7 +248,6 @@ The owner's decision of 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). Th
 - **Ink Slam** (Golem; all *guess*): every 14 s, with a 1.5 s wind-up and 0.5 s to recover. Heroes within 2 cells are slowed by 30% for 3 s; guards are not. The nearest shooting tower within 3.5 cells is blotted for 4 s, or until a tap.
 - **Control cap, for every foe** (from the approved proposal): one blotted tower at a time, which is then safe for 10 s. A slowed hero is then safe for 6 s. Slows never add up. Shamans, Moths and captains neither blot nor slow.
 - **Goal:** a full game takes 33 minutes (median of the bot games); 34 or less passes a sweep.
-- **Fallback:** if too many Orcs get through, lower the Corrugated Orc's HP to 100 and keep the speed (#683).
 
 ### Proposed enemy additions
 
