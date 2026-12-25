@@ -73,5 +73,5 @@ If a clip changes later, measure its cues again and move the layers. A new gener
 
 ## Licence
 
-- Use the owner's paid ElevenLabs account. Its terms allow the effects in a game, but forbid offering them as isolated files, and this repo is public. **Do not commit a generated sound** until the owner has settled where the files live; keep them in `<art>/<id>/sound/`.
+- Use the owner's paid ElevenLabs account. Its terms allow the effects in a game, but forbid offering them as isolated files, and this repo is public. **Never commit a generated sound here.** Keep takes in `<art>/<id>/sound/`; the picked files go to `sfx/` of the private repository `juanpalopez/kingdom-of-the-fold-audio`, named `sfx_<unit>_<moment>_<variation>.ogg`, and builds copy them in (owner, 2026-12-25, `docs/lessons/2026-12-25-private-sounds-in-builds.md`).
 - For a voice, use a designed or library voice that the account may use. Never clone or imitate a real person.
