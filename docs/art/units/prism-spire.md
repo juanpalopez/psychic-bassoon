@@ -12,33 +12,38 @@ Type: tower. One beam of magic that ignores the Orc's and the Golem's armour, re
 
 ## Look
 
-- **Reads as:** a stepped blue lighthouse with one big cyan jewel in a lantern of card shutters. The only tall tower: the Spool Guard is a round drum with a wide bow, the Mortar a squat barrel with a hole.
-- **Paper idea:** one long strip of blue card, rolled up tight and then pushed up from the middle, so the roll climbs in steps, as a rolled paper strip does in your fingers. Its cream cut edge is one unbroken line that winds from the foot to the lantern.
-- **From above:** a cream six-sided spiral, the jewel in the middle, and three panels round its back that show where the tower is looking.
-- **Body:** three turns of the roll with six flat folded sides. The ledge rises a little along every side, so the turns are one spiral and never three separate rings. The card is as thick as a plank. No window, no stars.
-- **Foot:** a low six-sided wooden plinth, 1.4 wide, and three thick wooden braces against the roll, each bound with red thread. None stands at the front, which carries a sewn cream patch with the blue crown. It has to look as if you could lean on it.
-- **Turning:** the roll and the foot never move. On the roll lies a dark collar, and on it a big round button in dull cream with four holes, wider than the top of the roll, as on the other two shooting towers. Cup, jewel and shutters stand on the button and turn with it.
-- **Cup:** a square block of thick folded card that holds the lowest part of the jewel, with one blunt snout at the front, bound with red thread, that points at the foe.
-- **Jewel:** one cut crystal, taller than wide, six sides, few and large facets, solid and not see-through. About a quarter of the tower's height. Bright cyan at work, dull teal asleep. Nothing floats, and there is no wire.
-- **Lantern:** three panels as thick as the ledges: a back wall fixed to the cup and a shutter hinged on each side of it. Dark blue inside, so that only the jewel is cyan, with a thick cream rim. Asleep, the shutters stand forward along the jewel and box it in on three sides; at work they swing wide like wings. The jewel's tip stands above the rim, so it shows from behind too.
-- **Friend's mark:** the crown patch and the blue roll.
-- **Height:** 2.35 at level I and 2.9 at level III, less than today's 2.7 and 3.3, because a tall tower hides the road behind it from this camera.
-- **Tiers:** each level is 12 percent bigger, as today, and adds parts to the lantern, because it shows from above. I: plain cream rims. II: two fat blue knobs on the hinges, standing over the rim. III: the knobs and the rims turn gold. The beam grows with the level as well: 1, 1.4 and 1.8 times as thick.
-- **Colours:** blue card `#2f5596`, shutters inside `#24427a`, cut edge and rims cream `#efe6cf`, wood `#ad845a`, kraft `#a0683c`, button `#c4a877`, thread red `#b3382c`, collar `#3a2a20`, jewel `#5ff0ff` with `#c9fbff` edges, asleep `#2f8f9a`, knobs `#2f6fd0`, gold `#d9a441` (level III only).
-- **Attitude:** a proud lighthouse keeper who dozes behind closed shutters and throws them open when there is work.
+The owner chose this mix from six inspiration boards on 2026-12-25: the folded body and the paper bud of the "Origami Obelisk", and the "Bobbin Loom" whose threads of different colours make the colour of the crystal and which spins while it attacks.
+
+- **Reads as:** a solid blue folded obelisk with a merry-go-round of coloured thread bobbins on top, and over them one big cyan crystal. The tallest tower: the Spool Guard is a round drum with a wide bow, the Mortar a squat barrel with a hole.
+- **Paper idea:** a shirt button as a merry-go-round. A bobbin stands on a peg in each of its holes, and the threads run up and spin their colours into the crystal: blue and green make cyan.
+- **From above:** the brown button, the bobbins as coloured dots round the edge, and the crystal in the middle.
+- **Body:** one folded sheet with eight sides, a little over half as wide at the top as at the bottom, and half of the tower's height. Mostly blue, each side with one sharp crease down its middle, and a long creased cream diamond on every second side. No stripes, because the Guard Tent has them, and no window or pennants.
+- **Foot:** a low eight-sided wooden plinth and four thick wooden braces with a band of red thread high round the body. A sewn cream patch with the blue crown stands on the front panel. It has to look as if you could lean on it.
+- **Turning:** body and foot never move. On the body lies a dark collar, and on it a big shirt button of mid-brown wood with four large dark holes, three quarters as wide as the foot, so that the body shows under it. Brown, because a white bobbin has to stand out on it. Post, bobbins, threads, bud and crystal stand on the button and turn with it.
+- **Bobbins:** short and fat, a pale wooden disc below and above, the thread between them in one plain colour, which also shows on top. They stand at the very rim, an eighth of the tower's height, or they vanish on a phone.
+- **Threads:** one from the top of each bobbin, slanting in to a wooden collar under the crystal, like the ropes of a maypole. Thick twisted cords, a tenth of a cell and more, seated in wood at both ends. Dull and greyed asleep; at work a bright band runs up each one in its own colour.
+- **Crystal:** one cut crystal, taller than wide, six sides, few and large facets, solid and not see-through, a quarter of the tower's height. It stands on a thick wooden post in the middle of the button, in a bud of four thick, blunt card petals in blue and cream, set on the diagonals so that the threads come in between them. At work it is cyan and stands clear above the petals; asleep it is dark teal and only its top third shows.
+- **Friend's mark:** the crown patch and the blue panels.
+- **Height:** 2.7 at level I and 3.3 at level III, as today and no more, because a tall tower hides the road behind it from this camera.
+- **Tiers:** each level is 12 percent bigger, as today, and fills a hole of the button. I: a blue and a green bobbin, opposite each other, and two empty holes. II: a cream-white third. III: a gold fourth. So the player can count the level on the tower, and sees that there is room for more. The beam grows with the level as well: 1, 1.4 and 1.8 times as thick.
+- **Tier IV (not part of this work):** the same tower with other threads. Ice blue and white for the Cryo-Origami Spire, violet and ink for the Blot Singularity, and the crystal takes that colour. Before that, no thread is red or violet, because blue and red make violet, the colour of the Blot.
+- **Colours:** blue card `#2f5596`, cream `#efe6cf`, wood `#a8703f`, button `#8a5f38`, collar and holes `#3a2a20`, red thread of the band `#b3382c`, bobbins blue `#2f6fd0`, green `#3f9a5a`, white `#f4efe2` and gold `#d9a441`, crystal `#5ff0ff` with `#c9fbff` only on the edges and one top facet, asleep `#24606b` without glow.
+- **Attitude:** a quiet spinner who only comes alive when there is colour to spin.
 
 ## Moves
 
 The sim reports no shot. The game reads which foe the tower is locked on, and damage starts in the same instant as the lock. So nothing can charge up before the beam: the beam is there on frame 0, thin, and swells. At level III a Scrap Goblin lasts 0.15 s, so locks can change six times a second, and nothing may restart with each new foe.
 
-- **Asleep (loop, 4 s):** shutters forward, the jewel dull, breathing in light. The head turns a notch, waits, turns back, like a lighthouse that looks for work. That turn has its own part under the aim pivot.
-- **Wake (frames 0 to 6, 24 a second):** frame 0 the beam touches the foe at a third of its thickness, the jewel is bright and the shutters are already half open; frame 2 they are open past their rest and the beam is at full thickness; frame 4 the jewel dips in its cup from the push; frame 6 all settle.
-- **Beam (loop, 1 s):** the shutters tremble a little, and light climbs the cream edge of the roll from the foot to the lantern, once a second. The shader does this.
-- **New foe:** only the head turns, in three held poses (0.25 s), and then follows the foe in steps of 12 a second. The shutters stay open. The beam starts high on the jewel, over the cup and the rims, so it is right while the head still turns.
-- **Back to sleep (12 frames):** when there has been no foe for 0.8 s, the shutters close and the light sinks down the roll.
+The top does not aim. The beam leaves the crystal in any direction, up to a Razor Moth as well as down to an Orc, and the spinning top says "at work" from every side.
+
+- **Asleep (loop, 4 s):** the button stands still, the crystal sits low in the bud, dull, breathing in light. Once in a loop the button turns a small notch and back.
+- **Wake (frames 0 to 6, 24 a second):** frame 0 the beam touches the foe at a third of its thickness, crystal and threads light up; frame 2 the crystal has popped up over the petals, past its rest, and the beam is at full thickness; frame 6 it settles, while the button gathers speed.
+- **Spin (loop):** the button turns one round in 1.5 s, in held poses, 12 a second, so 20 degrees each. That is slow enough for the eye to follow one gold bobbin. The threads' glow runs up into the crystal, by the shader.
+- **New foe:** nothing on the tower changes, only the beam moves over.
+- **Back to sleep (18 frames):** when there has been no foe for 0.8 s, the button runs down, the crystal sinks into the bud and the light goes out.
 - **At 2x and 3x speed:** the clips follow a state, not a shot, so they keep their own time.
 - **Hit, death:** none. Towers are not attacked.
-- **To test in the greybox:** the beam against cup and shutters for near foes and all headings; the open shutters at level III inside the socket's half width of 1; whether the light on the spiral shows at phone size.
+- **To test in the greybox:** the beam against bobbins and petals for near foes; levels I, II and III as stills at four quarter turns and phone size, to count the bobbins; the spin at 12 poses a second, level I first, so that it never seems to stand still or run backwards; the size at level III inside the socket's half width of 1.
 
 ## Sound
 
@@ -46,34 +51,29 @@ A tower has no voice.
 
 | Moment | Sound | Cue | How often |
 | --- | --- | --- | --- |
-| Wake | one small wooden click as the shutters open, under 0.1 s, and on it a short glass-rim chime that rises; 0.4 s together; three variations | frame 0 | at most once for each tower in 0.8 s, because it needs the sleep before it; Spires that wake together share one |
-| Beam | a soft hum of a wet finger on a glass rim, as a seamless loop, with its strength between 400 and 1,200 Hz so that a phone can play it | fades in over 0.2 s behind the chime, and out over 0.3 s when the last beam ends | long; one loop for all Spires, a little louder with two or more, never louder than a kill |
+| Wake | one small wooden click as the button starts, under 0.1 s, and on it a short glass-rim chime that rises; 0.4 s together; three variations | frame 0 | at most once for each tower in 0.8 s, because it needs the sleep before it; Spires that wake together share one |
+| Beam | a soft hum of a wet finger on a glass rim, with a tiny wooden tick of a bobbin at every quarter turn (0.375 s) and a slow swell, as a seamless loop, with its strength between 400 and 1,200 Hz so that a phone can play it | fades in over 0.2 s behind the chime, and out over 0.3 s when the last beam ends | long; one loop for all Spires, about 2 dB louder with two or more, 6 dB quieter after 3 s without a new wake, never louder than a kill |
 
-- **Silent:** asleep, the head turning, each new foe, and back to sleep.
-- **Never like:** a laser, an electric buzz, the Ink Shaman's low hum (deeper and rough), or the Razor Moth's flutter of stiff paper.
+- **Silent:** asleep, each new foe, and the run-down.
+- **Never like:** a laser, an electric buzz, a sewing machine's rattle, the Ink Shaman's low hum (deeper and rough), or the Spool Guard's wooden snap.
 - **The game needs:** a trigger from the state of the beam, a loop that stops with pause, mute and the end of a run, and a place of its own beside the eight shared voices.
 - **Open:** the pitch, so that the hum does not fight the three music tracks.
 
 ## What the game needs
 
-- `TowerView` has to follow the lock of a beam tower: wake, turn to the foe, sleep. Today it only acts on a shot.
-- When a foe falls, the sim drops the lock until the next tick. The view has to hold the beam's swell and the open shutters through that gap, so that only a wake from sleep starts thin.
-- The beam starts at a point named by the model (high on the jewel), not at 80 percent of the height.
-- The beam's thickness by level. Its colours: a white and cyan core with a thin rainbow at the edge, because cyan is the colour of friendly magic; today the rainbow is most of it.
-- Parts by level in one mesh, as the Thimble Mortar does.
-- At most 3,000 triangles and five meshes (foot with roll, head, two shutters, jewel), plus empty pivots for the aim and for the look-round. The jewel is solid, so it needs no see-through layer.
-- Tier IV keeps the body and changes jewel and lantern: frost-white petals for the Cryo-Origami Spire, crooked violet panels for the Blot Singularity. Not part of this work.
+- `TowerView` has to follow the lock of a beam tower: wake, spin, sleep. Today it only acts on a shot.
+- When a foe falls, the sim drops the lock until the next tick. The view has to hold the beam's swell and the spin through that gap, so that only a wake from sleep starts thin.
+- The beam starts at a point named by the model (high on the crystal), not at 80 percent of the height.
+- The beam's thickness by level. Its colour: a white and cyan core; today a rainbow is most of it.
+- Bobbins and threads by level in one mesh, as the Thimble Mortar shows its parts by level.
+- Three meshes: foot with body, the top (button, post, bobbins, threads, petals) and the crystal, with one material each; only the foot casts a shadow. A full late board is already over the budget of 120 draw calls, so no further moving parts. At most 3,000 triangles.
 
 ## Active play (open)
 
-The owner wants the game to feel active, closer to an RTS than to a tower defense that plays itself (2026-12-25). The critique of the whole game decides what that means; no rule changes here. Today this is the most passive tower: it picks its own foe, and before tier IV the player only builds and upgrades it. The design leaves room for one simple order: tap the Spire, then a foe, and the beam stays on that foe. It fits, because this tower is the answer to single armoured foes, and the snout, the shutters and the beam already show whom it burns. It would need a new command in the sim.
+The owner wants the game to feel active, closer to an RTS than to a tower defense that plays itself (2026-12-25). The critique of the whole game decides what that means; no rule changes here. Today this is the most passive tower: it picks its own foe, and before tier IV the player only builds and upgrades it. The design leaves room for one simple order: tap the Spire, then a foe, and the beam stays on that foe. It fits, because this tower is the answer to single armoured foes, and the beam already shows whom it burns. It would need a new command in the sim.
 
 ## Critique (2026-12-25)
 
-The rough block-out after the fixes is `docs/art/greybox/prism-spire-blockout.jpg` (from the left: level I at work, asleep, seen from behind, level III at work).
+**First version**, a lighthouse of rolled blue paper. The `character-designer` agent asked for a sturdy lantern with shutters instead of a thin fan, a button that shows the turning, a part for level II and a beam that starts above the rims. The owner then asked for inspiration boards and chose the mix above. What the critique found still holds: awake and asleep must look different, the crystal needs a dark or plain ground behind it, and the view must bridge the gap after a kill.
 
-The `character-designer` agent judged the first brief and a rough block-out: change first. That version had an open fan of thin pleated card behind the jewel.
-
-- **Done:** the fan became the lantern with shutters (it looked fragile, had no clear job, and awake and asleep were nearly the same picture); dark blue behind the jewel, which had vanished against cream; the button and the snout, because nothing else showed the turning; a true spiral instead of rings; three turns instead of four and a narrower foot with braces beside the patch; a part for level II; a beam that starts above the cup; a click instead of a flick of card.
-- **Changed:** it wanted the beam to start at the very tip of the jewel. It starts high on the jewel, so that the light still comes out of the crystal; the greybox checks that it clears the rims.
-- **Changed:** it wanted the shutters to wrap the jewel until only the tip shows. They leave the front open, because the jewel is what makes the tower a Prism Spire, also when it sleeps.
+**This version:** change first. All six findings are in the brief and in the rough block-out, `docs/art/greybox/prism-spire-blockout.jpg` (from the left: levels I, II and III at work, level I asleep, levels II and III turned): a darker and smaller button with the bobbins at its rim, a blue body with diamonds instead of stripes, a crystal that sinks when it sleeps, thicker threads with a running light, a crystal that stays cyan, and a hum that steps back after 3 s.
