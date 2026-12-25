@@ -105,6 +105,8 @@ func test_a_shot_leaves_every_drawn_tower_inside_its_upper_body() -> void:
 			var muzzle := ShotsView.muzzle(tower, 0.0, 2)
 			assert_gt(muzzle.y, view.body_height() * 0.5, "%s level %d" % [type, level])
 			assert_lte(muzzle.y, view.body_height(), "%s level %d" % [type, level])
+			if type == "prismSpire":
+				assert_gt(muzzle.y, view.body_height() * 0.95, "from the tip of the crystal")
 
 
 func test_a_higher_level_draws_a_thicker_beam_with_a_bigger_star() -> void:

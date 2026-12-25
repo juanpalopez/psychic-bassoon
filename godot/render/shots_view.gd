@@ -37,7 +37,7 @@ const BURST_SECONDS := 5.0 / 12.0
 const SHOT_SECONDS := PELLET_SECONDS + BURST_SECONDS
 ## How thick the beam is with its glow at each level, in cells.
 const BEAM_WIDTHS: Array[float] = [0.075, 0.1, 0.13]
-## How big the star is where the beam hits, against the beam's thickness.
+## Half the size of the star where the beam hits, against the beam's thickness.
 const STAR_SIZE := 1.8
 const RING_HEIGHT := 0.03
 ## Where a shot or beam ends for a foe with no drawn height, above the ground.
@@ -102,6 +102,8 @@ func _init() -> void:
 	for i in MAX_BEAMS:
 		_beams.append(_node(tube, beam_material))
 		_glows.append(_node(star, star_material))
+		# the shader turns the flat star to the camera, past the box it is culled by
+		_glows[i].extra_cull_margin = 1.0
 		_beam_from.append(Vector3.ZERO)
 		_beam_to.append(Vector3.ZERO)
 

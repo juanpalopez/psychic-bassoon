@@ -222,6 +222,7 @@ func _find_spire(model: Node3D) -> void:
 	_halo.material_override = PaperLook.material("crystal_halo")
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.scale = Vector3.ONE * HALO_SIZE
+	_halo.extra_cull_margin = HALO_SIZE
 	_halo.position = _crystal_rest + Vector3(0.0, HALO_UP, 0.0)
 	model.add_child(_halo)
 	_pose_spire()
