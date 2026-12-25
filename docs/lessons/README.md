@@ -11,6 +11,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |
 | 2026-12-25 | decision | Give the Shaman Ink Smoke, the Moth a heart cut and the Golem Ink Slam, and aim for a 33 minute game | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-25 | decision | Use the chosen moves of the Shaman, Moth, Golem and Camp Cook | assets | none | docs/art/units/ |
+| 2026-12-25 | decision | Keep the ElevenLabs sounds in a private repo and copy them into builds | assets | none | CLAUDE.md |
 | 2026-12-24 | decision | Give the layout valley fewer sockets, placed where the road is bare | sim | none | |
 | 2026-12-24 | lesson | When a model's height or footprint changes, check every effect that aims at a fixed point on it | render | none | |
 | 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |

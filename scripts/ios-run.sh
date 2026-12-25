@@ -140,6 +140,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 sed "s|^${TEAM_KEY}=.*|${TEAM_KEY}=\"${team}\"|" "$backup" > "$PRESET"
 
+echo "==> Adding the private sounds"
+scripts/add-private-sounds.sh || fail "the private sounds could not be added: read the line above."
+
 echo "==> Exporting the Xcode project with Godot"
 # Godot refuses to export into a folder that holds files it did not write, and in an iCloud-synced
 # folder (~/Documents) iCloud adds "name 2" copies of earlier exports. build/ is generated and
