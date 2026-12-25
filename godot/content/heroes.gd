@@ -33,4 +33,45 @@ const DEFS := {
 		"rally_cry": {"radius": 3.0, "attack_speed": 0.15, "regen": 0.1},
 		"blade_whirl": {"radius": 1.0, "damage": 80.0, "cooldown": 15.0},
 	},
+	# the squad of the winning-back prototype (`content/reclaim.gd`): each weaker than the Knight
+	"valleyKnight":
+	{
+		"name": "Knight",
+		"hp": 200.0,
+		"armor": 4,
+		"damage": 30.0,
+		"interval": 1.0,
+		"radius": 0.2,
+		"speed": 1.7,
+		"respawn": 15.0,
+		"rally_cry": {"radius": 3.0, "attack_speed": 0.15, "regen": 0.1},
+		"blade_whirl": {"radius": 1.0, "damage": 60.0, "cooldown": 15.0},
+	},
+	"campCook":
+	{
+		"name": "Cook",
+		"hp": 230.0,
+		"armor": 2,
+		"damage": 18.0,
+		"interval": 1.2,
+		"radius": 0.2,
+		"speed": 1.7,
+		"respawn": 15.0,
+		"rations": {"radius": 2.0, "heal": 0.04},
+		"hearty_helping":
+		{"radius": 3.0, "towers": 3, "attack_speed": 0.35, "seconds": 7.0, "cooldown": 25.0},
+	},
+	"lanternScribe":
+	{
+		"name": "Wizard",
+		"hp": 120.0,
+		"armor": 0,
+		"damage": 20.0,
+		"interval": 1.0,
+		"radius": 0.2,
+		"speed": 1.7,
+		"respawn": 15.0,
+		"bolt": {"range": 2.5},
+		"lantern_flare": {"radius": 2.0, "damage": 50.0, "pin": 3.0, "cooldown": 18.0},
+	},
 }

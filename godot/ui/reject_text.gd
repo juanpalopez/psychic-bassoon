@@ -45,4 +45,6 @@ static func of(reason: GameEvent.RejectReason) -> String:
 			return "The hero cannot get there"
 		GameEvent.RejectReason.HERO_FALLEN:
 			return "The hero has fallen"
+		GameEvent.RejectReason.UNDER_INK:
+			return "Clear the ink first"
 	return "That did not work"

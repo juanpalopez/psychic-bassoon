@@ -30,6 +30,7 @@ var facing := 0.0
 ## How far the knight is drawn from where the game has it, in cells.
 var step_in := Vector2.ZERO
 
+var _names: Dictionary = {}
 var _player: AnimationPlayer
 var _time := 0.0
 var _hero: Hero
@@ -45,15 +46,21 @@ var _was_at := Vector2.ZERO
 var _was_ready_in := 0.0
 
 
-func _init() -> void:
-	if not ResourceLoader.exists(MODEL):
+## `path` and `clips` (this script's clip names to the model's) show another hero with the same
+## behaviour; an empty path shows no model.
+func _init(path: String = MODEL, clips: Dictionary = {}) -> void:
+	_names = clips
+	if not ResourceLoader.exists(path):
 		return
-	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
+	var model := (load(path) as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * SCALE
 	add_child(model)
 	_paint(model)
 	_player = StopMotion.player_of(model)
-	StopMotion.prepare(_player, LOOPS)
+	var loops: Array[String] = []
+	for loop in LOOPS:
+		loops.append(_names.get(loop, loop))
+	StopMotion.prepare(_player, loops)
 	# the clip is moved by hand, and a bone a clip leaves out goes back to its rest
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.deterministic = true
@@ -61,11 +68,14 @@ func _init() -> void:
 
 ## Gives the model's one mesh the valley's painted paper, with its own colour map.
 func _paint(model: Node3D) -> void:
-	var mesh := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var imported := mesh.mesh.surface_get_material(0) as BaseMaterial3D
-	var paint := PaperLook.material("painted_map").duplicate() as ShaderMaterial
-	paint.set_shader_parameter("colour_map", imported.albedo_texture)
-	mesh.material_override = paint
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var imported := mesh.mesh.surface_get_material(0) as BaseMaterial3D
+		if imported == null or imported.albedo_texture == null:
+			mesh.mesh = PaperLook.dress(mesh.mesh)
+			continue
+		var paint := PaperLook.material("painted_map").duplicate() as ShaderMaterial
+		paint.set_shader_parameter("colour_map", imported.albedo_texture)
+		mesh.material_override = paint
 
 
 func loaded() -> bool:
@@ -174,13 +184,14 @@ func _start(next: String, again: bool = true) -> void:
 
 
 func _length() -> float:
-	return _player.get_animation(clip).length if loaded() else 1.0
+	return _player.get_animation(_names.get(clip, clip)).length if loaded() else 1.0
 
 
 func _pose() -> void:
 	if not loaded():
 		return
-	if _player.current_animation != clip:
-		_player.play(clip)
+	var shown: String = _names.get(clip, clip)
+	if _player.current_animation != shown:
+		_player.play(shown)
 	var loops := clip in LOOPS
 	_player.seek(fposmod(_time, _length()) if loops else minf(_time, _length()), true)

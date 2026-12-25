@@ -63,6 +63,8 @@ const CLIP_MARGIN := 1.0
 var spread_enabled := true
 ## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
 var hero_offset := Vector2.ZERO
+## The same for one of several heroes, by id (`SquadView.offset_of`), or no callable.
+var offset_of := Callable()
 ## The yaw of each foe turned from its walk, while it is held and until it has turned back.
 var _looks := {}
 ## Where each foe was last drawn, by id.
@@ -326,7 +328,7 @@ func _turn_to_holders(game: GameState, share: float) -> void:
 			road,
 			held,
 			Vector2(spot.x, spot.z),
-			FoeFacing.holder_point(game, foe, hero_offset),
+			FoeFacing.holder_point(game, foe, _offset_for(foe)),
 			share
 		)
 		if not held and absf(angle_difference(yaw, road)) < FoeFacing.SETTLED:
@@ -490,3 +492,7 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 	_draw_dying(game_seconds)
 	for type in _multimeshes:
 		(_multimeshes[type] as MultiMesh).visible_instance_count = _used[type]
+
+
+func _offset_for(foe: Foe) -> Vector2:
+	return offset_of.call(foe.engaged_guard_id) if offset_of.is_valid() else hero_offset

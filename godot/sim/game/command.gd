@@ -63,9 +63,11 @@ static func activate(id: int) -> Command:
 	return command
 
 
-static func move_hero(cell_col: int, cell_row: int) -> Command:
+## `hero_id` names the hero; 0 is the first one.
+static func move_hero(cell_col: int, cell_row: int, hero_id: int = 0) -> Command:
 	var command := Command.new()
 	command.kind = Kind.MOVE_HERO
+	command.tower_id = hero_id
 	command.col = cell_col
 	command.row = cell_row
 	return command

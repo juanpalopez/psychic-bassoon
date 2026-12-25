@@ -34,6 +34,10 @@ const EVENT_SOUNDS := {
 	GameEvent.Kind.FOE_KILLED: "scissor_snap",
 	GameEvent.Kind.FOE_LEAKED: "paper_tear_short",
 	GameEvent.Kind.GUARD_FELL: "thimble_clink",
+	GameEvent.Kind.SITE_CLEARED: "stamp_ui_confirm",
+	GameEvent.Kind.SITE_INKED: "paper_tear",
+	GameEvent.Kind.AMBUSH: "metal_snap",
+	GameEvent.Kind.HERO_SHOT: "glass_chime_prism",
 }
 const BOSS_FOE := "cardboardGolem"
 

@@ -151,7 +151,8 @@ static func tick(game: GameState) -> void:
 	for command in commands:
 		_apply(game, command)
 	if not game.over and not game.won:
-		Heroes.step(game)
+		Reclaim.each_hero(game, Heroes.step)
+		Reclaim.step(game)
 		WaveRunner.step_spawners(game)
 		Combat.step(game)
 		if not game.over:
@@ -180,6 +181,8 @@ static func _build(game: GameState, command: Command) -> void:
 		return reject(game, command, GameEvent.RejectReason.UNKNOWN_TOWER)
 	if not _is_socket(game, command.col, command.row):
 		return reject(game, command, GameEvent.RejectReason.NOT_A_SOCKET)
+	if game.reclaim != null and game.reclaim.is_inked(Vector2i(command.col, command.row)):
+		return reject(game, command, GameEvent.RejectReason.UNDER_INK)
 	for other in game.towers:
 		if other.col == command.col and other.row == command.row:
 			return reject(game, command, GameEvent.RejectReason.OCCUPIED)
@@ -246,7 +249,17 @@ static func _launch_wave(game: GameState, command: Command) -> void:
 	var early_bonus := 0
 	if game.running:
 		early_bonus = RULES.EARLY_CALL_BASE + game.wave * RULES.EARLY_CALL_PER_WAVE
+	if game.reclaim != null:
+		early_bonus = Reclaim.early_bonus(game)
+	begin_wave(game, early_bonus)
+
+
+## Starts the next wave: the launch command calls it, and so does the prototype's clock.
+static func begin_wave(game: GameState, early_bonus: int) -> void:
 	game.buttons += early_bonus
+	# on the clock a wave can start before the last one is cleared; its clear bonus is paid now
+	if game.reclaim != null and game.running:
+		game.buttons += RULES.WAVE_CLEAR_BASE + game.wave * RULES.WAVE_CLEAR_PER_WAVE
 	game.wave += 1
 	game.running = true
 	WaveRunner.start(game)
@@ -254,6 +267,8 @@ static func _launch_wave(game: GameState, command: Command) -> void:
 	event.wave = game.wave
 	event.early_bonus = early_bonus
 	game.events.append(event)
+	if game.reclaim != null:
+		Reclaim.on_wave(game)
 
 
 static func _apply(game: GameState, command: Command) -> void:
@@ -273,9 +288,18 @@ static func _apply(game: GameState, command: Command) -> void:
 		Command.Kind.CHOOSE_SPEC:
 			Specs.choose(game, command)
 		Command.Kind.ACTIVATE_ABILITY:
-			if game.hero != null and command.tower_id == game.hero.id:
-				Heroes.whirl(game, command)
+			var caster := Reclaim.hero_of(game, command.tower_id)
+			if caster != null and caster.id == command.tower_id:
+				_as_hero(game, caster, Heroes.cast, command)
 			else:
 				Specs.activate(game, command)
 		Command.Kind.MOVE_HERO:
-			Heroes.order(game, command)
+			_as_hero(game, Reclaim.hero_of(game, command.tower_id), Heroes.order, command)
+
+
+## Runs one hero's command with `game.hero` set to that hero.
+static func _as_hero(game: GameState, hero: Hero, act: Callable, command: Command) -> void:
+	var first := game.hero
+	game.hero = hero
+	act.call(game, command)
+	game.hero = first

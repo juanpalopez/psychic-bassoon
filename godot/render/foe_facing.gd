@@ -11,16 +11,31 @@ const SETTLED := 0.01
 ## Whether `foe` strikes the hero without being held: let go by a move order, it is the hero's
 ## chaser and hits while in reach (the sim drops `chaser_id` on the tick it gets out).
 static func chases_hero(game: GameState, foe: Foe) -> bool:
-	var hero := game.hero
-	return foe.engaged_guard_id == -1 and hero != null and hero.alive and hero.chaser_id == foe.id
+	return foe.engaged_guard_id == -1 and _chased(game, foe) != null
+
+
+static func _chased(game: GameState, foe: Foe) -> Hero:
+	for hero in _heroes(game):
+		if hero.alive and hero.chaser_id == foe.id:
+			return hero
+	return null
+
+
+static func _heroes(game: GameState) -> Array[Hero]:
+	if game.reclaim != null:
+		return game.reclaim.heroes
+	return [game.hero] as Array[Hero] if game.hero != null else [] as Array[Hero]
 
 
 ## Where the fighter holding `foe` is drawn, or the hero it chases (world x and z), or
 ## `Vector2.INF` when it is gone.
 ## The hero is drawn `hero_offset` from where the game has it (it steps in to strike).
 static func holder_point(game: GameState, foe: Foe, hero_offset: Vector2) -> Vector2:
-	var hero := game.hero
-	if (hero != null and hero.alive and hero.id == foe.engaged_guard_id) or chases_hero(game, foe):
+	var hero := _chased(game, foe) if foe.engaged_guard_id == -1 else null
+	for other in _heroes(game):
+		if other.alive and other.id == foe.engaged_guard_id:
+			hero = other
+	if hero != null:
 		var at := BoardSpace.point_to_world(hero.x, hero.y)
 		return Vector2(at.x, at.z) + hero_offset
 	for guard in game.guards:

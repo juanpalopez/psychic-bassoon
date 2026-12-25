@@ -29,6 +29,10 @@ enum Kind {
 	HERO_ENGAGED,
 	HERO_FELL,
 	HERO_ROSE,
+	SITE_CLEARED,
+	SITE_INKED,
+	AMBUSH,
+	HERO_SHOT,
 }
 
 ## Why a command did nothing. A rejection is an event, never an error.
@@ -53,6 +57,7 @@ enum RejectReason {
 	NOT_WALKABLE,
 	UNREACHABLE,
 	HERO_FALLEN,
+	UNDER_INK,
 }
 
 var kind: Kind = Kind.TOWER_BUILT

@@ -64,6 +64,110 @@ static func order(game: GameState, command: Command) -> void:
 	game.events.append(event)
 
 
+## ACTIVATE_ABILITY naming a hero: the ability its content gives it.
+static func cast(game: GameState, command: Command) -> void:
+	var def: Dictionary = HEROES.DEFS[game.hero.type]
+	if def.has("blade_whirl"):
+		whirl(game, command)
+	elif def.has("hearty_helping"):
+		_help(game, command, def.hearty_helping)
+	else:
+		_flare(game, command, def.lantern_flare)
+
+
+## Whether the hero's ability can start now; a refusal is reported.
+static func _ready_to_cast(game: GameState, command: Command) -> bool:
+	if not game.hero.alive:
+		Game.reject(game, command, GameEvent.RejectReason.HERO_FALLEN)
+		return false
+	if game.hero.ability_cooldown > RULES.TIMER_EPSILON:
+		Game.reject(game, command, GameEvent.RejectReason.ABILITY_COOLING_DOWN)
+		return false
+	return true
+
+
+static func _cast_done(game: GameState, cooldown: float) -> void:
+	game.hero.ability_cooldown = cooldown
+	var event := GameEvent.of(GameEvent.Kind.ABILITY_USED)
+	event.tower_id = game.hero.id
+	event.foe_id = -1
+	event.x = game.hero.x
+	event.y = game.hero.y
+	game.events.append(event)
+
+
+## Hearty Helping: the nearest towers in reach shoot faster for a while.
+static func _help(game: GameState, command: Command, helping: Dictionary) -> void:
+	if not _ready_to_cast(game, command):
+		return
+	var here := Vector2(game.hero.x, game.hero.y)
+	var near: Array[Tower] = []
+	for tower in game.towers:
+		var at := game.map.socket_centre(Vector2i(tower.col, tower.row))
+		if here.distance_to(at) <= float(helping.radius):
+			near.append(tower)
+	if near.is_empty():
+		return Game.reject(game, command, GameEvent.RejectReason.NO_TARGET)
+	near.sort_custom(
+		func(a: Tower, b: Tower) -> bool:
+			var gap_a := here.distance_to(game.map.socket_centre(Vector2i(a.col, a.row)))
+			var gap_b := here.distance_to(game.map.socket_centre(Vector2i(b.col, b.row)))
+			return gap_a < gap_b or (gap_a == gap_b and a.id < b.id)
+	)
+	for i in mini(int(helping.towers), near.size()):
+		game.reclaim.fed[near[i].id] = float(helping.seconds)
+	_cast_done(game, float(helping.cooldown))
+
+
+## Lantern Flare: magic damage around the Scribe; flying foes there are pinned.
+static func _flare(game: GameState, command: Command, flare: Dictionary) -> void:
+	if not _ready_to_cast(game, command):
+		return
+	var hero := game.hero
+	var hit: Array[Foe] = []
+	for foe in game.foes:
+		if foe.alive and _gap(hero, foe) <= float(flare.radius) + foe.radius:
+			hit.append(foe)
+	if hit.is_empty():
+		return Game.reject(game, command, GameEvent.RejectReason.NO_TARGET)
+	for foe in hit:
+		Damage.apply(game, foe, float(flare.damage) * hero.power, Damage.Kind.MAGIC)
+		if foe.flying:
+			foe.freeze_timer = maxf(foe.freeze_timer, float(flare.pin))
+	_cast_done(game, float(flare.cooldown))
+
+
+## A hero that fights from afar: a flying foe in range first, then the one nearest the end.
+static func _shoot(game: GameState, hero: Hero, bolt: Dictionary) -> void:
+	hero.cooldown = maxf(0.0, hero.cooldown - Game.TICK_SECONDS)
+	if hero.cooldown > RULES.TIMER_EPSILON:
+		return
+	var best: Foe = null
+	var best_left := INF
+	for foe in game.foes:
+		if not foe.alive or _gap(hero, foe) > float(bolt.range) + foe.radius:
+			continue
+		var routes := game.air_routes if foe.flying else game.routes
+		var left := routes[foe.route].total - foe.distance
+		if (
+			best == null
+			or (foe.flying and not best.flying)
+			or (foe.flying == best.flying and left < best_left)
+		):
+			best = foe
+			best_left = left
+	if best == null:
+		return
+	hero.cooldown = hero.interval
+	var event := GameEvent.of(GameEvent.Kind.HERO_SHOT)
+	event.tower_id = hero.id
+	event.foe_id = best.id
+	event.x = best.x
+	event.y = best.y
+	game.events.append(event)
+	Damage.apply(game, best, hero.damage, Damage.Kind.MAGIC)
+
+
 ## ACTIVATE_ABILITY naming the hero: Blade Whirl hurts every ground foe next to it (physical
 ## damage), then cools down. Nothing is spent and the cooldown does not start when it is refused.
 static func whirl(game: GameState, command: Command) -> void:
@@ -82,7 +186,7 @@ static func whirl(game: GameState, command: Command) -> void:
 	if hit.is_empty():
 		return Game.reject(game, command, GameEvent.RejectReason.NO_TARGET)
 	for foe in hit:
-		Damage.apply(game, foe, float(whirl.damage), Damage.Kind.PHYSICAL)
+		Damage.apply(game, foe, float(whirl.damage) * hero.power, Damage.Kind.PHYSICAL)
 	hero.ability_cooldown = float(whirl.cooldown)
 	var event := GameEvent.of(GameEvent.Kind.ABILITY_USED)
 	event.tower_id = hero.id
@@ -103,7 +207,10 @@ static func rallying(game: GameState) -> bool:
 static func rally_share(game: GameState, at: Vector2, key: String) -> float:
 	if not rallying(game):
 		return 0.0
-	var rally: Dictionary = HEROES.DEFS[game.hero.type].rally_cry
+	var def: Dictionary = HEROES.DEFS[game.hero.type]
+	if not def.has("rally_cry"):
+		return 0.0
+	var rally: Dictionary = def.rally_cry
 	var dx := at.x - game.hero.x
 	var dy := at.y - game.hero.y
 	if dx * dx + dy * dy > float(rally.radius) * float(rally.radius):
@@ -158,6 +265,10 @@ static func fight(game: GameState) -> void:
 	hero.ability_cooldown = maxf(0.0, hero.ability_cooldown - Game.TICK_SECONDS)
 	if not hero.alive:
 		_wait_to_return(game, hero)
+		return
+	var def: Dictionary = HEROES.DEFS[hero.type]
+	if def.has("bolt"):
+		_shoot(game, hero, def.bolt)
 		return
 	var struck_by := _chase(game, hero)
 	if hero.hp <= 0.0:

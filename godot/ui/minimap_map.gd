@@ -37,14 +37,22 @@ static func marks(game: GameState, size: Vector2, view: Vector2) -> Array[Dictio
 		var at := to_pixel(sim, map.cols, map.rows, size)
 		result.append({"colour": colour, "at": at, "radius": radius})
 	for anchor in map.sockets:
+		if game.reclaim != null and game.reclaim.is_inked(anchor):
+			square.call(anchor, &"hero_edge")
+			continue
 		square.call(anchor, &"socket")
 	for tower in game.towers:
 		square.call(Vector2i(tower.col, tower.row), &"tower")
 	for foe in game.foes:
 		if foe.alive:
 			dot.call(Vector2(foe.x, foe.y), RULES.MINIMAP_FOE_DOT, &"foe")
-	if game.hero != null:
-		var hero := Vector2(game.hero.x, game.hero.y)
+	var heroes: Array[Hero] = []
+	if game.reclaim != null:
+		heroes = game.reclaim.heroes
+	elif game.hero != null:
+		heroes.append(game.hero)
+	for one in heroes:
+		var hero := Vector2(one.x, one.y)
 		dot.call(hero, RULES.MINIMAP_HERO_DOT + RULES.MINIMAP_HERO_EDGE, &"hero_edge")
 		dot.call(hero, RULES.MINIMAP_HERO_DOT, &"hero")
 	for colour: StringName in [&"view_edge", &"view"]:

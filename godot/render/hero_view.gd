@@ -4,6 +4,7 @@
 class_name HeroView
 extends Node3D
 
+const COOK_MODEL := "res://assets/models/heroes/camp_cook.glb"
 const BODY_HEIGHT := 0.7
 const BODY_RADIUS := 0.22
 ## Half the side of the plane the ring and the contact shadow are drawn on.
@@ -15,7 +16,9 @@ const MARKER_SIZE := 0.8
 const LIFT := 0.06
 
 var _body := MeshInstance3D.new()
-var _knight := KnightModel.new()
+var _knight: KnightModel
+# the stand-in of a hero whose model is not made yet
+var _figure: ScribeFigure = null
 var _ring := MeshInstance3D.new()
 var _foot: ShaderMaterial
 var _target := CellHighlight.new()
@@ -25,7 +28,15 @@ var _line := ImmediateMesh.new()
 var _drawn: Array[Vector2i] = []
 
 
-func _init() -> void:
+func _init(type: String = "") -> void:
+	if type == "campCook":
+		_knight = KnightModel.new(COOK_MODEL, {"run": "walk", "whirl": "splash"})
+	elif type == "lanternScribe":
+		_knight = KnightModel.new("")
+		_figure = ScribeFigure.new()
+		add_child(_figure)
+	else:
+		_knight = KnightModel.new()
 	var capsule := CapsuleMesh.new()
 	capsule.radius = BODY_RADIUS
 	capsule.height = BODY_HEIGHT
@@ -34,13 +45,13 @@ func _init() -> void:
 	_body.position.y = BODY_HEIGHT / 2.0
 	add_child(_body)
 	# the capsule stands in when the model's file is missing
-	_body.visible = not _knight.loaded()
+	_body.visible = not _knight.loaded() and _figure == null
 	add_child(_knight)
 	var foot := PlaneMesh.new()
 	foot.size = Vector2.ONE * RING_RADIUS * 2.0
 	_ring.mesh = foot
 	_ring.position.y = RING_LIFT
-	_foot = PaperLook.material("hero_foot")
+	_foot = PaperLook.material("hero_foot").duplicate() as ShaderMaterial
 	_foot.set_shader_parameter("ring_colour", TerrainPalette.HERO_RING)
 	_foot.set_shader_parameter("shade_colour", TerrainPalette.HERO_SHADE)
 	_ring.material_override = _foot
@@ -74,6 +85,8 @@ func sync(
 	var at := BoardSpace.point_to_world(hero.x, hero.y)
 	at.y = float(surface_height.call(hero.cell))
 	position = at
+	if _figure != null:
+		_figure.show_hero(hero, _knight.facing, game_seconds)
 	_foot.set_shader_parameter("ring_on", 1.0 if selected else 0.0)
 	_ring.visible = hero.alive
 	_ring.position = _knight.position + Vector3.UP * RING_LIFT
@@ -98,6 +111,13 @@ static func walk_points(cells: Array[Vector2i], surface_height: Callable) -> Pac
 ## The hero felled a foe standing at `at` (cells) in one blow.
 func strike_down(at: Vector2) -> void:
 	_knight.strike_down(at)
+
+
+## A hero that fights from afar shot at the world point `to` (x and z): it turns and throws.
+func cast(to: Vector2) -> void:
+	_knight.facing = KnightModel.turn_to(to - Vector2(position.x, position.z))
+	if _figure != null:
+		_figure.cast()
 
 
 ## How far the hero is drawn from where the game has it, in metres: it steps in to strike.

@@ -65,7 +65,10 @@ func _draw() -> void:
 	)
 	for foe in _near:
 		_arrow(foe.x, foe.y, &"foe")
-	if _game.hero != null:
+	if _game.reclaim != null:
+		for hero in _game.reclaim.heroes:
+			_arrow(hero.x, hero.y, &"hero")
+	elif _game.hero != null:
 		_arrow(_game.hero.x, _game.hero.y, &"hero")
 
 

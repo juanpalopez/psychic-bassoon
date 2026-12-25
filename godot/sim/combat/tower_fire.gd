@@ -41,10 +41,11 @@ static func step(game: GameState) -> void:
 
 ## The share of attack speed the Knight's Rally Cry gives this tower (0.0 out of its reach).
 static func _rally(game: GameState, tower: Tower) -> float:
+	var fed := Reclaim.fed_share(game, tower)
 	if not Heroes.rallying(game):
-		return 0.0
+		return fed
 	var centre := game.map.socket_centre(Vector2i(tower.col, tower.row))
-	return Heroes.rally_share(game, centre, "attack_speed")
+	return Heroes.rally_share(game, centre, "attack_speed") + fed
 
 
 ## How far the tower reaches, in cells: its level's range times the bonus of the

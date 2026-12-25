@@ -1,12 +1,10 @@
 ## The greybox scene (Phase 5, steps A1 to A3): the real map, building on it, and
 ## waves of foes walking it.
 ##
-## It owns one game (`Game.create`), ticks it at 30 Hz through the clock, turns a
-## tap into a board cell, and sends build commands with `Game.submit`. It only
-## reads the game's state and its events; it never changes them directly.
+## It owns one game (`Game.create`), ticks it at 30 Hz, turns a tap into a board cell and sends
+## commands with `Game.submit`. It only reads the game's state and events.
 ##
-## Tap "Next seed" to look at another map (a new game); on the web, open the
-## page with `?seed=42` to start on a given seed.
+## Tap "Next seed" to look at another map (a new game).
 extends Node3D
 
 ## How far past the 44 pt threshold a flight aims, in canvas pixels (see `_fly_to_socket`).
@@ -48,6 +46,11 @@ var _card := TowerCard.new()
 var _hero_view := HeroView.new()
 var _hero_selected := false
 var _whirl := HeroAbilityButton.new()
+## The winning-back prototype (`--valley`, or the menu's button).
+var _valley := false
+var _squad := SquadView.new()
+var _squad_bar := SquadBar.new()
+var _valley_button := ValleyButton.new()
 var _glow_shown := false
 ## How many foes the phone check keeps walking (the `--stress=` launch argument), 0 for none.
 var _stress_foes := 0
@@ -63,7 +66,7 @@ var _auto := AutoWave.new()
 var _progress := IntroProgress.default()
 ## The tilt-shift and the haze, fitted to the camera each time the view moves.
 var _lens := DioramaLens.new()
-# whether the game was paused by the player when an overlay opened over it
+# whether the player had paused the game when an overlay opened
 var _paused_before_overlay := false
 # the socket a tap flew the camera to, selected when the camera arrives
 var _fly_target := BoardSpace.NO_CELL
@@ -107,6 +110,18 @@ func _ready() -> void:
 	var launch_args := OS.get_cmdline_user_args()
 	_strip_valley = LaunchArgs.strip_valley(launch_args)
 	_layout_id = LaunchArgs.layout_id(launch_args)
+	_valley = LaunchArgs.value(launch_args, "valley") != null
+	add_child(_squad)
+	_squad.ordered.connect(_on_squad_order)
+	_squad.said.connect(func(text: String) -> void: _show_message(text))
+	$Hud.add_child(_squad_bar)
+	_squad_bar.hero_chosen.connect(_on_hero_chosen)
+	_squad_bar.cast_requested.connect(
+		func(hero: Hero) -> void: _on_squad_order(Command.activate(hero.id))
+	)
+	$Hud.add_child(_valley_button)
+	_valley_button.theme_type_variation = _next_seed.theme_type_variation
+	_valley_button.pressed.connect(_on_valley_pressed)
 	var from_args: Variant = LaunchArgs.seed_value(launch_args)
 	if from_args is int:
 		from_url = from_args
@@ -124,6 +139,7 @@ func _ready() -> void:
 			_sound.visible = on
 			_how_to_play.visible = on
 			_tower_guide.visible = on
+			_valley_button.visible = on
 	)
 	_sound.toggled.connect(
 		func(on: bool) -> void:
@@ -182,7 +198,7 @@ func _ready() -> void:
 	_gestures.ended.connect(_rig.release_pan)
 	# the browser smoke test waits for this flag
 	# the phone check plays without the intro
-	var tour_param := "0" if _stress_foes > 0 else _tour_param()
+	var tour_param := "0" if _stress_foes > 0 or _valley else _tour_param()
 	if IntroProgress.wanted(_progress.seen(), tour_param, DisplayServer.get_name() == "headless"):
 		_start_intro()
 	if OS.has_feature("web"):
@@ -206,9 +222,16 @@ func _process(delta: float) -> void:
 	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
 	var knight_offset := _hero_view.drawn_offset()
 	_foes.hero_offset = Vector2(knight_offset.x, knight_offset.z)
+	_foes.offset_of = _squad.offset_of if _game.reclaim != null else Callable()
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
 	_sync_hero(game_seconds)
-	var hero_head := _hero_view.head() if _game.hero != null else Vector3.INF
+	var alone := _game.hero != null and _game.reclaim == null
+	var hero_head := _hero_view.head() if alone else Vector3.INF
+	var heads := PackedVector3Array()
+	if _game.reclaim != null:
+		for i in _game.reclaim.heroes.size():
+			heads.append(_squad.head_of(i))
+	_guards.more_heads = heads
 	_guards.update(_game, hero_head, _foes.drawn_at)
 	if ticks_speed > 0:
 		_shots.update(game_seconds)
@@ -221,7 +244,9 @@ func _process(delta: float) -> void:
 	_menu.set_buttons(_game.buttons)
 	_close_if_zoomed_out()
 	_refresh_panel()
-	_whirl.show_hero(_game.hero, _menu.visible or _panel.visible, _speed.paused)
+	var covered := _menu.visible or _panel.visible
+	_whirl.show_hero(_game.hero if alone else null, covered, _speed.paused)
+	_squad_bar.show_state(_game, _squad.picked, _menu.visible, _speed.paused)
 	_message_left = maxf(0.0, _message_left - delta)
 	_message.visible = _message_left > 0.0
 	_top_bar.show_state(_game)
@@ -322,7 +347,11 @@ func _on_tap(position: Vector2) -> void:
 		_menu_button.button_pressed = false
 		return
 	var cell := CellPicker.cell_at(_camera, position, _board.surface_height)
-	if _tap_hero(position, cell):
+	if _game.reclaim != null:
+		if _squad.tap(position, cell, _camera, tap_pixels()):
+			select_cell(BoardSpace.NO_CELL)
+			return
+	elif _tap_hero(position, cell):
 		return
 	if cell != BoardSpace.NO_CELL:
 		var anchor := _game.map.socket_anchor_at(cell)
@@ -371,6 +400,11 @@ func _hero_on_screen(hero: Hero, share: float = 0.5) -> Vector2:
 
 ## Draws the hero; a hero that fell is no longer selected.
 func _sync_hero(game_seconds: float) -> void:
+	if _game.reclaim != null:
+		_hero_selected = false
+		_hero_view.sync(null, _board.surface_height, false)
+		_squad.sync(game_seconds, _drawn_cells)
+		return
 	if _game.hero == null or not _game.hero.alive:
 		_hero_selected = false
 	var foe := Melee.held_foe(_game, _game.hero) if _game.hero != null else null
@@ -541,11 +575,18 @@ func _start(map_seed: int) -> void:
 		if _strip_valley
 		else Game.create_on_game_board(map_seed, _layout_id)
 	)
+	if _valley:
+		Reclaim.begin(_game)
 	# the board draws the game's own map (the diorama is built from its snapshot)
 	_board.show_map(_game.map, _game.routes)
 	_clock = Clock.new()
 	_foes.reset()
 	_minimap.bind(_game)
+	_squad.bind(_game, _board)
+	_squad_bar.bind(_game)
+	_valley_button.show_mode(_valley)
+	if _valley:
+		_show_message(SquadBar.FIRST_WORDS, 8.0)
 	_hold.reset()
 	_guards.reset()
 	_hero_selected = false
@@ -566,6 +607,15 @@ func _start(map_seed: int) -> void:
 ## Puts the camera in the run's start view and remembers it.
 func _frame_start_view() -> void:
 	var spawn: Vector2i = _game.map.path[0]
+	if _game.reclaim != null:
+		# the heroes start at the Heartstone, where the first sites are open
+		var home := _game.hero.cell
+		_rig.start_view(
+			BoardSpace.cell_to_world(home.x, home.y), float(_game.map.footprint), tap_pixels()
+		)
+		_rig.show_point(BoardSpace.cell_to_world(home.x - 3, home.y), _rig.zoom)
+		_zoom_seen = _rig.zoom
+		return
 	_rig.start_view(
 		BoardSpace.cell_to_world(spawn.x, spawn.y), float(_game.map.footprint), tap_pixels()
 	)
@@ -631,6 +681,27 @@ func _on_spec(tower_id: int, spec_id: String) -> void:
 func _on_ability(tower_id: int) -> void:
 	_note_if_paused()
 	Game.submit(_game, Command.activate(tower_id))
+
+
+func _on_squad_order(command: Command) -> void:
+	_note_if_paused()
+	Game.submit(_game, command)
+
+
+## A hero's card picks it; a second press shows where it is.
+func _on_hero_chosen(hero: Hero) -> void:
+	select_cell(BoardSpace.NO_CELL)
+	if _squad.picked == hero or not hero.alive:
+		_rig.show_point(BoardSpace.point_to_world(hero.x, hero.y), _rig.zoom)
+	if hero.alive:
+		_squad.picked = hero
+
+
+## Switches between the normal game and the prototype, on the same map.
+func _on_valley_pressed() -> void:
+	_valley = not _valley
+	_menu_button.button_pressed = false
+	_start(_game.seed)
 
 
 ## Casts the Knight's Blade Whirl: the hero's id names it in ACTIVATE_ABILITY.
@@ -720,6 +791,8 @@ func _after_tick(game: GameState) -> void:
 		):
 			# a cue that needs no motion, so it holds under Reduce motion
 			_show_message(HeroAbilityState.CAST_MESSAGE)
+		elif event.kind == GameEvent.Kind.HERO_SHOT:
+			_squad.shoot(event.tower_id, _hit_point(event))
 		elif event.kind == GameEvent.Kind.GUARD_RAISED:
 			_towers.act(event.tower_id, "deploy")
 		elif event.kind == GameEvent.Kind.FOE_LEAKED:
@@ -764,9 +837,9 @@ func _shot_type(foe_id: int) -> String:
 	return ""
 
 
-func _show_message(text: String) -> void:
+func _show_message(text: String, seconds: float = MESSAGE_SECONDS) -> void:
 	_message.text = text
-	_message_left = MESSAGE_SECONDS
+	_message_left = seconds
 	_message.visible = true
 
 
@@ -890,7 +963,7 @@ func _seed_from_url() -> Variant:
 
 ## The launch button says what a press would do, and rests while it cannot.
 func _update_launch_button() -> void:
-	_auto_button.visible = not _menu.visible
+	_auto_button.visible = not _menu.visible and _game.reclaim == null
 	if _menu.visible:
 		_launch.visible = false
 		return
@@ -910,6 +983,10 @@ func _update_launch_button() -> void:
 	elif _game.wave >= EARLY_RULES.WIN_WAVE:
 		_launch.text = "Final wave"
 		_launch.disabled = true
+	elif _game.reclaim != null and _game.reclaim.next_wave_in >= 0.0:
+		var wait := int(ceil(_game.reclaim.next_wave_in))
+		_launch.text = "Wave %d in %ds (now: +%d)" % [next, wait, Reclaim.early_bonus(_game)]
+		_launch.disabled = false
 	elif _game.running:
 		var bonus: int = EARLY_RULES.EARLY_CALL_BASE + _game.wave * EARLY_RULES.EARLY_CALL_PER_WAVE
 		_launch.text = "Call wave %d early (+%d)" % [next, bonus]

@@ -28,6 +28,8 @@ var guards: Array[Guard] = []
 ## paths on.
 var hero: Hero = null
 var hero_graph: HeroGraph = null
+## The winning-back prototype (`Reclaim.begin`), or null in the normal game.
+var reclaim: ReclaimState = null
 ## Areas an ability opened that act for a while (Ink Vortex), in the order they opened.
 var zones: Array[Zone] = []
 ## Foes on the board, in the order they spawned.

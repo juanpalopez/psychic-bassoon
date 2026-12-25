@@ -18,3 +18,5 @@ var path: Array[Vector2i] = []
 var chaser_id: int = -1
 ## Seconds until Blade Whirl can be used again.
 var ability_cooldown: float = 0.0
+## How much stronger than at the start its ability is (grows only in the prototype).
+var power: float = 1.0

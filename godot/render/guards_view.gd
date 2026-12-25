@@ -22,6 +22,8 @@ const FALL_SECONDS := 1.0
 const LOOK_AHEAD := 0.5
 const LOOPS: Array[String] = ["idle", "strike"]
 
+## The heads of the prototype's heroes, in their order, for their health bars.
+var more_heads := PackedVector3Array()
 var _bars := FoeBars.new()
 ## The tick the guards were last turned on.
 var _tick_seen := -1
@@ -123,6 +125,10 @@ func update(
 	# added last, so the guards' bars stay still while the knight steps in to strike
 	if hero_head.is_finite() and game.hero != null and game.hero.alive:
 		_bars.add(hero_head, FoeBars.share(game.hero.hp, game.hero.max_hp), FoeBars.HERO)
+	for i in more_heads.size():
+		var hero := game.reclaim.heroes[i]
+		if hero.alive:
+			_bars.add(more_heads[i], FoeBars.share(hero.hp, hero.max_hp), FoeBars.HERO)
 	_bars.finish()
 
 
