@@ -79,6 +79,17 @@ the iPhone, open Settings → General → **VPN & Device Management**, tap your 
 "Developer App", and tap **Trust**. Then run `scripts/ios-run.sh` again, or just tap the
 game's icon.
 
+## Check the frame rate with 80 foes
+
+```bash
+PKD_RELEASE=1 scripts/ios-run.sh --stress=80 --fps
+```
+
+`--stress=80` keeps 80 foes walking and `--fps` shows the frame rate. `PKD_RELEASE=1` builds a
+release app; a debug build (the default) is slower, so don't judge the frame rate on one. The
+script passes any arguments it gets to the game. The arguments hold for that launch only: a
+relaunch by tapping the icon has none.
+
 ## Every week (free Apple ID)
 
 An install made with a free Apple ID stops opening after 7 days. Plug the phone in, unlock it
