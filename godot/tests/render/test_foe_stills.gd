@@ -1,0 +1,144 @@
+## The foes with a finished model and no clips yet: one mesh with its own painted map.
+extends GutTest
+
+const MODELS := preload("res://render/foes_view.gd").MODELS
+## Per foe: the fewest and most triangles its model may have.
+const TRIANGLES := {"inkShaman": Vector2i(800, 1400)}
+## The width of each one's painted map (the unit tickets' texture budgets).
+const MAP_WIDTH := {"inkShaman": 512}
+## How far a model's middle may sit from its own origin, in model units: the view turns and
+## places it by that origin, so a model exported off it walks beside the road.
+const OFF_CENTRE := 0.2
+
+
+func _view() -> FoesView:
+	var view := FoesView.new()
+	view.spread_enabled = false
+	add_child_autofree(view)
+	return view
+
+
+func _arrays(view: FoesView, type: String) -> Array:
+	return view.mesh_of(type).surface_get_arrays(0)
+
+
+## Where on average the points that glow are (the map's glow is marked in the vertex alpha).
+func _glow_centre(view: FoesView, type: String) -> Vector3:
+	var arrays := _arrays(view, type)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var sum := Vector3.ZERO
+	var count := 0
+	for i in points.size():
+		if colours[i].a < 0.99:
+			sum += points[i]
+			count += 1
+	assert_gt(count, 0, type + " has something that glows")
+	return sum / maxi(count, 1)
+
+
+func test_each_still_is_one_mesh_in_the_triangle_budget_with_no_clips_yet() -> void:
+	var view := _view()
+	for type: String in TRIANGLES:
+		assert_true(view.uses_model(type), type)
+		var mesh := view.mesh_of(type)
+		assert_eq(mesh.get_surface_count(), 1, type)
+		var indices: PackedInt32Array = _arrays(view, type)[Mesh.ARRAY_INDEX]
+		assert_between(indices.size() / 3, TRIANGLES[type].x, TRIANGLES[type].y, type)
+		assert_null(FoeClips.from_file(MODELS[type].path), type)
+
+
+func test_each_still_wears_its_own_map_with_mipmaps() -> void:
+	var view := _view()
+	for type: String in TRIANGLES:
+		var paint := view.mesh_of(type).surface_get_material(0) as ShaderMaterial
+		assert_eq(paint.shader, PaperLook.material("painted_map").shader, type)
+		var map := paint.get_shader_parameter("colour_map") as Texture2D
+		assert_true(map.get_image().has_mipmaps(), type)
+		assert_eq(map.get_width(), MAP_WIDTH[type], type)
+
+
+func test_each_still_is_imported_as_the_clip_models_are() -> void:
+	for type: String in TRIANGLES:
+		var config := ConfigFile.new()
+		assert_eq(config.load(MODELS[type].path + ".import"), OK, type)
+		assert_eq(float(config.get_value("params", "animation/fps")), FoeClips.RATE, type)
+		assert_eq(int(config.get_value("params", "gltf/embedded_image_handling")), 3, type)
+
+
+## The view trusts the file for this: the next test only checks that it lifts what it is given.
+func test_each_still_is_exported_with_its_feet_on_its_origin() -> void:
+	var view := _view()
+	for type: String in TRIANGLES:
+		var box := view.mesh_of(type).get_aabb()
+		assert_almost_eq(box.position.y, 0.0, 0.01, type)
+		assert_almost_eq(box.get_center().x, 0.0, OFF_CENTRE, type)
+		assert_almost_eq(box.get_center().z, 0.0, OFF_CENTRE, type)
+
+
+func test_a_still_on_the_ground_stands_on_the_road() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "inkShaman", 1, 0)
+	view.update(game, 0.0)
+	var scale := view.drawn_scale("inkShaman", 0)
+	var low := view.mesh_of("inkShaman").get_aabb().position.y * scale
+	assert_almost_eq(view.drawn_position("inkShaman", 0).y + low, FoesView.GROUND, 1e-5)
+
+
+## Yaw 0 looks along +Z, so the right hand, which holds the glowing bottle, is at -X.
+func test_the_shaman_faces_z_with_its_bottle_in_the_right_hand() -> void:
+	var view := _view()
+	var box := view.mesh_of("inkShaman").get_aabb()
+	assert_gt(box.size.x, box.size.z, "wider than deep")
+	assert_lt(_glow_centre(view, "inkShaman").x, -0.2)
+
+
+## A headless run draws nothing, so the glow and the hurt tint are read from the shader.
+func test_a_mapped_model_glows_by_its_alpha_and_darkens_when_hurt() -> void:
+	var paint := _view().mesh_of("inkShaman").surface_get_material(0) as ShaderMaterial
+	assert_eq(paint.get_shader_parameter("lift"), 0.9)
+	assert_eq(paint.get_shader_parameter("glow"), 0.1)
+	assert_string_contains(paint.shader.code, "* lift * COLOR.rgb")
+	assert_string_contains(paint.shader.code, "EMISSION = paint * (glow + 1.0 - COLOR.a)")
+
+
+func test_the_shaman_is_drawn_at_the_height_the_owner_chose() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "inkShaman", 1, 0)
+	view.update(game, 0.0)
+	var tall := view.mesh_of("inkShaman").get_aabb().size.y * view.drawn_scale("inkShaman", 0)
+	assert_almost_eq(tall, 1.33 * UnitSize.DRAWN, 1e-5)
+
+
+func test_every_surface_of_a_mapped_model_keeps_its_map() -> void:
+	var mesh := ArrayMesh.new()
+	for i in 2:
+		var picture := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = ImageTexture.create_from_image(picture)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+		mesh.surface_set_material(i, material)
+	var dressed := PaperLook.dress_mapped(mesh)
+	for i in 2:
+		var paint := dressed.surface_get_material(i) as ShaderMaterial
+		assert_not_null(paint, str(i))
+		assert_eq(paint.shader, PaperLook.material("painted_map").shader, str(i))
+
+
+func test_a_surface_with_no_map_is_dressed_as_dress_would() -> void:
+	var picture := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var mapped := StandardMaterial3D.new()
+	mapped.albedo_texture = ImageTexture.create_from_image(picture)
+	var plain := StandardMaterial3D.new()
+	plain.albedo_color = Color.RED
+	var mesh := ArrayMesh.new()
+	for material: StandardMaterial3D in [plain, mapped]:
+		var i := mesh.get_surface_count()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+		mesh.surface_set_material(i, material)
+	var dressed := PaperLook.dress_mapped(mesh)
+	assert_eq(dressed.surface_get_material(0), PaperLook.look_for(plain))
+	var paint := dressed.surface_get_material(1) as ShaderMaterial
+	assert_eq(paint.shader, PaperLook.material("painted_map").shader)
