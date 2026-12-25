@@ -6,6 +6,6 @@ dist
 godot/.godot/
 build/
 *.translation
-# sounds from the private repo (scripts/add-private-sounds.sh)
-godot/private_sounds/
-.private-sounds/
+# sounds from the private repo (scripts/add-private-sounds.sh), and iCloud's "name 2" copies
+godot/private_sounds*/
+.private-sounds*/

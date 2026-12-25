@@ -84,6 +84,35 @@ describe('private sounds', () => {
     expect(added()).toEqual(['sfx_a_fire_1.ogg']);
   });
 
+  it('takes only what the pinned commit holds', () => {
+    publish('sfx_a_fire_1.ogg');
+    expect(add(sounds).status).toBe(0);
+    writeFileSync(join(game, '.private-sounds/sfx/sfx_a_fire_1 2.ogg'), 'copy');
+    expect(add(sounds).status).toBe(0);
+    expect(added()).toEqual(['sfx_a_fire_1.ogg']);
+  });
+
+  it('finds the sound repo beside the origin of the game', () => {
+    publish('sfx_a_fire_1.ogg');
+    git(
+      sounds,
+      'clone',
+      '-q',
+      '--bare',
+      '.',
+      join(dir, 'kingdom-of-the-fold-audio.git')
+    );
+    git(game, 'remote', 'add', 'origin', join(dir, 'game.git'));
+    expect(add('').status).toBe(0);
+    expect(added()).toEqual(['sfx_a_fire_1.ogg']);
+  });
+
+  it('rejects a checkout at another commit than the pin', () => {
+    publish('sfx_a_fire_1.ogg');
+    writeFileSync(join(game, '.sounds-version'), '1'.repeat(40));
+    expect(add('unused', sounds).status).toBe(1);
+  });
+
   it('goes on without the sounds, and says so, when there is no access', () => {
     publish('sfx_a_fire_1.ogg');
     const run = add(join(dir, 'nowhere'));
@@ -126,6 +155,9 @@ describe('private sound check', () => {
 
   it.each([
     'godot/private_sounds/anything.ogg',
+    'godot/private_sounds 2/anything.ogg',
+    '.private-sounds/README.md',
+    'docs/sfx_thimble_mortar_fire_1 2.ogg',
     'godot/assets/audio/sfx/sfx_thimble_mortar_fire_1.ogg',
     'docs/sfx_thimble_mortar_fire_1.wav',
   ])('rejects %s', path => {
@@ -133,6 +165,11 @@ describe('private sound check', () => {
     writeFileSync(join(dir, path), 'sound');
     expect(check(dir)).toBe(0);
     git(dir, 'add', '-A');
+    expect(check(dir)).toBe(1);
+  });
+
+  it('rejects a bad pin', () => {
+    writeFileSync(join(dir, '.sounds-version'), 'main');
     expect(check(dir)).toBe(1);
   });
 

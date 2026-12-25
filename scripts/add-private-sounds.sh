@@ -30,7 +30,7 @@ else
   if [ -z "$url" ]; then
     origin="$(git remote get-url origin 2>/dev/null || true)"
     # the same owner, protocol and sign-in as this clone
-    [[ "$origin" == */* ]] && url="${origin%/*}/${REPO}.git"
+    if [[ "$origin" == */* ]]; then url="${origin%/*}/${REPO}.git"; fi
   fi
   export GIT_TERMINAL_PROMPT=0
   export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
@@ -41,6 +41,12 @@ else
     exit 0
   fi
   git -C "$CLONE" -c advice.detachedHead=false checkout -q -f "$ref"
+  # only what the pinned commit holds: no stray file (iCloud's "name 2" copies) gets in
+  git -C "$CLONE" clean -fdxq
+fi
+if [ "$(git -C "$source_dir" rev-parse HEAD)" != "$ref" ]; then
+  echo "::error::${source_dir} is not at the commit in .sounds-version." >&2
+  exit 1
 fi
 
 shopt -s nullglob
