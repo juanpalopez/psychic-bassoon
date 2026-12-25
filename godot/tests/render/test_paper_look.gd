@@ -11,7 +11,6 @@ const OWN_LIGHT: Array[String] = [
 	"blot_ink",
 	"glass",
 	"prism_beam",
-	"beam_star",
 	"foe_bar",
 	"water",
 	"waterfall",
