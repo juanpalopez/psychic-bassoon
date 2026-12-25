@@ -25,7 +25,7 @@ The owner chose this mix from six inspiration boards on 2026-12-25: the folded b
 - **Crystal:** one cut crystal, taller than wide, six sides, few and large facets, solid and not see-through, a quarter of the tower's height. It stands on a thick wooden post in the middle of the button, in a bud of four thick, blunt card petals in blue and cream, set on the diagonals so that the threads come in between them. At work it is cyan and stands clear above the petals; asleep it is dark teal and only its top third shows.
 - **Friend's mark:** the crown patch and the blue panels.
 - **Height:** 2.7 at level I and 3.3 at level III, as today and no more, because a tall tower hides the road behind it from this camera.
-- **Tiers:** each level is 12 percent bigger, as today, and fills a hole of the button. I: a blue and a green bobbin, opposite each other, and two empty holes. II: a cream-white third. III: a gold fourth. So the player can count the level on the tower, and sees that there is room for more. The beam grows with the level as well: 1, 1.4 and 1.8 times as thick.
+- **Tiers:** each level is 12 percent bigger, as today, and fills a hole of the button. I: a blue and a green bobbin, opposite each other, and two empty holes. II: a cream-white third. III: a gold fourth. So the player can count the level on the tower, and sees that there is room for more. The beam grows with the level as well: 0.12, 0.16 and 0.21 cells thick with its glow, half of that for the white core. Thicker ones hid the bobbins.
 - **Tier IV (not part of this work):** the same tower with other threads. Ice blue and white for the Cryo-Origami Spire, violet and ink for the Blot Singularity, and the crystal takes that colour. Before that, no thread is red or violet, because blue and red make violet, the colour of the Blot.
 - **Colours:** blue card `#2f5596`, cream `#efe6cf`, wood `#a8703f`, button `#8a5f38`, collar and holes `#3a2a20`, red thread of the band `#b3382c`, bobbins blue `#2f6fd0`, green `#3f9a5a`, white `#f4efe2` and gold `#d9a441`, crystal `#5ff0ff` with `#c9fbff` only on the edges and one top facet, asleep `#24606b` without glow.
 - **Attitude:** a quiet spinner who only comes alive when there is colour to spin.
@@ -36,14 +36,14 @@ The sim reports no shot. The game reads which foe the tower is locked on, and da
 
 The top does not aim. The beam leaves the crystal in any direction, up to a Razor Moth as well as down to an Orc, and the spinning top says "at work" from every side.
 
-- **Asleep (loop, 4 s):** the button stands still, the crystal sits low in the bud, dull, breathing in light. Once in a loop the button turns a small notch and back.
-- **Wake (frames 0 to 6, 24 a second):** frame 0 the beam touches the foe at a third of its thickness, crystal and threads light up; frame 2 the crystal has popped up over the petals, past its rest, and the beam is at full thickness; frame 6 it settles, while the button gathers speed.
+- **Asleep (loop, 4 s):** the button stands still, the crystal sits low in the bud, dull, breathing in light. Once in a loop the button turns a small notch and back. It always rests at the same angle, two bobbins in front and two behind, so that the level can be counted.
+- **Wake (frames 0 to 6, 24 a second):** frame 0 the beam touches the foe at a third of its thickness, crystal and threads light up; frame 2 the crystal has popped up over the petals, 0.18 of a cell past its rest and stretched, and the beam is at full thickness; frame 4 it dips a little under; frame 6 it is at rest, while the button gathers speed.
 - **Spin (loop):** the button turns one round in 1.5 s, in held poses, 12 a second, so 20 degrees each. That is slow enough for the eye to follow one gold bobbin. The threads' glow runs up into the crystal, by the shader.
-- **New foe:** nothing on the tower changes, only the beam moves over.
-- **Back to sleep (18 frames):** when there has been no foe for 0.8 s, the button runs down, the crystal sinks into the bud and the light goes out.
+- **New foe:** nothing on the tower changes, only the beam moves over. A small four-pointed star marks where it hits, as part of the beam's mesh.
+- **Back to sleep (about 20 frames):** when there has been no foe for 0.8 s, the button runs down to its resting angle, the crystal sinks into the bud, slowly first, and the light goes out in four steps.
 - **At 2x and 3x speed:** the clips follow a state, not a shot, so they keep their own time.
 - **Hit, death:** none. Towers are not attacked.
-- **To test in the greybox:** the beam against bobbins and petals for near foes; levels I, II and III as stills at four quarter turns and phone size, to count the bobbins; the spin at 12 poses a second, level I first, so that it never seems to stand still or run backwards; the size at level III inside the socket's half width of 1.
+- **Tested in the greybox (2026-12-25):** level III reaches 0.93 of a cell from its middle (limit 1) and is 3.3 tall; the boxes have 1,100 to 1,500 triangles. The beam leaves from the tip of the crystal. It clears the bobbins for an Orc 1.4, 1.7 and 1.9 cells away at levels I, II and III, and the petals from 2.0, 2.4 and 2.8. Nearer than that its glow brushes a petal in passing.
 
 ## Sound
 
@@ -63,7 +63,7 @@ A tower has no voice.
 
 - `TowerView` has to follow the lock of a beam tower: wake, spin, sleep. Today it only acts on a shot.
 - When a foe falls, the sim drops the lock until the next tick. The view has to hold the beam's swell and the spin through that gap, so that only a wake from sleep starts thin.
-- The beam starts at a point named by the model (high on the crystal), not at 80 percent of the height.
+- The beam starts at a point named by the model (the tip of the crystal), not at 80 percent of the height.
 - The beam's thickness by level. Its colour: a white and cyan core; today a rainbow is most of it.
 - Bobbins and threads by level in one mesh, as the Thimble Mortar shows its parts by level.
 - Three meshes: foot with body, the top (button, post, bobbins, threads, petals) and the crystal, with one material each; only the foot casts a shadow. A full late board is already over the budget of 120 draw calls, so no further moving parts. At most 3,000 triangles.
@@ -77,3 +77,5 @@ The owner wants the game to feel active, closer to an RTS than to a tower defens
 **First version**, a lighthouse of rolled blue paper. The `character-designer` agent asked for a sturdy lantern with shutters instead of a thin fan, a button that shows the turning, a part for level II and a beam that starts above the rims. The owner then asked for inspiration boards and chose the mix above. What the critique found still holds: awake and asleep must look different, the crystal needs a dark or plain ground behind it, and the view must bridge the gap after a kill.
 
 **This version:** change first. All six findings are in the brief and in the rough block-out, `docs/art/greybox/prism-spire-blockout.jpg` (from the left: levels I, II and III at work, level I asleep, levels II and III turned): a darker and smaller button with the bobbins at its rim, a blue body with diamonds instead of stripes, a crystal that sinks when it sleeps, thicker threads with a running light, a crystal that stays cyan, and a hum that steps back after 3 s.
+
+**Greybox motion:** change first, for widths, angles and timing, not for the design. Done: a thinner beam from the tip of the crystal, a fixed resting angle, a softer way to sleep, a clearer pop on waking, longer threads, bigger petals and a star where the beam hits.

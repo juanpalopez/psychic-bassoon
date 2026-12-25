@@ -8,6 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 | decision | Make the Prism Spire a folded obelisk with a turning top of coloured bobbins | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-24 | decision | Give the layout valley fewer sockets, placed where the road is bare | sim | none | |
 | 2026-12-24 | lesson | When a model's height or footprint changes, check every effect that aims at a fixed point on it | render | none | |
 | 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |
