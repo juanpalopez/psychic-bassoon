@@ -67,6 +67,7 @@ The script prints one line per step:
 | Line | What happens |
 |---|---|
 | `==> iPhone 0000…` | It found your iPhone (the first physical iPhone it can reach). |
+| `==> Adding the private sounds` | It fetches the sound effects from the private sound repo with your own git access, at the commit in `.sounds-version`. Without access it warns, and the game plays the public sounds. |
 | `==> Exporting the Xcode project with Godot` | Godot writes `build/ios/PapercraftKD.xcodeproj`. |
 | `==> Building with xcodebuild` | Xcode compiles and signs the app with your team. |
 | `==> Installing …` | The app is copied to the iPhone. |
