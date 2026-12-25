@@ -39,7 +39,7 @@ const BEAM_WIDTH := 0.22
 const RING_HEIGHT := 0.03
 ## Where up the drawn tower a shot leaves it, as a share of its height.
 const MUZZLE_SHARE := 0.8
-## Where on a foe a shot or beam ends, above the ground.
+## Where a shot or beam ends for a foe with no drawn height, above the ground.
 const BODY_HEIGHT := 0.4 * UnitSize.DRAWN
 const RING_COLOUR := Color(1.0, 0.85, 0.55, 0.45)
 const GLOW_COLOUR := Color(0.75, 0.9, 1.0, 1.0)
@@ -116,10 +116,16 @@ static func muzzle(tower: Tower, surface: float, footprint: int = 1) -> Vector3:
 	return Vector3(at.x, surface + height * MUZZLE_SHARE, at.z)
 
 
-## Where a shot or beam lands on a foe at a sim position.
-static func body_point(sim_x: float, sim_y: float) -> Vector3:
+## Where a shot or beam lands on a foe at a sim position: `drawn` (`FoesView.hit_at` or
+## `hit_undrawn`), or a plain body height when there is neither. An `area` shot stays over the
+## sim position, where its blast is, and takes only the height.
+static func body_point(
+	sim_x: float, sim_y: float, drawn: Vector3 = Vector3.INF, area: bool = false
+) -> Vector3:
 	var at := BoardSpace.point_to_world(sim_x, sim_y)
-	return Vector3(at.x, BODY_HEIGHT, at.z)
+	if not drawn.is_finite():
+		return Vector3(at.x, BODY_HEIGHT, at.z)
+	return Vector3(at.x, drawn.y, at.z) if area else drawn
 
 
 ## What a tower of `type` throws: the Thimble Mortar a pellet, every other tower a dart.
@@ -197,8 +203,9 @@ func update(delta: float) -> void:
 
 
 ## Draws one beam for every beam tower that holds a lock on a live foe, and none
-## otherwise. `surface_height` takes a cell and returns the top of its tile.
-func show_beams(game: GameState, surface_height: Callable) -> void:
+## otherwise. `surface_height` takes a cell and returns the top of its tile, `hit_at` a foe
+## id and returns where that foe is hit as drawn.
+func show_beams(game: GameState, surface_height: Callable, hit_at: Callable = Callable()) -> void:
 	var shown := 0
 	for tower in game.towers:
 		if tower.target_id < 0 or shown >= MAX_BEAMS:
@@ -210,7 +217,8 @@ func show_beams(game: GameState, surface_height: Callable) -> void:
 		if surface_height.is_valid():
 			surface = surface_height.call(Vector2i(tower.col, tower.row))
 		_beam_from[shown] = muzzle(tower, surface, game.map.footprint)
-		_beam_to[shown] = body_point(foe.x, foe.y)
+		var drawn: Vector3 = hit_at.call(foe.id) if hit_at.is_valid() else Vector3.INF
+		_beam_to[shown] = body_point(foe.x, foe.y, drawn)
 		_place_line(_beams[shown], _beam_from[shown], _beam_to[shown])
 		_glows[shown].position = _beam_to[shown]
 		_glows[shown].visible = true

@@ -9,6 +9,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-24 | decision | Give the layout valley fewer sockets, placed where the road is bare | sim | none | |
+| 2026-12-24 | lesson | When a model's height or footprint changes, check every effect that aims at a fixed point on it | render | none | |
 | 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |
 | 2026-12-24 | decision | Define a unit's sound with its sheet and moves, and generate it after the motion | assets | skill | `.claude/skills/unit-sound/`, `.claude/skills/create-asset/`, GDD.md |
 | 2026-12-24 | decision | Animate a unit in boxes before drawing or modelling it | assets | skill | `.claude/skills/create-asset/`, `.claude/skills/unit-animate/` |

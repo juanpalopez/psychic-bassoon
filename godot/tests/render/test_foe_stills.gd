@@ -3,9 +3,15 @@ extends GutTest
 
 const MODELS := preload("res://render/foes_view.gd").MODELS
 ## Per foe: the fewest and most triangles its model may have.
-const TRIANGLES := {"inkShaman": Vector2i(800, 1400), "cardboardGolem": Vector2i(3000, 5000)}
+## The Moth's floor is under its 800 budget: two flat wings and a small body need no more
+## than its 760 triangles.
+const TRIANGLES := {
+	"inkShaman": Vector2i(800, 1400),
+	"cardboardGolem": Vector2i(3000, 5000),
+	"razorMoth": Vector2i(600, 1200),
+}
 ## The width of each one's painted map (the unit tickets' texture budgets).
-const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024}
+const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024, "razorMoth": 512}
 ## How far a model's middle may sit from its own origin, in model units: the view turns and
 ## places it by that origin, so a model exported off it walks beside the road.
 const OFF_CENTRE := 0.2
@@ -103,6 +109,57 @@ func test_the_golem_looks_along_z() -> void:
 	assert_almost_eq(eyes.x, 0.0, 0.05)
 
 
+func test_the_moth_flies_over_the_road() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var scale := view.drawn_scale("razorMoth", 0)
+	var low := view.mesh_of("razorMoth").get_aabb().position.y * scale
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, FoesView.GROUND + 1.05, 1e-5)
+
+
+## Its wings span 1.68 cells on the board (1.4 times the first still; owner).
+func test_the_moth_is_as_wide_as_designed() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var wide := view.mesh_of("razorMoth").get_aabb().size.x * view.drawn_scale("razorMoth", 0)
+	assert_almost_eq(wide, 1.68, 0.01)
+
+
+## Its legs pass over a Goblin's head, and a road wide enough for foes side by side shows a
+## curb beside it.
+func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	for type: String in ["scrapGoblin", "razorMoth"]:
+		FoeSpawner.spawn(game, type, 1, 0)
+	view.update(game, 0.0)
+	var goblin := view.mesh_of("scrapGoblin").get_aabb()
+	var head := view.drawn_position("scrapGoblin", 0).y
+	head += goblin.end.y * view.drawn_scale("scrapGoblin", 0)
+	var moth := view.mesh_of("razorMoth").get_aabb()
+	var scale := view.drawn_scale("razorMoth", 0)
+	var feet := view.drawn_position("razorMoth", 0).y + moth.position.y * scale
+	assert_gt(feet, head)
+	assert_lt(moth.size.x * scale, preload("res://content/valley/road_rules.gd").ROAD_WIDTH_CELLS)
+
+
+## The head leans forward, so the tips of the feelers, its highest points, are ahead (+Z).
+func test_the_moth_looks_along_z() -> void:
+	var view := _view()
+	var top := view.mesh_of("razorMoth").get_aabb().end.y
+	var ahead := 0.0
+	var points: PackedVector3Array = _arrays(view, "razorMoth")[Mesh.ARRAY_VERTEX]
+	for at in points:
+		if at.y > top - 0.01:
+			ahead = at.z
+			assert_gt(at.z, 0.0)
+	assert_ne(ahead, 0.0)
+
+
 ## A headless run draws nothing, so the glow and the hurt tint are read from the shader.
 func test_a_mapped_model_glows_by_its_alpha_and_darkens_when_hurt() -> void:
 	var paint := _view().mesh_of("inkShaman").surface_get_material(0) as ShaderMaterial
@@ -151,3 +208,50 @@ func test_a_surface_with_no_map_is_dressed_as_dress_would() -> void:
 	assert_eq(dressed.surface_get_material(0), PaperLook.look_for(plain))
 	var paint := dressed.surface_get_material(1) as ShaderMaterial
 	assert_eq(paint.shader, PaperLook.material("painted_map").shader)
+
+
+## The game spreads flyers in height; the Moth is drawn that much over its own 1.05.
+func test_the_moth_is_lifted_by_its_place_in_the_crowd() -> void:
+	var view := FoesView.new()
+	add_child_autofree(view)
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	var lift := FoeSpread.offset(game.foes[0].id, Vector2.RIGHT, true).y
+	assert_gt(lift, 0.0)
+	var low := view.mesh_of("razorMoth").get_aabb().position.y * view.drawn_scale("razorMoth", 0)
+	var want := FoesView.GROUND + 1.05 + lift
+	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, want, 1e-5)
+
+
+func test_the_moths_health_bar_is_over_it() -> void:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	game.foes[0].hp = game.foes[0].max_hp / 2.0
+	view.update(game, 0.0)
+	var top := view.mesh_of("razorMoth").get_aabb().end.y * view.drawn_scale("razorMoth", 0)
+	var head := view.drawn_position("razorMoth", 0).y + top
+	var bars := view.get_node("HealthBars") as FoeBars
+	var above := bars.drawn_position(0).y - head
+	assert_almost_eq(above, FoeBars.LIFT + bars.drawn_size_of(0).y / 2.0, 1e-5)
+
+
+## Its look draws front faces only, so each wing is closed: every edge of a triangle is run
+## the other way by another one.
+func test_the_moths_mesh_is_closed() -> void:
+	var view := _view()
+	var arrays := _arrays(view, "razorMoth")
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var edges := {}
+	for i in range(0, indices.size(), 3):
+		for k in 3:
+			var from := Vector3i((points[indices[i + k]] * 10000.0).round())
+			var to := Vector3i((points[indices[i + (k + 1) % 3]] * 10000.0).round())
+			edges[[from, to]] = edges.get([from, to], 0) + 1
+	var open := 0
+	for edge: Array in edges:
+		if edges.get([edge[1], edge[0]], 0) != edges[edge]:
+			open += 1
+	assert_eq(open, 0)
