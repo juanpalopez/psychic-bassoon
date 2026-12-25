@@ -1,5 +1,5 @@
-## A shooting tower's shot: over before the next one, back at rest at its end, and hurried only
-## where the look blends its clips.
+## A shooting tower's shot: over before the next one, back at rest at its end, and hurried
+## when shots come faster than it plays.
 extends GutTest
 
 const SCENE := preload("res://render/tower_view.tscn")
@@ -27,35 +27,41 @@ func _view(level: int, type: String, look: TowerLook = null, footprint: int = 2)
 
 
 func test_a_shot_is_over_before_the_next_one() -> void:
-	var length := StopMotion.player_of(_view(0, "spoolGuard")).get_animation("fire").length
 	var rally: float = 1.0 + HEROES.DEFS[HEROES.KNIGHT].rally_cry.attack_speed
-	for rate: float in TOWERS.DEFS.spoolGuard.rate:
-		assert_lt(length, 1.0 / rate, "at 1x a shot plays out at its own speed")
-		var gap := 1.0 / (rate * rally * 3.0)
-		assert_lte(length / TowerView.hurry(length, gap), gap + 1e-4, "at 3x by the Knight")
-	assert_eq(TowerView.hurry(length, INF), 1.0, "the first shot is not hurried")
-	assert_eq(TowerView.hurry(length, 0.0), TowerView.MOST_HURRY)
+	for id: String in ["spoolGuard", "thimbleMortar"]:
+		var length := StopMotion.player_of(_view(0, id)).get_animation("fire").length
+		for rate: float in TOWERS.DEFS[id].rate:
+			assert_lt(length, 1.0 / rate, "at 1x a shot plays out at its own speed, %s" % id)
+			var gap := 1.0 / (rate * rally * 3.0)
+			assert_lte(length / TowerView.hurry(length, gap), gap + 1e-4, "at 3x, %s" % id)
+		assert_eq(TowerView.hurry(length, INF), 1.0, "the first shot is not hurried")
+		assert_eq(TowerView.hurry(length, 0.0), TowerView.MOST_HURRY)
 
 
 func test_every_shot_ends_where_it_began() -> void:
 	for id: String in ["spoolGuard", "thimbleMortar"]:
 		var player := StopMotion.player_of(_view(0, id))
 		var animation := player.get_animation("fire")
+		# both rest as the idle starts; the mortar's shot itself starts on its kick
+		var rest := player.get_animation("idle" if id == "thimbleMortar" else "fire")
 		for track in animation.get_track_count():
 			var last := animation.track_get_key_count(track) - 1
-			var began: Variant = animation.track_get_key_value(track, 0)
+			var same := rest.find_track(
+				animation.track_get_path(track), animation.track_get_type(track)
+			)
+			var began: Variant = rest.track_get_key_value(same, 0)
 			var ended: Variant = animation.track_get_key_value(track, last)
 			var label := "%s %s" % [id, animation.track_get_path(track)]
 			assert_true(began.is_equal_approx(ended), label)
 
 
-func test_only_a_smooth_look_hurries_its_shot() -> void:
+func test_a_stepped_look_hurries_its_shot_too() -> void:
 	var view := _view(0, "thimbleMortar")
 	var target := view.global_position + Vector3(3, 0, 0)
 	view.fire(target)
 	view.advance(0.1)
 	view.fire(target)
-	assert_eq(StopMotion.player_of(view).speed_scale, 1.0)
+	assert_eq(StopMotion.player_of(view).speed_scale, TowerView.MOST_HURRY)
 
 
 func test_every_spool_guard_shares_one_sheet_material() -> void:

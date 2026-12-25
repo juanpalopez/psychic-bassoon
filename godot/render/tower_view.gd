@@ -17,6 +17,10 @@ const LOOPS: Array[String] = ["idle"]
 const AIM_HOLD := 1.5
 ## A shot that comes before the last one's clip is over plays faster, up to this many times.
 const MOST_HURRY := 4.0
+## The paper puff at a barrel's mouth after a shot: how far it is spread at each pose, and the
+## poses a second. Then it is folded away.
+const PUFF: Array[float] = [0.8, 1.0, 0.55]
+const PUFF_FPS := 24.0
 
 ## The merged pip meshes by pip count.
 static var _pip_meshes: Dictionary = {}
@@ -27,12 +31,13 @@ var _height := 0.0
 var _pip_count := 0
 var _has_model := false
 var _aims := false
-var _smooth := false
 var _player: AnimationPlayer
 var _aim: Node3D
 var _aim_left := 0.0
 # seconds since the last shot
 var _since_shot := INF
+var _parts: Array[MeshInstance3D] = []
+var _puffed := 0.0
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _pips: Node3D = $Pips
@@ -53,6 +58,7 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		old.queue_free()
 	_player = null
 	_aim = null
+	_parts = []
 	_has_model = false
 	var packed := ModelLoader.scene(look.model_path)
 	var model := packed.instantiate() as Node3D if packed != null else null
@@ -65,11 +71,14 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		# only the base casts a shadow: the moving parts would double their draw calls
 		StopMotion.cast_shadows(model, "_Base")
 		add_child(model)
+		_parts = StopMotion.meshes(model)
+		_puffed = 0.0
+		for part in _parts:
+			part.set_instance_shader_parameter("tier", tower.level)
 		_has_model = true
 		_height = ModelLoader.bounds(look.model_path).end.y * scale
 		_body.mesh = null
 		_aims = look.aims
-		_smooth = look.smooth
 		_aim = StopMotion.part(model, "_Aim")
 		_player = StopMotion.player_of(model)
 		if _player != null:
@@ -105,15 +114,21 @@ func fire(target: Vector3) -> void:
 	act("fire")
 	if _player != null and _player.has_animation("fire"):
 		var length := _player.get_animation("fire").length
-		# a stepped clip keeps its own time, as stop-motion does
-		_player.speed_scale = hurry(length, _since_shot) if _smooth else 1.0
+		_player.speed_scale = hurry(length, _since_shot)
 	_since_shot = 0.0
+	_show_puff()
 
 
 ## How fast a shot's clip of `length` seconds plays when shots come every `gap` seconds: fast
 ## enough to end before the next one.
 static func hurry(length: float, gap: float) -> float:
 	return clampf(length / maxf(gap, 0.001), 1.0, MOST_HURRY)
+
+
+## How far the puff is spread `since` seconds after a shot.
+static func puff_at(since: float) -> float:
+	var pose := floorf(since * PUFF_FPS + 1e-6)
+	return PUFF[int(pose)] if pose < float(PUFF.size()) else 0.0
 
 
 ## Plays the model's `clip` from its start, when the model has it.
@@ -153,6 +168,7 @@ func advance(delta: float) -> void:
 		return
 	_aim_left = maxf(_aim_left - delta, 0.0)
 	_since_shot += delta
+	_show_puff()
 	if not _player.is_playing() and _aim_left <= 0.0:
 		_play("idle")
 
@@ -165,6 +181,15 @@ func _play(clip_name: String) -> void:
 	if _player.has_animation(clip_name):
 		_player.speed_scale = 1.0
 		_player.play(clip_name)
+
+
+func _show_puff() -> void:
+	var spread := puff_at(_since_shot)
+	if spread == _puffed:
+		return
+	_puffed = spread
+	for part in _parts:
+		part.set_instance_shader_parameter("puff", spread)
 
 
 ## All the pips are one mesh that casts no shadow, so a tower's tier costs one draw.

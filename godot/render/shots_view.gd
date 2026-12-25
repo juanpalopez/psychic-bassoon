@@ -46,7 +46,8 @@ const GLOW_COLOUR := Color(0.75, 0.9, 1.0, 1.0)
 const DART_MODEL := "res://assets/models/towers/spool_guard.glb"
 const DART_PART := "SpoolGuard_Dart"
 const DART_SCALE := 0.9
-const PELLET_RADIUS := 0.16
+## The Thimble Mortar's paper ball grows with the tower's level, as the one in its barrel does.
+const PELLET_RADII: Array[float] = [0.18, 0.22, 0.26]
 ## The paper colours of the scraps and the confetti (sRGB).
 const SCRAP_COLOURS: Array[Color] = [
 	Color("f3ead6"), Color("c8392f"), Color("efc23e"), Color("3567a8"), Color("ded7c5")
@@ -60,6 +61,7 @@ var _age: Array[float] = []
 var _flight: Array[float] = []
 var _life: Array[float] = []
 var _splash: Array[float] = []
+var _radius: Array[float] = []
 var _from: Array[Vector3] = []
 var _to: Array[Vector3] = []
 var _next := 0
@@ -74,7 +76,7 @@ var _pellet_mesh: Mesh
 
 func _init() -> void:
 	_dart_mesh = _load_dart()
-	_pellet_mesh = _crumpled_ball(PELLET_RADIUS)
+	_pellet_mesh = _crumpled_ball(1.0)
 	var burst := _scraps()
 	var disc := CylinderMesh.new()
 	disc.top_radius = 1.0
@@ -90,6 +92,7 @@ func _init() -> void:
 		_flight.append(0.0)
 		_life.append(0.0)
 		_splash.append(0.0)
+		_radius.append(PELLET_RADII[0])
 		_from.append(Vector3.ZERO)
 		_to.append(Vector3.ZERO)
 	var tube := _tube(BEAM_WIDTH / 2.0, 8)
@@ -133,6 +136,11 @@ static func kind_for(type: String) -> Kind:
 	return Kind.PELLET if type == MORTAR_TYPE else Kind.DART
 
 
+## How big the paper ball of a tower of `level` is, in cells.
+static func pellet_radius(level: int) -> float:
+	return PELLET_RADII[clampi(level, 0, PELLET_RADII.size() - 1)]
+
+
 ## How long a shot of `kind` takes to fly from `from` to `to`, in seconds.
 static func flight_of(kind: Kind, from: Vector3, to: Vector3) -> float:
 	if kind == Kind.PELLET:
@@ -168,8 +176,11 @@ static func point_on_flight(kind: Kind, from: Vector3, to: Vector3, share: float
 
 
 ## Throws a shot of `kind` from `from` to `to`, with a ring `splash` cells wide at the
-## target when it is above 0. When every slot is busy the oldest is reused.
-func add_shot(from: Vector3, to: Vector3, splash: float, kind: Kind = Kind.DART) -> void:
+## target when it is above 0. A pellet is as big as a tower of `level` throws it. When every
+## slot is busy the oldest is reused.
+func add_shot(
+	from: Vector3, to: Vector3, splash: float, kind: Kind = Kind.DART, level: int = 0
+) -> void:
 	if from.is_equal_approx(to):
 		return
 	var slot := _next
@@ -179,6 +190,7 @@ func add_shot(from: Vector3, to: Vector3, splash: float, kind: Kind = Kind.DART)
 	_flight[slot] = flight_of(kind, from, to)
 	_life[slot] = life_of(kind, from, to)
 	_splash[slot] = splash
+	_radius[slot] = pellet_radius(level)
 	_from[slot] = from
 	_to[slot] = to
 	_bodies[slot].mesh = _pellet_mesh if kind == Kind.PELLET else _dart_mesh
@@ -294,7 +306,9 @@ func _draw(slot: int) -> void:
 		var ahead := point_on_flight(kind, _from[slot], _to[slot], minf(share + 0.05, 1.0))
 		if kind == Kind.PELLET:
 			# a tumbling ball of paper
-			body.basis = Basis(Vector3(1, 0, 1).normalized(), age * 14.0)
+			body.basis = Basis(Vector3(1, 0, 1).normalized(), age * 14.0).scaled(
+				Vector3.ONE * _radius[slot]
+			)
 		else:
 			_point_along(body, ahead - here if ahead != here else _to[slot] - _from[slot])
 		body.position = here

@@ -283,6 +283,8 @@ def build_spool_guard(c, at):
 # towers whose clips blend from key to key, with the frame rate they are keyed at; any other
 # tower holds each pose at 12 fps (towers_export.py)
 BLENDED_FPS = {"spool_guard": 60}
+# towers that hold their poses, at another rate than 12
+HELD_FPS = {"thimble_mortar": 24}
 
 
 def anim_spool_guard():
