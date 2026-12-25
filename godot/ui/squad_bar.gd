@@ -102,8 +102,7 @@ static func doing(game: GameState, hero: Hero) -> String:
 
 func _button(size: Vector2) -> Button:
 	var button := Button.new()
-	button.theme_type_variation = &"ActionButton"
+	button.theme_type_variation = &"SquadButton"
 	button.custom_minimum_size = size
-	button.add_theme_font_size_override("font_size", 17)
 	button.toggle_mode = false
 	return button

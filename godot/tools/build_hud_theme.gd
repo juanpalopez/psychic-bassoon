@@ -170,6 +170,9 @@ func _buttons(theme: Theme) -> void:
 		theme.set_color(state, "ActionButton", ACTION_TEXT)
 	theme.set_color("icon_disabled_color", "ActionButton", Color(ACTION_TEXT, 0.7))
 	theme.set_font_size("font_size", "ActionButton", 28)
+	# the prototype's small hero buttons
+	theme.set_type_variation("SquadButton", "ActionButton")
+	theme.set_font_size("font_size", "SquadButton", 17)
 
 	# square icon buttons in the corners, with a small caption under the icon
 	theme.set_type_variation("IconButton", "Button")
