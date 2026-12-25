@@ -151,10 +151,16 @@ func _over_road(view: FoesView, y: float) -> float:
 	return origin + y * view.drawn_scale("razorMoth", 0) - FoesView.GROUND
 
 
-## Its wings beat, so its lowest point moves: never further under 1.05 than the view allows for
-## where it rises over high ground.
+## It rests (the first pose of its hit) with its feet on its origin and its middle over it, 1.05
+## over the road. Its wings beat, so its lowest point moves: never further under that than the view
+## allows for where it rises over high ground.
 func test_the_moth_flies_over_the_road() -> void:
 	var view := _with_moth()
+	var rest := _poses("hit")[0]
+	assert_almost_eq(rest.position.y, 0.0, 0.01)
+	assert_almost_eq(rest.get_center().x, 0.0, OFF_CENTRE)
+	assert_almost_eq(rest.get_center().z, 0.0, OFF_CENTRE)
+	assert_almost_eq(_over_road(view, rest.position.y), 1.05, 0.01)
 	var low := INF
 	for box in _poses("walk"):
 		low = minf(low, _over_road(view, box.position.y))

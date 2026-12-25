@@ -16,6 +16,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | 2026-12-25 | decision | Give the Shaman Ink Smoke, the Moth a heart cut and the Golem Ink Slam, and aim for a 33 minute game | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-25 | decision | Use the chosen moves of the Shaman, Moth, Golem and Camp Cook | assets | none | docs/art/units/ |
 | 2026-12-25 | decision | Keep the ElevenLabs sounds in a private repo and copy them into builds | assets | none | CLAUDE.md |
+| 2026-12-25 | decision | The Razor Moth flies with slow, even flaps and falls like a leaf | assets | none | |
 | 2026-12-24 | decision | Give the layout valley fewer sockets, placed where the road is bare | sim | none | |
 | 2026-12-24 | lesson | When a model's height or footprint changes, check every effect that aims at a fixed point on it | render | none | |
 | 2026-12-24 | lesson | Keep every script a shipped model needs in the art folder, then commit it with the model | harness | none | |
@@ -123,4 +124,3 @@ Promote a lesson when it has happened twice, or when one failure was costly. Pic
 6. Fill in `promoted-to`, update the index row, and use the commit type `ci`, `docs` or `chore`, referencing the lesson file.
 | 2026-10-25 | lesson | Test a HUD control inside its real node tree, not only its pure functions | ui | checklist | docs/REVIEW-CHECKLIST.md |
 | 2026-12-13 | lesson | Do not read the first and last river cell as the river's ends | render | none | docs/lessons/2026-12-13-river-cells-not-in-flow-order.md |
-| 2026-12-25 | decision | The Razor Moth flies with slow, even flaps and falls like a leaf | assets | none | docs/lessons/2026-12-25-razor-moth-flight-and-death.md |
