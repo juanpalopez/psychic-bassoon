@@ -39,7 +39,7 @@ def craft(o):
     """One PK_Craft surface (plus PK_Glass), the look of each face in UV2.x."""
     me = o.data
     names = [m.name for m in me.materials]
-    if names == ["PK_Sheet"]:       # covered from the sheet (craft_sheet.py): its own look
+    if names in (["PK_Sheet"], ["PK_SheetSpire"]):       # covered from a painted sheet: its own look
         return
     uv = me.uv_layers.new(name="UVKind")
     col = me.color_attributes["Col"]

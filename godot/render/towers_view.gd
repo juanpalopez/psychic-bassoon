@@ -19,7 +19,7 @@ var _pending := {}
 
 ## Draws one scene per tower. A tower's view is remade only when it was added, upgraded or
 ## moved since the last call (a sold tower's view goes), so the others keep their clips and
-## aim, and calling it every frame is cheap.
+## aim, and calling it every frame is cheap. A view also hears whether its beam holds a foe.
 func sync(towers: Array[Tower], surface_height: Callable = Callable(), footprint: int = 1) -> void:
 	var seen := {}
 	for tower in towers:
@@ -31,11 +31,13 @@ func sync(towers: Array[Tower], surface_height: Callable = Callable(), footprint
 			"%s:%d:%d:%d:%d:%.3f" % [tower.type, tower.level, tower.col, tower.row, footprint, top]
 		)
 		if _keys.get(tower.id, "") == key:
+			view_of(tower.id).locked = tower.target_id >= 0
 			continue
 		_drop(tower.id)
 		var view := SCENE.instantiate() as TowerView
 		add_child(view)
 		view.setup(tower, TowerLooks.for_type(tower.type), top, footprint)
+		view.locked = tower.target_id >= 0
 		_views[tower.id] = view
 		_keys[tower.id] = key
 		if _pending.has(tower.id):
