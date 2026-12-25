@@ -73,13 +73,7 @@ No tower has gone through the new steps yet (#300). Built, upgraded and sold use
 
 ### Prism Spire (`prismSpire`)
 
-| Moment | Sound | Cue | How often |
-| --- | --- | --- | --- |
-| Beam starts | a short rising glass chime | energy gathers, before the beam | at each new fight, not at each new target |
-| Beam | a soft wet-glass hum, as a loop | while the beam is on | long; one loop for all Spires |
-
-- **Silent:** the crown turning.
-- **Never like:** the Ink Shaman's low hum, or a laser.
+In its brief: `prism-spire.md`.
 
 ### Guard Tent (`guardTent`)
 
