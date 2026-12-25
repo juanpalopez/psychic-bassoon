@@ -4,6 +4,11 @@ extends GutTest
 
 const SCENE := preload("res://render/tower_view.tscn")
 const TOWERS := preload("res://content/towers.gd")
+const SHEET_SHADER := "res://render/paper/craft_sheet.gdshader"
+# the codes of craft_sheet.gdshader in each part's UV2.x
+const MORTAR_CODES := {
+	"_Base": [0], "_Head": [0, 2, 3, 5], "_Barrel": [0, 1, 2, 4], "_BallA": [6], "_BallB": [6]
+}
 
 
 func _tower(level: int, type: String) -> Tower:
@@ -57,3 +62,32 @@ func test_the_puff_shows_for_three_poses_after_a_shot_and_folds_away() -> void:
 	assert_eq(barrel.get_instance_shader_parameter("puff"), TowerView.PUFF[0])
 	view.advance(0.2)
 	assert_eq(barrel.get_instance_shader_parameter("puff"), 0.0)
+
+
+func test_every_mortar_part_carries_the_codes_its_levels_are_drawn_by() -> void:
+	var model := _view(0, "thimbleMortar").get_node("Model")
+	for part in StopMotion.meshes(model):
+		var suffix := "_" + String(part.name).get_slice("_", 1)
+		var codes: Array[int] = []
+		for code: Vector2 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+			if not codes.has(roundi(code.x)):
+				codes.append(roundi(code.x))
+		codes.sort()
+		assert_eq(codes, Array(MORTAR_CODES.get(suffix, []), TYPE_INT, "", null), part.name)
+
+
+# a headless test draws nothing, so the shader's own rules are read from its source
+func test_the_sheet_shader_acts_on_every_code() -> void:
+	var code := (load(SHEET_SHADER) as Shader).code
+	for rule: String in [
+		"part == 1 && tier < 1",
+		"part == 2 && tier < 2",
+		"part == 3 && tier != 1",
+		"part == 5 && tier != 0",
+		"VERTEX * vec3(puff, 1.0, puff)",
+		"VERTEX *= BALL_SIZE[tier]",
+	]:
+		assert_string_contains(code, rule)
+	var sizes := code.get_slice("BALL_SIZE[3] = {", 1).get_slice("}", 0).split_floats(",")
+	assert_eq(sizes.size(), 3)
+	assert_true(sizes[0] < sizes[1] and sizes[1] < sizes[2], "a bigger ball at each level")
