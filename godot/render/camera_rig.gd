@@ -102,6 +102,8 @@ var _flight_to_zoom := 0.0
 
 
 func _ready() -> void:
+	# before the main scene's frame, which culls the foes by this camera (#707)
+	process_priority = -1
 	frame(_screen_aspect())
 	get_viewport().size_changed.connect(func() -> void: frame(_screen_aspect()))
 

@@ -209,6 +209,7 @@ func _process(delta: float) -> void:
 	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
 	var knight_offset := _hero_view.drawn_offset()
 	_foes.hero_offset = Vector2(knight_offset.x, knight_offset.z)
+	_foes.frustum = _camera.get_frustum()
 	_foes.update(_game, _clock.accumulator / Game.TICK_SECONDS, _hold, game_seconds)
 	_sync_hero(game_seconds)
 	var hero_head := _hero_view.head() if _game.hero != null else Vector3.INF
