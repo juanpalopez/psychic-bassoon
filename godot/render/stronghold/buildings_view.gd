@@ -63,6 +63,9 @@ func _wake_spires(state: StrongholdState) -> void:
 
 
 func fire(building_id: int, target: Vector3) -> void:
+	# a tower that went up in this very tick is drawn only after it
+	if not _nodes.has(building_id):
+		return
 	var tower := _nodes[building_id].get_node_or_null("Built/Tower") as TowerView
 	if tower != null:
 		tower.fire(target)
