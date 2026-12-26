@@ -30,11 +30,92 @@ func test_it_idles_runs_and_strikes() -> void:
 	assert_eq(_cook.clip, "attack")
 
 
+func _position() -> float:
+	return _cook._player.current_animation_position
+
+
 func test_the_ladle_lands_when_the_blow_falls() -> void:
-	var at_blow := CookModel.strike_time(0.0, 1.2, 1.2)
-	assert_almost_eq(at_blow, CookModel.HIT_SECONDS, 1e-6)
-	var half := fposmod(CookModel.HIT_SECONDS + 0.6, 1.2)
-	assert_almost_eq(CookModel.strike_time(0.6, 1.2, 1.2), half, 1e-6, "it moves in between")
+	var foe := _foe_at(1.0, 0.0)
+	_hero.cooldown = 0.6
+	_cook.show_hero(_hero, foe, 0.1)
+	var half := fposmod(
+		CookModel.HIT_SECONDS + 0.5 * _cook.length("attack"), _cook.length("attack")
+	)
+	assert_almost_eq(_position(), half, 1e-3, "posed by the game's cooldown, between blows")
+	_hero.cooldown = 0.0
+	_cook.show_hero(_hero, foe, 0.1)
+	assert_almost_eq(_position(), CookModel.HIT_SECONDS, 1e-3)
+
+
+func test_the_finishing_blow_lands_and_follows_through() -> void:
+	var foe := _foe_at(1.0, 0.0)
+	_hero.cooldown = 0.03
+	_cook.show_hero(_hero, foe, 0.03)
+	foe.alive = false
+	_cook.show_hero(_hero, null, 0.03)
+	assert_eq(_cook.clip, "attack", "the swing goes on after the foe is gone")
+	assert_almost_eq(_position(), CookModel.HIT_SECONDS, 0.02, "at the blow")
+	_cook.show_hero(_hero, null, 0.1)
+	assert_eq(_cook.clip, "attack")
+	_cook.show_hero(_hero, null, 2.0)
+	assert_eq(_cook.clip, "idle")
+
+
+func test_a_foe_felled_in_one_blow_gets_one_swing() -> void:
+	_cook.strike_down(Vector2(0.0, 2.0))
+	_cook.show_hero(_hero, null, 0.05)
+	assert_eq(_cook.clip, "attack")
+	var looks := Basis(Vector3.UP, _cook.facing) * Vector3.RIGHT
+	assert_gt(looks.z, 0.0, "it turns to where the foe stood")
+	var before := _position()
+	_cook.strike_down(Vector2(0.0, 2.0))
+	assert_eq(_cook._time, before, "a second one right after shares the swing")
+	_cook.show_hero(_hero, null, 2.0)
+	assert_eq(_cook.clip, "idle")
+
+
+func test_it_turns_to_where_the_foe_is_drawn() -> void:
+	_cook.show_hero(_hero, _foe_at(1.0, 0.0), 1.0, Vector2(0.0, 1.0))
+	var looks := Basis(Vector3.UP, _cook.facing) * Vector3.RIGHT
+	assert_almost_eq(looks.z, 1.0, 1e-4)
+
+
+func test_it_turns_the_way_it_walks_at_its_pace() -> void:
+	var before := _cook.facing
+	_hero.path = [Vector2i(3, 0)] as Array[Vector2i]
+	_hero.x = 0.1
+	_cook.show_hero(_hero, null, 0.05)
+	assert_almost_eq(
+		absf(angle_difference(before, _cook.facing)), CookModel.TURN_SPEED * 0.05, 1e-4
+	)
+
+
+func test_the_food_leaves_the_ladle_once_a_throw() -> void:
+	_hero.ability_cooldown = 25.0
+	_cook.show_hero(_hero, null, 0.1)
+	assert_false(_cook.threw)
+	_hero.ability_cooldown = 24.0
+	_cook.show_hero(_hero, null, CookModel.RELEASE_SECONDS - 0.05)
+	assert_false(_cook.threw, "not yet")
+	_cook.show_hero(_hero, null, 0.1)
+	assert_true(_cook.threw)
+	_cook.show_hero(_hero, null, 0.1)
+	assert_false(_cook.threw, "once")
+
+
+func test_a_second_throw_starts_again() -> void:
+	_hero.ability_cooldown = 25.0
+	_cook.show_hero(_hero, null, 0.1)
+	_cook.show_hero(_hero, null, 1.0)
+	_hero.ability_cooldown = 26.0
+	_cook.show_hero(_hero, null, 0.1)
+	assert_eq(_cook.clip, "splash")
+	assert_almost_eq(_position(), 0.0, 1e-3)
+
+
+func test_a_looping_clip_wraps() -> void:
+	_cook.pose("idle", _cook.length("idle") + 1.0)
+	assert_almost_eq(_position(), 1.0, 1e-3)
 
 
 func test_the_throw_plays_to_its_end() -> void:
@@ -58,12 +139,33 @@ func test_a_fallen_cook_lies_then_goes_and_rises() -> void:
 	_hero.alive = false
 	_cook.show_hero(_hero, null, 0.1)
 	assert_eq(_cook.clip, "fall")
-	assert_true(_cook.visible)
-	_cook.show_hero(_hero, null, 5.0)
+	_cook.show_hero(_hero, null, _cook.length("fall") + CookModel.LIE_SECONDS - 0.1)
+	assert_true(_cook.visible, "he lies a while")
+	_cook.show_hero(_hero, null, 0.2)
 	assert_false(_cook.visible)
 	_hero.alive = true
 	_cook.show_hero(_hero, null, 0.1)
 	assert_eq(_cook.clip, "rise")
 	assert_true(_cook.visible)
+	_cook.show_hero(_hero, null, 0.5)
+	assert_eq(_cook.clip, "rise", "a rise plays to its end")
 	_cook.show_hero(_hero, null, 3.0)
 	assert_eq(_cook.clip, "idle")
+
+
+func test_a_walk_cuts_the_rise_short() -> void:
+	_hero.alive = false
+	_cook.show_hero(_hero, null, 0.1)
+	_hero.alive = true
+	_cook.show_hero(_hero, null, 0.1)
+	_hero.path = [Vector2i(3, 0)] as Array[Vector2i]
+	_cook.show_hero(_hero, null, 0.1)
+	assert_eq(_cook.clip, "run")
+
+
+func test_a_new_games_hero_starts_over() -> void:
+	_hero.alive = false
+	_cook.show_hero(_hero, null, 0.1)
+	_cook.show_hero(Hero.new(), null, 0.1)
+	assert_eq(_cook.clip, "idle")
+	assert_true(_cook.visible)

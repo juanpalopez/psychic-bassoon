@@ -19,10 +19,20 @@ const LIE_SECONDS := 0.6
 var clip := ""
 ## Where the Cook looks, as a turn around the vertical axis.
 var facing := 0.0
+## Whether the food left the ladle during the last `show_hero`: the moment to throw it.
+var threw := false
 
 var _player: AnimationPlayer
 var _time := 0.0
 var _hero: Hero
+# the food of the throw now playing is still in the ladle
+var _loaded_ladle := false
+# a swing at a foe that fell: whether it plays, and where the foe stood (cells)
+var _swinging := false
+var _swing_at := Vector2.ZERO
+# the foe it held at the last call, and where that foe was drawn (cells)
+var _held: Foe
+var _held_at := Vector2.ZERO
 var _was_alive := true
 var _was_at := Vector2.ZERO
 var _was_ready_in := 0.0
@@ -51,13 +61,6 @@ static func paint_for(mesh: MeshInstance3D) -> ShaderMaterial:
 	return paint
 
 
-## Where in the attack clip the Cook is, `cooldown` seconds before the next blow: the ladle
-## lands exactly when the game deals the damage.
-static func strike_time(cooldown: float, interval: float, length: float) -> float:
-	var share := 1.0 - clampf(cooldown / interval, 0.0, 1.0)
-	return fposmod(HIT_SECONDS + share * length, length)
-
-
 func loaded() -> bool:
 	return _player != null
 
@@ -66,9 +69,24 @@ func length(of: String) -> float:
 	return _player.get_animation(of).length if loaded() else 1.0
 
 
-## Shows `hero`, `game_seconds` later than the last call; `foe` is the one it holds, or null.
+## The hero felled a foe standing at `at` (cells) in one blow: swings once at it. A throw is not
+## cut short for it.
+func strike_down(at: Vector2) -> void:
+	if clip == "splash" and _time < length(clip):
+		return
+	_swing_at = at
+	var begin := HIT_SECONDS - KnightModel.WIND_UP
+	if _swinging and _time < begin + KnightModel.SHARED_SWING:
+		return
+	_swinging = true
+	_start("attack")
+	_time = begin
+
+
+## Shows `hero`, `game_seconds` later than the last call; `foe` is the one it holds, or null,
+## and `foe_seen` where that foe is drawn (cells; `Vector2.INF` for where the game has it).
 ## A new use of the ability plays `splash`, which runs to its end.
-func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
+func show_hero(hero: Hero, foe: Foe, game_seconds: float, foe_seen := Vector2.INF) -> void:
 	var at := Vector2(hero.x, hero.y)
 	if hero != _hero:
 		_forget(hero, at)
@@ -76,11 +94,22 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 	_time += game_seconds
 	if hero.alive != _was_alive:
 		_start("rise" if hero.alive else "fall")
+		_swinging = false
 	elif hero.alive:
 		if hero.ability_cooldown > _was_ready_in:
 			_start("splash")
+			_loaded_ladle = true
+		if foe != null or not hero.path.is_empty() or _time >= length(clip):
+			_swinging = false
+		elif clip == "attack" and _held != null and not _held.alive:
+			# the last blow felled it: the swing runs on to its end
+			_swinging = true
+			_swing_at = _held_at
 		if foe != null:
-			step = Vector2(foe.x, foe.y) - at
+			_held_at = foe_seen if foe_seen.is_finite() else Vector2(foe.x, foe.y)
+			step = _held_at - at
+		elif _swinging:
+			step = _swing_at - at
 		if not step.is_zero_approx():
 			var want := KnightModel.turn_to(step)
 			facing = rotate_toward(facing, want, TURN_SPEED * game_seconds)
@@ -88,10 +117,13 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float) -> void:
 		var busy := clip in ["splash", "rise"] and _time < length(clip)
 		if clip == "rise" and not hero.path.is_empty():
 			busy = false
-		if not busy:
+		if not busy and not _swinging:
 			_start(KnightModel.clip_for(hero, foe), false)
 	if clip == "attack" and foe != null:
-		_time = strike_time(hero.cooldown, hero.interval, length(clip))
+		_time = KnightModel.strike_time(hero.cooldown, hero.interval, length(clip), HIT_SECONDS)
+	threw = _loaded_ladle and clip == "splash" and _time >= RELEASE_SECONDS
+	_loaded_ladle = _loaded_ladle and clip == "splash" and not threw
+	_held = foe
 	_was_alive = hero.alive
 	_was_at = at
 	_was_ready_in = hero.ability_cooldown
@@ -118,6 +150,9 @@ func _forget(hero: Hero, at: Vector2) -> void:
 	_was_ready_in = hero.ability_cooldown
 	# a new game: it looks at the player
 	facing = -PI / 2.0
+	_loaded_ladle = false
+	_swinging = false
+	_held = null
 	_start("idle")
 
 
