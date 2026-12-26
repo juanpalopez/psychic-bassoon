@@ -21,8 +21,12 @@ var clip := ""
 var facing := 0.0
 ## Whether the food left the ladle during the last `show_hero`: the moment to throw it.
 var threw := false
+## Counts the heroes it has started over for: the effects clear when it changes.
+var games := 0
 
 var _player: AnimationPlayer
+var _skeleton: Skeleton3D
+var _colour_map: Texture2D
 var _time := 0.0
 var _hero: Hero
 # the food of the throw now playing is still in the ladle
@@ -46,6 +50,8 @@ func _init() -> void:
 	add_child(model)
 	var mesh := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	mesh.material_override = paint_for(mesh)
+	_colour_map = (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	_player = StopMotion.player_of(model)
 	StopMotion.prepare(_player, LOOPS)
 	# the clip is moved by hand, and a bone a clip leaves out goes back to its rest
@@ -67,6 +73,34 @@ func loaded() -> bool:
 
 func length(of: String) -> float:
 	return _player.get_animation(of).length if loaded() else 1.0
+
+
+## Where a point of the model at rest (model metres) is now, in the model node's own space,
+## carried by the bone `bone`.
+func carried(bone: String, rest_point: Vector3) -> Vector3:
+	if not loaded():
+		return rest_point
+	var i := _skeleton.find_bone(bone)
+	var pose_now := _skeleton.get_bone_global_pose(i)
+	var moved := pose_now * _skeleton.get_bone_global_rest(i).affine_inverse()
+	# up from the skeleton to this node, so it holds outside the scene tree too
+	var node: Node3D = _skeleton
+	while node != self:
+		moved = node.transform * moved
+		node = node.get_parent() as Node3D
+	return moved * rest_point
+
+
+## How full the ladle is in the pose shown, 0 to 1 (the clips scale the `soup` bone).
+func soup_level() -> float:
+	if not loaded():
+		return 0.0
+	return _skeleton.get_bone_pose_scale(_skeleton.find_bone("soup")).y
+
+
+## The model's colour map, which its food shares.
+func colour_map() -> Texture2D:
+	return _colour_map
 
 
 ## The hero felled a foe standing at `at` (cells) in one blow: swings once at it. A throw is not
@@ -145,6 +179,7 @@ func pose(of: String, time: float) -> void:
 
 func _forget(hero: Hero, at: Vector2) -> void:
 	_hero = hero
+	games += 1
 	_was_alive = hero.alive
 	_was_at = at
 	_was_ready_in = hero.ability_cooldown
