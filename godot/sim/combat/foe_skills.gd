@@ -1,16 +1,35 @@
 ## The wind-up that foe skills share. A foe with a skill rests, waits until its user has a reason,
 ## waits a random time, winds up standing still, acts and recovers. Death, a freeze or (when the
-## skill says so) the hero's hold cancels a wind-up, and the full rest follows. It runs after all
-## damage, so a foe killed or frozen in its acting tick does not act.
+## skill says so) the hero's hold cancels a wind-up, and the full rest follows. A guard's hold
+## never stops a skill. While it winds up or recovers a foe does not strike (`Melee`). An Ink
+## Vortex may drag it, and the chosen spot stays where it was. It runs after all damage, so a foe
+## killed or frozen in its acting tick does not act.
 class_name FoeSkills
 extends RefCounted
 
 const RULES := preload("res://content/game_rules.gd")
+## Ticks of rest after something stopped a skill that was about to start: it asks again one
+## clear tick after the release, so it never fires in the tick of release.
+const AFTER_BLOCK_TICKS := 2
+
+## The user of the id "test". Only tests set it; no skill of the game reads it.
+static var test_user: FoeSkillUser = null
 
 
-## Gives `foe` the skill `id` with the numbers of `def` (`content/foe_skills.gd`).
+## The user of the skill `id`, or null. Each skill adds its arm, as `Specs` matches its kinds.
+static func user_for(id: StringName) -> FoeSkillUser:
+	match id:
+		&"test":
+			return test_user
+	return null
+
+
+## Gives `foe` the skill `id` with the numbers of `def` (`content/foe_skills.gd`). An unknown id
+## is an error and gives nothing.
 static func give(game: GameState, foe: Foe, id: StringName, def: Dictionary) -> void:
-	assert(game.skill_users.has(id), "register the skill's user before a foe gets the skill")
+	if user_for(id) == null:
+		push_error("unknown foe skill %s" % id)
+		return
 	var skill := FoeSkill.new()
 	skill.id = id
 	skill.ticks_left = _ticks(def.first_rest)
@@ -29,22 +48,44 @@ static func give(game: GameState, foe: Foe, id: StringName, def: Dictionary) -> 
 
 ## One tick of every skill, foes in list order.
 static func step(game: GameState) -> void:
-	# no skill registered, no foe can hold one: nothing to walk through
-	if game.skill_users.is_empty():
-		return
+	var skilled := false
 	for foe in game.foes:
 		var skill := foe.skill
 		if skill == null:
 			continue
-		if skill.phase == FoeSkill.Phase.WINDUP and _cancels(game, foe, skill):
-			_emit(game, foe, GameEvent.Kind.FOE_WINDUP_CANCELLED)
-			_rest(skill)
-		elif foe.alive and foe.freeze_timer <= RULES.TIMER_EPSILON:
-			_advance(game, foe, skill)
+		skilled = true
+		if not foe.alive:
+			continue
+		if skill.phase == FoeSkill.Phase.WINDUP and _interrupted(game, foe, skill):
+			_cancel(game, foe)
+		else:
+			_tick(game, foe, skill)
+	if skilled:
+		# last, so a foe killed by damage or by a later foe's act this tick is reported too
+		for foe in game.foes:
+			if not foe.alive and foe.skill != null and foe.skill.phase == FoeSkill.Phase.WINDUP:
+				_cancel(game, foe)
+
+
+static func _tick(game: GameState, foe: Foe, skill: FoeSkill) -> void:
+	var frozen := foe.freeze_timer > RULES.TIMER_EPSILON
+	var starting := skill.phase == FoeSkill.Phase.REST or skill.phase == FoeSkill.Phase.WAIT
+	if (
+		starting
+		and skill.ticks_left <= AFTER_BLOCK_TICKS
+		and (frozen or _hero_stops(game, foe, skill))
+	):
+		skill.phase = FoeSkill.Phase.REST
+		skill.ticks_left = AFTER_BLOCK_TICKS
+	elif not frozen:
+		_advance(game, foe, skill)
 
 
 static func _advance(game: GameState, foe: Foe, skill: FoeSkill) -> void:
-	var user: FoeSkillUser = game.skill_users[skill.id]
+	var user := user_for(skill.id)
+	if user == null:
+		push_error("unknown foe skill %s" % skill.id)
+		return
 	if skill.ticks_left > 0:
 		skill.ticks_left -= 1
 		if skill.ticks_left > 0:
@@ -59,8 +100,6 @@ static func _advance(game: GameState, foe: Foe, skill: FoeSkill) -> void:
 			if skill.ticks_left == 0:
 				_advance(game, foe, skill)
 		FoeSkill.Phase.WAIT:
-			if foe.engaged_guard_id != -1:
-				return
 			if not user.aim(game, foe, skill):
 				# back to asking, next tick
 				skill.phase = FoeSkill.Phase.REST
@@ -82,10 +121,18 @@ static func _advance(game: GameState, foe: Foe, skill: FoeSkill) -> void:
 			_rest(skill)
 
 
-static func _cancels(game: GameState, foe: Foe, skill: FoeSkill) -> bool:
-	if not foe.alive or foe.freeze_timer > RULES.TIMER_EPSILON:
-		return true
+static func _hero_stops(game: GameState, foe: Foe, skill: FoeSkill) -> bool:
 	return skill.hero_hold_cancels and game.hero != null and foe.engaged_guard_id == game.hero.id
+
+
+## Whether a freeze or the hero's hold stops a living foe's wind-up.
+static func _interrupted(game: GameState, foe: Foe, skill: FoeSkill) -> bool:
+	return foe.freeze_timer > RULES.TIMER_EPSILON or _hero_stops(game, foe, skill)
+
+
+static func _cancel(game: GameState, foe: Foe) -> void:
+	_emit(game, foe, GameEvent.Kind.FOE_WINDUP_CANCELLED)
+	_rest(foe.skill)
 
 
 static func _rest(skill: FoeSkill) -> void:

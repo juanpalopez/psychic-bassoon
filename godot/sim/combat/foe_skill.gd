@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Phase { REST, WAIT, WINDUP, RECOVER }
 
-## Names its `FoeSkillUser` in `GameState.skill_users`.
+## Names its `FoeSkillUser` (`FoeSkills.user_for`).
 var id: StringName = &""
 var phase: Phase = Phase.REST
 ## Ticks left of the phase; 0 while the foe waits for a reason or to be let go.

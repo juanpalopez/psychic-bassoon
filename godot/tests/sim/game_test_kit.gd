@@ -158,7 +158,18 @@ static func snapshot(game: GameState) -> Dictionary:
 	for foe in game.foes:
 		if foe.skill != null:
 			var k: FoeSkill = foe.skill
-			skills.append([foe.id, k.phase, k.ticks_left, k.first, k.spot_x, k.spot_y, k.rng.state])
+			skills.append(
+				[
+					foe.id,
+					String(k.id),
+					k.phase,
+					k.ticks_left,
+					k.first,
+					k.spot_x,
+					k.spot_y,
+					k.rng.state
+				]
+			)
 	if not skills.is_empty():
 		state["skills"] = skills
 	return state

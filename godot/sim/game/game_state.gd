@@ -48,8 +48,6 @@ var random_lanes: bool = false
 ## Random stream that picks which route each foe takes.
 var route_rng: Rng = null
 var next_id: int = 0
-## The `FoeSkillUser` of each skill id a foe may hold.
-var skill_users: Dictionary[StringName, FoeSkillUser] = {}
 ## Commands waiting for the next tick, in submission order.
 var pending: Array[Command] = []
 ## Events from the last tick only.

@@ -1,6 +1,6 @@
-## What one skill does: a stateless object that `FoeSkills` asks. Each skill extends it and is put
-## in `GameState.skill_users` under its id. Limits across the board belong here, with their state
-## on `GameState`.
+## What one skill does: a stateless object that `FoeSkills` asks. Each skill extends it and gets
+## its arm in `FoeSkills.user_for`. Limits across the board belong here, with their state on
+## `GameState`.
 class_name FoeSkillUser
 extends RefCounted
 
