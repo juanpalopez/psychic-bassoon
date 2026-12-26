@@ -14,6 +14,9 @@ const MARKER_SIZE := 0.8
 ## How far the marker and the path rest above the ground, so neither sinks into a terrace.
 const LIFT := 0.06
 
+## Whether the walk ahead and its end are drawn on the ground.
+var show_walk := true
+
 var _body := MeshInstance3D.new()
 var _knight := KnightModel.new()
 var _ring := MeshInstance3D.new()
@@ -77,7 +80,7 @@ func sync(
 	_foot.set_shader_parameter("ring_on", 1.0 if selected else 0.0)
 	_ring.visible = hero.alive
 	_ring.position = _knight.position + Vector3.UP * RING_LIFT
-	if hero.path.is_empty():
+	if hero.path.is_empty() or not show_walk:
 		_hide_walk()
 		return
 	if hero.path != _drawn:

@@ -21,10 +21,15 @@ func _tap(cell: Vector2) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.position = camera.unproject_position(BoardSpace.point_to_world(cell.x, cell.y))
+	_press(event)
+
+
+func _press(event: InputEventMouseButton) -> void:
+	var controls: ValleyInput = _scene.get_node("Controls")
 	event.pressed = true
-	_scene._unhandled_input(event)
+	controls._unhandled_input(event)
 	event.pressed = false
-	_scene._unhandled_input(event)
+	controls._unhandled_input(event)
 
 
 func _button(words: String) -> Button:
@@ -38,22 +43,19 @@ func test_a_tap_on_open_ground_sends_the_knight_there() -> void:
 	var event := InputEventMouseButton.new()
 	var camera: FollowCamera = _scene.get_node("Camera")
 	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
 	event.position = camera.unproject_position(BoardSpace.point_to_world(30.0, 23.0))
-	_scene._unhandled_input(event)
+	_press(event)
 	for i in 60:
 		_scene._process(1.0 / 30.0)
-		if i == 0:
-			event.pressed = false
-			_scene._unhandled_input(event)
 	assert_almost_eq(Vector2(_state.knight.x, _state.knight.y), Vector2(30.0, 23.0), Vector2.ONE)
 
 
-func test_choosing_a_site_stops_time_and_offers_what_fits_there() -> void:
+func test_time_goes_on_while_the_player_chooses_what_to_build() -> void:
 	_tap(Vector2(29.0, 18.0))
 	var before := _state.tick_count
 	_scene._process(0.5)
-	assert_eq(_state.tick_count, before)
+	assert_gt(_state.tick_count, before)
+	assert_true(_button("Whirl").is_visible_in_tree())
 	assert_not_null(_button("Spool Guard"))
 	assert_not_null(_button("Thimble Mortar"))
 	assert_null(_button("House"))
@@ -99,11 +101,10 @@ func test_the_castles_roof_opens_its_upgrade() -> void:
 	var top := BuildingsView.height_of(_state.castle) * 0.9
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
 	event.position = camera.unproject_position(
 		BoardSpace.point_to_world(_state.castle.x, _state.castle.y) + Vector3.UP * top
 	)
-	_scene._unhandled_input(event)
+	_press(event)
 	_scene._process(0.1)
 	_button("Castle").pressed.emit()
 	_scene._process(0.1)
@@ -154,3 +155,54 @@ func test_the_menu_has_a_way_in() -> void:
 	assert_false(way_in.visible)
 	(main.get_node("Hud/MenuButton") as Button).button_pressed = true
 	assert_true(way_in.visible)
+
+
+func test_a_tap_on_the_knight_lets_go_of_them_and_takes_them_back() -> void:
+	_scene._process(0.0)
+	var home := Vector2(_state.knight.x, _state.knight.y)
+	_tap(home + Vector2(0.0, -0.3))
+	assert_false(_scene._selected)
+	_tap(home + Vector2(-5.0, 2.0))
+	_scene._process(0.1)
+	assert_true(_state.knight.path.is_empty(), "a tap on the ground is no order now")
+	_tap(home + Vector2(0.0, -0.3))
+	assert_true(_scene._selected)
+
+
+func test_escape_closes_the_building_first_and_then_lets_go_of_the_knight() -> void:
+	_tap(Vector2(29.0, 18.0))
+	assert_not_null(_scene._chosen)
+	var controls: ValleyInput = _scene.get_node("Controls")
+	controls.let_go.emit()
+	assert_null(_scene._chosen)
+	assert_true(_scene._selected)
+	controls.let_go.emit()
+	assert_false(_scene._selected)
+
+
+func test_a_tap_beside_an_open_building_only_closes_it() -> void:
+	_tap(Vector2(29.0, 18.0))
+	_tap(Vector2(33.0, 28.5))
+	_scene._process(0.1)
+	assert_null(_scene._chosen)
+	assert_true(_state.knight.path.is_empty())
+
+
+func test_a_tap_on_a_foe_sends_the_knight_after_it() -> void:
+	StrongholdKit.do(_state, StrongholdCommand.start_night())
+	var orc := StrongholdKit.foe_at(_state, &"corrugatedOrc", 40.5, 27.5)
+	orc.hp = 1e6
+	_scene._process(Stronghold.TICK_SECONDS * 1.01)
+	_tap(Vector2(orc.x, orc.y))
+	_scene._process(Stronghold.TICK_SECONDS * 1.01)
+	assert_eq(_state.knight.target_id, orc.id)
+	_scene._process(0.0)
+
+
+func test_steering_moves_the_knight_and_takes_them_in_hand() -> void:
+	_scene._selected = false
+	(_scene.get_node("Controls") as ValleyInput).steered.emit(Vector2.LEFT)
+	var from := _state.knight.x
+	_scene._process(0.2)
+	assert_lt(_state.knight.x, from)
+	assert_true(_scene._selected)
