@@ -149,3 +149,19 @@ func test_a_flyer_that_dies_on_screen_plays_its_fall_to_the_end() -> void:
 		view.update(game, 0.0, null, 0.05)
 		frames += 1
 	assert_eq(row, FoeClips.from_file(MODELS.scrapGoblin.path).row("die", 99.0, false))
+
+
+## Down on the river its sun shadow still reaches along the water, past where one on ground at
+## the road's height would end.
+func test_a_fallen_flyer_seen_only_by_its_shadow_on_the_river_is_drawn() -> void:
+	var view := _view(RIVER)
+	var game := _with_flyer()
+	view.update(game, 0.0)
+	var at := view.drawn_position(MOTH, 0)
+	_kill(game)
+	view.update(game, 0.0)
+	view.frustum = _from(at.x + float(view._models[MOTH].reach) + 0.6)
+	# near the end of its death clip: down
+	view.update(game, 0.0, null, FoeClips.from_file(MODELS.scrapGoblin.path).seconds("die"))
+	assert_eq(view.dying_count(), 1)
+	assert_eq(_instances(view), 1)
