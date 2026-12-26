@@ -17,7 +17,7 @@ const CASTLE_MENDS := 0.25
 const WALL_PRICE := 90
 
 ## By type: its cost to build and to upgrade, and its health at each level. A house also pays every
-## morning; a tower shoots (`fires`).
+## morning; what shoots is in `SHOOTERS`.
 const BUILDINGS := {
 	&"castle": {"name": "Castle", "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
 	&"wall": {"name": "Wall", "cost": [15, 25, 45], "hp": [320, 620, 1100]},
