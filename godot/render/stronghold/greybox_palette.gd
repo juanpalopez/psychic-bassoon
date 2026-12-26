@@ -17,3 +17,5 @@ const HOUSE := Color("ead9b0")
 const ROOF := Color("b5533c")
 const CASTLE := Color("ded7c5")
 const CASTLE_ROOF := Color("2f5da0")
+## The ring under the foe the Knight goes after.
+const TARGET := Color("ff5c4d")

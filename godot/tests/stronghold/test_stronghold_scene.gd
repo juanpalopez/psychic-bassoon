@@ -197,6 +197,7 @@ func test_a_tap_on_a_foe_sends_the_knight_after_it() -> void:
 	_scene._process(Stronghold.TICK_SECONDS * 1.01)
 	assert_eq(_state.knight.target_id, orc.id)
 	_scene._process(0.0)
+	assert_true((_scene.get_node("Units") as StrongholdUnitsView).mark.visible)
 
 
 func test_steering_moves_the_knight_and_takes_them_in_hand() -> void:
