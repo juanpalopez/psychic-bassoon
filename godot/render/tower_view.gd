@@ -28,6 +28,9 @@ const SPIRE_SMALL := 0.75
 ## How many times faster than the ring its bobbins turn on their pegs. A bobbin looks the same
 ## after half a turn, so an even number brings them to rest with the ring.
 const REEL := -2.0
+## The light round its crystal at work: how wide, and how high over the crystal's foot.
+const HALO_SIZE := 1.6
+const HALO_UP := 0.4
 
 ## The merged pip meshes by pip count.
 static var _pip_meshes: Dictionary = {}
@@ -50,6 +53,7 @@ var _parts: Array[MeshInstance3D] = []
 var _spire: SpireMotion
 var _head: Node3D
 var _crystal: Node3D
+var _halo: MeshInstance3D
 var _head_rest := Basis.IDENTITY
 var _crystal_rest := Vector3.ZERO
 var _puffed := 0.0
@@ -212,6 +216,15 @@ func _find_spire(model: Node3D) -> void:
 	_spire = SpireMotion.new()
 	_head_rest = _head.basis
 	_crystal_rest = _crystal.position
+	_halo = MeshInstance3D.new()
+	_halo.name = "Halo"
+	_halo.mesh = QuadMesh.new()
+	_halo.material_override = PaperLook.material("crystal_halo")
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_halo.scale = Vector3.ONE * HALO_SIZE
+	_halo.extra_cull_margin = HALO_SIZE
+	_halo.position = _crystal_rest + Vector3(0.0, HALO_UP, 0.0)
+	model.add_child(_halo)
 	_pose_spire()
 
 
@@ -223,6 +236,8 @@ func _pose_spire() -> void:
 	var thin := 1.0 / sqrt(_spire.stretch)
 	var size := lerpf(1.0, SPIRE_SMALL, _spire.sunk)
 	_crystal.scale = Vector3(thin, _spire.stretch, thin) * size
+	_halo.visible = _spire.light > 0.0
+	_halo.set_instance_shader_parameter("lit", _spire.light)
 	for part in _parts:
 		part.set_instance_shader_parameter("lit", _spire.light)
 		part.set_instance_shader_parameter("beat", _spire.beat)

@@ -2,8 +2,8 @@
 ## fired; the drawing gives it a flight: the Spool Guard's paper dart flies straight to the
 ## foe and pops into paper scraps, the Thimble Mortar's crumpled pellet arcs over and bursts
 ## into confetti, a blast of either (the mortar's, the Aviary's dart bombs) leaves a ring as
-## wide as its splash, and the Prism Spire's beam is a rainbow of
-## split light that lasts as long as its lock, with a glow where it hits. Flights step at
+## wide as its splash, and the Prism Spire's beam lasts as long as its lock, thicker at each
+## level, with a star where it hits. Flights step at
 ## 12 frames a second like the rest of the stop-motion. Everything comes from small fixed
 ## pools, so nothing is created while playing, and nothing is random: the scraps' scatter is
 ## part of their mesh. It only reads.
@@ -15,7 +15,7 @@ enum Kind { DART, PELLET }
 ## The stop-motion frame rate the flights step at.
 const FPS := 12.0
 ## A shot costs a draw call in flight and one or two as it bursts, a beam two (its tube and
-## its glow), so the pools stay small for the phone budget of 120 draw calls; shots age in
+## its star), so the pools stay small for the phone budget of 120 draw calls; shots age in
 ## game time, so 3x speed does not keep more of them alive.
 const MAX_SHOTS := 32
 const MAX_BEAMS := 32
@@ -35,14 +35,14 @@ const BURST_SECONDS := 5.0 / 12.0
 ## The longest a shot can be on screen: a pellet's flight and burst (a dart lives at most
 ## DART_MAX + POP_SECONDS, which is shorter).
 const SHOT_SECONDS := PELLET_SECONDS + BURST_SECONDS
-const BEAM_WIDTH := 0.22
+## How thick the beam is with its glow at each level, in cells.
+const BEAM_WIDTHS: Array[float] = [0.075, 0.1, 0.13]
+## Half the size of the star where the beam hits, against the beam's thickness.
+const STAR_SIZE := 1.8
 const RING_HEIGHT := 0.03
-## Where up the drawn tower a shot leaves it, as a share of its height.
-const MUZZLE_SHARE := 0.8
 ## Where a shot or beam ends for a foe with no drawn height, above the ground.
 const BODY_HEIGHT := 0.4 * UnitSize.DRAWN
 const RING_COLOUR := Color(1.0, 0.85, 0.55, 0.45)
-const GLOW_COLOUR := Color(0.75, 0.9, 1.0, 1.0)
 const DART_MODEL := "res://assets/models/towers/spool_guard.glb"
 const DART_PART := "SpoolGuard_Dart"
 const DART_SCALE := 0.9
@@ -95,18 +95,15 @@ func _init() -> void:
 		_radius.append(PELLET_RADII[0])
 		_from.append(Vector3.ZERO)
 		_to.append(Vector3.ZERO)
-	var tube := _tube(BEAM_WIDTH / 2.0, 8)
+	var tube := _tube(0.5, 8)
 	var beam_material := PaperLook.material("prism_beam")
-	var glow := SphereMesh.new()
-	glow.radius = 0.22
-	glow.height = 0.44
-	glow.radial_segments = 10
-	glow.rings = 5
-	var glow_material := _unshaded(GLOW_COLOUR)
-	glow_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var star := QuadMesh.new()
+	var star_material := PaperLook.material("beam_star")
 	for i in MAX_BEAMS:
 		_beams.append(_node(tube, beam_material))
-		_glows.append(_node(glow, glow_material))
+		_glows.append(_node(star, star_material))
+		# the shader turns the flat star to the camera, past the box it is culled by
+		_glows[i].extra_cull_margin = 1.0
 		_beam_from.append(Vector3.ZERO)
 		_beam_to.append(Vector3.ZERO)
 
@@ -115,8 +112,9 @@ func _init() -> void:
 ## the middle of its socket block of `footprint` cells.
 static func muzzle(tower: Tower, surface: float, footprint: int = 1) -> Vector3:
 	var at := BoardSpace.footprint_centre(Vector2i(tower.col, tower.row), footprint)
-	var height := TowerView.height_of(tower.level, TowerLooks.for_type(tower.type))
-	return Vector3(at.x, surface + height * MUZZLE_SHARE, at.z)
+	var look := TowerLooks.for_type(tower.type)
+	var height := TowerView.height_of(tower.level, look)
+	return Vector3(at.x, surface + height * look.muzzle_share, at.z)
 
 
 ## Where a shot or beam lands on a foe at a sim position: `drawn` (`FoesView.hit_at` or
@@ -139,6 +137,11 @@ static func kind_for(type: String) -> Kind:
 ## How big the paper ball of a tower of `level` is, in cells.
 static func pellet_radius(level: int) -> float:
 	return PELLET_RADII[clampi(level, 0, PELLET_RADII.size() - 1)]
+
+
+## How thick the beam of a tower of `level` is, in cells.
+static func beam_width(level: int) -> float:
+	return BEAM_WIDTHS[clampi(level, 0, BEAM_WIDTHS.size() - 1)]
 
 
 ## How long a shot of `kind` takes to fly from `from` to `to`, in seconds.
@@ -231,8 +234,10 @@ func show_beams(game: GameState, surface_height: Callable, hit_at: Callable = Ca
 		_beam_from[shown] = muzzle(tower, surface, game.map.footprint)
 		var drawn: Vector3 = hit_at.call(foe.id) if hit_at.is_valid() else Vector3.INF
 		_beam_to[shown] = body_point(foe.x, foe.y, drawn)
-		_place_line(_beams[shown], _beam_from[shown], _beam_to[shown])
+		var width := beam_width(tower.level)
+		_place_line(_beams[shown], _beam_from[shown], _beam_to[shown], width)
 		_glows[shown].position = _beam_to[shown]
+		_glows[shown].scale = Vector3.ONE * width * STAR_SIZE
 		_glows[shown].visible = true
 		shown += 1
 	for i in range(shown, _beams_shown):
@@ -346,14 +351,14 @@ func _foe_with_id(game: GameState, id: int) -> Foe:
 	return null
 
 
-## Lays a unit-long tube between two points: centred between them, pointing along
-## them and stretched to their distance.
-func _place_line(line: MeshInstance3D, from: Vector3, to: Vector3) -> void:
+## Lays a unit tube between two points: centred between them, pointing along them,
+## stretched to their distance and `width` thick.
+func _place_line(line: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
 	var along := to - from
 	var up := Vector3.UP if absf(along.normalized().y) < 0.99 else Vector3.RIGHT
 	var facing := Basis.looking_at(along.normalized(), up)
 	# scale along the tube's own long axis, not along the world's
-	line.basis = facing * Basis.from_scale(Vector3(1.0, 1.0, along.length()))
+	line.basis = facing * Basis.from_scale(Vector3(width, width, along.length()))
 	line.position = (from + to) / 2.0
 	line.visible = true
 
