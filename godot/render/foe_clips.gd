@@ -35,6 +35,36 @@ func seconds(clip: String) -> float:
 	return (_count[clip] - 1) / RATE
 
 
+## The middle of the body in the last pose of `clip` (metres, from the model's origin): where a
+## fallen foe lies.
+func end_centre(clip: String) -> Vector3:
+	var points := posed(_first[clip] + _count[clip] - 1)
+	var box := AABB(points[0], Vector3.ZERO)
+	for point in points:
+		box = box.expand(point)
+	return box.get_center()
+
+
+## The mesh's points posed by texture row `row`, as the shader does it.
+func posed(row: int) -> PackedVector3Array:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var custom: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
+	var image := poses.get_image()
+	var out := PackedVector3Array()
+	for v in points.size():
+		var rest := Vector4(points[v].x, points[v].y, points[v].z, 1.0)
+		var at := Vector3.ZERO
+		for slot in 2:
+			var share := custom[v * 4 + 2] if slot == 0 else 1.0 - custom[v * 4 + 2]
+			var bone := int(custom[v * 4 + slot]) * TEXELS_PER_BONE
+			for axis in 3:
+				var texel := image.get_pixel(bone + axis, row)
+				at[axis] += share * Vector4(texel.r, texel.g, texel.b, texel.a).dot(rest)
+		out.append(at)
+	return out
+
+
 ## The texture row of `clip` at `time` seconds; a looping clip wraps, any other stops
 ## on its last pose.
 func row(clip: String, time: float, loops: bool) -> int:
@@ -94,7 +124,10 @@ func _flat_mesh(source: Mesh) -> ArrayMesh:
 		custom.append(0.0)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+	# the vertex colours tint the paint, so a model that has them keeps them
+	for kind: int in [
+		Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR, Mesh.ARRAY_INDEX
+	]:
 		arrays[kind] = from[kind]
 	arrays[Mesh.ARRAY_CUSTOM0] = custom
 	var made := ArrayMesh.new()

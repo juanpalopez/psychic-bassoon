@@ -1,4 +1,6 @@
-## The foes with a finished model and no clips yet: one mesh with its own painted map.
+## The finished foe models, each one mesh with its own painted map: the stills with no clips yet,
+## and the Razor Moth, which flies. Its rest mesh looks along the file's own axis, so what it
+## shows is measured on its poses.
 extends GutTest
 
 const MODELS := preload("res://render/foes_view.gd").MODELS
@@ -15,6 +17,9 @@ const MAP_WIDTH := {"inkShaman": 512, "cardboardGolem": 1024, "razorMoth": 512}
 ## How far a model's middle may sit from its own origin, in model units: the view turns and
 ## places it by that origin, so a model exported off it walks beside the road.
 const OFF_CENTRE := 0.2
+const STILL := ["inkShaman", "cardboardGolem"]
+## How far under a Goblin's head the Moth's wing tips go at the bottom of a beat (cells).
+const GOBLIN_DIP := 0.13
 
 
 func _view() -> FoesView:
@@ -43,7 +48,7 @@ func _glow_centre(view: FoesView, type: String) -> Vector3:
 	return sum / maxi(count, 1)
 
 
-func test_each_still_is_one_mesh_in_the_triangle_budget_with_no_clips_yet() -> void:
+func test_each_model_is_one_mesh_in_the_triangle_budget() -> void:
 	var view := _view()
 	for type: String in TRIANGLES:
 		assert_true(view.uses_model(type), type)
@@ -51,20 +56,31 @@ func test_each_still_is_one_mesh_in_the_triangle_budget_with_no_clips_yet() -> v
 		assert_eq(mesh.get_surface_count(), 1, type)
 		var indices: PackedInt32Array = _arrays(view, type)[Mesh.ARRAY_INDEX]
 		assert_between(indices.size() / 3, TRIANGLES[type].x, TRIANGLES[type].y, type)
+
+
+func test_a_still_has_no_clips_yet_and_the_moth_has_its_own() -> void:
+	for type: String in STILL:
 		assert_null(FoeClips.from_file(MODELS[type].path), type)
+	var moth := FoeClips.from_file(MODELS.razorMoth.path)
+	assert_not_null(moth)
+	# slow, even flaps (owner) and a fall like a leaf's; the Moth never attacks
+	assert_almost_eq(moth.seconds("walk"), 40.0 / FoeClips.RATE, 1e-5)
+	assert_almost_eq(moth.seconds("die"), 33.0 / FoeClips.RATE, 1e-5)
+	assert_gt(moth.seconds("hit"), 0.5)
 
 
-func test_each_still_wears_its_own_map_with_mipmaps() -> void:
+func test_each_model_wears_its_own_map_with_mipmaps() -> void:
 	var view := _view()
 	for type: String in TRIANGLES:
 		var paint := view.mesh_of(type).surface_get_material(0) as ShaderMaterial
-		assert_eq(paint.shader, PaperLook.material("painted_map").shader, type)
+		var look := "painted_map" if type in STILL else "painted_clips"
+		assert_eq(paint.shader, PaperLook.material(look).shader, type)
 		var map := paint.get_shader_parameter("colour_map") as Texture2D
 		assert_true(map.get_image().has_mipmaps(), type)
 		assert_eq(map.get_width(), MAP_WIDTH[type], type)
 
 
-func test_each_still_is_imported_as_the_clip_models_are() -> void:
+func test_each_model_is_imported_with_its_clips_frame_rate() -> void:
 	for type: String in TRIANGLES:
 		var config := ConfigFile.new()
 		assert_eq(config.load(MODELS[type].path + ".import"), OK, type)
@@ -75,7 +91,7 @@ func test_each_still_is_imported_as_the_clip_models_are() -> void:
 ## The view trusts the file for this: the next test only checks that it lifts what it is given.
 func test_each_still_is_exported_with_its_feet_on_its_origin() -> void:
 	var view := _view()
-	for type: String in TRIANGLES:
+	for type: String in STILL:
 		var box := view.mesh_of(type).get_aabb()
 		assert_almost_eq(box.position.y, 0.0, 0.01, type)
 		assert_almost_eq(box.get_center().x, 0.0, OFF_CENTRE, type)
@@ -109,28 +125,64 @@ func test_the_golem_looks_along_z() -> void:
 	assert_almost_eq(eyes.x, 0.0, 0.05)
 
 
+## The box of each pose of a Moth clip, in model units, turned to look along +Z as it is drawn.
+func _poses(clip: String) -> Array[AABB]:
+	var clips := FoeClips.from_file(MODELS.razorMoth.path)
+	var boxes: Array[AABB] = []
+	for row in range(clips.row(clip, 0.0, false), clips.row(clip, 99.0, false) + 1):
+		var points := clips.posed(row)
+		var box := AABB(points[0], Vector3.ZERO)
+		for point in points:
+			box = box.expand(point)
+		boxes.append(box)
+	return boxes
+
+
+## A view with one Moth drawn in it.
+func _with_moth() -> FoesView:
+	var view := _view()
+	var game := Game.create(42, 16, 11)
+	FoeSpawner.spawn(game, "razorMoth", 1, 0)
+	view.update(game, 0.0)
+	return view
+
+
+## How far over the road a point of the model at height `y` is drawn.
+func _over_road(view: FoesView, y: float) -> float:
+	var origin := view.drawn_position("razorMoth", 0).y
+	return origin + y * view.drawn_scale("razorMoth", 0) - FoesView.GROUND
+
+
+## It rests (the first pose of its hit) with its feet on its origin and its middle over it, 1.05
+## over the road. Its wings beat, so its lowest point moves: never further under that than the view
+## allows for where it rises over high ground.
 func test_the_moth_flies_over_the_road() -> void:
-	var view := _view()
-	var game := Game.create(42, 16, 11)
-	FoeSpawner.spawn(game, "razorMoth", 1, 0)
-	view.update(game, 0.0)
-	var scale := view.drawn_scale("razorMoth", 0)
-	var low := view.mesh_of("razorMoth").get_aabb().position.y * scale
-	assert_almost_eq(view.drawn_position("razorMoth", 0).y + low, FoesView.GROUND + 1.05, 1e-5)
+	var view := _with_moth()
+	var rest := _poses("hit")[0]
+	assert_almost_eq(rest.position.y, 0.0, 0.01)
+	assert_almost_eq(rest.get_center().x, 0.0, OFF_CENTRE)
+	assert_almost_eq(rest.get_center().z, 0.0, OFF_CENTRE)
+	assert_almost_eq(_over_road(view, rest.position.y), 1.05, 0.01)
+	var low := INF
+	for box in _poses("walk"):
+		low = minf(low, _over_road(view, box.position.y))
+	assert_between(low, 1.05 - FlyerDraw.FLIGHT_DIP, 1.05)
 
 
-## Its wings span 1.68 cells on the board (1.4 times the first still; owner).
+## Its wings span 1.68 cells on the board (1.4 times the first still; owner); in flight they
+## sweep down and past level.
 func test_the_moth_is_as_wide_as_designed() -> void:
-	var view := _view()
-	var game := Game.create(42, 16, 11)
-	FoeSpawner.spawn(game, "razorMoth", 1, 0)
-	view.update(game, 0.0)
-	var wide := view.mesh_of("razorMoth").get_aabb().size.x * view.drawn_scale("razorMoth", 0)
-	assert_almost_eq(wide, 1.68, 0.01)
+	var view := _with_moth()
+	var scale := view.drawn_scale("razorMoth", 0)
+	assert_almost_eq(view.mesh_of("razorMoth").get_aabb().size.z * scale, 1.68, 0.01)
+	var widest := 0.0
+	for box in _poses("walk"):
+		widest = maxf(widest, box.size.x * scale)
+	assert_between(widest, 1.68, 1.8)
 
 
-## Its legs pass over a Goblin's head, and a road wide enough for foes side by side shows a
-## curb beside it.
+## On every pose of its flight it is over a Goblin's head, but for the known dip of its wings at
+## the bottom of a beat; and a road wide enough for foes side by side shows a curb beside it.
 func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
 	var view := _view()
 	var game := Game.create(42, 16, 11)
@@ -138,26 +190,28 @@ func test_the_moth_clears_a_goblin_and_is_narrower_than_the_road() -> void:
 		FoeSpawner.spawn(game, type, 1, 0)
 	view.update(game, 0.0)
 	var goblin := view.mesh_of("scrapGoblin").get_aabb()
-	var head := view.drawn_position("scrapGoblin", 0).y
+	var head := view.drawn_position("scrapGoblin", 0).y - FoesView.GROUND
 	head += goblin.end.y * view.drawn_scale("scrapGoblin", 0)
-	var moth := view.mesh_of("razorMoth").get_aabb()
-	var scale := view.drawn_scale("razorMoth", 0)
-	var feet := view.drawn_position("razorMoth", 0).y + moth.position.y * scale
-	assert_gt(feet, head)
-	assert_lt(moth.size.x * scale, preload("res://content/valley/road_rules.gd").ROAD_WIDTH_CELLS)
+	var road: float = preload("res://content/valley/road_rules.gd").ROAD_WIDTH_CELLS
+	for box in _poses("walk"):
+		assert_gt(_over_road(view, box.position.y), head - GOBLIN_DIP)
+		assert_lt(box.size.x * view.drawn_scale("razorMoth", 0), road)
 
 
-## The head leans forward, so the tips of the feelers, its highest points, are ahead (+Z).
+## Its wings spread across +X, and the head leans forward, so the tips of the feelers, its
+## highest points at rest, are ahead (+Z).
 func test_the_moth_looks_along_z() -> void:
-	var view := _view()
-	var top := view.mesh_of("razorMoth").get_aabb().end.y
-	var ahead := 0.0
-	var points: PackedVector3Array = _arrays(view, "razorMoth")[Mesh.ARRAY_VERTEX]
+	var clips := FoeClips.from_file(MODELS.razorMoth.path)
+	# the first pose of the hit is the rest pose
+	var points := clips.posed(clips.row("hit", 0.0, false))
+	var box := _poses("hit")[0]
+	assert_gt(box.size.x, box.size.z, "wider than long")
+	var tips := 0
 	for at in points:
-		if at.y > top - 0.01:
-			ahead = at.z
+		if at.y > box.end.y - 0.01:
+			tips += 1
 			assert_gt(at.z, 0.0)
-	assert_ne(ahead, 0.0)
+	assert_gt(tips, 0)
 
 
 ## A headless run draws nothing, so the glow and the hurt tint are read from the shader.
@@ -255,3 +309,10 @@ func test_the_moths_mesh_is_closed() -> void:
 		if edges.get([edge[1], edge[0]], 0) != edges[edge]:
 			open += 1
 	assert_eq(open, 0)
+
+
+func test_the_moths_body_lies_well_under_its_origin_when_it_has_fallen() -> void:
+	var clips := FoeClips.from_file(MODELS.razorMoth.path)
+	var body := clips.end_centre("die")
+	assert_true(body.is_equal_approx(_poses("die")[-1].get_center()))
+	assert_lt(body.y, -0.4, "a fold about the origin would lift it")

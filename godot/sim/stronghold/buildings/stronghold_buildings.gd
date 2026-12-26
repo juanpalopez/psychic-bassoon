@@ -255,6 +255,7 @@ static func refresh_ways(state: StrongholdState) -> void:
 	state.targets.assign([state.castle])
 	for index in state.castle.cells:
 		state.solid[index] = RULES.SOLID_PRICE
+		state.blocks[index] = state.castle
 	var prices: Dictionary[int, int] = {}
 	var goals := state.castle.cells.duplicate()
 	for site in state.sites:

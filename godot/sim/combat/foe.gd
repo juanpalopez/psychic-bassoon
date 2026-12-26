@@ -3,6 +3,8 @@ class_name Foe
 extends RefCounted
 
 var id: int = 0
+## The skill it winds up, or null (`FoeSkills.give`).
+var skill: FoeSkill = null
 ## The wave it came in: its strength, and what it splits into, follow from it.
 var wave: int = 0
 ## A foe id from `content/foes.gd`, such as "scrapGoblin".

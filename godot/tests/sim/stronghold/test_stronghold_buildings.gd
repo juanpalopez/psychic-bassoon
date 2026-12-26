@@ -78,7 +78,7 @@ func test_a_wall_makes_the_way_dearer_until_it_falls() -> void:
 			fallen += 1
 	Stronghold.tick(state)
 	assert_eq(fallen, 5)
-	assert_eq(state.blocks.size(), 0)
+	assert_eq(state.blocks.size(), state.castle.cells.size())
 	assert_eq(_dearest_cave(state), before)
 
 
