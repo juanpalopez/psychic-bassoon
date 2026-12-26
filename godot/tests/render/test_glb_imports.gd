@@ -10,7 +10,6 @@ const EXCEPTIONS := [
 	"enemies/corrugated_orc.glb",
 	"enemies/scrap_goblin.glb",
 	"heroes/camp_cook.glb",
-	"heroes/knight_of_cardboard.glb",
 	"towers/guard_tent.glb",
 	"towers/kitchen_mess_tent.glb",
 	"towers/spool_guard.glb",
