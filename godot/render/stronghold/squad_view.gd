@@ -20,9 +20,7 @@ var _tick_seen := -1
 
 ## Shows every guard `alpha` of a tick after the last one and adds the bars of the hurt ones.
 func update(state: StrongholdState, alpha: float, bars: FoeBars) -> void:
-	if state.tick_count != _tick_seen:
-		_tick_seen = state.tick_count
-		_follow(state)
+	take(state)
 	for guard in state.guards:
 		var node := _nodes[guard.id]
 		var at := _from[guard.id].lerp(_to[guard.id], clampf(alpha, 0.0, 1.0))
@@ -37,7 +35,11 @@ func update(state: StrongholdState, alpha: float, bars: FoeBars) -> void:
 			bars.add(node.position + Vector3.UP * HEAD, share, FoeBars.GUARD)
 
 
-func _follow(state: StrongholdState) -> void:
+## Notes where the guards stand after a tick, like `StrongholdUnitsView.take`.
+func take(state: StrongholdState) -> void:
+	if state.tick_count == _tick_seen:
+		return
+	_tick_seen = state.tick_count
 	var here: Dictionary[int, bool] = {}
 	for guard in state.guards:
 		here[guard.id] = true
@@ -56,6 +58,8 @@ func _follow(state: StrongholdState) -> void:
 			_nodes[id].queue_free()
 			_nodes.erase(id)
 			_clips.erase(id)
+			_from.erase(id)
+			_to.erase(id)
 
 
 ## Towards its foe, else where it walks.

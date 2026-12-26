@@ -13,8 +13,7 @@ The owner played the first greybox: fixed building sites, time that stopped whil
 ## Decision
 - Buildings go up anywhere on open ground, "like StarCraft". Time never stops for building.
 - The hero attacks a chosen foe until another order stops it, moves with W A S D too, is easy to unselect and shows its health.
-- Nights bring swarms, foes near the hero turn on them, and there are more kinds of buildings.
-- Building must be cheaper.
+- Nights bring swarms, foes near the hero turn on them, there are more kinds of buildings, and building is cheaper.
 
 Claude's choices within that: walls are drawn cell by cell and upgraded in runs of eight, the Knight walks through them, they hurt what strikes them; a removed building pays half back; fallen foes leave Buttons.
 
@@ -23,5 +22,4 @@ Claude's choices within that: walls are drawn cell by cell and upgraded in runs 
 - A pause while building as in They Are Billions: dropped by the owner.
 
 ## Consequences
-- The numbers were tuned with a scripted player only; the owner's play decides.
-- Up to about a hundred foes at once; the phone still has to show 60 fps.
+- The numbers were tuned with a scripted player only, with about a hundred foes at once; the owner's play and the phone's frame rate decide.

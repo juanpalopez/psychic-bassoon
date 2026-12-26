@@ -91,6 +91,7 @@ func take(state: StrongholdState) -> void:
 		_copy_foes(state)
 		_copy_knight(state.knight)
 		_puppet.tick_count = state.tick_count
+		guards.take(state)
 
 
 ## Where the Knight is drawn, for the camera.
