@@ -118,7 +118,7 @@ const DAMAGE_PER_NIGHT := 0.05
 
 ## How strong each night's raid is, spent on foes by their price. It swells to a horde every few
 ## nights and then lets the player breathe; the last night is the largest.
-const SWARMS: Array[float] = [22.0, 36.0, 72.0, 54.0, 90.0, 155.0, 108.0, 155.0, 205.0, 310.0]
+const SWARMS: Array[float] = [20.0, 30.0, 54.0, 45.0, 72.0, 120.0, 90.0, 130.0, 180.0, 280.0]
 const FOE_PRICE := {&"scrapGoblin": 1.0, &"corrugatedOrc": 5.0}
 ## Orcs come from this night on; each foe is one with a chance that grows to `ORC_MOST`.
 const FIRST_ORC_NIGHT := 2
