@@ -5,7 +5,7 @@ class_name AudioPlayer
 extends Node
 
 const DIRECTORY := "res://assets/audio/"
-const SFX_VOICES := 8
+const SFX_VOICES := 11
 ## The voices that deaths and their grunts have to themselves: they are long, and in a crowd
 ## they would otherwise cut off shots and warnings.
 const DEATH_VOICES := 3

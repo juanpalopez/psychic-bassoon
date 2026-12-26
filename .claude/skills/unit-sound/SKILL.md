@@ -68,7 +68,7 @@ If a clip changes later, measure its cues again and move the layers. A new gener
 - `godot/render/sound_map.gd` maps game events to sounds. Use an event when the sim sends one (tower fired, foe killed, guard fell).
 - A build with the private sounds plays one of their numbered variations for the moments named in `SoundMap.PRIVATE_*` (`godot/render/private_sounds.gd`), and the public sound otherwise. To wire a new one, add its row there; blows and a shell's landing have no trigger yet.
 - Attack and strike clips loop and the sim sends no event per blow, so a blow's sound starts from the clip: the view plays it when the clip passes its cue. The Prism Spire's beam sends no event either; its hum follows the state of the beam. The sim does not change for a sound.
-- `audio_player.gd` has 8 voices and plays the same effect at most once in 60 ms. A crowd shares one blow sound. Deaths and their grunts have 3 of the voices to themselves; otherwise it has no priorities: a new sound takes the next voice of its group in turn, whatever plays there. Deaths and warnings must win over blows and shots, so the first PR that adds blow sounds adds that rule.
+- `audio_player.gd` has 11 voices and plays the same effect at most once in 60 ms. A crowd shares one blow sound. Deaths and their grunts have 3 of the voices to themselves; otherwise it has no priorities: a new sound takes the next voice of its group in turn, whatever plays there. Deaths and warnings must win over blows and shots, so the first PR that adds blow sounds adds that rule.
 - The loop of a beam or an aura stops when the state ends, and every sound stops with mute.
 - Capture a real wave with sound for the owner.
 

@@ -111,6 +111,17 @@ func test_many_deaths_cut_neither_a_warning_nor_a_shot() -> void:
 	assert_eq(_playing(player).count(DEATH), AudioPlayer.DEATH_VOICES)
 
 
+func test_a_warning_survives_seven_later_non_death_sounds() -> void:
+	var player := _player([])
+	var now := [0]
+	player.clock = func() -> int: return now[0]
+	player.play_sfx("paper_tear_short")
+	for i in 7:
+		now[0] += 1000
+		player.play_sfx("twang_spool_guard")
+	assert_has(_playing(player), SFX % "paper_tear_short")
+
+
 func test_a_goblin_grunts_on_about_one_death_in_three() -> void:
 	var player := _player([])
 	player.private_sounds._variations = {
