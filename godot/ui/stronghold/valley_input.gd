@@ -36,6 +36,8 @@ const WAYS: Dictionary[Key, Vector2] = {
 
 var _way := Vector2.ZERO
 var _pixel := Vector2.ZERO
+## Where the press began: a tap counts there, also when the finger slid on since.
+var _began := Vector2.ZERO
 var _down := false
 var _tap_waits := false
 var _next_in := 0.0
@@ -102,6 +104,7 @@ func _mouse(event: InputEventMouseButton) -> void:
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		_pixel = event.position
 		if event.pressed:
+			_began = _pixel
 			var finger := event.device == InputEvent.DEVICE_ID_EMULATION
 			_down = true
 			_tap_waits = true
@@ -110,6 +113,8 @@ func _mouse(event: InputEventMouseButton) -> void:
 				_send_tap()
 		else:
 			var whole := _down and not event.canceled
+			if _down and not whole:
+				moved.emit(_pixel, false)
 			_down = false
 			if whole and _tap_waits:
 				_send_tap()
@@ -125,7 +130,7 @@ func _mouse(event: InputEventMouseButton) -> void:
 
 func _send_tap() -> void:
 	_tap_waits = false
-	tapped.emit(_pixel)
+	tapped.emit(_began)
 
 
 ## How far apart two fingers are, or 0 for any other number of them.
