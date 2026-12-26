@@ -46,8 +46,11 @@ static func strike(game: GameState, fighter: Fighter, foe: Foe, speed_bonus: flo
 
 
 ## One tick of a held foe's blows. Returns whether it strikes now. A frozen foe's cooldown stands
-## still, so its next blow waits for the ice to go.
+## still, so its next blow waits for the ice to go. A foe winding up or recovering from its skill
+## does not strike: one body plays one move.
 static func foe_strikes(foe: Foe) -> bool:
+	if foe.skill != null and foe.skill.is_casting():
+		return false
 	if foe.freeze_timer <= RULES.TIMER_EPSILON:
 		foe.attack_cooldown -= Game.TICK_SECONDS
 	if foe.attack_cooldown <= RULES.TIMER_EPSILON and foe.alive:
