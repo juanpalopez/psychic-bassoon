@@ -134,3 +134,61 @@ func test_a_layout_carries_its_start_and_caps_from_its_tuning() -> void:
 	assert_eq(layout.hero_caps.size(), 3)
 	assert_eq(layout.hero_caps[0], Vector2i(ValleyPlan.Id.BROKEN_RIDGE, 37))
 	assert_eq(ValleyPlan.create(7, 32, 20).hero_start, -1, "the strip valley starts in its Meadow")
+
+
+## A 5 by 4 board with a wall in column 2 that is open only in the bottom row, and a closed cell
+## off on its own.
+func _walled_board() -> HeroGraph:
+	var graph := HeroGraph.new()
+	graph.cols = 5
+	graph.rows = 4
+	graph.open.resize(20)
+	graph.open.fill(1)
+	for y in 3:
+		graph.open[y * 5 + 2] = 0
+	graph.open[4] = 0
+	return graph
+
+
+func test_distances_walk_round_a_wall_and_stop_at_closed_cells() -> void:
+	var graph := _walled_board()
+	var expected := PackedInt32Array(
+		[0, 1, -1, 9, -1, 1, 2, -1, 8, 9, 2, 3, -1, 7, 8, 3, 4, 5, 6, 7]
+	)
+	assert_eq(graph._distances(Vector2i.ZERO), expected)
+	assert_eq(graph.steps(Vector2i.ZERO, Vector2i(3, 0)), 9)
+	assert_eq(graph.steps(Vector2i.ZERO, Vector2i(2, 0)), -1, "a closed end")
+	assert_eq(graph.steps(Vector2i(2, 0), Vector2i.ZERO), -1, "a closed start")
+
+
+func test_distances_from_a_closed_or_off_board_cell_reach_nothing() -> void:
+	var graph := _walled_board()
+	for start in [Vector2i(2, 0), Vector2i(-1, -1), Vector2i(5, 0)]:
+		for steps in graph._distances(start):
+			assert_eq(steps, -1, "from %s" % start)
+	assert_eq(graph.steps(Vector2i.ZERO, Vector2i(-1, -1)), -1)
+
+
+func test_a_cap_is_met_by_exactly_the_walk_and_names_the_steps() -> void:
+	var results := _stub_valley(42)
+	var graph := HeroGraph.create(results)
+	var from := graph._anchor(results[ValleyPlan.Id.SUNKEN_MEADOW].rect)
+	var walk := graph.steps(from, graph._anchor(results[0].rect))
+	var exact: Array[Vector2i] = [Vector2i(ValleyPlan.Id.OUTER_MARCH, walk)]
+	assert_eq(HeroGraph.problems(results, exact).size(), 0)
+	var short: Array[Vector2i] = [Vector2i(ValleyPlan.Id.OUTER_MARCH, walk - 1)]
+	var problems := HeroGraph.problems(results, short)
+	assert_eq(problems.size(), 1)
+	assert_eq(problems[0].text, "the hero needs %d steps from the start, cap %d" % [walk, walk - 1])
+
+
+func test_a_cap_on_a_zone_with_no_open_cell_reports_it_unreachable() -> void:
+	var results := _stub_valley(42)
+	var march := results[ValleyPlan.Id.OUTER_MARCH]
+	for x in range(march.rect.position.x, march.rect.end.x):
+		_wall(march, x)
+	var caps: Array[Vector2i] = [Vector2i(ValleyPlan.Id.OUTER_MARCH, 100)]
+	var problems := HeroGraph.problems(results, caps, ValleyPlan.Id.SUNKEN_MEADOW)
+	for problem in problems:
+		assert_false(problem.text.contains("needs 0"), problem.text)
+	assert_gt(problems.size(), 0)

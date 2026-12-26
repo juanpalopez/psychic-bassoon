@@ -9,6 +9,8 @@ const VALLEY := preload("res://content/valley/valley_rules.gd")
 const ROAD := preload("res://content/valley/road_rules.gd")
 const TOWERS := preload("res://content/towers.gd")
 const LAYOUT := preload("res://content/valley/layout_rules.gd")
+## How far past the gap asked about `square_gap` still looks, so rounding cannot matter.
+const NEAR_MARGIN := 0.001
 
 
 ## The road's bends: the cells where it turns. With `min_run` above 1 only a turn between two
@@ -43,10 +45,17 @@ static func candidates(result: SectionResult, blocked: Array[Rect2i]) -> Array[V
 	var size: int = RULES.GAME_SOCKET_FOOTPRINT
 	var out: Array[Vector2i] = []
 	var last_x := result.rect.end.x - size - result.margin.x
+	# a set, so a block asks for its own few cells and not for every road cell
+	var road := {}
+	for cell in result.road:
+		road[cell] = true
+	for cell in result.branch:
+		road[cell] = true
 	for y in range(result.rect.position.y, result.rect.end.y - size - result.margin.y + 1):
 		for x in range(result.rect.position.x, last_x + 1):
 			var block := Rect2i(x, y, size, size)
-			if _free(block, result, blocked) and off_band(result, block) and reaches(result, block):
+			# all three are pure, so their order is free: the dearest (the curve) goes last
+			if _free(block, road, blocked) and reaches(result, block) and off_band(result, block):
 				out.append(Vector2i(x, y))
 	return out
 
@@ -178,13 +187,11 @@ static func _main_road_first(result: SectionResult, sites: Array[Vector2i]) -> A
 	return first
 
 
-static func _free(block: Rect2i, result: SectionResult, blocked: Array[Rect2i]) -> bool:
-	for cell in result.road:
-		if block.has_point(cell):
-			return false
-	for cell in result.branch:
-		if block.has_point(cell):
-			return false
+static func _free(block: Rect2i, road: Dictionary, blocked: Array[Rect2i]) -> bool:
+	for y in range(block.position.y, block.end.y):
+		for x in range(block.position.x, block.end.x):
+			if road.has(Vector2i(x, y)):
+				return false
 	for rect in blocked:
 		if block.intersects(rect):
 			return false
@@ -301,29 +308,30 @@ static func off_band(result: SectionResult, block: Rect2i) -> bool:
 		return false
 	if gap >= keep + half * sqrt(2.0):
 		return true
-	return square_gap(result, block) >= keep
+	return square_gap(result, block, keep + NEAR_MARGIN) >= keep
 
 
 ## True when no cell of a square of any side is within the band (as `off_band` asks of a block).
 static func square_off_band(result: SectionResult, square: Rect2i) -> bool:
-	return (
-		result.road_width <= 0.0
-		or square_gap(result, square) >= result.road_width / 2.0 + ROAD.ROAD_CLEARANCE_CELLS
+	var keep := result.road_width / 2.0 + ROAD.ROAD_CLEARANCE_CELLS
+	return result.road_width <= 0.0 or square_gap(result, square, keep + NEAR_MARGIN) >= keep
+
+
+static func square_gap(result: SectionResult, block: Rect2i, within: float = 1.0e15) -> float:
+	var gap := _main_curve(result).rect_gap(
+		block.position.x, block.position.y, block.size.x, within
 	)
-
-
-static func square_gap(result: SectionResult, block: Rect2i) -> float:
-	var gap := _main_curve(result).rect_gap(block.position.x, block.position.y, block.size.x)
 	if result.feeder_curve != null:
 		gap = minf(
-			gap, result.feeder_curve.rect_gap(block.position.x, block.position.y, block.size.x)
+			gap,
+			result.feeder_curve.rect_gap(block.position.x, block.position.y, block.size.x, within)
 		)
 	elif not result.feeder.is_empty():
 		var feeder := RoadCurve.from_cells(result.feeder)
-		gap = minf(gap, feeder.rect_gap(block.position.x, block.position.y, block.size.x))
+		gap = minf(gap, feeder.rect_gap(block.position.x, block.position.y, block.size.x, within))
 	var lane := _branch_curve(result)
 	if lane != null:
-		gap = minf(gap, lane.rect_gap(block.position.x, block.position.y, block.size.x))
+		gap = minf(gap, lane.rect_gap(block.position.x, block.position.y, block.size.x, within))
 	return gap
 
 

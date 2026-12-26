@@ -96,10 +96,12 @@ static func problems(
 	var starts := [results[start]] if start >= 0 else _of_role(results, ValleyPlan.Id.SUNKEN_MEADOW)
 	if starts.is_empty():
 		return found
-	var from := graph._anchor(starts[0].rect)
+	# one fill from the start answers every cap
+	var walks := graph._distances(graph._anchor(starts[0].rect))
 	for target in caps:
 		for section in _of_role(results, target.x):
-			var steps := graph.steps(from, graph._anchor(section.rect))
+			var to := graph._anchor(section.rect)
+			var steps := walks[to.y * graph.cols + to.x] if graph._is_open(to) else -1
 			if steps < 0 or steps > target.y:
 				found.append(
 					ValleyChecks.Problem.make(
@@ -253,24 +255,45 @@ func _is_open(cell: Vector2i) -> bool:
 	)
 
 
-## Breadth-first distances from `start`, -1 where not reached.
+## Breadth-first distances from `start`, -1 where not reached. On cell indices with the bounds
+## and open tests written out: the layout checks run it often enough that calls and `Vector2i`s
+## cost most of it.
 func _distances(start: Vector2i) -> PackedInt32Array:
 	var dist := PackedInt32Array()
 	dist.resize(cols * rows)
 	dist.fill(-1)
 	if not _is_open(start):
 		return dist
-	dist[start.y * cols + start.x] = 0
-	var queue: Array[Vector2i] = [start]
+	var cells := open
+	var width := cols
+	var size := cols * rows
+	var queue := PackedInt32Array()
+	queue.resize(size)
+	queue[0] = start.y * width + start.x
+	dist[queue[0]] = 0
 	var head := 0
-	while head < queue.size():
-		var cell := queue[head]
+	var tail := 1
+	while head < tail:
+		var at := queue[head]
 		head += 1
-		for step in NEIGHBOURS:
-			var next := cell + step
-			if _is_open(next) and dist[next.y * cols + next.x] < 0:
-				dist[next.y * cols + next.x] = dist[cell.y * cols + cell.x] + 1
-				queue.append(next)
+		var next_steps := dist[at] + 1
+		var x := at % width
+		if x > 0 and cells[at - 1] == 1 and dist[at - 1] < 0:
+			dist[at - 1] = next_steps
+			queue[tail] = at - 1
+			tail += 1
+		if x < width - 1 and cells[at + 1] == 1 and dist[at + 1] < 0:
+			dist[at + 1] = next_steps
+			queue[tail] = at + 1
+			tail += 1
+		if at >= width and cells[at - width] == 1 and dist[at - width] < 0:
+			dist[at - width] = next_steps
+			queue[tail] = at - width
+			tail += 1
+		if at + width < size and cells[at + width] == 1 and dist[at + width] < 0:
+			dist[at + width] = next_steps
+			queue[tail] = at + width
+			tail += 1
 	return dist
 
 

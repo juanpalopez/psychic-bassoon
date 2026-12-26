@@ -35,6 +35,9 @@ var river_cells: Array[Vector2i] = []
 var route_segments: Array[StringName] = []
 ## The same for the fork's lower lane (#481), over the slots that have one; empty without a fork.
 var lane_segments: Array[StringName] = []
+## The map `generate` stitched to prove that this layout builds, kept so the caller does not
+## stitch the same inputs again.
+var stitched: GameMap
 
 
 ## The layout for a seed, or null (with an error) when no draw passes `problems` and stitches with
@@ -66,10 +69,10 @@ static func generate(
 
 
 static func _stitches(layout: ValleyLayout, data: Dictionary) -> bool:
-	var map := ValleyStitcher.build(
+	layout.stitched = ValleyStitcher.build(
 		layout.seed, layout.cols, layout.rows, sections(data), layout, true
 	)
-	return map != null
+	return layout.stitched != null
 
 
 ## The sections of a layout's zones, in their order: each zone gets the class of its kit.
@@ -133,8 +136,11 @@ func problems() -> Array[String]:
 	for cell in river_cells:
 		wet[cell] = true
 	var all_cells: Array[Vector2i] = []
+	# each spine is drawn once and its cells shared by the rules below
+	var roads: Array[Array] = []
 	for slot in slots:
 		var cells := RoadSpline.build(slot.spine).cells
+		roads.append(cells)
 		for cell in cells:
 			if not slot.rect.has_point(cell):
 				found.append("region %d: the spine leaves it at %s" % [slot.id, cell])
@@ -151,8 +157,8 @@ func problems() -> Array[String]:
 		if not dry:
 			found.append_array(_crossing_problems(slot, cells, slot.entry.y))
 	found.append_array(_lane_problems(all_cells))
-	found.append_array(_straight_problems())
-	found.append_array(_fork_problems(wet))
+	found.append_array(_straight_problems(roads))
+	found.append_array(_fork_problems(wet, roads))
 	return found
 
 
@@ -160,19 +166,21 @@ func problems() -> Array[String]:
 ## one wade of the river on its own level row, follows the lane rule and the straight-leg rule
 ## as a whole road, and keeps `LANE_APART` cells from the upper lane but near the fork and the
 ## merge.
-func _fork_problems(wet: Dictionary) -> Array[String]:
+func _fork_problems(wet: Dictionary, roads: Array[Array]) -> Array[String]:
 	var found: Array[String] = []
 	if not slots.any(func(slot: Slot) -> bool: return slot.has_branch()):
 		return found
 	var road: Array[Vector2i] = []
 	var own: Array[Vector2i] = []
 	var upper: Array[Vector2i] = []
+	var lanes := {}
 	for slot in slots:
-		var cells := RoadSpline.build(slot.spine).cells
+		var cells: Array[Vector2i] = roads[slot.id]
 		if not slot.has_branch():
 			road.append_array(cells)
 			continue
 		var lane := RoadSpline.build(slot.branch_spine).cells
+		lanes[slot.id] = lane
 		for cell in lane:
 			if not slot.rect.has_point(cell):
 				found.append("region %d: the lower lane leaves it at %s" % [slot.id, cell])
@@ -192,13 +200,7 @@ func _fork_problems(wet: Dictionary) -> Array[String]:
 	for group in straight_groups():
 		var cells: Array[Vector2i] = []
 		for id in group:
-			cells.append_array(
-				(
-					RoadSpline
-					. build(slots[id].branch_spine if slots[id].has_branch() else slots[id].spine)
-					. cells
-				)
-			)
+			cells.append_array(lanes.get(id, roads[id]))
 		if _longest_straight(cells) > LAYOUT.MAX_STRAIGHT:
 			found.append("regions %s: the lower lane runs straight for too long" % [group])
 	return found
@@ -217,12 +219,12 @@ static func _apart_problems(own: Array[Vector2i], upper: Array[Vector2i]) -> Arr
 
 ## No straight leg longer than `MAX_STRAIGHT` cells, also across the gates between regions (the
 ## Crossing's level approaches to the bridge excepted).
-func _straight_problems() -> Array[String]:
+func _straight_problems(roads: Array[Array]) -> Array[String]:
 	var found: Array[String] = []
 	for group in straight_groups():
 		var cells: Array[Vector2i] = []
 		for id in group:
-			cells.append_array(RoadSpline.build(slots[id].spine).cells)
+			cells.append_array(roads[id])
 		if _longest_straight(cells) > LAYOUT.MAX_STRAIGHT:
 			found.append("regions %s: the road runs straight for too long" % [group])
 	return found

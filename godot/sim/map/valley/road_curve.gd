@@ -38,11 +38,32 @@ func append_curve(other: RoadCurve) -> void:
 
 
 ## The distance from the point (x, y) to the curve's nearest segment, in cells. Plain floats, no
-## vectors: the socket placers call it for every anchor of a strip.
+## vectors: the socket placers call it for every anchor of a strip. The sums of `_gap_squared`
+## are written out here (same order, so the same double), as a call per segment costs most of it.
 func distance_to(x: float, y: float) -> float:
+	var px := xs
+	var py := ys
+	var last := px.size() - 1
 	var best := 1.0e30
-	for index in xs.size():
-		best = minf(best, _gap_squared(index, x, y))
+	for index in last + 1:
+		var next := index + 1 if index < last else last
+		var ax := px[index]
+		var ay := py[index]
+		var abx := px[next] - ax
+		var aby := py[next] - ay
+		var along := 0.0
+		var length_squared := abx * abx + aby * aby
+		if length_squared > 0.0:
+			along = ((x - ax) * abx + (y - ay) * aby) / length_squared
+			if along < 0.0:
+				along = 0.0
+			elif along > 1.0:
+				along = 1.0
+		var dx := ax + abx * along - x
+		var dy := ay + aby * along - y
+		var gap := dx * dx + dy * dy
+		if gap < best:
+			best = gap
 	return sqrt(best)
 
 
@@ -54,9 +75,10 @@ func segment_gap(index: int, x: float, y: float) -> float:
 
 ## The distance from the curve to the square of `size` cells whose corner cell is (`cell_x`,
 ## `cell_y`): 0 where it touches it. A road band covers a cell, and a socket block must keep off
-## the band, by this.
-func rect_gap(cell_x: int, cell_y: int, size: int) -> float:
-	var best := 1.0e30
+## the band, by this. A caller that only asks about gaps under `within` gets `within` for any
+## greater one, which skips the far segments from the start.
+func rect_gap(cell_x: int, cell_y: int, size: int, within: float = 1.0e15) -> float:
+	var best := within * within
 	var left := float(cell_x)
 	var top := float(cell_y)
 	var right := left + float(size)
