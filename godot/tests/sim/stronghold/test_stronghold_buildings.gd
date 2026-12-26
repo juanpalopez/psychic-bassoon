@@ -68,17 +68,17 @@ func test_a_wall_makes_the_way_dearer_until_it_falls() -> void:
 		if site.types.has(&"wall") and site.area == 0:
 			Stronghold.submit(state, StrongholdCommand.build(site.id, &"wall"))
 	Stronghold.tick(state)
-	assert_eq(_dearest_cave(state), before + RULES.WALL_PRICE)
+	assert_eq(_dearest_cave(state), before + RULES.BUILT_PRICE)
 	var fallen := 0
 	for site: StrongholdBuilding in state.sites:
 		if site.type == &"wall":
 			for cell in site.cells:
-				assert_eq(state.walls[cell], site)
+				assert_eq(state.blocks[cell], site)
 			StrongholdBuildings.hurt(state, site, 1e6)
 			fallen += 1
 	Stronghold.tick(state)
 	assert_eq(fallen, 5)
-	assert_eq(state.walls.size(), 0)
+	assert_eq(state.blocks.size(), 0)
 	assert_eq(_dearest_cave(state), before)
 
 

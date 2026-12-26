@@ -90,30 +90,30 @@ static func _building_in_reach(state: StrongholdState, foe: StrongholdFoe) -> St
 	return best
 
 
-## One step along its way, or the wall that stands in it.
+## One step along its way, or the building that stands in it.
 static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> StrongholdBuilding:
 	var numbers: Dictionary = RULES.FOES[foe.type]
 	var way := state.to_houses if numbers.raids else state.to_castle
 	var here := FreeWalk.cell_of(Vector2(foe.x, foe.y))
 	var next := way.next_cell(here)
-	var wall: StrongholdBuilding = state.walls.get(state.map.index(next))
-	if wall != null and wall != state.walls.get(state.map.index(here)):
-		return wall
+	var block: StrongholdBuilding = state.blocks.get(state.map.index(next))
+	if block != null and block != state.blocks.get(state.map.index(here)):
+		return block
 	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
 	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
 	var from := Vector2(foe.x, foe.y)
 	var went := FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
-	# a foe walks beside the middle of its cells, so it can brush a wall next to its way
-	wall = state.walls.get(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
-	if wall != null and wall != state.walls.get(state.map.index(here)):
+	# a foe walks beside the middle of its cells, so it can brush what stands next to its way
+	block = state.blocks.get(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
+	if block != null and block != state.blocks.get(state.map.index(here)):
 		foe.x = from.x
 		foe.y = from.y
-		return wall
+		return block
 	foe.walked += went
 	return null
 
 
-## Pushes foes that stand in each other apart, but never through a wall.
+## Pushes foes that stand in each other apart, but never into a building.
 static func _spread_crowd(state: StrongholdState) -> void:
 	for i in state.foes.size():
 		var foe := state.foes[i]
@@ -141,7 +141,7 @@ static func _shove(state: StrongholdState, foe: StrongholdFoe, push: Vector2) ->
 	var cell := FreeWalk.cell_of(to)
 	if not state.map.is_open(cell):
 		return
-	var wall: StrongholdBuilding = state.walls.get(state.map.index(cell))
-	if wall == null or wall == state.walls.get(state.map.index(FreeWalk.cell_of(from))):
+	var block: StrongholdBuilding = state.blocks.get(state.map.index(cell))
+	if block == null or block == state.blocks.get(state.map.index(FreeWalk.cell_of(from))):
 		foe.x = to.x
 		foe.y = to.y

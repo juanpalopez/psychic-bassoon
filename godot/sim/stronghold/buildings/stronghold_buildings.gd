@@ -108,19 +108,25 @@ static func refresh_ways(state: StrongholdState) -> void:
 	if not state.ways_changed:
 		return
 	state.ways_changed = false
-	state.walls.clear()
+	state.blocks.clear()
+	state.solid.clear()
 	state.targets.assign([state.castle])
+	for index in state.castle.cells:
+		state.solid[index] = RULES.SOLID_PRICE
 	var prices: Dictionary[int, int] = {}
 	var goals := state.castle.cells.duplicate()
 	for site in state.sites:
-		if site.standing and site.type == &"wall":
-			for cell in site.cells:
-				state.walls[cell] = site
-				prices[cell] = RULES.WALL_PRICE
-		elif site.standing:
+		if not site.standing:
+			continue
+		for index in site.cells:
+			state.blocks[index] = site
+			prices[index] = RULES.BUILT_PRICE
+			if site.type != &"wall":
+				state.solid[index] = RULES.SOLID_PRICE
+		if site.type != &"wall":
 			state.targets.append(site)
-			if site.type == &"house":
-				goals.append_array(site.cells)
+		if site.type == &"house":
+			goals.append_array(site.cells)
 	state.to_castle = FlowField.toward(state.map, state.castle.cells, prices)
 	state.to_houses = FlowField.toward(state.map, goals, prices)
 

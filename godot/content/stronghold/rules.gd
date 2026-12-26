@@ -13,8 +13,10 @@ const EARLY_NIGHT_SECONDS := 3.0
 const CASTLE_PAY := 30
 const CASTLE_MENDS := 0.25
 
-## What a walled cell adds to a way through it (`FlowField`: a step costs 10).
-const WALL_PRICE := 90
+## What a built cell adds to a way through it (`FlowField`: a step costs 10), and what it adds for
+## the Knight, who walks through walls but round everything else.
+const BUILT_PRICE := 90
+const SOLID_PRICE := 400
 
 ## By type: its cost to build and to upgrade, and its health at each level. A house also pays every
 ## morning; what shoots is in `SHOOTERS`.

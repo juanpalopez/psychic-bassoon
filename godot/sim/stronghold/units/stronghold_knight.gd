@@ -46,7 +46,9 @@ static func grow(state: StrongholdState) -> void:
 ## Sends the Knight to a point and off any foe. A point nobody can stand on is left alone.
 static func order(state: StrongholdState, to: Vector2) -> void:
 	if state.knight.alive():
-		var found := FreeWalk.path(state.map, Vector2(state.knight.x, state.knight.y), to)
+		var found := FreeWalk.path(
+			state.map, Vector2(state.knight.x, state.knight.y), to, state.solid
+		)
 		if not found.is_empty():
 			state.knight.path = found
 			state.knight.steering = Vector2.ZERO
@@ -115,11 +117,13 @@ static func _walk(state: StrongholdState, delta: float) -> void:
 	var knight := state.knight
 	if knight.steering != Vector2.ZERO:
 		var from := Vector2(knight.x, knight.y)
-		FreeWalk.toward(state.map, knight, from + knight.steering, RULES.KNIGHT.speed * delta)
+		FreeWalk.toward(
+			state.map, knight, from + knight.steering, RULES.KNIGHT.speed * delta, state.solid
+		)
 	if knight.path.is_empty():
 		return
 	var goal := knight.path[0]
-	var went := FreeWalk.toward(state.map, knight, goal, RULES.KNIGHT.speed * delta)
+	var went := FreeWalk.toward(state.map, knight, goal, RULES.KNIGHT.speed * delta, state.solid)
 	if went <= 0.0 or Vector2(knight.x, knight.y).distance_to(goal) < FreeWalk.ARRIVED:
 		knight.path.pop_front()
 
@@ -143,10 +147,10 @@ static func _chase(state: StrongholdState, delta: float) -> void:
 	if here.distance_to(there) < RULES.KNIGHT.stand_off + RULES.FOES[foe.type].radius:
 		knight.path.clear()
 		knight.look_wait = 0.0
-	elif FreeWalk.sees(state.map, here, there):
+	elif FreeWalk.sees(state.map, here, there, state.solid):
 		knight.path.assign([there])
 	elif knight.look_wait <= 0.0:
-		knight.path = FreeWalk.path(state.map, here, there)
+		knight.path = FreeWalk.path(state.map, here, there, state.solid)
 		knight.look_wait = RULES.KNIGHT.look_again
 
 
