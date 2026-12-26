@@ -20,6 +20,10 @@ const SHADOW_SHARE_OF_FALL := 0.6
 ## begins to rise over it (cells).
 const FLIGHT_DIP := 0.15
 const RISE_OVER := 1.0
+## Once it has lain, a fallen flyer takes these seconds to fold away, down to this share of its
+## size (not 0: a transform with no size has no inverse).
+const FOLD_SECONDS := 0.4
+const FOLD_LEAST := 0.01
 
 ## The height of the ground of a cell (`Board.surface_height`). Unset, the ground is the road's
 ## height everywhere. A board's ground does not change, so each cell is asked for once.
@@ -155,3 +159,16 @@ static func landing_drop(
 static func flight_raise(ground: float, distance: float, fly: float, half: float) -> float:
 	var need := maxf(ground + FLIGHT_DIP - Board.ROAD_HEIGHT - fly, 0.0)
 	return need * (1.0 - smoothstep(half, half + RISE_OVER, distance))
+
+
+## The share of its size a fallen flyer has `age` seconds after it was struck, when it is gone at
+## `end` seconds.
+static func fold_share(age: float, end: float) -> float:
+	return maxf(1.0 - smoothstep(end - FOLD_SECONDS, end, age), FOLD_LEAST)
+
+
+## `lies` shrunk to `share` of its size about the model's point `body`, where the body lies: the
+## death clip carries it far from the model's origin, so it must not shrink about that.
+static func folded(lies: Transform3D, body: Vector3, share: float) -> Transform3D:
+	var basis := lies.basis * share
+	return Transform3D(basis, lies * body - basis * body)
