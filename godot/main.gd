@@ -547,6 +547,7 @@ func _start(map_seed: int) -> void:
 	)
 	# the board draws the game's own map (the diorama is built from its snapshot)
 	_board.show_map(_game.map, _game.routes)
+	_foes.flyers.surface = _board.surface_height
 	_clock = Clock.new()
 	_foes.reset()
 	_minimap.bind(_game)
