@@ -34,8 +34,8 @@ func is_reached(cell: Vector2i) -> bool:
 	return map.contains(cell) and costs[map.index(cell)] < UNREACHED
 
 
-## The next cell on the cheapest way to the goal, or the cell itself at the goal and where there is no
-## way. A straight step wins a tie, because it comes first in `StrongholdMap.STEPS`.
+## The next cell on the cheapest way to the goal, or the cell itself at the goal and where there
+## is no way. A straight step wins a tie, because it comes first in `StrongholdMap.STEPS`.
 func next_cell(cell: Vector2i) -> Vector2i:
 	if not map.contains(cell):
 		return cell
