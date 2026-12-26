@@ -177,7 +177,7 @@ The initial release should allow one directly commanded hero at a time. Addition
 **Role:** support; controls a stretch of road and keeps guards standing.  
 **Visual:** folded recipe-paper apron/cape, tied ration satchel, oversized matte ladle, cream/kraft/ochre and small blue details; wider silhouette than the Knight, no large shield.
 
-The attack and the passive are the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-cook-feeds-towers.md`), the active that of 2026-12-26 (`docs/lessons/2026-12-26-camp-cook-stew-throw.md`). All numbers are untested starting points.
+The attack and the passive are the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-cook-feeds-towers.md`), and so is the active's idea, a big stew throw on a long cooldown that damages and slows foes, of 2026-12-26 (`docs/lessons/2026-12-26-camp-cook-stew-throw.md`). The active's details below (three pools, target, refusal, cancel) are Claude's proposal, and all numbers are untested starting points.
 
 - **Body:** 380 HP; armour 2; speed 1.5 cells/s; respawn 15 s.
 - **Attack — ladle backhand:** 30 damage every 1.2 s to the held foe, 15 to other ground foes within 0.8 cells.
