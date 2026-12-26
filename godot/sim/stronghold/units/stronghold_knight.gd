@@ -64,7 +64,6 @@ static func order(state: StrongholdState, to: Vector2) -> void:
 			state.knight.path = found
 			state.knight.steering = Vector2.ZERO
 			state.knight.target_id = -1
-			state.knight.ordered = false
 
 
 static func steer(state: StrongholdState, direction: Vector2) -> void:
@@ -76,7 +75,6 @@ static func steer(state: StrongholdState, direction: Vector2) -> void:
 		knight.steering = direction.limit_length(1.0)
 		knight.path.clear()
 		knight.target_id = -1
-		knight.ordered = false
 
 
 ## Goes after a foe until it falls or the player gives another order.
@@ -152,6 +150,8 @@ static func _chase(state: StrongholdState, delta: float) -> void:
 	var knight := state.knight
 	var here := Vector2(knight.x, knight.y)
 	var foe := StrongholdFoes.find(state, knight.target_id)
+	if foe != null and not knight.ordered and not _near_post(knight, foe):
+		foe = null
 	if foe == null:
 		if knight.target_id >= 0:
 			knight.path.clear()
@@ -178,6 +178,10 @@ static func _chase(state: StrongholdState, delta: float) -> void:
 		knight.look_wait = RULES.KNIGHT.look_again
 
 
+static func _near_post(knight: StrongholdKnight, foe: StrongholdFoe) -> bool:
+	return knight.post.distance_to(Vector2(foe.x, foe.y)) < RULES.KNIGHT.next_foe
+
+
 ## The nearest foe they can see among those within `next_foe` of their post, or null.
 static func _next_foe(state: StrongholdState) -> StrongholdFoe:
 	var here := Vector2(state.knight.x, state.knight.y)
@@ -188,7 +192,7 @@ static func _next_foe(state: StrongholdState) -> StrongholdFoe:
 		var gap := here.distance_to(at)
 		if foe.hp <= 0.0 or gap >= best_gap:
 			continue
-		if state.knight.post.distance_to(at) >= RULES.KNIGHT.next_foe:
+		if not _near_post(state.knight, foe):
 			continue
 		if FreeWalk.sees(state.map, here, at, state.solid):
 			best = foe
