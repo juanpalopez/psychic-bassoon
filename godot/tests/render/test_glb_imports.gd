@@ -13,7 +13,6 @@ const EXCEPTIONS := [
 	"heroes/knight_of_cardboard.glb",
 	"towers/guard_tent.glb",
 	"towers/kitchen_mess_tent.glb",
-	"towers/prism_spire.glb",
 	"towers/spool_guard.glb",
 	"towers/thimble_mortar.glb",
 	"units/guard.glb",
@@ -56,6 +55,9 @@ func test_every_animated_model_imports_with_the_optimizer_off() -> void:
 			seen += 1
 			if not _keeps_every_key(path):
 				thinned.append(path.trim_prefix(MODELS + "/"))
-	thinned.sort()
 	assert_gt(seen, 0)
-	assert_eq(thinned, Array(EXCEPTIONS, TYPE_STRING, "", null))
+	# as text, so a failure names the model
+	var added := thinned.filter(func(path: String) -> bool: return not path in EXCEPTIONS)
+	var stale := EXCEPTIONS.filter(func(path: String) -> bool: return not path in thinned)
+	assert_eq(", ".join(added), "", "imports with the optimizer on: turn it off")
+	assert_eq(", ".join(stale), "", "no longer an exception: take it off the list")
