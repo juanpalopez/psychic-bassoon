@@ -49,6 +49,7 @@ static func tick(state: StrongholdState) -> void:
 		return
 	StrongholdDays.step(state, TICK_SECONDS)
 	StrongholdKnight.step(state, TICK_SECONDS)
+	StrongholdGuards.step(state, TICK_SECONDS)
 	StrongholdFoes.step(state, TICK_SECONDS)
 	StrongholdShooters.step(state, TICK_SECONDS)
 	StrongholdMess.step(state, TICK_SECONDS)

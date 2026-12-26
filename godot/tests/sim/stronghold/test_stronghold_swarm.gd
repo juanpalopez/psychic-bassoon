@@ -93,6 +93,21 @@ func test_a_swarm_spreads_out_across_cells() -> void:
 	assert_lt(touching, 10)
 
 
+func test_two_chasers_come_at_the_knight_from_two_sides() -> void:
+	var state := StrongholdKit.quiet_night()
+	var ends: Array[float] = []
+	for side: float in [-1.0, 1.0]:
+		var foe := _chaser(state, &"scrapGoblin", 4.0)
+		foe.side = side
+		foe.chasing = true
+		foe.id = 1
+		for i in 20:
+			StrongholdFoes._walk(state, foe, Stronghold.TICK_SECONDS)
+		ends.append(foe.y - state.knight.y)
+	assert_gt(ends[0], 0.3)
+	assert_lt(ends[1], -0.3)
+
+
 func test_a_chasing_foe_leaves_the_house_beside_it_alone() -> void:
 	var state := StrongholdKit.quiet_night()
 	var house := StrongholdKit.put(state, &"house", Vector2i(30, 25))

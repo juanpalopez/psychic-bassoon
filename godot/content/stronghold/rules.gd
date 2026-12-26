@@ -15,7 +15,7 @@ const CASTLE_MENDS := 0.25
 
 ## What a built cell adds to a way through it (`FlowField`: a step costs 10), and what it adds for
 ## the Knight, who walks through walls but round everything else.
-const BUILT_PRICE := 90
+const BUILT_PRICE := 30
 const SOLID_PRICE := 400
 ## The player builds anywhere on open ground, but not this near a cave or right beside the castle.
 const CAVE_ROOM := 5
@@ -30,13 +30,13 @@ const PAID_BACK := 0.5
 ## By type: the side of its square in cells, its cost to build and to upgrade, and its health at
 ## each level. A house also pays every morning; a wall hurts what strikes it by `thorns`; what
 ## shoots is in `SHOOTERS`. `flat` ones are walked over: stakes hurt who stands on them by
-## `pierces` a second and wear off by as much. A Mess Tent gives the Knight and hurt buildings
-## within `cares` cells `mends` health a second.
+## `pierces` a second and wear off by as much. A Mess Tent gives the Knight, guards and hurt
+## buildings within `cares` cells `mends` health a second.
 const BUILDINGS := {
 	&"castle":
 	{"name": "Castle", "size": 3, "cost": [0, 80, 140], "hp": [800, 1200, 1800], "reach": 2.5},
 	&"wall":
-	{"name": "Wall", "size": 1, "cost": [2, 4, 7], "hp": [90, 180, 340], "thorns": [2, 5, 10]},
+	{"name": "Wall", "size": 1, "cost": [2, 4, 7], "hp": [120, 260, 500], "thorns": [2, 4, 8]},
 	&"house":
 	{
 		"name": "House",
@@ -58,6 +58,8 @@ const BUILDINGS := {
 	},
 	&"prismSpire":
 	{"name": "Prism Spire", "size": 2, "cost": [35, 45, 70], "hp": [120, 180, 260], "reach": 1.4},
+	&"guardTent":
+	{"name": "Guard Tent", "size": 2, "cost": [40, 55, 90], "hp": [160, 240, 360], "reach": 1.4},
 	&"stakes":
 	{
 		"name": "Stakes",
@@ -108,13 +110,15 @@ const FOES := {
 const ANGRY_SECONDS := 5.0
 const ANGRY_SIGHT := 7.0
 const LOOK_TICKS := 6
+## How far to its side a foe comes at the Knight, as a share of the way still left.
+const SURROUND := 0.6
 ## How much stronger foes are each night after the first.
 const HP_PER_NIGHT := 0.1
 const DAMAGE_PER_NIGHT := 0.05
 
 ## How strong each night's raid is, spent on foes by their price. It swells to a horde every few
 ## nights and then lets the player breathe; the last night is the largest.
-const SWARMS: Array[float] = [18.0, 30.0, 60.0, 45.0, 75.0, 130.0, 90.0, 130.0, 170.0, 260.0]
+const SWARMS: Array[float] = [20.0, 30.0, 54.0, 45.0, 72.0, 120.0, 90.0, 130.0, 180.0, 280.0]
 const FOE_PRICE := {&"scrapGoblin": 1.0, &"corrugatedOrc": 5.0}
 ## Orcs come from this night on; each foe is one with a chance that grows to `ORC_MOST`.
 const FIRST_ORC_NIGHT := 2
@@ -139,8 +143,8 @@ const CROWD_PUSH := 0.25
 ## `look_again` seconds, and when it falls go on to the next foe within `next_foe` cells.
 const KNIGHT := {
 	"hp": 260.0,
-	"damage": 15.0,
-	"interval": 0.45,
+	"damage": 20.0,
+	"interval": 0.6,
 	"reach": 1.7,
 	"speed": 4.4,
 	"stand_off": 1.0,
@@ -156,8 +160,20 @@ const KNIGHT := {
 }
 ## Where the Knight starts and comes back, in cells.
 const KNIGHT_HOME := Vector2(34.5, 25.0)
-## A foe strikes the Knight from this far, plus its own radius.
+## A foe strikes the Knight or a guard from this far, plus its own radius.
 const KNIGHT_GAP := 0.9
+
+## Each of the three guards of a Guard Tent, by its level: they go after foes within `sight` of
+## their post, and a fallen one is back after a while.
+const GUARD := {
+	"hp": [45.0, 80.0, 140.0],
+	"damage": [7.0, 12.0, 20.0],
+	"interval": 0.7,
+	"reach": 0.9,
+	"speed": 2.8,
+	"sight": 5.0,
+	"back_after": 14.0,
+}
 
 ## What shoots: damage and range by level. `splash` also hurts foes this near the target, `slows`
 ## holds them back for so many seconds.
