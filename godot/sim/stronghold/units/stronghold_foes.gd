@@ -1,0 +1,120 @@
+## Foes: they walk down the ways to the castle or the nearest house, break the walls and buildings
+## in their path and keep apart from each other.
+class_name StrongholdFoes
+extends RefCounted
+
+const RULES := preload("res://content/stronghold/rules.gd")
+
+
+static func spawn(state: StrongholdState, type: StringName, cell: Vector2i) -> StrongholdFoe:
+	var numbers: Dictionary = RULES.FOES[type]
+	var nights := float(maxi(0, state.night - 1))
+	var foe := StrongholdFoe.new()
+	foe.id = state.next_id
+	state.next_id += 1
+	foe.type = type
+	foe.x = float(cell.x) + state.rng.next_float()
+	foe.y = float(cell.y) + state.rng.next_float()
+	foe.max_hp = numbers.hp * (1.0 + RULES.HP_PER_NIGHT * nights)
+	foe.hp = foe.max_hp
+	foe.damage = numbers.damage * (1.0 + RULES.DAMAGE_PER_NIGHT * nights)
+	foe.side = state.rng.next_float() * 2.0 - 1.0
+	state.foes.append(foe)
+	return foe
+
+
+static func step(state: StrongholdState, delta: float) -> void:
+	for foe in state.foes:
+		foe.cooldown = maxf(0.0, foe.cooldown - delta)
+		var target := _building_in_reach(state, foe)
+		if target == null:
+			target = _walk(state, foe, delta)
+		foe.striking = target != null
+		if target != null:
+			_strike(state, foe, target)
+		if state.outcome != StrongholdState.Outcome.PLAYING:
+			return
+	_spread_crowd(state)
+
+
+## Takes the fallen off the board.
+static func clear_fallen(state: StrongholdState) -> void:
+	var alive: Array[StrongholdFoe] = []
+	for foe in state.foes:
+		if foe.hp > 0.0:
+			alive.append(foe)
+		else:
+			state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.FOE_DIED, foe.id))
+	state.foes = alive
+
+
+static func _strike(state: StrongholdState, foe: StrongholdFoe, target: StrongholdBuilding) -> void:
+	foe.strikes_at = Vector2(target.x, target.y)
+	if foe.cooldown <= 0.0:
+		foe.cooldown = RULES.FOES[foe.type].interval
+		StrongholdBuildings.hurt(state, target, foe.damage)
+
+
+## The nearest building it can strike from where it stands. Walls do not count: a foe strikes a
+## wall only when its way leads through it.
+static func _building_in_reach(state: StrongholdState, foe: StrongholdFoe) -> StrongholdBuilding:
+	var best: StrongholdBuilding = null
+	var best_gap := INF
+	var radius: float = RULES.FOES[foe.type].radius
+	for building in state.targets:
+		if not building.standing:
+			continue
+		var gap := Vector2(building.x - foe.x, building.y - foe.y).length()
+		if gap < RULES.BUILDINGS[building.type].reach + radius and gap < best_gap:
+			best = building
+			best_gap = gap
+	return best
+
+
+## One step along its way, or the wall that stands in it.
+static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> StrongholdBuilding:
+	var numbers: Dictionary = RULES.FOES[foe.type]
+	var way := state.to_houses if numbers.raids else state.to_castle
+	var here := FreeWalk.cell_of(Vector2(foe.x, foe.y))
+	var next := way.next_cell(here)
+	var wall: StrongholdBuilding = state.walls.get(state.map.index(next))
+	if wall != null and wall != state.walls.get(state.map.index(here)):
+		return wall
+	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
+	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
+	foe.walked += FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
+	return null
+
+
+## Pushes foes that stand in each other apart, but never through a wall.
+static func _spread_crowd(state: StrongholdState) -> void:
+	for i in state.foes.size():
+		var foe := state.foes[i]
+		var radius: float = RULES.FOES[foe.type].radius
+		for j in range(i + 1, state.foes.size()):
+			var other := state.foes[j]
+			var room: float = radius + RULES.FOES[other.type].radius
+			var dx := other.x - foe.x
+			var dy := other.y - foe.y
+			if absf(dx) >= room or absf(dy) >= room:
+				continue
+			var gap := sqrt(dx * dx + dy * dy)
+			if gap >= room or gap <= 0.0:
+				continue
+			var push := Vector2(dx, dy) / gap * (room - gap) * RULES.CROWD_PUSH
+			_shove(state, foe, -push)
+			_shove(state, other, push)
+
+
+## A shoved foe stands exactly where it was checked to fit: adding the push to `x` and `y` again
+## could round to the other side of a cell's edge and leave it stuck in a cliff.
+static func _shove(state: StrongholdState, foe: StrongholdFoe, push: Vector2) -> void:
+	var from := Vector2(foe.x, foe.y)
+	var to := from + push
+	var cell := FreeWalk.cell_of(to)
+	if not state.map.is_open(cell):
+		return
+	var wall: StrongholdBuilding = state.walls.get(state.map.index(cell))
+	if wall == null or wall == state.walls.get(state.map.index(FreeWalk.cell_of(from))):
+		foe.x = to.x
+		foe.y = to.y

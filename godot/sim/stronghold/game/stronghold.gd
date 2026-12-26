@@ -16,6 +16,7 @@ static func create(seed: int) -> StrongholdState:
 	state.clock = RULES.FIRST_DAY_SECONDS
 	StrongholdBuildings.place(state)
 	StrongholdBuildings.refresh_ways(state)
+	StrongholdDays.plan_raid(state)
 	return state
 
 
@@ -34,6 +35,9 @@ static func tick(state: StrongholdState) -> void:
 	for command in commands:
 		_apply(state, command)
 	StrongholdBuildings.refresh_ways(state)
+	StrongholdDays.step(state, TICK_SECONDS)
+	StrongholdFoes.step(state, TICK_SECONDS)
+	StrongholdFoes.clear_fallen(state)
 	state.tick_count += 1
 
 
@@ -41,3 +45,5 @@ static func _apply(state: StrongholdState, command: StrongholdCommand) -> void:
 	match command.kind:
 		StrongholdCommand.Kind.BUILD:
 			StrongholdBuildings.build(state, command)
+		StrongholdCommand.Kind.START_NIGHT:
+			StrongholdDays.start_night(state)
