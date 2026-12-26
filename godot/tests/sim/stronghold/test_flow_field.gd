@@ -59,11 +59,14 @@ func test_a_goal_nobody_can_stand_on_is_no_goal() -> void:
 
 
 func test_each_step_costs_what_it_brings_nearer() -> void:
-	var map := StrongholdMap.valley()
+	var rows: Array[String] = []
+	rows.resize(12)
+	rows.fill("000000000000")
+	var map := StrongholdMap.from_rows(rows)
 	var walls: Dictionary[int, int] = {}
-	for y in range(19, 25):
-		walls[map.index(Vector2i(45, y))] = 90
-	var field := _field(map, VALLEY.CASTLE.get_center(), walls)
+	for index in range(0, map.ground.size(), 3):
+		walls[index] = index % 7
+	var field := _field(map, Vector2i(6, 6), walls)
 	for index in map.ground.size():
 		var cell := map.cell_at(index)
 		var next := field.next_cell(cell)
