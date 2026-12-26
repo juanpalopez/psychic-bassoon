@@ -5,6 +5,7 @@ extends GutTest
 const PAPER := "res://assets/textures/paper"
 const MODELS := "res://assets/models"
 const LOSSY := 1
+const QUALITY := 0.9
 ## Numbers for the shaders, not a picture: lossy storage would change them.
 const DATA := ["paper_noise.png.import"]
 
@@ -17,6 +18,7 @@ func test_the_paper_pictures_are_stored_lossy() -> void:
 		var settings := ConfigFile.new()
 		assert_eq(settings.load(PAPER.path_join(file)), OK, file)
 		assert_eq(settings.get_value("params", "compress/mode"), LOSSY, file)
+		assert_eq(settings.get_value("params", "compress/lossy_quality"), QUALITY, file)
 		checked += 1
 	assert_gt(checked, 0)
 
@@ -28,9 +30,13 @@ func test_no_model_holds_a_lossless_map() -> void:
 			if not file.ends_with(".glb"):
 				continue
 			for map in _maps_of(MODELS.path_join(folder).path_join(file)):
-				assert_false(
-					map is ImageTexture,
-					"%s: set import_script/path to tools/compress_model_textures.gd" % file
+				# a map the importer extracts (its default for a new model) is lossless too
+				assert_true(
+					map is PortableCompressedTexture2D,
+					(
+						"%s: set gltf/embedded_image_handling to 3 and " % file
+						+ "import_script/path to tools/compress_model_textures.gd"
+					)
 				)
 				maps += 1
 	assert_gt(maps, 0)
