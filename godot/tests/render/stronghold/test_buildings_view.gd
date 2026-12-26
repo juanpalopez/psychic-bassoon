@@ -126,3 +126,11 @@ func test_every_building_is_drawn_and_a_spire_wakes_while_it_shoots() -> void:
 			_view.sync(_state)
 			assert_false(tower.locked)
 		StrongholdBuildings.remove(_state, site.id)
+
+
+func test_a_tower_that_shoots_in_the_tick_it_goes_up_in_is_no_error() -> void:
+	var site := StrongholdKit.put(_state, &"spoolGuard")
+	_view.fire(site.id, Vector3.ZERO)
+	assert_engine_error_count(0)
+	_view.sync(_state)
+	assert_true(_view._nodes.has(site.id))
