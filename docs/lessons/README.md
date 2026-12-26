@@ -11,6 +11,9 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci-check | godot/tests/render/test_texture_storage.gd |
 | 2026-12-26 | decision | Make the Camp Cook's special skill a big stew throw, not feeding towers | sim | none | GDD.md, UNIT_ROSTER.md, docs/art/units/camp-cook.md |
 | 2026-12-26 | decision | Stop a foe's wind-up only by a freeze or the hero, and strike nobody while casting | sim | none | UNIT_ROSTER.md |
+| 2026-12-26 | lesson | Do not count on a Tripo texture run to add detail to a low-triangle card model | render | none | docs/lessons/2026-12-26-tripo-texture-flat-on-low-poly.md |
+| 2026-12-26 | lesson | Fix only the overlaps a player sees, and keep the approved shapes | render | none | docs/lessons/2026-12-26-fix-only-visible-overlaps.md |
+| 2026-12-26 | lesson | Give a painted map embedded in a GLB its mipmaps | render | none | docs/lessons/2026-12-26-glb-map-has-no-mipmaps.md |
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-25 | lesson | Run the CI game-time command after a change to foe numbers | ci | none | |
 | 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |
