@@ -25,6 +25,9 @@ static func spawn(state: StrongholdState, type: StringName, cell: Vector2i) -> S
 
 static func step(state: StrongholdState, delta: float) -> void:
 	for foe in state.foes:
+		# the Knight strikes first, and what fell to them strikes no more
+		if foe.hp <= 0.0:
+			continue
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
 		if _strike_knight(state, foe):
 			continue
