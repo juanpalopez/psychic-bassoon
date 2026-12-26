@@ -82,7 +82,15 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 		return wall
 	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
 	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
-	foe.walked += FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
+	var from := Vector2(foe.x, foe.y)
+	var went := FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
+	# a foe walks beside the middle of its cells, so it can brush a wall next to its way
+	wall = state.walls.get(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
+	if wall != null and wall != state.walls.get(state.map.index(here)):
+		foe.x = from.x
+		foe.y = from.y
+		return wall
+	foe.walked += went
 	return null
 
 
