@@ -1,0 +1,99 @@
+## The numbers of the stronghold redesign, from the browser sketch the owner played
+## (2026-12-26). Speeds are in cells a second, times in seconds, reaches in cells.
+extends RefCounted
+
+const NIGHTS := 10
+const FIRST_DAY_SECONDS := 60.0
+const DAY_SECONDS := 40.0
+const START_BUTTONS := 90
+## Starting the night early pays one Button for this many seconds left of the day.
+const EARLY_NIGHT_SECONDS := 3.0
+
+## What the castle pays every morning, and the share of its health it gets back.
+const CASTLE_PAY := 30
+const CASTLE_MENDS := 0.25
+
+## What a walled cell adds to a way through it (`FlowField`: a step costs 10).
+const WALL_PRICE := 90
+
+## By type: its cost to build and to upgrade, and its health at each level. A house also pays every
+## morning; what shoots is in `SHOOTERS`.
+const BUILDINGS := {
+	&"castle": {"name": "Castle", "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
+	&"wall": {"name": "Wall", "cost": [15, 25, 45], "hp": [320, 620, 1100]},
+	&"house":
+	{
+		"name": "House",
+		"cost": [30, 45, 70],
+		"hp": [70, 100, 140],
+		"pay": [10, 17, 26],
+		"reach": 1.4
+	},
+	&"spoolGuard":
+	{"name": "Spool Guard", "cost": [40, 50, 80], "hp": [120, 180, 260], "reach": 1.4},
+	&"thimbleMortar":
+	{"name": "Thimble Mortar", "cost": [60, 70, 110], "hp": [140, 200, 280], "reach": 1.4},
+}
+
+const FOES := {
+	&"scrapGoblin":
+	{"hp": 22.0, "speed": 2.1, "damage": 4.0, "interval": 0.8, "radius": 0.28, "raids": true},
+	&"corrugatedOrc":
+	{"hp": 150.0, "speed": 1.15, "damage": 20.0, "interval": 1.4, "radius": 0.45, "raids": false},
+}
+## How much stronger foes are each night after the first.
+const HP_PER_NIGHT := 0.1
+const DAMAGE_PER_NIGHT := 0.05
+
+## A raid's strength is `BASE + night * PER_NIGHT + night^2 * PER_NIGHT_SQUARED`, spent on foes by
+## their price.
+const RAID_BASE := 3.5
+const RAID_PER_NIGHT := 2.94
+const RAID_PER_NIGHT_SQUARED := 0.42
+const FOE_PRICE := {&"scrapGoblin": 1.0, &"corrugatedOrc": 5.0}
+## Orcs come from this night on; each foe is one with a chance that grows to `ORC_MOST`.
+const FIRST_ORC_NIGHT := 2
+const ORC_BASE := 0.06
+const ORC_PER_NIGHT := 0.025
+const ORC_MOST := 0.3
+## From these nights on a raid comes from two and from three sides at once.
+const TWO_SIDES_FROM := 3
+const THREE_SIDES_FROM := 7
+## A raid comes in this many groups, over `RAID_SECONDS + night * RAID_SECONDS_PER_NIGHT`.
+const GROUPS := 6
+const RAID_SECONDS := 14.0
+const RAID_SECONDS_PER_NIGHT := 1.6
+const GROUP_SPREAD := 1.8
+
+## How far off the middle of a cell a foe walks at most, and how strongly a crowd spreads.
+const WALK_SPREAD := 0.35
+const CROWD_PUSH := 0.25
+
+## The Knight: the player sends them anywhere, and they strike every foe in reach by themselves.
+const KNIGHT := {
+	"hp": 260.0,
+	"damage": 15.0,
+	"interval": 0.45,
+	"reach": 1.7,
+	"speed": 4.4,
+	"mends": 12.0,
+	"back_after": 10.0,
+	"whirl_damage": 60.0,
+	"whirl_reach": 3.0,
+	"whirl_wait": 8.0,
+	"hp_per_castle_level": 0.35,
+	"damage_per_castle_level": 0.45,
+}
+## Where the Knight starts and comes back, in cells.
+const KNIGHT_HOME := Vector2(34.5, 25.0)
+## A foe strikes the Knight from this far, plus its own radius.
+const KNIGHT_GAP := 0.9
+
+## What shoots: damage and range by level. `splash` also hurts foes this near the target.
+const SHOOTERS := {
+	&"castle": {"damage": [7, 13, 22], "interval": 0.5, "range": [6.0, 6.5, 7.0], "splash": 0.0},
+	&"spoolGuard":
+	{"damage": [9, 16, 28], "interval": 0.4, "range": [5.0, 5.5, 6.0], "splash": 0.0},
+	&"thimbleMortar":
+	{"damage": [24, 42, 70], "interval": 1.8, "range": [6.0, 6.5, 7.0], "splash": 1.6},
+}

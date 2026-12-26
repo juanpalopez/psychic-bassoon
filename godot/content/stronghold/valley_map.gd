@@ -72,3 +72,46 @@ const CAVES: Array[Dictionary] = [
 	{"cell": Vector2i(67, 13), "area": 3, "side": &"east"},
 	{"cell": Vector2i(51, 43), "area": 4, "side": &"south"},
 ]
+
+## Where the player may build. A `wall` closes the open cells of a line (`cells`); every other site
+## stands round the middle of `cells` and takes one of `types`.
+const SHOOTERS: Array[StringName] = [&"spoolGuard", &"thimbleMortar"]
+const HOUSES: Array[StringName] = [&"house"]
+const WALLS: Array[StringName] = [&"wall"]
+const SITES: Array[Dictionary] = [
+	{"types": SHOOTERS, "area": 0, "cells": Rect2i(28, 17, 2, 2)},
+	{"types": SHOOTERS, "area": 0, "cells": Rect2i(38, 17, 2, 2)},
+	{"types": SHOOTERS, "area": 0, "cells": Rect2i(29, 25, 2, 2)},
+	{"types": SHOOTERS, "area": 0, "cells": Rect2i(38, 24, 2, 2)},
+	{"types": HOUSES, "area": 0, "cells": Rect2i(32, 15, 2, 2)},
+	{"types": HOUSES, "area": 0, "cells": Rect2i(36, 26, 2, 2)},
+	{"types": WALLS, "area": 0, "cells": Rect2i(25, 16, 1, 6)},
+	{"types": WALLS, "area": 0, "cells": Rect2i(25, 24, 1, 6)},
+	{"types": WALLS, "area": 0, "cells": Rect2i(32, 14, 7, 1)},
+	{"types": WALLS, "area": 0, "cells": Rect2i(45, 19, 1, 6)},
+	{"types": WALLS, "area": 0, "cells": Rect2i(33, 30, 7, 1)},
+	{"types": SHOOTERS, "area": 1, "cells": Rect2i(7, 15, 2, 2)},
+	{"types": SHOOTERS, "area": 1, "cells": Rect2i(7, 28, 2, 2)},
+	{"types": SHOOTERS, "area": 1, "cells": Rect2i(15, 20, 2, 2)},
+	{"types": HOUSES, "area": 1, "cells": Rect2i(11, 19, 2, 2)},
+	{"types": HOUSES, "area": 1, "cells": Rect2i(13, 15, 2, 2)},
+	{"types": HOUSES, "area": 1, "cells": Rect2i(14, 29, 2, 2)},
+	{"types": WALLS, "area": 1, "cells": Rect2i(4, 12, 1, 6)},
+	{"types": WALLS, "area": 1, "cells": Rect2i(4, 28, 1, 6)},
+	{"types": SHOOTERS, "area": 2, "cells": Rect2i(26, 4, 2, 2)},
+	{"types": SHOOTERS, "area": 2, "cells": Rect2i(32, 7, 2, 2)},
+	{"types": HOUSES, "area": 2, "cells": Rect2i(40, 3, 2, 2)},
+	{"types": HOUSES, "area": 2, "cells": Rect2i(42, 6, 2, 2)},
+	{"types": WALLS, "area": 2, "cells": Rect2i(24, 1, 1, 7)},
+	{"types": SHOOTERS, "area": 3, "cells": Rect2i(59, 13, 2, 2)},
+	{"types": SHOOTERS, "area": 3, "cells": Rect2i(55, 16, 2, 2)},
+	{"types": HOUSES, "area": 3, "cells": Rect2i(56, 26, 2, 2)},
+	{"types": HOUSES, "area": 3, "cells": Rect2i(60, 24, 2, 2)},
+	{"types": HOUSES, "area": 3, "cells": Rect2i(53, 22, 2, 2)},
+	{"types": WALLS, "area": 3, "cells": Rect2i(64, 10, 1, 8)},
+	{"types": SHOOTERS, "area": 4, "cells": Rect2i(46, 36, 2, 2)},
+	{"types": SHOOTERS, "area": 4, "cells": Rect2i(41, 37, 2, 2)},
+	{"types": HOUSES, "area": 4, "cells": Rect2i(28, 38, 2, 2)},
+	{"types": HOUSES, "area": 4, "cells": Rect2i(30, 35, 2, 2)},
+	{"types": WALLS, "area": 4, "cells": Rect2i(49, 41, 4, 1)},
+]
