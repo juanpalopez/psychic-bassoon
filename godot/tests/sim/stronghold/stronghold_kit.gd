@@ -21,6 +21,27 @@ static func site_for(state: StrongholdState, type: StringName, area: int = 0) ->
 	return null
 
 
+## Puts a building up with its top left cell on `cell`, whatever it costs, and gives it back.
+static func put(
+	state: StrongholdState, type: StringName, cell := Vector2i(28, 17)
+) -> StrongholdBuilding:
+	var buttons := state.buttons
+	state.buttons = 100000
+	StrongholdBuildings.place_new(state, type, cell)
+	state.buttons = buttons
+	StrongholdBuildings.refresh_ways(state)
+	return state.built.get(state.map.index(cell))
+
+
+## Walls on every cell of a line.
+static func wall_line(state: StrongholdState, line: Rect2i) -> Array[StrongholdBuilding]:
+	var pieces: Array[StrongholdBuilding] = []
+	for y in range(line.position.y, line.end.y):
+		for x in range(line.position.x, line.end.x):
+			pieces.append(put(state, &"wall", Vector2i(x, y)))
+	return pieces
+
+
 static func has_event(state: StrongholdState, kind: StrongholdEvent.Kind) -> bool:
 	return state.events.any(func(event: StrongholdEvent) -> bool: return event.kind == kind)
 

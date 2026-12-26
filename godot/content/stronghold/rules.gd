@@ -17,24 +17,41 @@ const CASTLE_MENDS := 0.25
 ## the Knight, who walks through walls but round everything else.
 const BUILT_PRICE := 90
 const SOLID_PRICE := 400
+## The player builds anywhere on open ground, but not this near a cave or right beside the castle.
+const CAVE_ROOM := 5
+const CASTLE_ROOM := 1
+## Every house after the first costs this much more, so that Buttons do not run away.
+const DEARER_HOUSE := 6
+## One upgrade of a wall takes this many pieces that touch, the nearest first.
+const WALL_RUN := 8
+## The share of its first cost that a removed building gives back.
+const PAID_BACK := 0.5
 
-## By type: its cost to build and to upgrade, and its health at each level. A house also pays every
-## morning; what shoots is in `SHOOTERS`.
+## By type: the side of its square in cells, its cost to build and to upgrade, and its health at
+## each level. A house also pays every morning; what shoots is in `SHOOTERS`.
 const BUILDINGS := {
-	&"castle": {"name": "Castle", "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
-	&"wall": {"name": "Wall", "cost": [15, 25, 45], "hp": [320, 620, 1100]},
+	&"castle":
+	{"name": "Castle", "size": 3, "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
+	&"wall": {"name": "Wall", "size": 1, "cost": [15, 25, 45], "hp": [320, 620, 1100]},
 	&"house":
 	{
 		"name": "House",
+		"size": 2,
 		"cost": [30, 45, 70],
 		"hp": [70, 100, 140],
 		"pay": [10, 17, 26],
 		"reach": 1.4
 	},
 	&"spoolGuard":
-	{"name": "Spool Guard", "cost": [40, 50, 80], "hp": [120, 180, 260], "reach": 1.4},
+	{"name": "Spool Guard", "size": 2, "cost": [40, 50, 80], "hp": [120, 180, 260], "reach": 1.4},
 	&"thimbleMortar":
-	{"name": "Thimble Mortar", "cost": [60, 70, 110], "hp": [140, 200, 280], "reach": 1.4},
+	{
+		"name": "Thimble Mortar",
+		"size": 2,
+		"cost": [60, 70, 110],
+		"hp": [140, 200, 280],
+		"reach": 1.4
+	},
 }
 
 const FOES := {
