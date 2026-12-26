@@ -8,7 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci | godot/tests/render/test_texture_storage.gd |
+| 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci-check | godot/tests/render/test_texture_storage.gd |
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-25 | lesson | Run the CI game-time command after a change to foe numbers | ci | none | |
 | 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |

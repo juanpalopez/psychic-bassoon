@@ -3,7 +3,7 @@ type: lesson
 date: 2026-12-26
 area: assets
 links: [#708, #719]
-promote: ci
+promote: ci-check
 promoted-to: godot/tests/render/test_texture_storage.gd
 ---
 # Godot stores a new model's painted map lossless
