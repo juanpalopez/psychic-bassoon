@@ -113,5 +113,5 @@ const SITES: Array[Dictionary] = [
 	{"types": SHOOTERS, "area": 4, "cells": Rect2i(41, 37, 2, 2)},
 	{"types": HOUSES, "area": 4, "cells": Rect2i(28, 38, 2, 2)},
 	{"types": HOUSES, "area": 4, "cells": Rect2i(30, 35, 2, 2)},
-	{"types": WALLS, "area": 4, "cells": Rect2i(49, 38, 7, 1)},
+	{"types": WALLS, "area": 4, "cells": Rect2i(49, 41, 4, 1)},
 ]

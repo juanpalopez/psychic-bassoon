@@ -23,7 +23,7 @@ static func find(state: StrongholdState, id: int) -> StrongholdBuilding:
 	return null
 
 
-## What the next level of `type` costs on this site, or -1 when it stands at its last level.
+## What the next level of `type` (never empty) costs on this site, or -1 when it stands at its last level.
 static func cost_of(site: StrongholdBuilding, type: StringName) -> int:
 	var costs: Array = RULES.BUILDINGS[type].cost
 	return costs[site.level] if site.level < costs.size() else -1
