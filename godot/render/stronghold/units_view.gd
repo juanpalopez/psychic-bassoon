@@ -16,6 +16,8 @@ const GAIT := {&"scrapGoblin": 1.15, &"corrugatedOrc": 1.2}
 const TURN := 9.0
 ## A Knight that is this far off after one tick did not walk there, in cells.
 const JUMP := 1.0
+## How long a blow that felled its foe is shown while the Knight already runs on, in ticks.
+const SWING_TICKS := 9
 ## The ring under the foe the Knight goes after, in metres.
 const MARK_RADIUS := 0.55
 const MARK_LIFT := 0.05
@@ -37,6 +39,8 @@ var _strides := {}
 # where the Knight was one tick before the last
 var _knight_from := Vector2.ZERO
 var _knight_to := Vector2.ZERO
+# ticks for which a blow that felled its foe is still shown before the run
+var _swing_left := 0
 
 
 func _ready() -> void:
@@ -74,7 +78,7 @@ func update(state: StrongholdState, alpha: float, seconds: float, selected: bool
 	_hero.y = at.y
 	foes.turn_share = 1.0 - exp(-TURN * seconds)
 	foes.update(_puppet, alpha, null, seconds)
-	var held: Foe = _by_id.get(state.knight.foe_id)
+	var held := _held(state.knight)
 	hero.sync(_hero, func(_cell: Vector2i) -> float: return 0.0, selected, held, seconds)
 	_mark(foes.hit_at(state.knight.target_id))
 	_bars.begin()
@@ -88,8 +92,10 @@ func update(state: StrongholdState, alpha: float, seconds: float, selected: bool
 ## several in a frame, so that the way drawn between two ticks is one tick long.
 func take(state: StrongholdState) -> void:
 	if _puppet.tick_count != state.tick_count:
+		var met: Foe = _by_id.get(state.knight.foe_id)
 		_copy_foes(state)
 		_copy_knight(state.knight)
+		_show_felled(state.knight, met)
 		_puppet.tick_count = state.tick_count
 		guards.take(state)
 
@@ -167,6 +173,30 @@ func _copy_foes(state: StrongholdState) -> void:
 		if not living.has(id):
 			_by_id[id].alive = false
 	_by_id = living
+
+
+## The foe the Knight strikes: the one the last blow met or, when it fell, the one they go after as
+## soon as it is in reach, so that they draw back for the next blow.
+func _held(knight: StrongholdKnight) -> Foe:
+	var struck: Foe = _by_id.get(knight.foe_id)
+	if struck != null or _swing_left > 0:
+		return struck
+	var next: Foe = _by_id.get(knight.target_id)
+	if next == null:
+		return null
+	var gap := Vector2(next.x - knight.x, next.y - knight.y).length()
+	return next if gap < RULES.KNIGHT.reach + next.radius else null
+
+
+## A foe that fell to one blow is gone after the tick, so the blow is shown at where it stood.
+func _show_felled(knight: StrongholdKnight, met: Foe) -> void:
+	_swing_left -= 1
+	if knight.cooldown == RULES.KNIGHT.interval and met != null and not met.alive:
+		hero.strike_down(Vector2(met.x, met.y))
+		_swing_left = SWING_TICKS
+	# the model runs, and swings no more, as soon as it has a way to go
+	if _swing_left > 0:
+		_hero.path = []
 
 
 func _copy_knight(from: StrongholdKnight) -> void:

@@ -116,3 +116,36 @@ func test_a_tap_means_whom_it_passes_closer() -> void:
 	assert_false(_view.knight_under(at_foe, normal, foe.id))
 	var at_knight := _view.hero.position + Vector3.UP * 0.8 - normal * 20.0
 	assert_true(_view.knight_under(at_knight, normal, foe.id))
+
+
+func test_a_blow_that_fells_a_goblin_is_shown_also_on_the_run() -> void:
+	var goblin := StrongholdKit.foe_at(
+		_state, &"scrapGoblin", _state.knight.x + 1.2, _state.knight.y
+	)
+	_state.castle.cooldown = 99.0
+	_state.knight.cooldown = 0.01
+	_view.update(_state, 1.0, 0.0)
+	StrongholdKit.do(_state, StrongholdCommand.steer(Vector2.RIGHT))
+	assert_lte(goblin.hp, 0.0)
+	var tick := Stronghold.TICK_SECONDS
+	_view.update(_state, 1.0, tick)
+	assert_eq(_view.hero._knight.clip, "attack")
+	for i in 5:
+		Stronghold.tick(_state)
+		_view.update(_state, 1.0, tick)
+	assert_eq(_view.hero._knight.clip, "attack")
+	for i in StrongholdUnitsView.SWING_TICKS:
+		Stronghold.tick(_state)
+		_view.update(_state, 1.0, tick)
+	assert_eq(_view.hero._knight.clip, "run")
+
+
+func test_the_knight_draws_back_for_the_next_goblin_in_reach() -> void:
+	var knight := _state.knight
+	StrongholdKit.foe_at(_state, &"scrapGoblin", knight.x + 1.2, knight.y).hp = 1e6
+	_state.castle.cooldown = 99.0
+	knight.cooldown = 0.5
+	Stronghold.tick(_state)
+	_view.update(_state, 1.0, Stronghold.TICK_SECONDS)
+	assert_eq(knight.foe_id, -1)
+	assert_eq(_view.hero._knight.clip, "attack")
