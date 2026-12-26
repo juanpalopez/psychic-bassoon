@@ -55,7 +55,10 @@ static func order(state: StrongholdState, to: Vector2) -> void:
 
 static func steer(state: StrongholdState, direction: Vector2) -> void:
 	var knight := state.knight
-	if knight.alive():
+	if direction == Vector2.ZERO:
+		# letting go of a key stops the steering, not an order given since
+		knight.steering = direction
+	elif knight.alive():
 		knight.steering = direction.limit_length(1.0)
 		knight.path.clear()
 		knight.target_id = -1
