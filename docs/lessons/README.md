@@ -8,6 +8,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 ## Index (newest first; add a row in the same PR as the entry)
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | decision | In the open valley, build anywhere in real time and fight swarms | sim | none | docs/lessons/2026-12-26-build-anywhere-in-real-time.md |
 | 2026-12-26 | decision | Build the open-valley redesign beside today's game, in `stronghold/` folders | process | none | docs/lessons/2026-12-26-stronghold-beside-the-game.md |
 | 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci-check | godot/tests/render/test_texture_storage.gd |
 | 2026-12-26 | decision | Make the Camp Cook's special skill a big stew throw, not feeding towers | sim | none | GDD.md, UNIT_ROSTER.md, docs/art/units/camp-cook.md |
