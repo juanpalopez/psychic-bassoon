@@ -48,7 +48,7 @@ func test_every_face_looks_the_way_it_is_lit_and_the_edge_is_closed() -> void:
 		# a front face winds clockwise
 		var faces := (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
 		wrong += int(faces.dot(normals[i]) <= 0.0)
-		if normals[i] == Vector3.BACK and is_equal_approx(points[i].z, -_map.rows / 2.0):
+		if normals[i].dot(Vector3.BACK) > 0.99 and is_equal_approx(points[i].z, -_map.rows / 2.0):
 			edge_sides += 1
 	assert_eq(wrong, 0)
 	var low := 0

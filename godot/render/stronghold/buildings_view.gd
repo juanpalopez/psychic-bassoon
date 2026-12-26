@@ -47,18 +47,18 @@ func muzzle(site: StrongholdBuilding) -> Vector3:
 
 ## How tall a building is drawn, in metres; a free site is flat.
 static func height_of(site: StrongholdBuilding) -> float:
-	var taller := (1.0 + TALLER * float(site.level - 1)) * (1.0 if site.standing else FOLDED)
+	var taller := 1.0 + TALLER * float(site.level - 1)
+	var tall := 0.0
 	match site.type:
 		&"wall":
-			return WALL_HEIGHT * taller
+			tall = WALL_HEIGHT * taller
 		&"house":
-			return HOUSE_HEIGHT * taller + ROOF_HEIGHT
+			tall = HOUSE_HEIGHT * taller + ROOF_HEIGHT
 		&"castle":
-			return CASTLE_HEIGHT * KEEP * taller + KEEP_ROOF_HEIGHT
-		&"":
-			return 0.0
-	var tall := TowerView.height_of(site.level - 1, TowerLooks.for_type(site.type))
-	return tall * (1.0 if site.standing else FOLDED)
+			tall = CASTLE_HEIGHT * KEEP * taller + KEEP_ROOF_HEIGHT
+		&"spoolGuard", &"thimbleMortar":
+			tall = TowerView.height_of(site.level - 1, TowerLooks.for_type(site.type))
+	return tall if site.standing else tall * FOLDED
 
 
 func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen_id: int) -> void:
