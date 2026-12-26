@@ -451,8 +451,10 @@ func _sun_top(at: Vector3, head: float) -> float:
 func _fallen_middle(fallen: Dictionary, lies: Transform3D) -> Vector3:
 	var fall: float = _clips[fallen.type].seconds("die") * FlyerDraw.LAND_SHARE
 	var share := smoothstep(0.0, fall, fallen.age)
-	var height := lerpf(fallen.middle.y, flyers.ground_at(fallen.at), share)
-	return Vector3(lies.origin.x, height, lies.origin.z)
+	# its death clip carries the body away from the foe's point
+	var body: Vector3 = lies * _models[fallen.type].rest
+	var height := lerpf(fallen.middle.y, flyers.ground_at(body), share)
+	return Vector3(body.x, height, body.z)
 
 
 ## Where a fallen flyer is drawn: down to the ground under it as its death clip falls, losing
