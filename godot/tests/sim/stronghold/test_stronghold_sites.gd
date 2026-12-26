@@ -8,9 +8,11 @@ const RULES := preload("res://content/stronghold/rules.gd")
 func test_every_site_stands_on_its_own_area() -> void:
 	var map := StrongholdMap.valley()
 	for site in VALLEY.SITES:
-		var middle: Vector2i = site.cells.get_center()
-		if site.types != VALLEY.WALLS:
-			assert_eq(map.area_of(middle), site.area, "site %s" % site.cells)
+		if site.types == VALLEY.WALLS:
+			continue
+		for y in range(site.cells.position.y, site.cells.end.y):
+			for x in range(site.cells.position.x, site.cells.end.x):
+				assert_eq(map.area_of(Vector2i(x, y)), site.area, "site %s" % site.cells)
 
 
 func test_no_two_sites_share_a_cell() -> void:
@@ -20,26 +22,34 @@ func test_no_two_sites_share_a_cell() -> void:
 			assert_false(VALLEY.SITES[i].cells.intersects(VALLEY.SITES[j].cells), "%d, %d" % [i, j])
 
 
-func test_the_five_walls_of_the_heartkeep_close_it() -> void:
+func test_the_walls_of_every_area_close_it() -> void:
+	for area in 5:
+		var field := _field_behind_walls(area)
+		for cave in VALLEY.CAVES:
+			# the walls of the middle keep every cave out, those of an area its own caves
+			if area == 0 or cave.area == area:
+				assert_false(field.is_reached(cave.cell), "area %d, cave %s" % [area, cave.cell])
+
+
+## The way to the castle when nobody can step on the walls of `area`.
+func _field_behind_walls(area: int) -> FlowField:
 	var map := StrongholdMap.valley()
-	var closed := map.links.duplicate()
 	for site in VALLEY.SITES:
-		if site.types != VALLEY.WALLS or site.area != 0:
+		if site.types != VALLEY.WALLS or site.area != area:
 			continue
 		for y in range(site.cells.position.y, site.cells.end.y):
 			for x in range(site.cells.position.x, site.cells.end.x):
-				for from in map.ground.size():
-					for step in 8:
-						if closed[from * 8 + step] == map.index(Vector2i(x, y)):
-							closed[from * 8 + step] = StrongholdMap.NO_CELL
-	map.links = closed
-	var field := FlowField.toward(map, PackedInt32Array([map.index(VALLEY.CASTLE.get_center())]))
-	for cave in VALLEY.CAVES:
-		# the field runs from the castle outwards along the same links
-		assert_false(field.is_reached(cave.cell), "cave %s" % cave.cell)
+				map.ground[map.index(Vector2i(x, y))] = StrongholdMap.Ground.CLIFF
+	map._link_cells()
+	return FlowField.toward(map, PackedInt32Array([map.index(VALLEY.CASTLE.get_center())]))
 
 
 func test_every_building_has_three_levels() -> void:
 	for type: StringName in RULES.BUILDINGS:
 		assert_eq(RULES.BUILDINGS[type].cost.size(), 3, type)
 		assert_eq(RULES.BUILDINGS[type].hp.size(), 3, type)
+		if RULES.BUILDINGS[type].has("pay"):
+			assert_eq(RULES.BUILDINGS[type].pay.size(), 3, type)
+	for type: StringName in RULES.SHOOTERS:
+		assert_eq(RULES.SHOOTERS[type].damage.size(), 3, type)
+		assert_eq(RULES.SHOOTERS[type].range.size(), 3, type)

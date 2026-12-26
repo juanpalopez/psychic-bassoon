@@ -22,14 +22,37 @@ func test_starting_the_night_early_pays() -> void:
 
 func test_the_morning_comes_when_the_last_foe_falls() -> void:
 	var state := Stronghold.create(1)
+	var house := StrongholdKit.site_for(state, &"house")
+	var ruin := StrongholdKit.site_for(state, &"spoolGuard")
+	StrongholdKit.do(state, StrongholdCommand.build(house.id, &"house"))
+	StrongholdKit.do(state, StrongholdCommand.build(ruin.id, &"spoolGuard"))
 	StrongholdKit.do(state, StrongholdCommand.start_night())
-	var before := state.buttons
+	StrongholdBuildings.hurt(state, ruin, 1e6)
 	state.raid.clear()
+	state.foes.clear()
+	var last := StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(0, 14))
+	var before := state.buttons
+	StrongholdKit.run(state, 0.5)
+	assert_eq(state.phase, StrongholdState.Phase.NIGHT, "one foe is left")
+	last.hp = 0.0
+	Stronghold.tick(state)
+	assert_true(StrongholdKit.has_event(state, StrongholdEvent.Kind.FOE_DIED))
 	Stronghold.tick(state)
 	assert_eq(state.phase, StrongholdState.Phase.DAY)
-	assert_eq(state.buttons, before + RULES.CASTLE_PAY)
+	assert_eq(state.buttons, before + RULES.CASTLE_PAY + RULES.BUILDINGS[&"house"].pay[0])
+	assert_true(ruin.standing)
 	assert_almost_eq(state.clock, RULES.DAY_SECONDS, 0.1)
 	assert_false(state.raid.is_empty(), "the next raid is known by day")
+
+
+func test_the_first_night_has_goblins_from_one_side_only() -> void:
+	for seed in 30:
+		var state := Stronghold.create(seed)
+		var caves := {}
+		for raid in state.raid:
+			assert_eq(raid.type, &"scrapGoblin")
+			caves[raid.cave] = true
+		assert_eq(caves.size(), 1)
 
 
 func test_later_raids_are_bigger_and_come_from_more_sides() -> void:
