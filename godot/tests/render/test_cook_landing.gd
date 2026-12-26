@@ -16,14 +16,20 @@ func _line(route: Route) -> PackedVector3Array:
 
 
 ## How far from the middle line the rim of the widest-reaching pool gets, over throws made all
-## along `line`.
+## along `line`, looking up the road and down it.
 func _farthest(line: PackedVector3Array) -> float:
+	return maxf(_farthest_one_way(line, 1.0), _farthest_one_way(line, -1.0))
+
+
+func _farthest_one_way(line: PackedVector3Array, way: float) -> float:
 	var farthest := 0.0
-	var total := CookLanding.along_of(line, line[line.size() - 1])
-	var at := 0.5
-	while at < total - 3.2:
+	var total := CookLanding.length_of(line)
+	var at := 0.0
+	while at <= total:
 		var from := CookLanding.point_at(line, at)
-		var ahead := CookLanding.point_at(line, at + 0.5) - from
+		var ahead := (
+			(CookLanding.point_at(line, at + 0.5) - CookLanding.point_at(line, at - 0.5)) * way
+		)
 		var spots := CookLanding.spots(line, from, atan2(-ahead.z, ahead.x))
 		for i in spots.size():
 			var pool := CookLanding.pool(spots[i], i, 1.0, 0.1)
@@ -65,6 +71,16 @@ func test_pools_land_ahead_the_way_the_cook_looks() -> void:
 	for spot in CookLanding.spots(line, from, PI):
 		assert_lt(spot.origin.x, 4.0)
 		assert_almost_eq(spot.basis.x.x, -1.0, 1e-5)
+
+
+func test_near_an_end_of_the_road_the_pools_stay_apart() -> void:
+	var line := PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)])
+	for case: Array in [[Vector3(10.0, 0.0, 0.0), 0.0], [Vector3(0.2, 0.0, 0.0), PI]]:
+		var spots := CookLanding.spots(line, case[0], case[1])
+		for i in spots.size():
+			assert_almost_eq(spots[i].basis.determinant(), 1.0, 1e-4)
+			assert_between(spots[i].origin.x, 0.29, 9.71)
+		assert_almost_eq(absf(spots[0].origin.x - spots[2].origin.x), 1.1, 1e-3)
 
 
 func test_no_road_no_pools() -> void:

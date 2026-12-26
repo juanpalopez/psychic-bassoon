@@ -13,6 +13,8 @@ const PUDDLE_ALONG := 0.4
 const PUDDLE_ACROSS := 0.28
 ## How far over the road's surface the stew lies.
 const LIFT := 0.035
+## How far inside the line's ends a pool's middle stays: there the road still has a direction.
+const END := 0.3
 
 
 ## The three landings for a Cook at `from` who looks `facing` (a turn around the vertical axis)
@@ -26,9 +28,14 @@ static func spots(line: PackedVector3Array, from: Vector3, facing: float) -> Arr
 	var start := along_of(line, from)
 	var ahead := point_at(line, start + 0.5) - point_at(line, start - 0.5)
 	var forward := 1.0 if ahead.dot(looks) >= 0.0 else -1.0
+	# near an end of the road the three move back together, so they stay apart on it
+	var near := start + forward * AHEAD[0]
+	var far := start + forward * AHEAD[-1]
+	var last := length_of(line) - END
+	var shift := maxf(0.0, END - minf(near, far)) - maxf(0.0, maxf(near, far) - last)
 	for i in AHEAD.size():
-		var at := start + forward * AHEAD[i]
-		var tangent := (point_at(line, at + 0.3) - point_at(line, at - 0.3)).normalized()
+		var at := start + forward * AHEAD[i] + shift
+		var tangent := (point_at(line, at + END) - point_at(line, at - END)).normalized()
 		var across := tangent.cross(Vector3.UP)
 		var basis := Basis(tangent * forward, Vector3.UP, across * forward)
 		made.append(Transform3D(basis, point_at(line, at) + across * ASIDE[i]))
@@ -50,6 +57,14 @@ static func pool(spot: Transform3D, i: int, spread: float, height: float) -> Tra
 ## A pool's rim at `angle`, for a radius of one: a few broad, rounded lobes and no points.
 static func pool_reach(angle: float) -> float:
 	return 1.0 + 0.09 * sin(3.0 * angle + 0.7) + 0.05 * sin(5.0 * angle + 2.1)
+
+
+## The length of `line`, seen from above.
+static func length_of(line: PackedVector3Array) -> float:
+	var done := 0.0
+	for i in line.size() - 1:
+		done += Vector2(line[i].x, line[i].z).distance_to(Vector2(line[i + 1].x, line[i + 1].z))
+	return done
 
 
 ## The distance along `line` of its point nearest to `at`, seen from above.
