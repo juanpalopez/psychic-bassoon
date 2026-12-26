@@ -161,3 +161,37 @@ func test_the_pools_lie_on_the_target_for_as_long_as_they_are_told() -> void:
 	assert_true(_fx.throwing())
 	_fx.advance(_cook, 1.5)
 	assert_false(_fx.throwing())
+
+
+func test_under_reduced_motion_the_placed_pieces_lie_whole_at_once() -> void:
+	_fx.reduced_motion = true
+	_throw(CookFx.FLIGHT_SECONDS + 0.05)
+	var spot: Transform3D = _fx._spots[0]
+	var after := 0.05
+	var shape := CookFx.splash_shape(after, STAY, true)
+	var want := {
+		_fx._puddles: CookLanding.pool(spot, 0, shape.x, shape.y),
+		_fx._drops: CookFx.drop_at(spot, 0, 0, after, STAY, true),
+		_fx._chunks: CookFx.chunk_at(spot, 0, 0, after, STAY, true),
+	}
+	for many: MultiMesh in want:
+		var placed: Transform3D = _fx._placed[many][0]
+		assert_true(placed.is_equal_approx(want[many]))
+
+
+func test_under_reduced_motion_a_bowl_does_not_tip() -> void:
+	_fx.reduced_motion = true
+	_throw(0.3)
+	var bowl: Transform3D = _fx._placed[_fx._bowls][0]
+	var turn := CookFx.bowl_turn(_fx._spots[0].basis.x, 0.3 / CookFx.FLIGHT_SECONDS, true)
+	assert_true(bowl.basis.is_equal_approx(turn.scaled(Vector3.ONE * 2.0)))
+
+
+func test_a_short_stay_ends_the_throw_sooner() -> void:
+	_fx.set_road(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]))
+	_cook.pose("splash", CookModel.RELEASE_SECONDS)
+	_fx.toss(_cook, TARGET, 1.0)
+	_fx.advance(_cook, CookFx.FLIGHT_SECONDS + 0.5)
+	assert_true(_fx.throwing())
+	_fx.advance(_cook, 1.0)
+	assert_false(_fx.throwing())
