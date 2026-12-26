@@ -174,19 +174,23 @@ The initial release should allow one directly commanded hero at a time. Addition
 
 ### H2 — Camp Cook (established in GDD; not in the game yet)
 
-**Role:** support; makes the nearest towers stronger and keeps guards standing.  
+**Role:** support; controls a stretch of road and keeps guards standing.  
 **Visual:** folded recipe-paper apron/cape, tied ration satchel, oversized matte ladle, cream/kraft/ochre and small blue details; wider silhouette than the Knight, no large shield.
 
-The kit is the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-cook-feeds-towers.md`); its numbers are untested starting points.
+The attack and the passive are the owner's decision of 2026-12-23 (`docs/lessons/2026-12-23-camp-cook-feeds-towers.md`), the active that of 2026-12-26 (`docs/lessons/2026-12-26-camp-cook-stew-throw.md`). All numbers are untested starting points.
 
 - **Body:** 380 HP; armour 2; speed 1.5 cells/s; respawn 15 s.
 - **Attack — ladle backhand:** 30 damage every 1.2 s to the held foe, 15 to other ground foes within 0.8 cells.
 - **Passive — Rations and Morale:** guards within 2 cells heal 2% of their maximum HP a second, also while fighting.
-- **Active — Hearty Helping:** the 3 nearest towers within 2.5 cells deal +35% damage for 7 s; 25 s cooldown. Refused unless a tower it would feed has a foe in reach. It does not boost Tier IV actives.
-- **Strength:** makes the best tower cluster decisive for a few seconds and helps a chokepoint hold.
-- **Weakness:** about half the Knight's damage against a single foe, no burst of its own, and little to boost early in a run.
-- **Overlap to avoid:** the proposed Button Press active War Writ also strengthens nearby towers; settle it before either ships.
-- **Design distinction:** do not merge the Camp Cook with the Kitchen Mess Tent; reuse motifs, not silhouette or function.
+- **Active — Boiling Stew Splash:** the Cook throws the ladle's stew at the road, at most 2.5 cells away; 20 s cooldown. It lands as three pools in a row along the road, not as one circle.
+  - **Landing:** 40 damage to each ground foe in a pool, once per foe.
+  - **Pools:** they stay 4 s. A foe in a pool takes 10 damage a second and is 30% slower. Overlapping pools do not add up, and the slow does not add to another slow (the strongest wins). Flyers are not hit.
+  - **Target:** the pools centre on the ground foe in range that is furthest along its route. With no ground foe in range the throw is refused and no cooldown is spent.
+  - **Cancel:** the Cook stops for the throw. Walking away before the release cancels it and spends no cooldown.
+  - **Not set yet:** the damage type, the size and spacing of the pools, and the time to the release.
+- **Strength:** holds a stretch of road, hits a group at once and helps a chokepoint hold.
+- **Weakness:** about half the Knight's damage against a single foe, nothing against flyers, and one throw every 20 s.
+- **Design distinction:** do not merge the Camp Cook with the Kitchen Mess Tent; reuse motifs, not silhouette or function. The throw is close to the Tent's Boiling Broth Splash: it covers a stretch of road, and the player aims it by where the Cook stands.
 
 ### H3 — Foldrunner (proposed)
 

@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-12-23
-status: accepted
+status: superseded-by: 2026-12-26-camp-cook-stew-throw.md  # in part: the Hearty Helping active
 decided-by: owner
 links: [#631, #632, #275]
 ---

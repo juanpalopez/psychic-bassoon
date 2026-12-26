@@ -1,6 +1,6 @@
 # Camp Cook (hero, not yet in `heroes.gd`)
 
-Type: hero, support. Rations and Morale heals the guards nearby; Hearty Helping feeds the three nearest towers, which then hit harder for a while. It does no damage to foes. Tickets #275 and #300. The hero has a design but is not playable yet; numbers come from the roster.
+Type: hero, support. Rations and Morale heals the guards nearby; the ladle hits foes; Boiling Stew Splash throws stew on the road, which damages and slows the foes in it. Tickets #631, #275 and #300. The hero has a design but is not playable yet; numbers come from the roster.
 
 - **Reads as:** a round, wide friend in blue with a giant ladle. As tall as the Knight without the plume, wider, no shield.
 - **Paper idea:** an apron folded from a stained recipe page and a tall chef's hat pleated like a cupcake case.
@@ -12,7 +12,7 @@ Type: hero, support. Rations and Morale heals the guards nearby; Hearty Helping 
 - **Colours:** kingdom blue `#2f5cc0`, cream `#f3e3c0`, kraft `#b98a5a`, dark handle `#5a3a22`, ochre `#e0a23c`, stew `#d9662b`.
 - **Attitude:** warm, loud, moves like someone who carries pots all day.
 - **Idle:** stirs the pot over the shoulder, tastes. **Run:** a bouncy trot, hat and pot swing late.
-- **Attack:** a backhand with the ladle. **Ability:** scoops from the pot, a big wind-up, and tosses steaming bowls to the nearest towers.
+- **Attack:** a backhand with the ladle. **Ability:** scoops from the pot, a big wind-up, and throws the stew at the road, where it lands as three pools in a row.
 - **Fall:** sits down hard and tips onto one side, the hat pops off and rolls. **Rise:** pushes up and puts the hat back on.
 
 ## Sound
@@ -23,7 +23,7 @@ Form and rules: `.claude/skills/unit-sound/SKILL.md`. Voices are wordless (owner
 | --- | --- | --- | --- |
 | Selected or sent | two taps of the ladle on the pot | on the tap | when the player acts |
 | Attack | a dull wooden ladle knock on card | contact frame | every 1.2 s in a fight |
-| Hearty Helping | a scoop, a whoosh, and three soft bowl plops | scoop, release, and each bowl landing at a tower | every 25 s at most |
+| Boiling Stew Splash | a scoop, a whoosh, and three thick splats with a short sizzle | scoop, release, and each pool landing | every 20 s at most |
 | Fall | a heavy padded sit-down, the pot clatters, the hat rolls | sits, tips over, hat lands | rare |
 | Rise | card pops up, one proud ladle tap | hat back on | rare |
 
