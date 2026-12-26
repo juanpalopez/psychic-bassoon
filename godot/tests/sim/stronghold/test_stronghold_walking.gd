@@ -78,3 +78,23 @@ func test_no_foe_gets_through_a_slanted_ring_of_walls() -> void:
 	for foe in state.foes:
 		var gap := FreeWalk.cell_of(Vector2(foe.x, foe.y)) - middle
 		assert_gte(absi(gap.x) + absi(gap.y), 6)
+
+
+func test_orders_in_one_tick_play_as_those_of_a_paused_game() -> void:
+	var paths := []
+	for paused: bool in [true, false]:
+		var state := StrongholdKit.quiet_night()
+		state.buttons = 1000
+		state.knight.x = 28.0
+		state.knight.y = 26.0
+		for order: StrongholdCommand in [
+			StrongholdCommand.place(&"house", Vector2i(29, 25)),
+			StrongholdCommand.move(Vector2(32.5, 26.0)),
+		]:
+			Stronghold.submit(state, order)
+			if paused:
+				Stronghold.settle(state)
+		Stronghold.tick(state)
+		paths.append(state.knight.path.duplicate())
+	assert_eq(paths[0], paths[1])
+	assert_gt(paths[0].size(), 1, "round the house")
