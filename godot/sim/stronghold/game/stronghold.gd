@@ -1,0 +1,43 @@
+## The redesign's entry point: create a game from a seed, submit commands, run ticks. The same seed
+## and commands always play the same game.
+class_name Stronghold
+extends RefCounted
+
+const RULES := preload("res://content/stronghold/rules.gd")
+const TICK_SECONDS := Game.TICK_SECONDS
+
+
+static func create(seed: int) -> StrongholdState:
+	var state := StrongholdState.new()
+	state.seed = seed
+	state.map = StrongholdMap.valley()
+	state.rng = Rng.derive(seed, Streams.STRONGHOLD)
+	state.buttons = RULES.START_BUTTONS
+	state.clock = RULES.FIRST_DAY_SECONDS
+	StrongholdBuildings.place(state)
+	StrongholdBuildings.refresh_ways(state)
+	return state
+
+
+## Queues a command for the next tick. Does not change the game itself.
+static func submit(state: StrongholdState, command: StrongholdCommand) -> void:
+	state.pending.append(command)
+
+
+## Runs one fixed tick: the commands first, in order, then the valley.
+static func tick(state: StrongholdState) -> void:
+	state.events = []
+	var commands := state.pending
+	state.pending = []
+	if state.outcome != StrongholdState.Outcome.PLAYING:
+		return
+	for command in commands:
+		_apply(state, command)
+	StrongholdBuildings.refresh_ways(state)
+	state.tick_count += 1
+
+
+static func _apply(state: StrongholdState, command: StrongholdCommand) -> void:
+	match command.kind:
+		StrongholdCommand.Kind.BUILD:
+			StrongholdBuildings.build(state, command)

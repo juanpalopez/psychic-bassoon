@@ -1,0 +1,37 @@
+## The whole stronghold game as plain data. Only `Stronghold.tick` changes it.
+class_name StrongholdState
+extends RefCounted
+
+enum Phase { DAY, NIGHT }
+enum Outcome { PLAYING, WON, LOST }
+
+var seed: int = 0
+var map: StrongholdMap = null
+var tick_count: int = 0
+var phase := Phase.DAY
+var outcome := Outcome.PLAYING
+## The night being fought, or the last one that was; 0 on the first day.
+var night: int = 0
+## Seconds left of the day, or seconds since dusk.
+var clock: float = 0.0
+var buttons: int = 0
+var castle: StrongholdBuilding = null
+## Every place to build but the castle, in the order of the valley map.
+var sites: Array[StrongholdBuilding] = []
+var foes: Array[StrongholdFoe] = []
+## The foes still to come tonight (by day: the raid of the coming night), soonest first.
+var raid: Array[StrongholdRaid] = []
+## The ways to the castle, and to the nearest house or the castle for foes that raid.
+var to_castle: FlowField = null
+var to_houses: FlowField = null
+## The standing wall on each walled cell, by map index.
+var walls: Dictionary[int, StrongholdBuilding] = {}
+## What foes strike when it is in reach: the castle and every standing building but the walls.
+var targets: Array[StrongholdBuilding] = []
+## True once a building went up or fell: the ways are found again on the next tick.
+var ways_changed: bool = true
+var rng: Rng = null
+var next_id: int = 0
+var pending: Array[StrongholdCommand] = []
+## What happened in the last tick.
+var events: Array[StrongholdEvent] = []
