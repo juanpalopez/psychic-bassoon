@@ -3,12 +3,16 @@ extends GutTest
 
 func _state() -> StrongholdState:
 	var state := StrongholdKit.quiet_night()
+	# the Knight stays out of it
+	state.knight.x = 60.5
+	state.knight.y = 14.5
 	return state
 
 
 func test_an_orc_walks_from_every_cave_to_the_castle_and_strikes_it() -> void:
 	for cave in StrongholdDays.VALLEY.CAVES:
 		var state := _state()
+		state.knight.x = 12.5 if cave.side == &"east" else 60.5
 		StrongholdFoes.spawn(state, &"corrugatedOrc", cave.cell).hp = 1e6
 		StrongholdKit.run(state, 60.0)
 		assert_lt(state.castle.hp, state.castle.max_hp, "cave %s" % cave.cell)

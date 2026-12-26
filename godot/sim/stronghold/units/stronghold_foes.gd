@@ -26,6 +26,8 @@ static func spawn(state: StrongholdState, type: StringName, cell: Vector2i) -> S
 static func step(state: StrongholdState, delta: float) -> void:
 	for foe in state.foes:
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
+		if _strike_knight(state, foe):
+			continue
 		var target := _building_in_reach(state, foe)
 		if target == null:
 			target = _walk(state, foe, delta)
@@ -53,6 +55,20 @@ static func _strike(state: StrongholdState, foe: StrongholdFoe, target: Strongho
 	if foe.cooldown <= 0.0:
 		foe.cooldown = RULES.FOES[foe.type].interval
 		StrongholdBuildings.hurt(state, target, foe.damage)
+
+
+## Whether the Knight stands in its reach; then it strikes them before anything else.
+static func _strike_knight(state: StrongholdState, foe: StrongholdFoe) -> bool:
+	var knight := state.knight
+	var gap := Vector2(knight.x - foe.x, knight.y - foe.y).length()
+	if not knight.alive() or gap >= RULES.KNIGHT_GAP + RULES.FOES[foe.type].radius:
+		return false
+	foe.striking = true
+	foe.strikes_at = Vector2(knight.x, knight.y)
+	if foe.cooldown <= 0.0:
+		foe.cooldown = RULES.FOES[foe.type].interval
+		StrongholdKnight.hurt(state, foe.damage)
+	return true
 
 
 ## The nearest building it can strike from where it stands. Walls do not count: a foe strikes a
