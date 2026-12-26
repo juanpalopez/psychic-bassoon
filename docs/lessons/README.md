@@ -9,6 +9,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-26 | decision | Build the open-valley redesign beside today's game, in `stronghold/` folders | process | none | docs/lessons/2026-12-26-stronghold-beside-the-game.md |
+| 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci-check | godot/tests/render/test_texture_storage.gd |
 | 2026-12-26 | decision | Make the Camp Cook's special skill a big stew throw, not feeding towers | sim | none | GDD.md, UNIT_ROSTER.md, docs/art/units/camp-cook.md |
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-25 | lesson | Run the CI game-time command after a change to foe numbers | ci | none | |

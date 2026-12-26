@@ -9,6 +9,8 @@ class_name HitHold
 extends RefCounted
 
 const FOES := preload("res://content/foes.gd")
+## What most frames report, so that they allocate nothing.
+const NO_KILLS: Array[String] = []
 ## The shots on their way to each held foe, as [lands_at, hurt, tick]: `hurt` is the health
 ## it shows lost when it lands.
 var _pending := {}
@@ -35,7 +37,7 @@ var _live := {}
 var _drawn: Array[Foe] = []
 var _clock := 0.0
 var _tick := 0
-var _landed_kills := 0
+var _landed_kills: Array[String] = []
 
 
 ## Forgets everything (a new game starts: ids are used again).
@@ -54,7 +56,7 @@ func reset() -> void:
 	_drawn.clear()
 	_clock = 0.0
 	_tick = 0
-	_landed_kills = 0
+	_landed_kills.clear()
 
 
 ## Notes every foe's health before a tick runs.
@@ -132,7 +134,7 @@ func advance(seconds: float) -> void:
 		if not shots.is_empty():
 			continue
 		if _killed.has(id):
-			_landed_kills += 1
+			_landed_kills.append((_held_foes[id] as Foe).type)
 		_drop(id)
 
 
@@ -187,10 +189,13 @@ func is_hidden_piece(id: int) -> bool:
 	return _pieces.has(id)
 
 
-## How many held kills landed since the last call (each one's snap plays now).
-func take_landed_kills() -> int:
-	var landed := _landed_kills
-	_landed_kills = 0
+## The foe types of the held kills that landed since the last call (each one's death sounds
+## now).
+func take_landed_kills() -> Array[String]:
+	if _landed_kills.is_empty():
+		return NO_KILLS
+	var landed := _landed_kills.duplicate()
+	_landed_kills.clear()
 	return landed
 
 
