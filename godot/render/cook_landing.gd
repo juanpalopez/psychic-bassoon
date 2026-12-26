@@ -1,5 +1,5 @@
-## Where the Camp Cook's thrown stew lands (#631): three pools on the road ahead of him, along
-## its middle line. Geometry only, in world units (one is a sim cell).
+## Where the Camp Cook's thrown stew lands (#631): three pools centred on the spot the throw
+## lands on, spread along the road there. Geometry only, in world units (one is a sim cell).
 class_name CookLanding
 extends RefCounted
 
