@@ -3,8 +3,8 @@
 class_name CookLanding
 extends RefCounted
 
-## Where the bowls land, cells along the road ahead of the Cook, and how far off its middle.
-const AHEAD: Array[float] = [1.15, 1.7, 2.25]
+## Where each bowl lands, cells along the road from the middle of the throw, and across it.
+const ALONG: Array[float] = [-0.55, 0.0, 0.55]
 const ASIDE: Array[float] = [0.03, -0.035, 0.04]
 ## The bowls hold unlike helpings, so the splashes run into one uneven spill.
 const HELPING: Array[float] = [1.0, 1.2, 0.8]
@@ -17,29 +17,32 @@ const LIFT := 0.035
 const END := 0.3
 
 
-## The three landings for a Cook at `from` who looks `facing` (a turn around the vertical axis)
-## on the road whose middle line is `line`: the origin is the spot, +X points on down the road
-## the way he throws, +Z across it. The throw goes the way of the road he looks more towards.
-static func spots(line: PackedVector3Array, from: Vector3, facing: float) -> Array[Transform3D]:
+## The three pools of a throw from `from` that lands at `target` (the sim says where), spread
+## along the road whose middle line is `line`, which gives their direction and bends but does
+## not move them: +X points on the way of the throw, +Z across it.
+static func spots(line: PackedVector3Array, target: Vector3, from: Vector3) -> Array[Transform3D]:
 	var made: Array[Transform3D] = []
 	if line.size() < 2:
 		return made
-	var looks := Vector3(cos(facing), 0.0, -sin(facing))
-	var start := along_of(line, from)
-	var ahead := point_at(line, start + 0.5) - point_at(line, start - 0.5)
-	var forward := 1.0 if ahead.dot(looks) >= 0.0 else -1.0
-	# near an end of the road the three move back together, so they stay apart on it
-	var near := start + forward * AHEAD[0]
-	var far := start + forward * AHEAD[-1]
-	var last := length_of(line) - END
-	var shift := maxf(0.0, END - minf(near, far)) - maxf(0.0, maxf(near, far) - last)
-	for i in AHEAD.size():
-		var at := start + forward * AHEAD[i] + shift
-		var tangent := (point_at(line, at + END) - point_at(line, at - END)).normalized()
+	var middle := along_of(line, target)
+	var off := target - point_at(line, middle)
+	off.y = 0.0
+	var forward := 1.0 if _heading(line, middle).dot(target - from) >= 0.0 else -1.0
+	for i in ALONG.size():
+		var at := middle + forward * ALONG[i]
+		# past an end of the road the pools run straight on, so the three stay apart
+		var on := clampf(at, END, length_of(line) - END)
+		var tangent := _heading(line, on)
 		var across := tangent.cross(Vector3.UP)
 		var basis := Basis(tangent * forward, Vector3.UP, across * forward)
-		made.append(Transform3D(basis, point_at(line, at) + across * ASIDE[i]))
+		var origin := point_at(line, on) + tangent * (at - on) + off + across * ASIDE[i]
+		made.append(Transform3D(basis, origin))
 	return made
+
+
+static func _heading(line: PackedVector3Array, along: float) -> Vector3:
+	var at := clampf(along, END, length_of(line) - END)
+	return (point_at(line, at + END) - point_at(line, at - END)).normalized()
 
 
 ## The transform of pool `i` of radius one at `spot`, grown to `spread` of its size and standing
