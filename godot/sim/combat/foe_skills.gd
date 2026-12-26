@@ -8,8 +8,8 @@ class_name FoeSkills
 extends RefCounted
 
 const RULES := preload("res://content/game_rules.gd")
-## Ticks of rest after something stopped a skill that was about to start: it asks again one
-## clear tick after the release, so it never fires in the tick of release.
+## The least ticks of rest left when something stopped a skill before its wind-up: it asks again no
+## sooner than one clear tick after the release, so it never fires in the tick of release.
 const AFTER_BLOCK_TICKS := 2
 
 ## The user of the id "test". Only tests set it; no skill of the game reads it.
@@ -70,15 +70,20 @@ static func step(game: GameState) -> void:
 static func _tick(game: GameState, foe: Foe, skill: FoeSkill) -> void:
 	var frozen := foe.freeze_timer > RULES.TIMER_EPSILON
 	var starting := skill.phase == FoeSkill.Phase.REST or skill.phase == FoeSkill.Phase.WAIT
-	if (
-		starting
-		and skill.ticks_left <= AFTER_BLOCK_TICKS
-		and (frozen or _hero_stops(game, foe, skill))
-	):
-		skill.phase = FoeSkill.Phase.REST
-		skill.ticks_left = AFTER_BLOCK_TICKS
+	if starting and (frozen or _hero_stops(game, foe, skill)):
+		_block(skill)
 	elif not frozen:
 		_advance(game, foe, skill)
+
+
+## A freeze or a blocking hold before the wind-up: a rest stops where it is and carries on later;
+## a wait is dropped, so the foe asks again and draws a new one.
+static func _block(skill: FoeSkill) -> void:
+	if skill.phase == FoeSkill.Phase.WAIT:
+		skill.phase = FoeSkill.Phase.REST
+		skill.ticks_left = AFTER_BLOCK_TICKS
+	else:
+		skill.ticks_left = maxi(skill.ticks_left, AFTER_BLOCK_TICKS)
 
 
 static func _advance(game: GameState, foe: Foe, skill: FoeSkill) -> void:

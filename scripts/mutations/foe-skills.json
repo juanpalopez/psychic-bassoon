@@ -51,8 +51,8 @@
   {
     "name": "a guard's hold blocks the start",
     "file": "sim/combat/foe_skills.gd",
-    "old": "and (frozen or _hero_stops(game, foe, skill))",
-    "new": "and (frozen or foe.engaged_guard_id != -1)",
+    "old": "(frozen or _hero_stops(game, foe, skill))",
+    "new": "(frozen or foe.engaged_guard_id != -1)",
     "tests": ["test_foe_skills", "test_foe_skill_stops"]
   },
   {
@@ -65,8 +65,8 @@
   {
     "name": "a blocked skill keeps its wait",
     "file": "sim/combat/foe_skills.gd",
-    "old": "skill.ticks_left = AFTER_BLOCK_TICKS",
-    "new": "pass",
+    "old": "\t\tskill.phase = FoeSkill.Phase.REST\n\t\tskill.ticks_left = AFTER_BLOCK_TICKS\n\telse:",
+    "new": "\t\tpass\n\telse:",
     "tests": ["test_foe_skills", "test_foe_skill_stops"]
   },
   {
@@ -123,6 +123,34 @@
     "file": "sim/combat/foe_skills.gd",
     "old": "\t\treturn\n\tvar skill := FoeSkill.new()",
     "new": "\t\tpass\n\tvar skill := FoeSkill.new()",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "only a wait about to end is dropped",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "if skill.phase == FoeSkill.Phase.WAIT:",
+    "new": "if skill.phase == FoeSkill.Phase.WAIT and skill.ticks_left <= AFTER_BLOCK_TICKS:",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a blocked rest starts over",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "skill.ticks_left = maxi(skill.ticks_left, AFTER_BLOCK_TICKS)",
+    "new": "skill.ticks_left = AFTER_BLOCK_TICKS",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the blow timer runs during the cast",
+    "file": "sim/melee/melee.gd",
+    "old": "\tif foe.skill != null and foe.skill.is_casting():\n\t\treturn false",
+    "new": "\tif foe.skill != null and foe.skill.is_casting():\n\t\tfoe.attack_cooldown -= Game.TICK_SECONDS\n\t\treturn false",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the blow timer resets after the cast",
+    "file": "sim/melee/melee.gd",
+    "old": "\tif foe.skill != null and foe.skill.is_casting():\n\t\treturn false",
+    "new": "\tif foe.skill != null and foe.skill.is_casting():\n\t\tfoe.attack_cooldown = foe.attack_interval\n\t\treturn false",
     "tests": ["test_foe_skills", "test_foe_skill_stops"]
   }
 ]

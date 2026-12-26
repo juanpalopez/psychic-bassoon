@@ -254,8 +254,9 @@ The owner's decision of 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). Th
 - **Wind-ups, for every foe skill** (Claude's design, Opus, not yet seen by the owner; `docs/lessons/2026-12-26-foe-wind-up-rules.md`):
   - A cancelled wind-up is followed by the full rest. Ink Slam's 14 s is measured from act to act.
   - A freeze cancels a wind-up. A hero's hold does so only when the skill's flag says so. A guard's hold never stops a skill.
-  - A hold that would cancel, and a freeze, also block the start. If the wait ran out meanwhile, the foe asks again after the release and draws a new wait, so no skill fires in the tick of release.
-  - A foe does not strike while it winds up or recovers. An Ink Vortex may drag it, and the chosen spot stays fixed.
+  - A hold that would cancel, and a freeze, also block the start. A rest stops and carries on afterwards. A wait is dropped: after the release the foe asks again and draws a new one, so no skill fires in the tick of release.
+  - Every skill needs a real rest.
+  - A foe does not strike while it winds up or recovers, and its blow timer stands still meanwhile. An Ink Vortex may drag it, and the chosen spot stays fixed.
 - **Goal:** a full game takes 33 minutes (median of the bot games); 34 or less passes a sweep.
 
 ### Proposed enemy additions

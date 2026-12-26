@@ -217,3 +217,31 @@ func test_an_ink_vortex_drags_a_winding_up_foe_and_the_spot_stays() -> void:
 	assert_gt(foe.distance, stood)
 	assert_eq([foe.skill.spot_x, foe.skill.spot_y], spot)
 	assert_eq(foe.skill.phase, FoeSkill.Phase.WINDUP)
+
+
+## Ticks at which the foe hurt the hero and the hero hurt the foe, over `ticks`.
+func _blows(game: GameState, foe: Foe, ticks: int) -> Array:
+	var on_hero := []
+	var on_foe := []
+	for i in ticks:
+		var tick := game.tick_count
+		var before := [game.hero.hp, foe.hp]
+		Game.tick(game)
+		if game.hero.hp < before[0]:
+			on_hero.append(tick)
+		if foe.hp < before[1]:
+			on_foe.append(tick)
+	return [on_hero, on_foe]
+
+
+## The orc strikes every 48 ticks. It casts in ticks 60 to 155, and its blow timer stands still
+## for those 96 ticks: the blow due in tick 95 lands in 191, once. The hero strikes on as before.
+func test_the_blow_timer_stops_for_the_cast_and_carries_on() -> void:
+	var made := _by_the_hero(
+		{"hero_hold_cancels": false, "first_rest": 2.0, "windup": 3.0, "rest": 20.0}
+	)
+	var game: GameState = made[0]
+	var foe: Foe = made[1]
+	var blows := _blows(game, foe, 250)
+	assert_eq(blows[0], [0, 47, 191, 239])
+	assert_eq(blows[1], [0, 29, 59, 89, 119, 149, 179, 209, 239])

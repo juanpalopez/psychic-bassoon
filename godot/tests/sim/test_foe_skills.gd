@@ -75,15 +75,26 @@ func test_it_asks_again_when_it_has_no_reason_or_no_spot() -> void:
 	assert_eq(FoeSkillKit.run(game, 2)[0][1], GameEvent.Kind.FOE_WINDUP_STARTED)
 
 
-func test_a_freeze_stops_the_rest_and_the_wait() -> void:
-	for wait: float in [0.0, 1.0]:
-		var game := FoeSkillKit.game()
-		var foe := FoeSkillKit.caster(game, {"first_wait_min": wait, "first_wait_max": wait})
-		FoeSkillKit.run(game, 10 if wait == 0.0 else 40)
-		var left := foe.skill.ticks_left
-		foe.freeze_timer = 2.0
-		FoeSkillKit.run(game, 30)
-		assert_eq(foe.skill.ticks_left, left, "wait %s" % wait)
+func test_a_freeze_stops_the_rest_where_it_is() -> void:
+	var game := FoeSkillKit.game()
+	var foe := FoeSkillKit.caster(game)
+	FoeSkillKit.run(game, 10)
+	var left := foe.skill.ticks_left
+	foe.freeze_timer = 2.0
+	FoeSkillKit.run(game, 30)
+	assert_eq([foe.skill.phase, foe.skill.ticks_left], [FoeSkill.Phase.REST, left])
+
+
+## Frozen early in a wait of 30 ticks: the wait is dropped and, after the release, a whole new
+## one is drawn.
+func test_a_freeze_during_the_wait_draws_a_new_wait() -> void:
+	var game := FoeSkillKit.game()
+	var foe := FoeSkillKit.caster(game, {"first_wait_min": 1.0, "first_wait_max": 1.0})
+	assert_eq(FoeSkillKit.run(game, 40), [])
+	assert_eq(foe.skill.phase, FoeSkill.Phase.WAIT)
+	foe.freeze_timer = 3.5 * Game.TICK_SECONDS
+	# frozen in ticks 40 to 42, released in 43, asks again in 44, then 30 ticks of wait
+	assert_eq(FoeSkillKit.run(game, 35), [FoeSkillKit.started(74)])
 
 
 func test_zero_length_phases_fall_through() -> void:
