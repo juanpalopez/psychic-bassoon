@@ -96,3 +96,26 @@ func test_the_wheel_zooms_and_the_right_button_lets_go() -> void:
 	assert_lt(float(get_signal_parameters(_controls, "zoomed")[0]), 1.0)
 	_click(true, MOUSE_BUTTON_RIGHT)
 	assert_signal_emitted(_controls, "let_go")
+
+
+func test_a_drag_is_followed_and_a_pinch_never_lets_go_over_the_ground() -> void:
+	_click(true)
+	var move := InputEventMouseMotion.new()
+	move.position = Vector2(320.0, 210.0)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(320.0, 210.0), true])
+	_click(false)
+	assert_signal_emit_count(_controls, "released", 1)
+	_finger(0, Vector2(100.0, 100.0), true)
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	_finger(1, Vector2(200.0, 100.0), true)
+	_click(false, MOUSE_BUTTON_LEFT, true)
+	assert_signal_emit_count(_controls, "released", 1)
+
+
+func test_the_number_keys_call_a_building() -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_3
+	event.pressed = true
+	_controls._unhandled_input(event)
+	assert_signal_emitted_with_parameters(_controls, "building_called", [3])

@@ -7,6 +7,12 @@ signal steered(direction: Vector2)
 signal tapped(pixel: Vector2)
 ## A finger or the mouse button stays down; sent again and again.
 signal held(pixel: Vector2)
+## The pointer moved; `down` while its button or finger is.
+signal moved(pixel: Vector2, down: bool)
+## The button or finger went up again, and nothing came between.
+signal released(pixel: Vector2)
+## The key of a building: 1 for the first one.
+signal building_called(number: int)
 signal zoomed(factor: float)
 ## Escape or the right mouse button.
 signal let_go
@@ -76,6 +82,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pixel = event.position
+		moved.emit(_pixel, _down)
 	elif event is InputEventMouseButton:
 		_mouse(event)
 	elif event is InputEventMagnifyGesture:
@@ -85,6 +92,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			let_go.emit()
 		elif event.physical_keycode == KEY_SPACE:
 			whirl_called.emit()
+		elif event.physical_keycode > KEY_0 and event.physical_keycode <= KEY_9:
+			building_called.emit(event.physical_keycode - KEY_0)
 
 
 func _mouse(event: InputEventMouseButton) -> void:
@@ -98,9 +107,12 @@ func _mouse(event: InputEventMouseButton) -> void:
 			if not finger:
 				_send_tap()
 		else:
-			if _down and _tap_waits:
-				_send_tap()
+			var whole := _down
 			_down = false
+			if whole and _tap_waits:
+				_send_tap()
+			if whole:
+				released.emit(_pixel)
 	elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		let_go.emit()
 	elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
