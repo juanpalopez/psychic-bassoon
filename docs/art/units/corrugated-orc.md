@@ -9,7 +9,7 @@ Type: biped foe, armoured bruiser. 100 hp, 0.75 cells a second, armour 6, blow e
 - **Holds:** a tower shield cut from a box lid (left arm, one torn top corner, pale rim) and a club of rolled cardboard with a stapled end (right).
 - **Colours:** armour dark kraft `#6b4a2e`, corrugated edges pale `#e2bd85`, moss `#66752f`, tusk cream `#f0dcb0`, tape `#b98a5a`, ink `#5b2a86` (one stain).
 - **Attitude:** tired heavy worker who will not stop.
-- **Walk:** a 2 s clip, feet moving evenly; the weight is in the hips, the shield side leads, the plates settle late.
+- **Walk:** a 2 s clip that plays by distance (about 1.5 s a round at the Orc's speed), feet moving evenly; the weight is in the hips, the shield side leads, the plates settle late.
 - **Attack:** hoists the club over the shoulder, holds, slams down at half of the clip.
 - **Hit:** barely moves, the shield jerks up.
 - **Death (1 s):** the shield falls first and lands flat ahead, he folds over it, the pauldrons slide off to the sides. All rigid parts, no bending.

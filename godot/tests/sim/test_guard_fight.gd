@@ -115,7 +115,7 @@ func test_an_orc_is_held_and_worn_down_and_a_later_orc_beats_the_guard() -> void
 		if not GuardKit.events_of(strong, GameEvent.Kind.GUARD_FELL).is_empty():
 			fell = true
 			break
-	# a wave 10 orc hits for 17.78 every 1.6 s (11 a second) and has 785 hp
+	# a wave 10 orc hits for 17.78 every 1.6 s (11 a second) and has 604 hp
 	assert_true(fell, "it wears 120 hp down in about 11 s")
 	assert_eq(late.engaged_guard_id, -1, "the orc walks on")
 	assert_true(late.alive)

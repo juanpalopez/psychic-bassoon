@@ -10,7 +10,7 @@ godot --headless --path godot -s tools/balance_run.gd -- --seeds=1,2,3,4,5,6,7,8
 
 How to explore without spending a full sweep: change one thing at a time, play one profile on six seeds (`BALANCE_PROFILES=guardMix python3 scripts/balance_sweep.py '<configs>' 1,2,3,4,5,6`), and run all profiles on seeds 1 to 16 only for the numbers that go into this file. Each sweep config is its own copy of the project, so compare a few configs at once rather than one by one.
 
-Options: `--seeds=` (comma-separated map seeds), `--profiles=` (`spoolOnly`, `mortarHeavy`, `prismHeavy`, `mix`; see `godot/content/bot_profiles.gd`) and `--waves=` (waves to clear, 1 to 20; the run also stops when the Heartstone falls, when wave 20 is cleared and the run is won, or at the time limit). `--minutes=` is the time limit of one game (default 120, far above a normal game; before #682 it was 30, which cut long games). Each row ends with the Heartstone health each foe type took (`lost`), and after each profile, and for all games together, the tool prints the median length of all games and of won games, how many games the limit cut, and the lost health by foe type. `--detail` adds the wave tables below. `--board=strip|layout|default` plays the strip valley, the layout valley or the game's default board (no option is the default board; `BALANCE_BOARD=layout` passes it through `scripts/balance_sweep.py`) and prints a `board:` line first; `--pace=` sets the map's foe pace (`GameMap.foe_pace`, a number above 0; `BALANCE_PACE` passes it through `scripts/balance_sweep.py`; no option keeps the board's own pace) and adds `foe pace` to the header and the detail titles. A game is about 25 to 40 minutes of play, and the 80 games of seeds 1 to 16 with five builds are about 15 to 20 minutes of CPU, best split by seeds over a few processes. Compare runs only when they were made with the same version of the tool: before #682 a game stopped at 30 minutes, so its lengths and wins are not comparable.
+Options: `--seeds=` (comma-separated map seeds), `--profiles=` (`spoolOnly`, `mortarHeavy`, `prismHeavy`, `mix`, `guardMix`; see `godot/content/bot_profiles.gd`) and `--waves=` (waves to clear, 1 to 20; the run also stops when the Heartstone falls, when wave 20 is cleared and the run is won, or at the time limit). `--minutes=` is the time limit of one game (default 120, far above a normal game; before #682 it was 30, which cut long games). Each row ends with the Heartstone health each foe type took (`lost`), and after each profile, and for all games together, the tool prints the median length of all games and of won games, how many games the limit cut, and the lost health by foe type. `--detail` adds the wave tables below. `--board=strip|layout|default` plays the strip valley, the layout valley or the game's default board (no option is the default board; `BALANCE_BOARD=layout` passes it through `scripts/balance_sweep.py`) and prints a `board:` line first; `--pace=` sets the map's foe pace (`GameMap.foe_pace`, a number above 0; `BALANCE_PACE` passes it through `scripts/balance_sweep.py`; no option keeps the board's own pace) and adds `foe pace` to the header and the detail titles. A game is about 25 to 40 minutes of play, and the 80 games of seeds 1 to 16 with five builds are about 15 to 20 minutes of CPU, best split by seeds over a few processes. Compare runs only when they were made with the same version of the tool: before #682 a game stopped at 30 minutes, so its lengths and wins are not comparable.
 
 The bot (`godot/sim/bot`) builds its profile's towers in turn on the sockets that reach the most road, saves up when it cannot pay, upgrades (lowest level, then cheapest) once every socket has a tower or it has `MAX_TOWERS` (15) of them (from #320; it builds again only when every tower is at the top level), and launches the next wave as soon as none is running. It is a steady, mildly clever player, not an expert: it never sells, never calls a wave early (in these profiles), and builds in a fixed order. A human who plays well should do better; a human who plays badly, worse.
 
@@ -445,3 +445,27 @@ The CI game-time check now plays the guard mix on seed 2 (a win on the valley; s
 ### Guard mix on the sectioned valley (2026-10-21, #381)
 
 On the sectioned valley the guard mix is slow and rarely finishes: it needs about 3,850 ticks per wave against about 2,270 for the mix, and on seeds 1 to 12 it reaches wave 20 on none (the mix wins seed 6, spool-only wins 3 and 6). A Mess Tent is built only on valley seeds 5 and 7 of 1 to 7, because few sockets reach the guards' post. The golden games therefore use guardMix seed 11, a lost run that still builds both tents; a bot or placement change should revisit this.
+
+## Faster Orc and Golem (2026-12-25, #683)
+
+The owner's numbers: Corrugated Orc speed 0.57 to 0.75, Cardboard Golem 0.42 to 0.50, Orc health 130 to 110, or 100 if too many Orcs get through. Measured with `tools/balance_run.gd` on the game board, seeds 1 to 16, five builds (80 games). The targets: median length 34 minutes or less, 40 to 60 wins of 80, no build under 3 wins.
+
+| | before | 110 health | 100 health (chosen) |
+| --- | --- | --- | --- |
+| median length, all games (min) | 36.5 | 31.2 | 29.9 |
+| median length, won games (min) | 38.8 | 33.2 | 31.9 |
+| wins of 80 | 55 | 51 | 52 |
+| worst build, wins of 16 | 4 | 2 | 3 |
+| health lost to Goblins | 49 | 53 | 57 |
+| health lost to Orcs | 262 | 436 | 321 |
+| health lost to Moths | 416 | 411 | 421 |
+
+| build, at 100 health | median min | won of 16 | won median min | health lost (Goblin, Orc, Moth) |
+| --- | --- | --- | --- | --- |
+| spoolOnly | 27.1 | 16 | 27.1 | 78 (3, 68, 7) |
+| mortarHeavy | 29.6 | 3 | 35.2 | 280 (5, 40, 235) |
+| prismHeavy | 31.9 | 12 | 33.2 | 140 (34, 82, 24) |
+| mix | 31.9 | 12 | 32.5 | 121 (4, 62, 55) |
+| guardMix | 30.6 | 9 | 36.4 | 180 (11, 69, 100) |
+
+The owner chose 100 health on 2026-12-26. The mortar-heavy build passes its floor with no margin, mostly losing to Moths, and the median is about 3 minutes under the 33 minute goal.

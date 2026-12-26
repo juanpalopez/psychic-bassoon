@@ -125,7 +125,7 @@ func test_an_unknown_foe_is_reported_and_gives_nothing() -> void:
 	assert_push_error("unknown foe laser")
 
 
-## The owner's numbers of 2026-12-25, the Orc at the approved fallback health (#683,
+## The owner's numbers of 2026-12-25 (#683), with the Orc at the approved fallback health.
 func test_the_orc_and_the_golem_walk_at_the_approved_speeds() -> void:
 	assert_eq([FOES.DEFS.corrugatedOrc.hp, FOES.DEFS.corrugatedOrc.speed], [100, 0.75])
 	assert_eq(FOES.DEFS.cardboardGolem.speed, 0.5)
