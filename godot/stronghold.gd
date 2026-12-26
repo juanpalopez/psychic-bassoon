@@ -32,7 +32,7 @@ func _ready() -> void:
 	_hud.closed.connect(_choose.bind(null))
 	_hud.night_called.connect(_send.bind(StrongholdCommand.start_night))
 	_hud.whirl_called.connect(_send.bind(StrongholdCommand.whirl))
-	_hud.map_toggled.connect(func() -> void: _camera.overview = not _camera.overview)
+	_hud.map_toggled.connect(_on_map_toggled)
 	_hud.left.connect(func() -> void: get_tree().change_scene_to_file(HOME_SCENE))
 	_hud.play_again.connect(func() -> void: get_tree().reload_current_scene())
 	_hud.speed_bar.pause_toggled.connect(_on_pause_toggled)
@@ -77,10 +77,13 @@ func _start(seed: int) -> void:
 	_camera.follow(BoardSpace.point_to_world(_state.knight.x, _state.knight.y), 0.0, true)
 
 
-## A tap chooses the building under it, or sends the Knight there.
+## A tap chooses the building under it, or sends the Knight there. On the map everything is too
+## small to build with a thumb, so there a tap only sends the Knight.
 func _tap() -> void:
-	var point := _camera.cell_point(_pixel)
-	var site := SitePicker.at(_state, point) if point.is_finite() else null
+	var site: StrongholdBuilding = null
+	if not _camera.overview:
+		var from := _camera.project_ray_origin(_pixel)
+		site = SitePicker.along(_state, from, _camera.project_ray_normal(_pixel))
 	_choose(site)
 	if site == null:
 		_held = true
@@ -107,6 +110,11 @@ func _send(make: Callable) -> void:
 
 func _on_build_chosen(type: StringName) -> void:
 	Stronghold.submit(_state, StrongholdCommand.build(_chosen.id, type))
+	_choose(null)
+
+
+func _on_map_toggled() -> void:
+	_camera.overview = not _camera.overview
 	_choose(null)
 
 

@@ -93,6 +93,54 @@ func _ticks_in_ten_frames() -> int:
 	return _state.tick_count - before
 
 
+func test_the_castles_roof_opens_its_upgrade() -> void:
+	_state.buttons = 1000
+	var camera: FollowCamera = _scene.get_node("Camera")
+	var top := BuildingsView.height_of(_state.castle) * 0.9
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = camera.unproject_position(
+		BoardSpace.point_to_world(_state.castle.x, _state.castle.y) + Vector3.UP * top
+	)
+	_scene._unhandled_input(event)
+	_scene._process(0.1)
+	_button("Castle").pressed.emit()
+	_scene._process(0.1)
+	assert_eq(_state.castle.level, 2)
+
+
+func test_on_the_map_a_tap_sends_the_knight_and_builds_nothing() -> void:
+	_button("Map").pressed.emit()
+	var camera: FollowCamera = _scene.get_node("Camera")
+	assert_true(camera.overview)
+	_tap(Vector2(29.0, 18.0))
+	assert_null(_scene._chosen)
+
+
+func test_the_view_draws_the_knight_foes_and_shots() -> void:
+	StrongholdKit.do(_state, StrongholdCommand.start_night())
+	var orc := StrongholdKit.foe_at(_state, &"corrugatedOrc", 38.5, 21.5)
+	orc.hp = 1e6
+	var shots: ShotsView = _scene.get_node("Shots")
+	var most := 0
+	for i in 40:
+		_scene._process(Stronghold.TICK_SECONDS * 1.01)
+		most = maxi(most, shots.visible_shots())
+	var units: StrongholdUnitsView = _scene.get_node("Units")
+	assert_true(units.foes.hit_at(orc.id).is_finite())
+	assert_gt(most, 0)
+
+
+func test_leaving_goes_to_the_menu_and_gives_todays_board_back() -> void:
+	assert_gt(_hud.left.get_connections().size(), 0)
+	assert_true(ResourceLoader.exists(_scene.HOME_SCENE))
+	assert_eq(BoardSpace.size(), Vector2(_state.map.cols, _state.map.rows))
+	remove_child(_scene)
+	assert_ne(BoardSpace.size(), Vector2(_state.map.cols, _state.map.rows))
+	add_child(_scene)
+
+
 func test_the_end_of_the_game_offers_another() -> void:
 	_state.outcome = StrongholdState.Outcome.WON
 	_scene._process(0.0)

@@ -96,6 +96,16 @@ describe('render boundary check', () => {
     expect(check('game.buttons \\\n  = 5\n').length).toBeGreaterThan(0);
   });
 
+  it.each([
+    '_state.buttons = 9999',
+    '_state.outcome = 1',
+    '_state.foes.clear()',
+    '_state.castle.hp = 0',
+    'state.knight.x += 1.0',
+  ])('refuses %s in the stronghold', code => {
+    expect(check(code + '\n').length).toBeGreaterThan(0);
+  });
+
   it('reports the file and line', () => {
     const errors = check('var a = 1\ngame.buttons = 5\n', 'godot/render/x.gd');
     expect(errors[0]).toContain('godot/render/x.gd:2');
