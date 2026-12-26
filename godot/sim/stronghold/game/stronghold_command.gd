@@ -2,10 +2,10 @@
 class_name StrongholdCommand
 extends RefCounted
 
-enum Kind { BUILD, START_NIGHT, MOVE, WHIRL, STEER, ATTACK, PLACE, UPGRADE, REMOVE }
+enum Kind { UPGRADE, START_NIGHT, MOVE, WHIRL, STEER, ATTACK, PLACE, REMOVE }
 
-var kind := Kind.BUILD
-## The building it is about: a site's id, or the castle's.
+var kind := Kind.UPGRADE
+## The building it is about.
 var building_id: int = -1
 var type: StringName = &""
 ## The first cell of a new building: its top left one.
@@ -16,15 +16,6 @@ var to := Vector2.ZERO
 var foe_id: int = -1
 
 
-## Builds `building_type` on a free site, or upgrades what stands there (then it may be empty).
-static func build(id: int, building_type: StringName = &"") -> StrongholdCommand:
-	var command := StrongholdCommand.new()
-	command.building_id = id
-	command.type = building_type
-	return command
-
-
-## Ends the day early.
 ## Puts up a new building with its top left cell on `at`.
 static func place(building_type: StringName, at: Vector2i) -> StrongholdCommand:
 	var command := StrongholdCommand.new()
