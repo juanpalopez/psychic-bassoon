@@ -15,6 +15,6 @@ static func step(state: StrongholdState, delta: float) -> void:
 		var knight := state.knight
 		if knight.alive() and at.distance_to(Vector2(knight.x, knight.y)) < reach:
 			knight.hp = minf(knight.max_hp, knight.hp + gives)
-		for site in state.sites:
+		for site: StrongholdBuilding in [state.castle] + state.sites:
 			if site.standing and at.distance_to(Vector2(site.x, site.y)) < reach:
 				site.hp = minf(site.max_hp, site.hp + gives)

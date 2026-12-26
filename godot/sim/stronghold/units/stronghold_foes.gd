@@ -42,6 +42,8 @@ static func step(state: StrongholdState, delta: float) -> void:
 			continue
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
 		_tread(state, foe, delta)
+		if foe.hp <= 0.0:
+			continue
 		foe.angry_for = maxf(0.0, foe.angry_for - delta)
 		# looking costs more than walking, so each foe looks only now and then
 		if (state.tick_count + foe.id) % RULES.LOOK_TICKS == 0:

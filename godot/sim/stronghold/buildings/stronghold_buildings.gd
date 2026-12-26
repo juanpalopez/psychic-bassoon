@@ -46,7 +46,7 @@ static func fits(state: StrongholdState, type: StringName, cell: Vector2i) -> bo
 	for index in _cells_of(state.map, room):
 		if state.built.has(index):
 			return false
-		# a bridge only holds a wall
+		# a bridge only holds what takes one cell: a wall or stakes
 		if room.size.x > 1 and state.map.ground[index] == StrongholdMap.Ground.BRIDGE:
 			return false
 	for foe in state.foes:
