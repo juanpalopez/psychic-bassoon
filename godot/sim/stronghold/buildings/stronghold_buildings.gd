@@ -192,9 +192,11 @@ static func upgrade(state: StrongholdState, id: int) -> void:
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
 
 
-## What taking a building down gives back.
+## What taking a building down gives back: less for a hurt one and nothing for a fallen one, so
+## that building it again is no cheap repair.
 static func paid_back(site: StrongholdBuilding) -> int:
-	return int(floor(float(RULES.BUILDINGS[site.type].cost[0]) * RULES.PAID_BACK))
+	var whole := site.hp / site.max_hp if site.standing else 0.0
+	return int(floor(float(RULES.BUILDINGS[site.type].cost[0]) * RULES.PAID_BACK * whole))
 
 
 static func remove(state: StrongholdState, id: int) -> void:
