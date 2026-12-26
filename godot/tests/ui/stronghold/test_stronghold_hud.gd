@@ -68,3 +68,14 @@ func test_an_offer_names_what_was_pressed() -> void:
 		if button.text.begins_with("Thimble"):
 			button.pressed.emit()
 	assert_signal_emitted_with_parameters(_hud, "build_chosen", [&"thimbleMortar"])
+
+
+func test_what_stands_offers_its_upgrade() -> void:
+	_open(SCREENS[0])
+	watch_signals(_hud)
+	_state.buttons = 1000
+	_hud.show_state(_state, _state.castle)
+	for button: Button in _hud.find_children("*", "Button", true, false):
+		if button.text.begins_with("Castle\nUpgrade"):
+			button.pressed.emit()
+	assert_signal_emitted_with_parameters(_hud, "build_chosen", [&"castle"])
