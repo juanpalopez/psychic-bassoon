@@ -26,6 +26,8 @@ var foes := FoesView.new()
 var hero := HeroView.new()
 var mark := MeshInstance3D.new()
 
+var guards := SquadView.new()
+
 var _bars := FoeBars.new()
 var _puppet := GameState.new()
 var _hero := Hero.new()
@@ -49,6 +51,7 @@ func _ready() -> void:
 	foes.spread_enabled = false
 	add_child(foes)
 	add_child(hero)
+	add_child(guards)
 	add_child(_bars)
 	var ring := TorusMesh.new()
 	ring.inner_radius = MARK_RADIUS * 0.8
@@ -80,6 +83,7 @@ func update(state: StrongholdState, alpha: float, seconds: float, selected: bool
 	_bars.begin()
 	if _hero.alive:
 		_bars.add(hero.head(), FoeBars.share(_hero.hp, _hero.max_hp), FoeBars.HERO)
+	guards.update(state, alpha, _bars)
 	_bars.finish()
 
 
