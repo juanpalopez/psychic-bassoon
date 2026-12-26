@@ -25,9 +25,9 @@ static func castle(state: StrongholdState) -> String:
 static func clock(state: StrongholdState) -> String:
 	if state.phase == StrongholdState.Phase.NIGHT:
 		var left := state.foes.size() + state.raid.size()
-		return "Night %d of %d: %d foes left" % [state.night, RULES.NIGHTS, left]
+		return "Night %d of %d\n%d foes left" % [state.night, RULES.NIGHTS, left]
 	var seconds := int(ceil(maxf(0.0, state.clock)))
-	return "Day %d: %d s, then %s" % [state.night + 1, seconds, raid(state)]
+	return "Day %d: %d s\n%s" % [state.night + 1, seconds, raid(state)]
 
 
 ## "12 foes from the west and north".
@@ -37,7 +37,9 @@ static func raid(state: StrongholdState) -> String:
 		var side := String(VALLEY.CAVES[foe.cave].side)
 		if not sides.has(side):
 			sides.append(side)
-	return "%d foes from the %s" % [state.raid.size(), " and ".join(sides)]
+	var last: String = sides.pop_back()
+	var from := last if sides.is_empty() else ", ".join(sides) + " and " + last
+	return "%d foes from the %s" % [state.raid.size(), from]
 
 
 ## What a build button says: the name and price, and why it cannot be pressed.
