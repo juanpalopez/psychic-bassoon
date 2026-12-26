@@ -45,3 +45,50 @@ func test_a_foe_that_strikes_the_knight_faces_them_and_one_at_a_wall_does_not() 
 	_state.tick_count += 1
 	_view.update(_state, 0.0, 0.0)
 	assert_eq(_view._puppet.foes[0].engaged_guard_id, StrongholdUnitsView.AT_A_BUILDING)
+
+
+func test_the_knight_is_drawn_between_two_ticks_and_jumps_home() -> void:
+	StrongholdKit.do(_state, StrongholdCommand.steer(Vector2.LEFT))
+	_view.update(_state, 1.0, 0.0)
+	var before := _state.knight.x
+	Stronghold.tick(_state)
+	_view.update(_state, 0.5, 0.0)
+	var middle := BoardSpace.point_to_world((before + _state.knight.x) / 2.0, _state.knight.y)
+	assert_almost_eq(_view.knight_at(), middle, Vector3.ONE * 0.001)
+	_state.knight.x += 10.0
+	_state.tick_count += 1
+	_view.update(_state, 0.0, 0.0)
+	var home := BoardSpace.point_to_world(_state.knight.x, _state.knight.y)
+	assert_almost_eq(_view.knight_at(), home, Vector3.ONE * 0.001)
+
+
+func test_the_knight_wears_a_health_bar_while_alive() -> void:
+	_state.knight.hp = _state.knight.max_hp / 4.0
+	_view.update(_state, 0.0, 0.0)
+	assert_eq(_view._bars.bar_count(), 1)
+	assert_almost_eq(_view._bars.drawn_share(0), 0.25, 0.01)
+	StrongholdKnight.hurt(_state, 1e6)
+	_state.tick_count += 1
+	_view.update(_state, 0.0, 0.0)
+	assert_eq(_view._bars.bar_count(), 0)
+
+
+func test_a_foe_takes_one_round_of_its_walk_for_its_gait() -> void:
+	for type: StringName in StrongholdUnitsView.GAIT:
+		var foe := StrongholdKit.foe_at(_state, type, 40.5, 27.5)
+		foe.walked = StrongholdUnitsView.GAIT[type]
+		_state.tick_count += 1
+		_view.update(_state, 0.0, 0.0)
+		var stride: float = FoesView.MODELS[String(type)].stride
+		assert_almost_eq(_view._puppet.foes.back().distance / stride, 1.0, 0.001)
+
+
+func test_a_shoved_foe_turns_little_by_little() -> void:
+	var foe := StrongholdKit.foe_at(_state, &"scrapGoblin", 40.5, 27.5)
+	_view.update(_state, 1.0, 0.0)
+	for step: Vector2 in [Vector2(0.1, 0.0), Vector2(0.0, 0.1)]:
+		foe.x += step.x
+		foe.y += step.y
+		_state.tick_count += 1
+		_view.update(_state, 1.0, 1.0 / 60.0)
+	assert_between(float(_view.foes._yaws[foe.id]), 0.1, PI / 2.0 - 0.1)

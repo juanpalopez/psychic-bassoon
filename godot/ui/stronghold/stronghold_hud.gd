@@ -7,12 +7,17 @@ signal build_chosen(type: StringName)
 signal closed
 signal night_called
 signal whirl_called
+## The Knight's card was pressed: take them in hand, or let go.
+signal knight_called
 signal map_toggled
 signal left
 signal play_again
 
 const THEME := preload("res://ui/hud_theme.tres")
 const WIDE := Vector2(230.0, HudLayout.ROW)
+
+## How tall the health bar on the Knight's card is.
+const KNIGHT_BAR := 8.0
 
 var speed_bar := SpeedBar.new()
 
@@ -22,6 +27,8 @@ var _choices := HBoxContainer.new()
 var _actions := HBoxContainer.new()
 var _night: Button
 var _whirl: Button
+var _knight: Button
+var _knight_bar := ColorRect.new()
 var _over := PanelContainer.new()
 var _over_text := Label.new()
 var _shown := ""
@@ -48,6 +55,7 @@ func _ready() -> void:
 	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), WIDE)
 	_pin(_actions, PRESET_BOTTOM_RIGHT)
 	_pin(_choices, PRESET_CENTER_BOTTOM)
+	_make_knight_card()
 	_over.theme_type_variation = &"Card"
 	var box := VBoxContainer.new()
 	_over.add_child(box)
@@ -58,13 +66,15 @@ func _ready() -> void:
 	_over.visible = false
 
 
-func show_state(state: StrongholdState, chosen: StrongholdBuilding) -> void:
+func show_state(state: StrongholdState, chosen: StrongholdBuilding, selected: bool = true) -> void:
+	var share := FoeBars.share(state.knight.hp, state.knight.max_hp)
+	_knight_bar.size.x = (_knight.size.x - 2.0 * HudLayout.GAP) * share
+	_knight.text = StrongholdWords.knight(state)
+	_knight.set_pressed_no_signal(selected)
 	_stores.text = StrongholdWords.stores(state) + "\n" + StrongholdWords.castle(state)
 	_clock.text = StrongholdWords.clock(state)
 	var wait := int(ceil(state.knight.whirl_wait))
 	_whirl.text = "Whirl" if wait <= 0 else "Whirl %d" % wait
-	if not state.knight.alive():
-		_whirl.text = "Knight back in %d" % int(ceil(state.knight.down_for))
 	_whirl.disabled = wait > 0 or not state.knight.alive()
 	# the Whirl stays: the game goes on while the player builds
 	_night.visible = state.phase == StrongholdState.Phase.DAY and chosen == null
@@ -100,6 +110,19 @@ func _show_choices(state: StrongholdState, chosen: StrongholdBuilding) -> void:
 		_button(_choices, "Close", &"", func() -> void: closed.emit())
 
 
+## The Knight's name and health; lit while taps are their orders.
+func _make_knight_card() -> void:
+	var row := HBoxContainer.new()
+	_knight = _button(row, "Knight", &"", func() -> void: knight_called.emit(), WIDE)
+	_knight.toggle_mode = true
+	_knight_bar.color = FoeBars.ALLY_COLOUR
+	_knight_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	_knight_bar.position = Vector2(HudLayout.GAP, HudLayout.ROW - KNIGHT_BAR - HudLayout.GAP)
+	_knight_bar.size.y = KNIGHT_BAR
+	_knight.add_child(_knight_bar)
+	_pin(row, PRESET_BOTTOM_LEFT)
+
+
 func _card(label: Label, corner: LayoutPreset) -> void:
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"Card"
@@ -114,11 +137,11 @@ func _pin(control: Control, corner: LayoutPreset) -> void:
 	control.set_anchors_and_offsets_preset(corner, PRESET_MODE_MINSIZE, int(HudLayout.EDGE))
 	# the texts change length: grow away from the edge the control is pinned to
 	control.grow_horizontal = GROW_DIRECTION_BOTH
-	if corner in [PRESET_TOP_LEFT]:
+	if corner in [PRESET_TOP_LEFT, PRESET_BOTTOM_LEFT]:
 		control.grow_horizontal = GROW_DIRECTION_END
 	elif corner in [PRESET_TOP_RIGHT, PRESET_BOTTOM_RIGHT]:
 		control.grow_horizontal = GROW_DIRECTION_BEGIN
-	if corner in [PRESET_BOTTOM_RIGHT, PRESET_CENTER_BOTTOM]:
+	if corner in [PRESET_BOTTOM_LEFT, PRESET_BOTTOM_RIGHT, PRESET_CENTER_BOTTOM]:
 		control.grow_vertical = GROW_DIRECTION_BEGIN
 
 

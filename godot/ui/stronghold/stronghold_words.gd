@@ -21,6 +21,12 @@ static func castle(state: StrongholdState) -> String:
 	return "Castle %d / %d" % [int(ceil(state.castle.hp)), int(state.castle.max_hp)]
 
 
+static func knight(state: StrongholdState) -> String:
+	if not state.knight.alive():
+		return "Knight\nback in %d" % int(ceil(state.knight.down_for))
+	return "Knight %d / %d" % [int(ceil(state.knight.hp)), int(state.knight.max_hp)]
+
+
 ## The day or night and what is left of it, and by day where the next raid comes from.
 static func clock(state: StrongholdState) -> String:
 	if state.phase == StrongholdState.Phase.NIGHT:

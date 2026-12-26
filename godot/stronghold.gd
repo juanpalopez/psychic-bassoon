@@ -32,6 +32,7 @@ func _ready() -> void:
 	_hud.closed.connect(_choose.bind(null))
 	_hud.night_called.connect(_send.bind(StrongholdCommand.start_night))
 	_hud.whirl_called.connect(_send.bind(StrongholdCommand.whirl))
+	_hud.knight_called.connect(_on_knight_called)
 	_hud.map_toggled.connect(_on_map_toggled)
 	_hud.left.connect(func() -> void: get_tree().change_scene_to_file(HOME_SCENE))
 	_hud.play_again.connect(func() -> void: get_tree().reload_current_scene())
@@ -58,8 +59,8 @@ func _process(delta: float) -> void:
 	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS, _selected)
 	_shots.update(ticks * Stronghold.TICK_SECONDS)
 	_buildings.sync(_state, _chosen.id if _chosen != null else -1)
-	_hud.show_state(_state, _chosen)
-	_camera.follow(BoardSpace.point_to_world(_state.knight.x, _state.knight.y), delta)
+	_hud.show_state(_state, _chosen, _selected)
+	_camera.follow(_units.knight_at(), delta)
 
 
 func _start(seed: int) -> void:
@@ -105,6 +106,10 @@ func _on_steered(direction: Vector2) -> void:
 	_selected = true
 	_leading = false
 	Stronghold.submit(_state, StrongholdCommand.steer(direction))
+
+
+func _on_knight_called() -> void:
+	_selected = not _selected
 
 
 ## Closes the open building, or lets go of the Knight when none is.

@@ -81,3 +81,22 @@ func test_what_stands_offers_its_upgrade() -> void:
 		if button.text.begins_with("Castle\nUpgrade"):
 			button.pressed.emit()
 	assert_signal_emitted_with_parameters(_hud, "build_chosen", [&"castle"])
+
+
+func test_the_knights_card_shows_health_and_whether_they_are_in_hand() -> void:
+	_open(SCREENS[0])
+	watch_signals(_hud)
+	_hud.show_state(_state, null)
+	await wait_process_frames(2)
+	_hud.show_state(_state, null)
+	var whole := _hud._knight_bar.size.x
+	assert_gt(whole, 0.0)
+	_state.knight.hp = _state.knight.max_hp / 2.0
+	_hud.show_state(_state, null, false)
+	assert_almost_eq(_hud._knight_bar.size.x, whole / 2.0, 0.1)
+	assert_false(_hud._knight.button_pressed)
+	_hud._knight.pressed.emit()
+	assert_signal_emitted(_hud, "knight_called")
+	StrongholdKnight.hurt(_state, 1e6)
+	_hud.show_state(_state, null)
+	assert_string_contains(_hud._knight.text, "back in 10")

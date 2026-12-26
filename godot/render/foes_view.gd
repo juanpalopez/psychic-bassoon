@@ -64,6 +64,9 @@ var spread_enabled := true
 ## The camera's planes: a foe neither seen nor casting a shadow into view takes no instance.
 ## Empty draws them all.
 var frustum: Array[Plane] = []
+## How much of the way to where it walks a foe turns in one call of `update`; less than 1 keeps a
+## shoved crowd from twitching.
+var turn_share := 1.0
 ## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
 var hero_offset := Vector2.ZERO
 ## The yaw of each foe turned from its walk, while it is held and until it has turned back.
@@ -452,7 +455,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		if _models.has(foe.type):
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
-				_yaws[foe.id] = atan2(walked.x, walked.y)
+				var towards := atan2(walked.x, walked.y)
+				_yaws[foe.id] = lerp_angle(_yaws.get(foe.id, towards), towards, turn_share)
 			yaw = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
