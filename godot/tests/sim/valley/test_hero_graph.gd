@@ -183,12 +183,12 @@ func test_a_cap_is_met_by_exactly_the_walk_and_names_the_steps() -> void:
 
 
 func test_a_cap_on_a_zone_with_no_open_cell_reports_it_unreachable() -> void:
+	# the last zone: walling the first would close the spawn, and the caps are not read then
 	var results := _stub_valley(42)
-	var march := results[ValleyPlan.Id.OUTER_MARCH]
-	for x in range(march.rect.position.x, march.rect.end.x):
-		_wall(march, x)
-	var caps: Array[Vector2i] = [Vector2i(ValleyPlan.Id.OUTER_MARCH, 100)]
+	var keep := results[results.size() - 1]
+	for x in range(keep.rect.position.x, keep.rect.end.x):
+		_wall(keep, x)
+	var caps: Array[Vector2i] = [Vector2i(ValleyPlan.Id.HEARTKEEP_APPROACH, 100)]
 	var problems := HeroGraph.problems(results, caps, ValleyPlan.Id.SUNKEN_MEADOW)
-	for problem in problems:
-		assert_false(problem.text.contains("needs 0"), problem.text)
-	assert_gt(problems.size(), 0)
+	assert_eq(problems.size(), 1)
+	assert_eq(problems[0].text, "the hero needs -1 steps from the start, cap 100")
