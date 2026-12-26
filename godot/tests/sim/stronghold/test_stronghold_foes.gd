@@ -99,3 +99,21 @@ func test_foes_grow_stronger_every_night() -> void:
 	var later := StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(35, 11))
 	assert_almost_eq(later.max_hp, first.max_hp * (1.0 + 4.0 * RULES.HP_PER_NIGHT), 0.001)
 	assert_almost_eq(later.damage, first.damage * (1.0 + 4.0 * RULES.DAMAGE_PER_NIGHT), 0.001)
+
+
+func test_a_foe_strikes_a_wall_it_brushes_beside_its_way() -> void:
+	var state := _state()
+	var map := state.map
+	var foe := StrongholdKit.foe_at(state, &"corrugatedOrc", 35.5, 11.99)
+	foe.side = 0.0
+	# its way leads down and to the right, past the corner of a wall right below it
+	state.to_castle = FlowField.toward(map, PackedInt32Array([map.index(Vector2i(36, 12))]))
+	var wall := state.sites[0]
+	wall.standing = true
+	wall.level = 1
+	wall.max_hp = 100.0
+	wall.hp = 100.0
+	state.walls[map.index(Vector2i(35, 12))] = wall
+	StrongholdFoes.step(state, Stronghold.TICK_SECONDS)
+	assert_lt(wall.hp, 100.0)
+	assert_eq(FreeWalk.cell_of(Vector2(foe.x, foe.y)), Vector2i(35, 11))
