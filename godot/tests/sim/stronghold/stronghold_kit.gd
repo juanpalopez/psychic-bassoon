@@ -1,4 +1,4 @@
-## Helpers for the stronghold tests: running ticks, and finding a site to build on.
+## Helpers for the stronghold tests: running ticks, and putting buildings up.
 class_name StrongholdKit
 extends RefCounted
 
@@ -11,14 +11,6 @@ static func run(state: StrongholdState, seconds: float) -> void:
 static func do(state: StrongholdState, command: StrongholdCommand) -> void:
 	Stronghold.submit(state, command)
 	Stronghold.tick(state)
-
-
-## The first free site that takes `type`, in `area`.
-static func site_for(state: StrongholdState, type: StringName, area: int = 0) -> StrongholdBuilding:
-	for site in state.sites:
-		if site.level == 0 and site.area == area and site.types.has(type):
-			return site
-	return null
 
 
 ## Puts a building up with its top left cell on `cell`, whatever it costs, and gives it back.

@@ -22,10 +22,8 @@ func test_starting_the_night_early_pays() -> void:
 
 func test_the_morning_comes_when_the_last_foe_falls() -> void:
 	var state := Stronghold.create(1)
-	var house := StrongholdKit.site_for(state, &"house")
-	var ruin := StrongholdKit.site_for(state, &"spoolGuard")
-	StrongholdKit.do(state, StrongholdCommand.build(house.id, &"house"))
-	StrongholdKit.do(state, StrongholdCommand.build(ruin.id, &"spoolGuard"))
+	var house := StrongholdKit.put(state, &"house", Vector2i(32, 15))
+	var ruin := StrongholdKit.put(state, &"spoolGuard")
 	StrongholdKit.do(state, StrongholdCommand.start_night())
 	StrongholdBuildings.hurt(state, ruin, 1e6)
 	state.raid.clear()
@@ -39,7 +37,7 @@ func test_the_morning_comes_when_the_last_foe_falls() -> void:
 	assert_true(StrongholdKit.has_event(state, StrongholdEvent.Kind.FOE_DIED))
 	Stronghold.tick(state)
 	assert_eq(state.phase, StrongholdState.Phase.DAY)
-	assert_eq(state.buttons, before + RULES.CASTLE_PAY + RULES.BUILDINGS[&"house"].pay[0])
+	assert_eq(state.buttons, before + RULES.CASTLE_PAY + RULES.BUILDINGS[house.type].pay[0])
 	assert_true(ruin.standing)
 	assert_almost_eq(state.clock, RULES.DAY_SECONDS, 0.1)
 	assert_false(state.raid.is_empty(), "the next raid is known by day")
@@ -78,8 +76,8 @@ func test_the_last_night_wins() -> void:
 
 func _play(seed: int) -> Array:
 	var state := Stronghold.create(seed)
-	for site in state.sites.slice(0, 2):
-		Stronghold.submit(state, StrongholdCommand.build(site.id, &"spoolGuard"))
+	for x: int in [28, 38]:
+		Stronghold.submit(state, StrongholdCommand.place(&"spoolGuard", Vector2i(x, 17)))
 	var trace := []
 	for i in 6000:
 		if i % 400 == 0:

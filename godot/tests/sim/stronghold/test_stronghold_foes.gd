@@ -1,6 +1,8 @@
 extends GutTest
 
 const RULES := preload("res://content/stronghold/rules.gd")
+## The line that closes the way from the north.
+const NORTH := Rect2i(33, 14, 4, 1)
 
 
 func _state() -> StrongholdState:
@@ -18,10 +20,8 @@ func test_an_orc_walks_from_every_cave_to_the_castle_and_strikes_it() -> void:
 
 func test_a_goblin_raids_a_house_and_an_orc_walks_past_it() -> void:
 	var state := _state()
-	state.buttons = 1000
-	# the house of the Broken Ridge farthest from the way to the castle
-	var house := StrongholdKit.site_for(state, &"house", 2)
-	StrongholdKit.do(state, StrongholdCommand.build(house.id, &"house"))
+	# far from the way to the castle
+	var house := StrongholdKit.put(state, &"house", Vector2i(40, 3))
 	StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(28, 3)).hp = 1e6
 	StrongholdKit.run(state, 8.0)
 	assert_eq(house.hp, house.max_hp)
@@ -32,10 +32,7 @@ func test_a_goblin_raids_a_house_and_an_orc_walks_past_it() -> void:
 
 func test_foes_break_the_wall_in_their_way() -> void:
 	var state := _state()
-	state.buttons = 1000
-	for site in state.sites:
-		if site.area == 0 and site.types.has(&"wall"):
-			StrongholdKit.do(state, StrongholdCommand.build(site.id, &"wall"))
+	StrongholdKit.wall_line(state, NORTH)
 	StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(35, 11)).hp = 1e6
 	StrongholdKit.run(state, 6.0)
 	var north: StrongholdBuilding = state.blocks[state.map.index(Vector2i(35, 14))]
@@ -73,11 +70,8 @@ func test_a_shoved_foe_never_ends_up_in_a_cliff() -> void:
 
 func test_a_foe_never_walks_or_is_shoved_into_a_standing_wall() -> void:
 	var state := _state()
-	state.buttons = 1000
-	for site in state.sites:
-		if site.area == 0 and site.types.has(&"wall"):
-			StrongholdKit.do(state, StrongholdCommand.build(site.id, &"wall"))
-			site.hp = 1e9
+	for piece in StrongholdKit.wall_line(state, NORTH):
+		piece.hp = 1e9
 	for i in 12:
 		StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(34 + i % 3, 10)).hp = 1e6
 	var inside := 0
@@ -110,12 +104,35 @@ func test_a_foe_strikes_a_wall_it_brushes_beside_its_way() -> void:
 	foe.side = 0.0
 	# its way leads down and to the right, past the corner of a wall right below it
 	state.to_castle = FlowField.toward(map, PackedInt32Array([map.index(Vector2i(36, 12))]))
-	var wall := state.sites[0]
-	wall.standing = true
-	wall.level = 1
+	var wall := StrongholdKit.put(state, &"wall", Vector2i(28, 17))
 	wall.max_hp = 100.0
 	wall.hp = 100.0
 	state.blocks[map.index(Vector2i(35, 12))] = wall
 	StrongholdFoes.step(state, Stronghold.TICK_SECONDS)
 	assert_lt(wall.hp, 100.0)
 	assert_eq(FreeWalk.cell_of(Vector2(foe.x, foe.y)), Vector2i(35, 11))
+
+
+func test_a_foe_breaks_the_house_in_its_way_and_goes_round_a_wall_with_a_gap() -> void:
+	var state := _state()
+	StrongholdKit.wall_line(state, Rect2i(33, 14, 3, 1))
+	var orc := StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(36, 11))
+	orc.hp = 1e6
+	StrongholdKit.run(state, 12.0)
+	for piece in state.sites:
+		assert_eq(piece.hp, piece.max_hp, "the way round was short")
+	state = _state()
+	var plug := StrongholdKit.put(state, &"house", Vector2i(33, 12))
+	StrongholdKit.wall_line(state, Rect2i(35, 13, 2, 1))
+	StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(33, 10)).hp = 1e6
+	StrongholdKit.run(state, 12.0)
+	assert_lt(plug.hp, plug.max_hp)
+
+
+func test_a_wall_hurts_what_strikes_it() -> void:
+	var state := _state()
+	StrongholdKit.wall_line(state, NORTH)
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", 35.5, 13.5)
+	Stronghold.tick(state)
+	var hurt := orc.max_hp - orc.hp
+	assert_almost_eq(hurt, float(RULES.BUILDINGS[&"wall"].thorns[0]), 0.001)

@@ -6,11 +6,17 @@ extends Node3D
 const RULES := preload("res://content/stronghold/rules.gd")
 const HOME_SCENE := "res://main.tscn"
 const SEEDS := 1000000
+const NOWHERE := Vector2i(-1, -1)
 
 var _state: StrongholdState
 var _clock := Clock.new()
 var _speed := GameSpeed.new()
 var _chosen: StrongholdBuilding = null
+## What the player is about to put up, or empty, and the last cell of the wall being drawn.
+var _placing: StringName = &""
+var _drawn_to := NOWHERE
+## The cell under the pointer while a building is in hand.
+var _aimed_at := NOWHERE
 ## Whether taps on the ground and on foes are orders to the Knight.
 var _selected := true
 ## Whether the finger that is down gave such an order, so that holding it repeats it.
@@ -18,6 +24,7 @@ var _leading := false
 
 @onready var _ground: OpenGround = $Ground
 @onready var _buildings: BuildingsView = $Buildings
+@onready var _ghost: PlacingView = $Placing
 @onready var _units: StrongholdUnitsView = $Units
 @onready var _shots: ShotsView = $Shots
 @onready var _camera: FollowCamera = $Camera
@@ -28,7 +35,9 @@ var _leading := false
 func _ready() -> void:
 	var asked: Variant = LaunchArgs.seed_value(OS.get_cmdline_user_args())
 	_start(asked if asked is int else int(Time.get_unix_time_from_system()) % SEEDS)
-	_hud.build_chosen.connect(_on_build_chosen)
+	_hud.placing_called.connect(_on_placing_called)
+	_hud.upgrade_called.connect(_on_upgrade_called)
+	_hud.removal_called.connect(_on_removal_called)
 	_hud.closed.connect(_choose.bind(null))
 	_hud.night_called.connect(_send.bind(StrongholdCommand.start_night))
 	_hud.whirl_called.connect(_send.bind(StrongholdCommand.whirl))
@@ -41,6 +50,9 @@ func _ready() -> void:
 	_controls.steered.connect(_on_steered)
 	_controls.tapped.connect(_on_tapped)
 	_controls.held.connect(_on_held)
+	_controls.moved.connect(_on_moved)
+	_controls.released.connect(_on_released)
+	_controls.building_called.connect(_on_building_called)
 	_controls.zoomed.connect(_camera.zoom_by)
 	_controls.let_go.connect(_on_let_go)
 	_controls.whirl_called.connect(_send.bind(StrongholdCommand.whirl))
@@ -56,11 +68,15 @@ func _process(delta: float) -> void:
 		Stronghold.tick(_state)
 		_units.take(_state)
 		_show_events()
+	if _speed.paused:
+		Stronghold.settle(_state)
 	var alpha := _clock.accumulator / Stronghold.TICK_SECONDS
 	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS, _selected)
 	_shots.update(ticks * Stronghold.TICK_SECONDS)
-	_buildings.sync(_state, _chosen.id if _chosen != null else -1)
-	_hud.show_state(_state, _chosen, _selected)
+	_buildings.sync(_state, _chosen)
+	if _ghost.visible:
+		_ghost.show_at(_state, _placing, _aimed_at)
+	_hud.show_state(_state, _chosen, _selected, _placing)
 	_camera.follow(_units.knight_at(), delta)
 
 
@@ -75,6 +91,9 @@ func _start(seed: int) -> void:
 ## too small for a thumb, so there a tap only sends the Knight.
 func _on_tapped(pixel: Vector2) -> void:
 	_leading = false
+	if _placing != &"":
+		_on_moved(pixel, true)
+		return
 	var from := _camera.project_ray_origin(pixel)
 	var normal := _camera.project_ray_normal(pixel)
 	if not _camera.overview:
@@ -116,22 +135,80 @@ func _on_knight_called() -> void:
 ## Closes the open building, or lets go of the Knight when none is.
 func _on_let_go() -> void:
 	_leading = false
-	if _chosen == null:
+	if _chosen == null and _placing == &"":
 		_selected = false
 	_choose(null)
 
 
 func _choose(site: StrongholdBuilding) -> void:
 	_chosen = site
+	_placing = &""
+	_ghost.visible = false
 
 
 func _send(make: Callable) -> void:
 	Stronghold.submit(_state, make.call())
 
 
-func _on_build_chosen(type: StringName) -> void:
-	Stronghold.submit(_state, StrongholdCommand.build(_chosen.id, type))
+## The building stays open for the next upgrade.
+func _on_upgrade_called() -> void:
+	Stronghold.submit(_state, StrongholdCommand.upgrade(_chosen.id))
+
+
+func _on_removal_called() -> void:
+	Stronghold.submit(_state, StrongholdCommand.remove(_chosen.id))
 	_choose(null)
+
+
+## Takes a building in hand to put up, or puts it away when it was already.
+func _on_placing_called(type: StringName) -> void:
+	var again := type == _placing
+	_choose(null)
+	if not again:
+		_placing = type
+		_drawn_to = NOWHERE
+		_camera.overview = false
+
+
+func _on_building_called(number: int) -> void:
+	var types := StrongholdHud.buildings()
+	if number <= types.size():
+		_on_placing_called(types[number - 1])
+
+
+## Shows where the building would stand; a wall goes up along the way of the finger.
+func _on_moved(pixel: Vector2, down: bool) -> void:
+	var point := _camera.cell_point(pixel)
+	if _placing == &"" or not point.is_finite():
+		return
+	var cell := PlacingView.cell_for(_placing, point)
+	_aimed_at = cell
+	_ghost.show_at(_state, _placing, cell)
+	if _placing != &"wall" or not down:
+		_drawn_to = NOWHERE
+		return
+	if _drawn_to == NOWHERE:
+		_drawn_to = cell
+	for passed in Geometry2D.bresenham_line(_drawn_to, cell):
+		_place(passed)
+	_drawn_to = cell
+
+
+## Everything but a wall goes up where the finger lets go.
+func _on_released(pixel: Vector2) -> void:
+	_drawn_to = NOWHERE
+	var point := _camera.cell_point(pixel)
+	if _placing == &"" or _placing == &"wall" or not point.is_finite():
+		return
+	if _place(PlacingView.cell_for(_placing, point)):
+		_choose(null)
+
+
+func _place(cell: Vector2i) -> bool:
+	var refusal := StrongholdBuildings.refusal_to_place(_state, _placing, cell)
+	if refusal == StrongholdEvent.Refusal.NONE:
+		Stronghold.submit(_state, StrongholdCommand.place(_placing, cell))
+	return refusal == StrongholdEvent.Refusal.NONE
 
 
 func _on_map_toggled() -> void:
@@ -154,6 +231,8 @@ func _show_events() -> void:
 		if event.kind != StrongholdEvent.Kind.SHOT:
 			continue
 		var site := StrongholdBuildings.find(_state, event.id)
+		if site == null:
+			continue
 		var target := _units.foes.hit_at(event.amount)
 		if target.is_finite():
 			_buildings.fire(event.id, target)

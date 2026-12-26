@@ -6,12 +6,9 @@ const RULES := preload("res://content/stronghold/rules.gd")
 const VALLEY := preload("res://content/stronghold/valley_map.gd")
 
 
-## Puts the castle and the free sites of the valley map on the board.
-static func place(state: StrongholdState) -> void:
+static func place_castle(state: StrongholdState) -> void:
 	state.castle = _site(state, [&"castle"], 0, VALLEY.CASTLE)
 	_raise_to(state.castle, &"castle", 1)
-	for site in VALLEY.SITES:
-		state.sites.append(_site(state, site.types, site.area, site.cells))
 
 
 static func find(state: StrongholdState, id: int) -> StrongholdBuilding:

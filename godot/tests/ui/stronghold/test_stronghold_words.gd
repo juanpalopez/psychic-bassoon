@@ -19,16 +19,26 @@ func test_by_night_the_clock_counts_the_foes_left() -> void:
 	assert_eq(StrongholdWords.clock(_state), "Night 1 of 10\n%d foes left" % left)
 
 
-func test_an_offer_gives_the_price_or_the_reason_against_it() -> void:
-	var site := StrongholdKit.site_for(_state, &"spoolGuard")
-	assert_eq(StrongholdWords.offer(_state, site, &"spoolGuard"), "Spool Guard\nBuild for 40")
-	StrongholdKit.do(_state, StrongholdCommand.build(site.id, &"spoolGuard"))
-	assert_eq(
-		StrongholdWords.offer(_state, site, &"spoolGuard"), "Spool Guard\nUpgrade the castle first"
-	)
+func test_a_button_gives_the_price_or_the_reason_against_it() -> void:
+	assert_eq(StrongholdWords.new_building(_state, &"spoolGuard"), "Spool Guard\n%d" % _cost(0))
+	var site := StrongholdKit.put(_state, &"spoolGuard")
+	assert_eq(StrongholdWords.upgrade(_state, site), "Spool Guard\nUpgrade the castle first")
 	_state.castle.level = 3
+	assert_eq(StrongholdWords.upgrade(_state, site), "Spool Guard\nUpgrade for %d" % _cost(1))
 	site.level = 3
-	assert_eq(StrongholdWords.offer(_state, site, &"spoolGuard"), "Spool Guard\nFully upgraded")
+	assert_eq(StrongholdWords.upgrade(_state, site), "Spool Guard\nFully upgraded")
+
+
+func _cost(level: int) -> int:
+	return StrongholdBuildings.RULES.BUILDINGS[&"spoolGuard"].cost[level]
+
+
+func test_a_wall_says_how_many_pieces_grow() -> void:
+	_state.castle.level = 2
+	var line := StrongholdKit.wall_line(_state, Rect2i(30, 25, 3, 1))
+	var cost: int = 3 * StrongholdBuildings.RULES.BUILDINGS[&"wall"].cost[1]
+	var words := StrongholdWords.upgrade(_state, line[0])
+	assert_eq(words, "Wall, 3 pieces\nUpgrade for %d" % cost)
 
 
 func test_a_raid_from_three_sides_names_them_all() -> void:

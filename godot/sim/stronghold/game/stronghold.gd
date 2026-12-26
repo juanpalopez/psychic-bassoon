@@ -14,7 +14,7 @@ static func create(seed: int) -> StrongholdState:
 	state.rng = Rng.derive(seed, Streams.STRONGHOLD)
 	state.buttons = RULES.START_BUTTONS
 	state.clock = RULES.FIRST_DAY_SECONDS
-	StrongholdBuildings.place(state)
+	StrongholdBuildings.place_castle(state)
 	StrongholdBuildings.refresh_ways(state)
 	StrongholdKnight.place(state)
 	StrongholdDays.plan_raid(state)
@@ -26,16 +26,27 @@ static func submit(state: StrongholdState, command: StrongholdCommand) -> void:
 	state.pending.append(command)
 
 
-## Runs one fixed tick: the commands first, in order, then the valley.
-static func tick(state: StrongholdState) -> void:
-	state.events = []
+## Carries out the waiting commands now, in order. A tick begins with it; a paused game calls it,
+## so that what the player builds shows at once. The game plays on the same either way.
+static func settle(state: StrongholdState) -> void:
 	var commands := state.pending
 	state.pending = []
 	if state.outcome != StrongholdState.Outcome.PLAYING:
 		return
 	for command in commands:
+		if command.kind == StrongholdCommand.Kind.MOVE:
+			# round what went up a moment ago, also when both orders came in the same tick
+			StrongholdBuildings.refresh_ways(state)
 		_apply(state, command)
 	StrongholdBuildings.refresh_ways(state)
+
+
+## Runs one fixed tick: the commands first, in order, then the valley.
+static func tick(state: StrongholdState) -> void:
+	state.events = []
+	settle(state)
+	if state.outcome != StrongholdState.Outcome.PLAYING:
+		return
 	StrongholdDays.step(state, TICK_SECONDS)
 	StrongholdKnight.step(state, TICK_SECONDS)
 	StrongholdFoes.step(state, TICK_SECONDS)

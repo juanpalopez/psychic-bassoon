@@ -58,6 +58,8 @@ static func _strike(state: StrongholdState, foe: StrongholdFoe, target: Strongho
 	if foe.cooldown <= 0.0:
 		foe.cooldown = RULES.FOES[foe.type].interval
 		StrongholdBuildings.hurt(state, target, foe.damage)
+		if target.type == &"wall":
+			foe.hp -= RULES.BUILDINGS[&"wall"].thorns[target.level - 1]
 
 
 ## Whether the Knight stands in its reach; then it strikes them before anything else.

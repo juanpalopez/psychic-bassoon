@@ -5,7 +5,6 @@ extends RefCounted
 const RULES := preload("res://content/stronghold/rules.gd")
 const VALLEY := preload("res://content/stronghold/valley_map.gd")
 const REFUSALS := {
-	StrongholdEvent.Refusal.NOT_ENOUGH_BUTTONS: "Not enough Buttons",
 	StrongholdEvent.Refusal.CASTLE_FIRST: "Upgrade the castle first",
 	StrongholdEvent.Refusal.TOP_LEVEL: "Fully upgraded",
 	StrongholdEvent.Refusal.FOLDED: "Stands again in the morning",
@@ -48,14 +47,22 @@ static func raid(state: StrongholdState) -> String:
 	return "%d foes from the %s" % [state.raid.size(), from]
 
 
-## What a build button says: the name and price, and why it cannot be pressed.
-static func offer(state: StrongholdState, site: StrongholdBuilding, type: StringName) -> String:
-	var name: String = RULES.BUILDINGS[type].name
-	var refusal := StrongholdBuildings.refusal_of(state, site, type)
-	var cost := StrongholdBuildings.cost_of(site, type)
-	if cost < 0:
-		return "%s\n%s" % [name, REFUSALS[refusal]]
-	var line := "%s %d" % ["Upgrade for" if site.level > 0 else "Build for", cost]
-	if refusal in [StrongholdEvent.Refusal.CASTLE_FIRST, StrongholdEvent.Refusal.FOLDED]:
-		line = REFUSALS[refusal]
-	return "%s\n%s" % [name, line]
+## What the button of a new building says.
+static func new_building(state: StrongholdState, type: StringName) -> String:
+	return "%s\n%d" % [RULES.BUILDINGS[type].name, StrongholdBuildings.price_of(state, type)]
+
+
+## What the upgrade button says: the name and price, or why it cannot be pressed.
+static func upgrade(state: StrongholdState, site: StrongholdBuilding) -> String:
+	var name: String = RULES.BUILDINGS[site.type].name
+	var pieces := StrongholdBuildings.upgraded_with(state, site).size()
+	if pieces > 1:
+		name = "%s, %d pieces" % [name, pieces]
+	var refusal := StrongholdBuildings.refusal_to_upgrade(state, site)
+	if refusal in [StrongholdEvent.Refusal.NONE, StrongholdEvent.Refusal.NOT_ENOUGH_BUTTONS]:
+		return "%s\nUpgrade for %d" % [name, StrongholdBuildings.upgrade_cost(state, site)]
+	return "%s\n%s" % [name, REFUSALS[refusal]]
+
+
+static func removal(site: StrongholdBuilding) -> String:
+	return "Remove\n+%d" % StrongholdBuildings.paid_back(site)

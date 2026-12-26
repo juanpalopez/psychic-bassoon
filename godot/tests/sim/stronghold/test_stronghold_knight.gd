@@ -62,7 +62,7 @@ func test_a_fallen_knight_comes_back_to_the_castle() -> void:
 func test_a_higher_castle_makes_them_stronger() -> void:
 	var state := Stronghold.create(1)
 	state.buttons = 1000
-	StrongholdKit.do(state, StrongholdCommand.build(state.castle.id))
+	StrongholdKit.do(state, StrongholdCommand.upgrade(state.castle.id))
 	assert_almost_eq(
 		state.knight.max_hp, RULES.KNIGHT.hp * (1.0 + RULES.KNIGHT.hp_per_castle_level), 0.001
 	)
@@ -75,13 +75,10 @@ func test_a_higher_castle_makes_them_stronger() -> void:
 
 func test_towers_shoot_the_nearest_foe_and_the_mortar_hurts_a_group() -> void:
 	var state := StrongholdKit.quiet_night()
-	var site := StrongholdKit.site_for(state, &"spoolGuard")
+	var site := StrongholdKit.put(state, &"spoolGuard")
 	var near := StrongholdKit.foe_at(state, &"corrugatedOrc", site.x + 2.0, site.y)
 	var beside := StrongholdKit.foe_at(state, &"corrugatedOrc", site.x + 3.0, site.y)
 	StrongholdKit.foe_at(state, &"corrugatedOrc", 5.5, 30.5)
-	site.type = &"spoolGuard"
-	site.level = 1
-	site.standing = true
 	state.castle.cooldown = 99.0
 	StrongholdShooters.step(state, Stronghold.TICK_SECONDS)
 	var arrow: float = RULES.SHOOTERS[&"spoolGuard"].damage[0]

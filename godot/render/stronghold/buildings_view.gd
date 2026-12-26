@@ -24,11 +24,18 @@ var _drawn: Dictionary[int, int] = {}
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
 
 
-## Draws every building again whose type, level or standing changed, or that was chosen.
-func sync(state: StrongholdState, chosen_id: int = -1) -> void:
-	_sync_one(state.map, state.castle, chosen_id)
-	for site in state.sites:
-		_sync_one(state.map, site, chosen_id)
+## Draws every building again whose level or standing changed, or that was chosen, and takes away
+## the removed.
+func sync(state: StrongholdState, chosen: StrongholdBuilding = null) -> void:
+	var here: Dictionary[int, bool] = {}
+	for site: StrongholdBuilding in [state.castle] + state.sites:
+		here[site.id] = true
+		_sync_one(state.map, site, chosen.id if chosen != null else -1)
+	for id: int in _nodes.keys():
+		if not here.has(id):
+			_nodes[id].queue_free()
+			_nodes.erase(id)
+			_drawn.erase(id)
 
 
 func fire(building_id: int, target: Vector3) -> void:

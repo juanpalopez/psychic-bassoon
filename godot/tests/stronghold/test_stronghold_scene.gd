@@ -51,24 +51,51 @@ func test_a_tap_on_open_ground_sends_the_knight_there() -> void:
 
 
 func test_time_goes_on_while_the_player_chooses_what_to_build() -> void:
+	StrongholdKit.put(_state, &"spoolGuard")
 	_tap(Vector2(29.0, 18.0))
 	var before := _state.tick_count
 	_scene._process(0.5)
 	assert_gt(_state.tick_count, before)
 	assert_true(_button("Whirl").is_visible_in_tree())
-	assert_not_null(_button("Spool Guard"))
-	assert_not_null(_button("Thimble Mortar"))
-	assert_null(_button("House"))
+	assert_not_null(_button("Spool Guard\nUpgrade"))
 
 
-func test_a_press_on_an_offer_builds_it_and_time_goes_on() -> void:
-	_tap(Vector2(29.0, 18.0))
+func test_a_building_goes_up_where_the_player_taps_and_leaves_the_hand() -> void:
 	_scene._process(0.1)
 	_button("Spool Guard").pressed.emit()
+	_tap(Vector2(34.5, 21.5))
+	assert_eq(_scene._placing, &"spoolGuard", "the castle stands there")
+	_tap(Vector2(29.0, 18.0))
 	_scene._process(0.1)
 	assert_eq(_state.sites[0].type, &"spoolGuard")
-	assert_gt(_state.tick_count, 0)
+	assert_eq(Vector2(_state.sites[0].x, _state.sites[0].y), Vector2(29.0, 18.0))
+	assert_eq(_scene._placing, &"")
+	assert_true(_state.knight.path.is_empty())
 	assert_not_null(_scene.get_node("Buildings").find_child("Tower", true, false))
+
+
+func test_a_wall_goes_up_along_the_way_of_the_finger() -> void:
+	_scene._on_building_called(1)
+	var camera: FollowCamera = _scene.get_node("Camera")
+	for x: float in [29.5, 33.5]:
+		var seen := BoardSpace.point_to_world(x, 26.5)
+		_scene._on_moved(camera.unproject_position(seen), true)
+	_scene._process(0.1)
+	assert_eq(_state.sites.size(), 5)
+	assert_eq(_scene._placing, &"wall", "the wall stays in hand")
+	_scene._on_let_go()
+	assert_eq(_scene._placing, &"")
+	assert_true(_scene._selected)
+
+
+func test_a_removed_building_is_gone() -> void:
+	StrongholdKit.put(_state, &"house")
+	_tap(Vector2(29.0, 18.0))
+	_scene._process(0.1)
+	_button("Remove").pressed.emit()
+	_scene._process(0.1)
+	assert_true(_state.sites.is_empty())
+	assert_null(_scene._chosen)
 
 
 func test_start_the_night_and_the_whirl_are_buttons() -> void:
@@ -170,6 +197,7 @@ func test_a_tap_on_the_knight_lets_go_of_them_and_takes_them_back() -> void:
 
 
 func test_escape_closes_the_building_first_and_then_lets_go_of_the_knight() -> void:
+	StrongholdKit.put(_state, &"spoolGuard")
 	_tap(Vector2(29.0, 18.0))
 	assert_not_null(_scene._chosen)
 	var controls: ValleyInput = _scene.get_node("Controls")
@@ -181,6 +209,7 @@ func test_escape_closes_the_building_first_and_then_lets_go_of_the_knight() -> v
 
 
 func test_a_tap_beside_an_open_building_only_closes_it() -> void:
+	StrongholdKit.put(_state, &"spoolGuard")
 	_tap(Vector2(29.0, 18.0))
 	_tap(Vector2(33.0, 28.5))
 	_scene._process(0.1)

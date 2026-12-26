@@ -28,11 +28,13 @@ const WALL_RUN := 8
 const PAID_BACK := 0.5
 
 ## By type: the side of its square in cells, its cost to build and to upgrade, and its health at
-## each level. A house also pays every morning; what shoots is in `SHOOTERS`.
+## each level. A house also pays every morning; a wall hurts what strikes it by `thorns`; what
+## shoots is in `SHOOTERS`.
 const BUILDINGS := {
 	&"castle":
 	{"name": "Castle", "size": 3, "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
-	&"wall": {"name": "Wall", "size": 1, "cost": [15, 25, 45], "hp": [320, 620, 1100]},
+	&"wall":
+	{"name": "Wall", "size": 1, "cost": [4, 6, 10], "hp": [90, 180, 340], "thorns": [2, 5, 10]},
 	&"house":
 	{
 		"name": "House",
