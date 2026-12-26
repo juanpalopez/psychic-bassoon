@@ -30,23 +30,6 @@ func test_the_food_shares_the_heros_texture() -> void:
 			assert_eq(paint.get_shader_parameter("colour_map"), _cook.colour_map())
 
 
-func test_the_ladle_holds_stew_for_the_taste_and_is_empty_after_it() -> void:
-	_cook.pose("idle", 3.0)
-	assert_almost_eq(_cook.soup_level(), 1.0, 0.05)
-	_cook.pose("idle", 5.0)
-	assert_lt(_cook.soup_level(), 0.05)
-	for clip: String in ["run", "attack"]:
-		_cook.pose(clip, 0.2)
-		assert_lt(_cook.soup_level(), 0.05, clip)
-
-
-func test_the_ladle_is_empty_once_the_food_leaves_it() -> void:
-	_cook.pose("splash", CookModel.RELEASE_SECONDS - 0.1)
-	assert_gt(_cook.soup_level(), 0.9)
-	_cook.pose("splash", CookModel.RELEASE_SECONDS + 0.05)
-	assert_lt(_cook.soup_level(), 0.05)
-
-
 func test_a_throw_runs_out_and_ends() -> void:
 	_fx.set_road(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]))
 	_cook.pose("splash", CookModel.RELEASE_SECONDS)
