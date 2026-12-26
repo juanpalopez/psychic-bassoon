@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://stronghold.gd" id="1_main"]
 [ext_resource type="Script" path="res://render/stronghold/open_ground.gd" id="2_ground"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://render/stronghold/follow_camera.gd" id="6_camera"]
 [ext_resource type="Script" path="res://ui/stronghold/stronghold_hud.gd" id="7_hud"]
 [ext_resource type="Script" path="res://ui/stronghold/valley_input.gd" id="8_controls"]
+[ext_resource type="Script" path="res://render/stronghold/placing_view.gd" id="9_placing"]
 
 [sub_resource type="Environment" id="Environment_greybox"]
 background_mode = 1
@@ -38,6 +39,9 @@ script = ExtResource("2_ground")
 
 [node name="Buildings" type="Node3D" parent="."]
 script = ExtResource("3_buildings")
+
+[node name="Placing" type="Node3D" parent="."]
+script = ExtResource("9_placing")
 
 [node name="Units" type="Node3D" parent="."]
 script = ExtResource("4_units")

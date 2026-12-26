@@ -14,7 +14,7 @@ static func create(seed: int) -> StrongholdState:
 	state.rng = Rng.derive(seed, Streams.STRONGHOLD)
 	state.buttons = RULES.START_BUTTONS
 	state.clock = RULES.FIRST_DAY_SECONDS
-	StrongholdBuildings.place(state)
+	StrongholdBuildings.place_castle(state)
 	StrongholdBuildings.refresh_ways(state)
 	StrongholdKnight.place(state)
 	StrongholdDays.plan_raid(state)

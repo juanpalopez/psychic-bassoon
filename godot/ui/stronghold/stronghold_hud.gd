@@ -1,9 +1,13 @@
-## The greybox HUD of the open valley: stores and castle, the clock, speed, the Knight's whirl and
-## a row of choices for the chosen site. It only shows the game and says what was pressed.
+## The greybox HUD of the open valley: stores and castle, the clock, speed, the Knight's whirl, a
+## row with everything that can be built, and in its place the choices for a chosen building. It
+## only shows the game and says what was pressed.
 class_name StrongholdHud
 extends Control
 
-signal build_chosen(type: StringName)
+## A building of the row was pressed: put it up next, or not any more.
+signal placing_called(type: StringName)
+signal upgrade_called
+signal removal_called
 signal closed
 signal night_called
 signal whirl_called
@@ -14,7 +18,10 @@ signal left
 signal play_again
 
 const THEME := preload("res://ui/hud_theme.tres")
+const RULES := preload("res://content/stronghold/rules.gd")
 const WIDE := Vector2(230.0, HudLayout.ROW)
+const SIDE := Vector2(190.0, HudLayout.ROW)
+const TOKEN := Vector2(112.0, HudLayout.ROW)
 
 ## How tall the health bar on the Knight's card is.
 const KNIGHT_BAR := 8.0
@@ -23,15 +30,17 @@ var speed_bar := SpeedBar.new()
 
 var _stores := Label.new()
 var _clock := Label.new()
+var _build := HBoxContainer.new()
+var _tokens: Dictionary[StringName, Button] = {}
 var _choices := HBoxContainer.new()
-var _actions := HBoxContainer.new()
+var _actions := VBoxContainer.new()
 var _night: Button
 var _whirl: Button
 var _knight: Button
 var _knight_bar := ColorRect.new()
 var _over := PanelContainer.new()
 var _over_text := Label.new()
-var _shown := ""
+var _shown := []
 
 
 func _ready() -> void:
@@ -50,11 +59,16 @@ func _ready() -> void:
 	_actions.alignment = BoxContainer.ALIGNMENT_END
 	_actions.mouse_filter = MOUSE_FILTER_IGNORE
 	_night = _button(
-		_actions, "Start the night", &"ActionButton", func() -> void: night_called.emit(), WIDE
+		_actions, "Start the night", &"ActionButton", func() -> void: night_called.emit(), SIDE
 	)
-	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), WIDE)
+	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), SIDE)
 	_pin(_actions, PRESET_BOTTOM_RIGHT)
 	_pin(_choices, PRESET_CENTER_BOTTOM)
+	for type in buildings():
+		var press := func() -> void: placing_called.emit(type)
+		_tokens[type] = _button(_build, "", &"", press, TOKEN)
+		_tokens[type].toggle_mode = true
+	_pin(_build, PRESET_CENTER_BOTTOM)
 	_make_knight_card()
 	_over.theme_type_variation = &"Card"
 	var box := VBoxContainer.new()
@@ -66,7 +80,12 @@ func _ready() -> void:
 	_over.visible = false
 
 
-func show_state(state: StrongholdState, chosen: StrongholdBuilding, selected: bool = true) -> void:
+func show_state(
+	state: StrongholdState,
+	chosen: StrongholdBuilding,
+	selected: bool = true,
+	placing: StringName = &""
+) -> void:
 	var share := FoeBars.share(state.knight.hp, state.knight.max_hp)
 	_knight_bar.size.x = (_knight.size.x - 2.0 * HudLayout.GAP) * share
 	_knight.text = StrongholdWords.knight(state)
@@ -76,44 +95,56 @@ func show_state(state: StrongholdState, chosen: StrongholdBuilding, selected: bo
 	var wait := int(ceil(state.knight.whirl_wait))
 	_whirl.text = "Whirl" if wait <= 0 else "Whirl %d" % wait
 	_whirl.disabled = wait > 0 or not state.knight.alive()
-	# the Whirl stays: the game goes on while the player builds
-	_night.visible = state.phase == StrongholdState.Phase.DAY and chosen == null
+	_night.visible = state.phase == StrongholdState.Phase.DAY
+	_build.visible = chosen == null
+	for type in _tokens:
+		_tokens[type].text = StrongholdWords.new_building(state, type)
+		_tokens[type].disabled = state.buttons < StrongholdBuildings.price_of(state, type)
+		_tokens[type].set_pressed_no_signal(type == placing)
 	_show_choices(state, chosen)
 	_over.visible = state.outcome != StrongholdState.Outcome.PLAYING
 	var won := state.outcome == StrongholdState.Outcome.WON
 	_over_text.text = "The valley holds" if won else "The castle fell on night %d" % state.night
 
 
+## Everything the player can put up, in the order of the row and of the number keys.
+static func buildings() -> Array[StringName]:
+	var types: Array[StringName] = []
+	for type: StringName in RULES.BUILDINGS:
+		if type != &"castle":
+			types.append(type)
+	return types
+
+
 ## The choices are made again only when what they say changes, so a press is never lost.
 func _show_choices(state: StrongholdState, chosen: StrongholdBuilding) -> void:
-	var types: Array[StringName] = []
 	var words := ""
+	var allowed := false
 	if chosen != null:
-		# a typed array: one made in a plain `if` expression cannot be assigned here
-		types.assign([chosen.type] if chosen.level > 0 else chosen.types)
-		for type in types:
-			words += StrongholdWords.offer(state, chosen, type)
-			words += str(StrongholdBuildings.refusal_of(state, chosen, type), chosen.id)
-	if words == _shown:
+		var refusal := StrongholdBuildings.refusal_to_upgrade(state, chosen)
+		allowed = refusal == StrongholdEvent.Refusal.NONE
+		words = StrongholdWords.upgrade(state, chosen)
+	var shown := [words, allowed, chosen]
+	if shown == _shown:
 		return
-	_shown = words
+	_shown = shown
 	for child in _choices.get_children():
 		_choices.remove_child(child)
 		child.queue_free()
-	for type in types:
-		var text := StrongholdWords.offer(state, chosen, type)
-		var press := func() -> void: build_chosen.emit(type)
-		var button := _button(_choices, text, &"ActionButton", press, WIDE)
-		var refusal := StrongholdBuildings.refusal_of(state, chosen, type)
-		button.disabled = refusal != StrongholdEvent.Refusal.NONE
-	if chosen != null:
-		_button(_choices, "Close", &"", func() -> void: closed.emit())
+	if chosen == null:
+		return
+	var upgrade := func() -> void: upgrade_called.emit()
+	_button(_choices, words, &"ActionButton", upgrade, WIDE).disabled = not allowed
+	if chosen != state.castle:
+		var remove := func() -> void: removal_called.emit()
+		_button(_choices, StrongholdWords.removal(chosen), &"", remove, TOKEN)
+	_button(_choices, "Close", &"", func() -> void: closed.emit())
 
 
 ## The Knight's name and health; lit while taps are their orders.
 func _make_knight_card() -> void:
 	var row := HBoxContainer.new()
-	_knight = _button(row, "Knight", &"", func() -> void: knight_called.emit(), WIDE)
+	_knight = _button(row, "Knight", &"", func() -> void: knight_called.emit(), SIDE)
 	_knight.toggle_mode = true
 	_knight_bar.color = FoeBars.ALLY_COLOUR
 	_knight_bar.mouse_filter = MOUSE_FILTER_IGNORE
