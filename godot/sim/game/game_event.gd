@@ -29,6 +29,9 @@ enum Kind {
 	HERO_ENGAGED,
 	HERO_FELL,
 	HERO_ROSE,
+	FOE_WINDUP_STARTED,
+	FOE_SKILL_ACTED,
+	FOE_WINDUP_CANCELLED,
 }
 
 ## Why a command did nothing. A rejection is an event, never an error.
@@ -88,7 +91,9 @@ var spec: String = ""
 ## ZONE_OPENED and ZONE_CLOSED: which zone ("ink_vortex" or "pool") and its id, to pair the two.
 var zone_id: int = 0
 var zone_kind: String = ""
-## Only FOE_KILLED, TOWER_FIRED and ABILITY_USED set `x` and `y`; they are 0.0 on every other event.
+## FOE_WINDUP_STARTED, FOE_SKILL_ACTED and FOE_WINDUP_CANCELLED: the foe, and the spot its skill
+## goes to (`x`, `y`). Only they, FOE_KILLED, TOWER_FIRED and ABILITY_USED set `x` and `y`; they
+## are 0.0 on every other event.
 ## COMMAND_REJECTED: the command and the reason.
 var command: Command = null
 var reason: RejectReason = RejectReason.GAME_OVER

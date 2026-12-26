@@ -33,7 +33,8 @@ const FALLBACK_COLOUR := Color("cccccc")
 ## (the instance colour multiplies it, so the foe is darkened as it is hurt); a missing file
 ## leaves the capsule. A foe with clips also has its `stride`, the cells one round of its walk
 ## was keyed for (its speed on the game board times the seconds of the clip), so its feet do
-## not slide. A flyer has `fly`, how far its lowest point is over the road.
+## not slide. A flyer has `fly`, how far its lowest point is over the road; one with clips is drawn
+## as `FlyerDraw` says. A model with clips may name a `contrast` for its paint (1 leaves it).
 const MODELS := {
 	"scrapGoblin":
 	{"path": "res://assets/models/enemies/scrap_goblin.glb", "height": 0.8, "stride": 0.53},
@@ -42,7 +43,13 @@ const MODELS := {
 	"cardboardGolem": {"path": "res://assets/models/enemies/cardboard_golem.glb", "height": 2.0},
 	"inkShaman": {"path": "res://assets/models/enemies/ink_shaman.glb", "height": 1.33},
 	"razorMoth":
-	{"path": "res://assets/models/enemies/razor_moth.glb", "height": 0.49, "fly": 1.05},
+	{
+		"path": "res://assets/models/enemies/razor_moth.glb",
+		"height": 0.49,
+		"fly": 1.05,
+		"stride": 0.917,
+		"contrast": 1.2,
+	},
 }
 ## A foe that has not moved yet faces along the road, towards +x.
 const DEFAULT_YAW := PI / 2.0
@@ -59,6 +66,8 @@ const LIE_SECONDS := 0.3
 ## The clips reach past the rest pose by up to this much (metres), for the culling.
 const CLIP_MARGIN := 1.0
 
+## The flyers' shadows and the ground they rise over and land on.
+var flyers := FlyerDraw.new(MAX_PER_TYPE)
 ## Whether foes are moved by their `FoeSpread` offset (tests turn it off to read sim points).
 var spread_enabled := true
 ## The camera's planes: a foe neither seen nor casting a shadow into view takes no instance.
@@ -94,6 +103,8 @@ var _models := {}
 var _yaws := {}
 var _drawn_yaws := {}
 var _drawn_bases := {}
+# the up axis of each instance as written, the camera's lean included
+var _drawn_ups := {}
 ## The way each foe last walked as a unit vector in world x/z, by foe id, for its spread.
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
@@ -126,6 +137,10 @@ func _init(models: Dictionary = MODELS) -> void:
 			_clips[type] = clips
 			mesh = clips.mesh
 			multimesh.use_custom_data = true
+			var paint := mesh.surface_get_material(0) as ShaderMaterial
+			paint.set_shader_parameter("contrast", float(models[type].get("contrast", 1.0)))
+			if not grounded:
+				paint.set_shader_parameter("ground_contact", 0.0)
 		if mesh != null:
 			var box := mesh.get_aabb()
 			var scale := float(models[type].height) * UnitSize.DRAWN / box.size.y
@@ -138,8 +153,13 @@ func _init(models: Dictionary = MODELS) -> void:
 				"reach": (box.size / 2.0 + box.get_center().abs()).length() * scale + CLIP_MARGIN,
 				"stride": float(models[type].get("stride", STRIDE)),
 				"fly": float(models[type].get("fly", 0.0)),
+				# half the wings' span, and the height in the model that it leans about
+				"half": maxf(box.size.x, box.size.z) / 2.0 * scale,
+				"middle": box.get_center().y,
 			}
 			multimesh.mesh = mesh
+			if _flies(type):
+				_models[type]["rest"] = clips.end_centre("die")
 		else:
 			var capsule := CapsuleMesh.new()
 			capsule.radius = CAPSULE_RADIUS
@@ -165,8 +185,10 @@ func _init(models: Dictionary = MODELS) -> void:
 		_drawn_rows[type] = _filled(-1)
 		_drawn_yaws[type] = _filled(0.0)
 		_drawn_bases[type] = _filled(Basis.IDENTITY)
+		_drawn_ups[type] = _filled(Vector3.UP)
 	_bars = FoeBars.new()
 	add_child(_bars)
+	add_child(flyers)
 
 
 ## A list of `MAX_PER_TYPE` copies of `value`.
@@ -195,6 +217,11 @@ func drawn_yaw(type: String, index: int) -> float:
 ## How far back instance `index` of a model type leans from a blow (radians).
 func drawn_tilt(type: String, index: int) -> float:
 	return FoeFlinch.tilt_of(_drawn_bases[type][index])
+
+
+## The way the top of instance `index` points as drawn, the camera's lean included.
+func drawn_up(type: String, index: int) -> Vector3:
+	return _drawn_ups[type][index]
 
 
 ## How many health bars are drawn.
@@ -244,6 +271,8 @@ func reset() -> void:
 	_standing.clear()
 	_dying.clear()
 	_fallen_drawn.clear()
+	flyers.begin()
+	flyers.finish()
 	_flinch.reset()
 	_bars.begin()
 	_bars.finish()
@@ -362,11 +391,17 @@ func _pose_row(clips: FoeClips, foe: Foe, stride: float) -> int:
 	return clips.row("walk", rounds * clips.seconds("walk"), true)
 
 
+## The seconds after it is struck that a fallen foe is no longer drawn.
+func _gone_after(type: String) -> float:
+	var lain: float = _clips[type].seconds("die") + LIE_SECONDS
+	return lain + (FlyerDraw.FOLD_SECONDS if _flies(type) else 0.0)
+
+
 ## Draws the fallen: a foe with clips that was drawn last time and not in this frame fell.
 func _draw_dying(game_seconds: float) -> void:
 	for i in range(_dying.size() - 1, -1, -1):
 		_dying[i].age += game_seconds
-		if _dying[i].age >= _clips[_dying[i].type].seconds("die") + LIE_SECONDS:
+		if _dying[i].age >= _gone_after(_dying[i].type):
 			_dying.remove_at(i)
 	for id: int in _standing.keys():
 		if _standing[id].frame != _frame:
@@ -374,26 +409,76 @@ func _draw_dying(game_seconds: float) -> void:
 			_standing.erase(id)
 	_fallen_drawn.clear()
 	for fallen in _dying:
+		var scale: float = _models[fallen.type].scale
+		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
+		var lies := Transform3D(basis, fallen.at)
+		var middle: Vector3 = fallen.middle
+		var top: float = fallen.top
+		if _flies(fallen.type):
+			# a flyer comes down from where it was: it is culled where it is now
+			lies = _fallen_flyer(fallen, basis)
+			middle = _fallen_middle(fallen, lies)
+			top = _sun_top(middle, middle.y + float(_models[fallen.type].height))
 		var index: int = _used[fallen.type]
 		var reach: float = _models[fallen.type].reach
-		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, fallen.middle, fallen.top, reach):
+		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, middle, top, reach):
 			continue
 		_used[fallen.type] = index + 1
 		_fallen_drawn[fallen.type] = _fallen_drawn.get(fallen.type, 0) + 1
 		var multimesh: MultiMesh = _multimeshes[fallen.type]
-		var scale: float = _models[fallen.type].scale
-		var basis := Basis(Vector3.UP, fallen.yaw).scaled(Vector3.ONE * scale)
-		_place(fallen.type, index, Transform3D(basis, fallen.at))
+		_place(fallen.type, index, lies)
+		_drawn_positions[fallen.type][index] = lies.origin
+		_drawn_scales[fallen.type][index] = lies.basis.get_scale().x
 		multimesh.set_instance_color(index, fallen.colour)
 		var row: int = _clips[fallen.type].row("die", fallen.age, false)
 		_drawn_rows[fallen.type][index] = row
 		multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
 
 
+## Whether a type is drawn as a flyer that moves: it has a `fly` height and clips.
+func _flies(type: String) -> bool:
+	return _clips.has(type) and _models[type].fly > 0.0
+
+
+## The height the sun's shadow of a flyer is thrown from, for the culling: ground below the
+## road's height, as the river, lengthens it.
+func _sun_top(at: Vector3, head: float) -> float:
+	return head - minf(flyers.ground_at(at), 0.0)
+
+
+## The middle of a fallen flyer's body, for the culling: from where it flew down to the ground
+## as it falls. Its instance's origin stays high: the death clip is what lays the body down.
+func _fallen_middle(fallen: Dictionary, lies: Transform3D) -> Vector3:
+	var fall: float = _clips[fallen.type].seconds("die") * FlyerDraw.LAND_SHARE
+	var share := smoothstep(0.0, fall, fallen.age)
+	# its death clip carries the body away from the foe's point
+	var body: Vector3 = lies * _models[fallen.type].rest
+	var height := lerpf(fallen.middle.y, flyers.ground_at(body), share)
+	return Vector3(body.x, height, body.z)
+
+
+## Where a fallen flyer is drawn: down to the ground under it as its death clip falls, losing
+## its lean on the way so that it comes to rest flat, and at the end folding away.
+func _fallen_flyer(fallen: Dictionary, basis: Basis) -> Transform3D:
+	var model: Dictionary = _models[fallen.type]
+	var at: Vector3 = fallen.at
+	var fall: float = _clips[fallen.type].seconds("die") * FlyerDraw.LAND_SHARE
+	var ground := flyers.ground_at(at + basis * model.rest)
+	at.y += FlyerDraw.landing_drop(ground, fallen.age, fall, fallen.raised)
+	if fallen.age < fall * FlyerDraw.SHADOW_SHARE_OF_FALL:
+		flyers.shade(at, model.half)
+	var lean := FlyerDraw.LEAN * (1.0 - smoothstep(0.0, fall, fallen.age))
+	var toward := FlyerDraw.toward_camera(self)
+	var lies := FlyerDraw.leaned_to_camera(basis, at, model.middle, toward, lean)
+	var share := FlyerDraw.fold_share(fallen.age, _gone_after(fallen.type))
+	return FlyerDraw.folded(lies, model.rest, share)
+
+
 ## Writes where an instance is drawn, and keeps its basis to read back.
 func _place(type: String, index: int, at: Transform3D) -> void:
 	(_multimeshes[type] as MultiMesh).set_instance_transform(index, at)
 	_drawn_bases[type][index] = at.basis
+	_drawn_ups[type][index] = at.basis.y.normalized()
 
 
 ## Draws the foes of `game`. `alpha` is how far we are from the last tick to the
@@ -422,6 +507,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		_used[type] = 0
 	_frame += 1
 	_bars.begin()
+	flyers.begin()
+	var toward := FlyerDraw.toward_camera(self)
 	for foe in drawn:
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
 		if multimesh == null:
@@ -432,6 +519,8 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		var position := BoardSpace.point_to_world(at.x, at.y)
 		var walked := to - from
 		var lift := 0.0
+		# how far over its clips' own height a flyer is drawn
+		var raised := 0.0
 		if spread_enabled:
 			var spread := FoeSpread.offset(
 				foe.id,
@@ -460,6 +549,12 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			base_y += float(model.fly)
 			head_y = base_y + float(model.height)
 			reach = model.reach
+			if _flies(foe.type):
+				var over := flyers.raise_at(position, model.fly + lift, model.half)
+				position.y += over
+				base_y += over
+				head_y += over
+				raised = lift + over
 		var middle := Vector3(position.x, (base_y + head_y) / 2.0, position.z)
 		_spots[foe.id] = position
 		_middles[foe.id] = middle
@@ -483,12 +578,26 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			record.colour = colour
 			record.middle = middle
 			record.top = head_y
+			record.raised = raised
 			record.frame = _frame
+		var top := head_y
+		if _models.has(foe.type) and _flies(foe.type):
+			# laid in view or not: it may be on screen when the flyer above it is not
+			flyers.shade(position, _models[foe.type].half)
+			top = _sun_top(position, head_y)
 		var index: int = _used[foe.type]
-		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, middle, head_y, reach):
+		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, middle, top, reach):
 			continue
 		_used[foe.type] = index + 1
-		_place(foe.type, index, Transform3D(basis, position))
+		var drawn_as := Transform3D(basis, position)
+		if _models.has(foe.type) and _flies(foe.type):
+			var model: Dictionary = _models[foe.type]
+			drawn_as = FlyerDraw.leaned_to_camera(
+				basis, position, model.middle, toward, FlyerDraw.LEAN
+			)
+		_place(foe.type, index, drawn_as)
+		# the camera's lean is not the foe's own: its tilt is read without it
+		_drawn_bases[foe.type][index] = basis
 		multimesh.set_instance_color(index, colour)
 		if _clips.has(foe.type):
 			var row := _pose_row(_clips[foe.type], foe, _models[foe.type].stride)
@@ -502,5 +611,6 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			_bars.add(Vector3(position.x, head_y, position.z), health, foe.type)
 	_bars.finish()
 	_draw_dying(game_seconds)
+	flyers.finish()
 	for type in _multimeshes:
 		(_multimeshes[type] as MultiMesh).visible_instance_count = _used[type]
