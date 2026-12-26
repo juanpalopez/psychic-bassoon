@@ -148,7 +148,13 @@ export function check(source, file = 'file.gd') {
 
 if (process.argv[1]?.endsWith('check-render-boundary.mjs')) {
   const dirs = process.argv.slice(2);
-  if (dirs.length === 0) dirs.push('godot/render', 'godot/ui', 'godot/main.gd');
+  if (dirs.length === 0)
+    dirs.push(
+      'godot/render',
+      'godot/ui',
+      'godot/main.gd',
+      'godot/stronghold.gd'
+    );
   const files = dirs.flatMap(dir => {
     const info = statSync(dir, {throwIfNoEntry: false});
     if (!info) {
