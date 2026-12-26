@@ -138,6 +138,8 @@ static func upgrade(state: StrongholdState, id: int) -> void:
 	state.buttons -= upgrade_cost(state, site)
 	for piece in upgraded_with(state, site):
 		_raise_to(piece, piece.level + 1)
+	# a grown Guard Tent has stronger guards
+	state.ways_changed = true
 	if site == state.castle:
 		StrongholdKnight.grow(state)
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
@@ -200,6 +202,7 @@ static func refresh_ways(state: StrongholdState) -> void:
 	if not state.ways_changed:
 		return
 	state.ways_changed = false
+	state.ways_found += 1
 	state.blocks.clear()
 	state.solid.clear()
 	state.stakes.clear()

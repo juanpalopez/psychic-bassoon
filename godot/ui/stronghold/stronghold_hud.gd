@@ -20,7 +20,7 @@ signal play_again
 const THEME := preload("res://ui/hud_theme.tres")
 const RULES := preload("res://content/stronghold/rules.gd")
 const WIDE := Vector2(230.0, HudLayout.ROW)
-const SIDE := Vector2(190.0, HudLayout.ROW)
+const SIDE := Vector2(160.0, HudLayout.ROW)
 const TOKEN := Vector2(96.0, HudLayout.ROW)
 
 ## How tall the health bar on the Knight's card is.
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_actions.alignment = BoxContainer.ALIGNMENT_END
 	_actions.mouse_filter = MOUSE_FILTER_IGNORE
 	_night = _button(
-		_actions, "Start the night", &"ActionButton", func() -> void: night_called.emit(), SIDE
+		_actions, "Start the\nnight", &"ActionButton", func() -> void: night_called.emit(), SIDE
 	)
 	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), SIDE)
 	_pin(_actions, PRESET_BOTTOM_RIGHT)
@@ -144,7 +144,7 @@ func _show_choices(state: StrongholdState, chosen: StrongholdBuilding) -> void:
 ## The Knight's name and health; lit while taps are their orders.
 func _make_knight_card() -> void:
 	var row := HBoxContainer.new()
-	_knight = _button(row, "Knight", &"", func() -> void: knight_called.emit(), SIDE)
+	_knight = _button(row, "Knight", &"IconButton", func() -> void: knight_called.emit(), SIDE)
 	_knight.toggle_mode = true
 	_knight_bar.color = FoeBars.ALLY_COLOUR
 	_knight_bar.mouse_filter = MOUSE_FILTER_IGNORE

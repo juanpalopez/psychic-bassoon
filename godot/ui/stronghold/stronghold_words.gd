@@ -23,7 +23,7 @@ static func castle(state: StrongholdState) -> String:
 static func knight(state: StrongholdState) -> String:
 	if not state.knight.alive():
 		return "Knight\nback in %d" % int(ceil(state.knight.down_for))
-	return "Knight %d / %d" % [int(ceil(state.knight.hp)), int(state.knight.max_hp)]
+	return "Knight\n%d / %d" % [int(ceil(state.knight.hp)), int(state.knight.max_hp)]
 
 
 ## The day or night and what is left of it, and by day where the next raid comes from.

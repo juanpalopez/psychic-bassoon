@@ -99,7 +99,7 @@ func test_a_removed_building_is_gone() -> void:
 
 
 func test_start_the_night_and_the_whirl_are_buttons() -> void:
-	_button("Start the night").pressed.emit()
+	_button("Start the").pressed.emit()
 	_button("Whirl").pressed.emit()
 	_scene._process(0.1)
 	assert_eq(_state.phase, StrongholdState.Phase.NIGHT)

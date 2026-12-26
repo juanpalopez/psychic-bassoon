@@ -19,6 +19,7 @@ var castle: StrongholdBuilding = null
 ## Everything the player built, oldest first.
 var sites: Array[StrongholdBuilding] = []
 var knight: StrongholdKnight = null
+var guards: Array[StrongholdGuard] = []
 var foes: Array[StrongholdFoe] = []
 ## The foes still to come tonight (by day: the raid of the coming night), soonest first.
 var raid: Array[StrongholdRaid] = []
@@ -39,6 +40,9 @@ var stakes: Dictionary[int, StrongholdBuilding] = {}
 var targets: Array[StrongholdBuilding] = []
 ## True once a building went up or fell: the ways are found again on the next tick.
 var ways_changed: bool = true
+## Counts how often the ways were found, and the count the guards were last mustered for.
+var ways_found: int = 0
+var mustered_for: int = -1
 var rng: Rng = null
 var next_id: int = 0
 var pending: Array[StrongholdCommand] = []

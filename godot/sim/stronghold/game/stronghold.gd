@@ -38,6 +38,7 @@ static func tick(state: StrongholdState) -> void:
 	StrongholdBuildings.refresh_ways(state)
 	StrongholdDays.step(state, TICK_SECONDS)
 	StrongholdKnight.step(state, TICK_SECONDS)
+	StrongholdGuards.step(state, TICK_SECONDS)
 	StrongholdFoes.step(state, TICK_SECONDS)
 	StrongholdShooters.step(state, TICK_SECONDS)
 	StrongholdMess.step(state, TICK_SECONDS)

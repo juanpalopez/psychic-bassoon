@@ -35,6 +35,16 @@ static func spawn(state: StrongholdState, type: StringName, cell: Vector2i) -> S
 	return foe
 
 
+## The living foe with this id, or null.
+static func find(state: StrongholdState, id: int) -> StrongholdFoe:
+	if id < 0:
+		return null
+	for foe in state.foes:
+		if foe.id == id and foe.hp > 0.0:
+			return foe
+	return null
+
+
 static func step(state: StrongholdState, delta: float) -> void:
 	for foe in state.foes:
 		# the Knight strikes first, and what fell to them strikes no more
@@ -46,7 +56,7 @@ static func step(state: StrongholdState, delta: float) -> void:
 		# looking costs more than walking, so each foe looks only now and then
 		if (state.tick_count + foe.id) % RULES.LOOK_TICKS == 0:
 			foe.chasing = _wants_knight(state, foe)
-		if _strike_knight(state, foe):
+		if _strike_fighter(state, foe):
 			continue
 		var target: StrongholdBuilding = null
 		if not foe.chasing:
@@ -107,17 +117,28 @@ static func _wants_knight(state: StrongholdState, foe: StrongholdFoe) -> bool:
 	return FreeWalk.sees(state.map, here, knight, state.prices)
 
 
-## Whether the Knight stands in its reach; then it strikes them before anything else.
-static func _strike_knight(state: StrongholdState, foe: StrongholdFoe) -> bool:
-	var knight := state.knight
-	var gap := Vector2(knight.x - foe.x, knight.y - foe.y).length()
-	if not knight.alive() or gap >= RULES.KNIGHT_GAP + RULES.FOES[foe.type].radius:
-		return false
+## Whether the Knight or a guard stands in its reach; then it strikes them before anything else.
+static func _strike_fighter(state: StrongholdState, foe: StrongholdFoe) -> bool:
+	var here := Vector2(foe.x, foe.y)
+	var reach: float = RULES.KNIGHT_GAP + RULES.FOES[foe.type].radius
+	var at := Vector2(state.knight.x, state.knight.y)
+	var struck: StrongholdGuard = null
+	if not state.knight.alive() or here.distance_to(at) >= reach:
+		for guard in state.guards:
+			if guard.alive() and here.distance_to(Vector2(guard.x, guard.y)) < reach:
+				struck = guard
+				at = Vector2(guard.x, guard.y)
+				break
+		if struck == null:
+			return false
 	foe.striking = true
-	foe.strikes_at = Vector2(knight.x, knight.y)
+	foe.strikes_at = at
 	if foe.cooldown <= 0.0:
 		foe.cooldown = RULES.FOES[foe.type].interval
-		StrongholdKnight.hurt(state, foe.damage)
+		if struck != null:
+			StrongholdGuards.hurt(struck, foe.damage)
+		else:
+			StrongholdKnight.hurt(state, foe.damage)
 	return true
 
 
@@ -149,7 +170,7 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
 	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
 	if foe.chasing:
-		goal = Vector2(state.knight.x, state.knight.y)
+		goal = _beside_knight(state, foe)
 	var from := Vector2(foe.x, foe.y)
 	var pace: float = numbers.speed * (RULES.SLOWED if foe.slow_for > 0.0 else 1.0)
 	var went := FreeWalk.toward(state.map, foe, goal, pace * delta)
@@ -161,6 +182,13 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 		return block
 	foe.walked += went
 	return null
+
+
+## Each comes at the Knight a little from its own side, so that a swarm closes round them.
+static func _beside_knight(state: StrongholdState, foe: StrongholdFoe) -> Vector2:
+	var way := Vector2(state.knight.x - foe.x, state.knight.y - foe.y)
+	var across := Vector2(-way.y, way.x) * RULES.SURROUND * foe.side
+	return Vector2(state.knight.x, state.knight.y) + across
 
 
 ## Pushes foes that stand in each other apart, but never into a building. Only foes of the same or
