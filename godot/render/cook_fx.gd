@@ -1,8 +1,8 @@
 ## The Camp Cook's effects: steam from the pot and the full ladle, and the ability's three
-## bowls of stew that splash where the throw lands (`CookLanding`). Drawing only: five `MultiMesh`es, so
-## five draw calls at most. Nothing adds it to a game yet (#631). Add it beside the
-## model, not under it, so spilt stew stays where it lands while the Cook moves. The food shares
-## the model's colour map.
+## bowls of stew that splash where the throw lands (`CookLanding`). Drawing only: five
+## `MultiMesh`es, so five draw calls at most. Nothing adds it to a game yet (#631). Add it
+## beside the model, not under it, so spilt stew stays where it lands while the Cook moves.
+## The food shares the model's colour map.
 class_name CookFx
 extends Node3D
 
