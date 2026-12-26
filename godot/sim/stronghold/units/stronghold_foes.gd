@@ -41,6 +41,7 @@ static func step(state: StrongholdState, delta: float) -> void:
 		if foe.hp <= 0.0:
 			continue
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
+		_tread(state, foe, delta)
 		foe.angry_for = maxf(0.0, foe.angry_for - delta)
 		# looking costs more than walking, so each foe looks only now and then
 		if (state.tick_count + foe.id) % RULES.LOOK_TICKS == 0:
@@ -58,6 +59,19 @@ static func step(state: StrongholdState, delta: float) -> void:
 		if state.outcome != StrongholdState.Outcome.PLAYING:
 			return
 	_spread_crowd(state)
+
+
+## Stakes hurt and hold back who stands on them, and wear off.
+static func _tread(state: StrongholdState, foe: StrongholdFoe, delta: float) -> void:
+	foe.slow_for = maxf(0.0, foe.slow_for - delta)
+	var stakes: StrongholdBuilding = state.stakes.get(
+		state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y)))
+	)
+	if stakes != null and stakes.standing:
+		var harm: float = RULES.BUILDINGS[stakes.type].pierces[stakes.level - 1] * delta
+		foe.hp -= harm
+		foe.slow_for = maxf(foe.slow_for, RULES.STAKES_HOLD)
+		StrongholdBuildings.hurt(state, stakes, harm)
 
 
 ## Takes the fallen off the board; each drops its Buttons.
@@ -137,7 +151,8 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 	if foe.chasing:
 		goal = Vector2(state.knight.x, state.knight.y)
 	var from := Vector2(foe.x, foe.y)
-	var went := FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
+	var pace: float = numbers.speed * (RULES.SLOWED if foe.slow_for > 0.0 else 1.0)
+	var went := FreeWalk.toward(state.map, foe, goal, pace * delta)
 	# a foe walks beside the middle of its cells, so it can brush what stands next to its way
 	block = state.blocks.get(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
 	if block != null and block != state.blocks.get(state.map.index(here)):

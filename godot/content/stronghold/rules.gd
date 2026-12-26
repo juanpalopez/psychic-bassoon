@@ -29,7 +29,9 @@ const PAID_BACK := 0.5
 
 ## By type: the side of its square in cells, its cost to build and to upgrade, and its health at
 ## each level. A house also pays every morning; a wall hurts what strikes it by `thorns`; what
-## shoots is in `SHOOTERS`.
+## shoots is in `SHOOTERS`. `flat` ones are walked over: stakes hurt who stands on them by
+## `pierces` a second and wear off by as much. A Mess Tent gives the Knight and hurt buildings
+## within `cares` cells `mends` health a second.
 const BUILDINGS := {
 	&"castle":
 	{"name": "Castle", "size": 3, "cost": [0, 80, 140], "hp": [800, 1200, 1800], "reach": 2.5},
@@ -53,6 +55,27 @@ const BUILDINGS := {
 		"cost": [40, 50, 80],
 		"hp": [140, 200, 280],
 		"reach": 1.4
+	},
+	&"prismSpire":
+	{"name": "Prism Spire", "size": 2, "cost": [35, 45, 70], "hp": [120, 180, 260], "reach": 1.4},
+	&"stakes":
+	{
+		"name": "Stakes",
+		"size": 1,
+		"cost": [3, 5, 8],
+		"hp": [60, 130, 260],
+		"flat": true,
+		"pierces": [8, 14, 24]
+	},
+	&"messTent":
+	{
+		"name": "Mess Tent",
+		"size": 2,
+		"cost": [30, 40, 65],
+		"hp": [120, 180, 260],
+		"reach": 1.4,
+		"cares": [4.0, 4.5, 5.0],
+		"mends": [8, 13, 20]
 	},
 }
 
@@ -136,11 +159,17 @@ const KNIGHT_HOME := Vector2(34.5, 25.0)
 ## A foe strikes the Knight from this far, plus its own radius.
 const KNIGHT_GAP := 0.9
 
-## What shoots: damage and range by level. `splash` also hurts foes this near the target.
+## What shoots: damage and range by level. `splash` also hurts foes this near the target, `slows`
+## holds them back for so many seconds.
 const SHOOTERS := {
 	&"castle": {"damage": [7, 13, 22], "interval": 0.5, "range": [6.0, 6.5, 7.0], "splash": 0.0},
 	&"spoolGuard":
 	{"damage": [9, 16, 28], "interval": 0.4, "range": [5.0, 5.5, 6.0], "splash": 0.0},
 	&"thimbleMortar":
 	{"damage": [24, 42, 70], "interval": 1.8, "range": [6.0, 6.5, 7.0], "splash": 1.6},
+	&"prismSpire":
+	{"damage": [5, 9, 15], "interval": 0.9, "range": [5.0, 5.5, 6.0], "splash": 1.4, "slows": 1.5},
 }
+## How fast a slowed foe walks, and how long the stakes hold one that got off them.
+const SLOWED := 0.5
+const STAKES_HOLD := 0.3

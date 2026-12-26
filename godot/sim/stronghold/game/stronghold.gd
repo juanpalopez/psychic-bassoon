@@ -40,6 +40,7 @@ static func tick(state: StrongholdState) -> void:
 	StrongholdKnight.step(state, TICK_SECONDS)
 	StrongholdFoes.step(state, TICK_SECONDS)
 	StrongholdShooters.step(state, TICK_SECONDS)
+	StrongholdMess.step(state, TICK_SECONDS)
 	StrongholdFoes.clear_fallen(state)
 	state.tick_count += 1
 

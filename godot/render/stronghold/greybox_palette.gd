@@ -21,3 +21,4 @@ const TARGET := Color("ff5c4d")
 ## The ground a new building would take: free, and not.
 const FITS := Color(0.35, 0.9, 0.45, 0.55)
 const BLOCKED := Color(1.0, 0.3, 0.25, 0.55)
+const STAKES := Color("8a5a34")

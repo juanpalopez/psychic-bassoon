@@ -202,6 +202,7 @@ static func refresh_ways(state: StrongholdState) -> void:
 	state.ways_changed = false
 	state.blocks.clear()
 	state.solid.clear()
+	state.stakes.clear()
 	state.targets.assign([state.castle])
 	for index in state.castle.cells:
 		state.solid[index] = RULES.SOLID_PRICE
@@ -209,6 +210,9 @@ static func refresh_ways(state: StrongholdState) -> void:
 	var goals := state.castle.cells.duplicate()
 	for site in state.sites:
 		if not site.standing:
+			continue
+		if RULES.BUILDINGS[site.type].has("flat"):
+			state.stakes[site.cells[0]] = site
 			continue
 		for index in site.cells:
 			state.blocks[index] = site

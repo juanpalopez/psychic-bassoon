@@ -17,6 +17,8 @@ var cooldown: float = 0.0
 var walked: float = 0.0
 ## Where it walks beside the middle of a cell, -1 to 1.
 var side: float = 0.0
+## Seconds it still walks slowly.
+var slow_for: float = 0.0
 ## Seconds it still goes after the Knight for a blow they gave it, and whether it does now.
 var angry_for: float = 0.0
 var chasing: bool = false

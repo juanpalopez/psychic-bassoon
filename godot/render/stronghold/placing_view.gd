@@ -1,5 +1,5 @@
 ## The building the player is about to put up: a see-through block on the cells it would take,
-## green where it fits and red where it does not, with a ring as far as it would shoot.
+## green where it fits and red where it does not, with a ring as far as it would shoot or care.
 class_name PlacingView
 extends Node3D
 
@@ -40,7 +40,10 @@ func show_at(state: StrongholdState, type: StringName, cell: Vector2i) -> void:
 		StrongholdBuildings.refusal_to_place(state, type, cell) == StrongholdEvent.Refusal.NONE
 	)
 	_paint.albedo_color = GreyboxPalette.FITS if fits else GreyboxPalette.BLOCKED
-	_ring.visible = RULES.SHOOTERS.has(type)
+	var far: float = RULES.BUILDINGS[type].get("cares", [0.0])[0]
+	if RULES.SHOOTERS.has(type):
+		far = RULES.SHOOTERS[type].range[0]
+	_ring.visible = far > 0.0
 	if _ring.visible:
-		_torus.outer_radius = RULES.SHOOTERS[type].range[0]
+		_torus.outer_radius = far
 		_torus.inner_radius = _torus.outer_radius - RING_WIDTH

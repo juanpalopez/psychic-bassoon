@@ -104,3 +104,25 @@ func test_a_fallen_building_lies_flat_even_while_it_is_chosen() -> void:
 	for chosen: StrongholdBuilding in [null, site]:
 		_view.sync(_state, chosen)
 		assert_almost_eq(_built(site).scale.y, BuildingsView.FOLDED, 0.001)
+
+
+func test_every_building_is_drawn_and_a_spire_wakes_while_it_shoots() -> void:
+	var cell := Vector2i(28, 24)
+	for type in StrongholdHud.buildings():
+		var site := StrongholdKit.put(_state, type, cell)
+		assert_not_null(site, type)
+		_view.sync(_state)
+		assert_gt(BuildingsView.height_of(site), 0.0)
+		if type == &"wall":
+			assert_eq(_view._walls._rooms.size(), 1)
+		else:
+			assert_gt(_box(site).size.y + float(_built(site).has_node("Tower")), 0.1, type)
+		if type == &"prismSpire":
+			var tower: TowerView = _built(site).get_node("Tower")
+			site.cooldown = 1.0
+			_view.sync(_state)
+			assert_true(tower.locked)
+			site.cooldown = 0.0
+			_view.sync(_state)
+			assert_false(tower.locked)
+		StrongholdBuildings.remove(_state, site.id)

@@ -20,7 +20,7 @@ func test_by_night_the_clock_counts_the_foes_left() -> void:
 
 
 func test_a_button_gives_the_price_or_the_reason_against_it() -> void:
-	assert_eq(StrongholdWords.new_building(_state, &"spoolGuard"), "Spool Guard\n%d" % _cost(0))
+	assert_eq(StrongholdWords.new_building(_state, &"spoolGuard"), "Spool\nGuard\n%d" % _cost(0))
 	var site := StrongholdKit.put(_state, &"spoolGuard")
 	assert_eq(StrongholdWords.upgrade(_state, site), "Spool Guard\nUpgrade the castle first")
 	_state.castle.level = 3
