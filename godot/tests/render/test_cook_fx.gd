@@ -1,6 +1,9 @@
 ## The Camp Cook's effects: a few instanced draws, and the ladle the model reports.
 extends GutTest
 
+const TARGET := Vector3(6.0, 0.0, 0.0)
+const STAY := 4.0
+
 var _cook: CookModel
 var _fx: CookFx
 
@@ -33,15 +36,15 @@ func test_the_food_shares_the_heros_texture() -> void:
 func test_a_throw_runs_out_and_ends() -> void:
 	_fx.set_road(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]))
 	_cook.pose("splash", CookModel.RELEASE_SECONDS)
-	_fx.toss(_cook)
+	_fx.toss(_cook, TARGET, STAY)
 	assert_true(_fx.throwing())
-	for i in 90:
+	for i in 160:
 		_fx.advance(_cook, 1.0 / 30.0)
 	assert_false(_fx.throwing())
 
 
 func test_without_a_road_nothing_is_thrown() -> void:
-	_fx.toss(_cook)
+	_fx.toss(_cook, TARGET, STAY)
 	assert_false(_fx.throwing())
 
 
@@ -52,7 +55,7 @@ func _spot() -> Transform3D:
 func _throw(seconds: float) -> void:
 	_fx.set_road(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]))
 	_cook.pose("splash", CookModel.RELEASE_SECONDS)
-	_fx.toss(_cook)
+	_fx.toss(_cook, TARGET, STAY)
 	_fx.advance(_cook, seconds)
 
 
@@ -77,21 +80,22 @@ func test_the_bowl_flies_a_high_arc_to_its_spot() -> void:
 	assert_false(CookFx.bowl_turn(Vector3.RIGHT, 0.5, false).is_equal_approx(still))
 
 
-func test_a_pool_spreads_and_settles_then_fades() -> void:
-	var first := CookFx.splash_shape(0.0, false)
-	var settled := CookFx.splash_shape(0.5, false)
+func test_a_pool_spreads_and_settles_then_fades_at_the_end_of_its_stay() -> void:
+	var first := CookFx.splash_shape(0.0, STAY, false)
+	var settled := CookFx.splash_shape(0.5, STAY, false)
 	assert_lt(first.x, settled.x, "it spreads")
 	assert_gt(first.y, settled.y, "it lands heaped")
 	assert_eq(settled.z, 1.0)
-	assert_eq(CookFx.splash_shape(CookFx.SPLASH_SECONDS, false).z, 0.0)
-	assert_eq(CookFx.splash_shape(0.0, true), settled, "whole and flat at once")
+	assert_eq(CookFx.splash_shape(STAY - CookFx.FADE_SECONDS, STAY, false).z, 1.0)
+	assert_eq(CookFx.splash_shape(STAY, STAY, false).z, 0.0)
+	assert_eq(CookFx.splash_shape(0.0, STAY, true), settled, "whole and flat at once")
 
 
 func test_drops_and_chunks_fly_out_unless_motion_is_reduced() -> void:
 	for piece: Callable in [CookFx.drop_at, CookFx.chunk_at]:
-		var early: Transform3D = piece.call(_spot(), 0, 1, 0.05, false)
-		var late: Transform3D = piece.call(_spot(), 0, 1, 0.8, false)
-		var still: Transform3D = piece.call(_spot(), 0, 1, 0.05, true)
+		var early: Transform3D = piece.call(_spot(), 0, 1, 0.05, STAY, false)
+		var late: Transform3D = piece.call(_spot(), 0, 1, 0.8, STAY, false)
+		var still: Transform3D = piece.call(_spot(), 0, 1, 0.05, STAY, true)
 		assert_false(early.origin.is_equal_approx(late.origin), "it moves")
 		assert_true(still.origin.is_equal_approx(late.origin), "it lies there at once")
 		assert_lt(Vector2(late.origin.x - 3.0, late.origin.z - 1.0).length(), 0.7)
@@ -123,7 +127,7 @@ func test_the_food_is_drawn_only_during_a_throw() -> void:
 	assert_eq(_food_shows(), 0)
 	_throw(0.3)
 	assert_eq(_food_shows(), 4)
-	for i in 90:
+	for i in 160:
 		_fx.advance(_cook, 1.0 / 30.0)
 	assert_eq(_food_shows(), 0)
 	assert_false(_is_drawn(_fx._puddles, 0))
@@ -145,6 +149,15 @@ func test_with_no_hero_model_nothing_is_thrown_or_broken() -> void:
 	_cook._skeleton = null
 	assert_eq(_cook.carried("pot", Vector3.ONE), Vector3.ONE)
 	_fx.set_road(PackedVector3Array([Vector3.ZERO, Vector3(10.0, 0.0, 0.0)]))
-	_fx.toss(_cook)
+	_fx.toss(_cook, TARGET, STAY)
 	_fx.advance(_cook, 0.1)
+	assert_false(_fx.throwing())
+
+
+func test_the_pools_lie_on_the_target_for_as_long_as_they_are_told() -> void:
+	_throw(CookFx.FLIGHT_SECONDS + 3.0)
+	var pool: Transform3D = _fx._placed[_fx._puddles][1]
+	assert_almost_eq(pool.origin.x, TARGET.x, 1e-4)
+	assert_true(_fx.throwing())
+	_fx.advance(_cook, 1.5)
 	assert_false(_fx.throwing())

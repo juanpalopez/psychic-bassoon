@@ -1,5 +1,5 @@
 ## The Camp Cook's effects: steam from the pot and the full ladle, and the ability's three
-## bowls of stew that splash on the road (`CookLanding`). Drawing only: five `MultiMesh`es, so
+## bowls of stew that splash where the throw lands (`CookLanding`). Drawing only: five `MultiMesh`es, so
 ## five draw calls at most. Nothing adds it to a game yet (#631). Add it beside the
 ## model, not under it, so spilt stew stays where it lands while the Cook moves. The food shares
 ## the model's colour map.
@@ -17,9 +17,8 @@ const DELAY: Array[float] = [0.0, 0.07, 0.14]
 const FLIGHT_SECONDS := 0.65
 const ARC := 0.75
 const SPIN := 6.0
-## A splash: its length and when it starts to fade.
-const SPLASH_SECONDS := 1.7
-const FADE_FROM := 1.0
+## How long a pool takes to fade at the end of its stay.
+const FADE_SECONDS := 0.7
 const DROPS := 9
 const CHUNKS := 4
 ## How much of its own colour the stew gives off.
@@ -43,6 +42,7 @@ var _road := PackedVector3Array()
 var _from := Vector3.ZERO
 var _spots: Array[Transform3D] = []
 var _flight := -1.0
+var _stay := 0.0
 var _clock := 0.0
 var _game := 0
 var _food: Array[MultiMeshInstance3D] = []
@@ -91,12 +91,14 @@ func set_road(points: PackedVector3Array) -> void:
 	_road = points
 
 
-## Throws the food from where the ladle is; `model` is the Cook at the release pose.
-func toss(model: CookModel) -> void:
+## Throws the food from where the ladle is to `target` in the world, where the pools stay
+## `stay` seconds; `model` is the Cook at the release pose. The sim says both.
+func toss(model: CookModel, target: Vector3, stay: float) -> void:
 	if _bowls == null or _road.size() < 2 or not model.loaded():
 		return
 	_from = model.transform * model.carried("ladle", LADLE_BOWL)
-	_spots = CookLanding.spots(_road, model.position, model.rotation.y)
+	_spots = CookLanding.spots(_road, target, model.position)
+	_stay = stay
 	_flight = 0.0
 
 
@@ -140,7 +142,7 @@ func advance(model: CookModel, seconds: float) -> void:
 	if _flight < 0.0:
 		return
 	_flight += seconds
-	if _flight > DELAY[2] + FLIGHT_SECONDS + SPLASH_SECONDS:
+	if _flight > DELAY[2] + FLIGHT_SECONDS + _stay:
 		_flight = -1.0
 	_show_food(throwing())
 	for i in 3:
@@ -163,30 +165,34 @@ static func bowl_turn(along: Vector3, u: float, reduced: bool) -> Basis:
 
 ## A pool `after` seconds from landing: how far it has spread, how high it stands and how solid
 ## it is. Under Reduce motion it lies whole and flat at once.
-static func splash_shape(after: float, reduced: bool) -> Vector3:
+static func splash_shape(after: float, stay: float, reduced: bool) -> Vector3:
 	var spread := 1.0 if reduced else 0.45 + 0.55 * smoothstep(0.0, 0.18, after)
 	var swell := 1.0 if reduced else 1.0 + 1.4 * (1.0 - smoothstep(0.0, 0.3, after))
-	return Vector3(spread, 0.09 * swell, 1.0 - smoothstep(FADE_FROM, SPLASH_SECONDS, after))
+	return Vector3(spread, 0.09 * swell, 1.0 - smoothstep(stay - FADE_SECONDS, stay, after))
 
 
 ## Drop `d` of splash `i` at `spot`: it flies out and lies flat, or lies there at once.
-static func drop_at(spot: Transform3D, i: int, d: int, after: float, reduced: bool) -> Transform3D:
+static func drop_at(
+	spot: Transform3D, i: int, d: int, after: float, stay: float, reduced: bool
+) -> Transform3D:
 	var scatter := Vector2(_chance(i, d, 1) - 0.5, _chance(i, d, 2) - 0.5)
 	var far := scatter * Vector2(CookLanding.PUDDLE_ALONG * 3.0, CookLanding.PUDDLE_ACROSS * 2.0)
 	var u := 1.0 if reduced else clampf(after / (0.3 + 0.3 * _chance(i, d, 3)), 0.0, 1.0)
 	var up := (0.25 + 0.4 * _chance(i, d, 4)) * 4.0 * u * (1.0 - u)
 	var at := spot.origin + (spot.basis.x * far.x + spot.basis.z * far.y) * u
-	var size := (0.6 + 0.8 * _chance(i, d, 5)) * splash_shape(after, reduced).z
+	var size := (0.6 + 0.8 * _chance(i, d, 5)) * splash_shape(after, stay, reduced).z
 	var shape := Vector3(size, size * (1.0 if u < 1.0 else 0.4), size) * 0.036
 	return Transform3D(Basis.from_scale(shape), at + Vector3.UP * (CookLanding.LIFT + up))
 
 
 ## Chunk `c` of splash `i` at `spot`: it tumbles out, or lies there at once.
-static func chunk_at(spot: Transform3D, i: int, c: int, after: float, reduced: bool) -> Transform3D:
+static func chunk_at(
+	spot: Transform3D, i: int, c: int, after: float, stay: float, reduced: bool
+) -> Transform3D:
 	var scatter := Vector2(_chance(i, c, 6) - 0.5, _chance(i, c, 7) - 0.5)
 	var far := scatter * Vector2(CookLanding.PUDDLE_ALONG * 1.6, CookLanding.PUDDLE_ACROSS * 1.1)
 	var u := 1.0 if reduced else clampf(after / 0.3, 0.0, 1.0)
-	var fade := splash_shape(after, reduced).z
+	var fade := splash_shape(after, stay, reduced).z
 	var up := CookLanding.LIFT + 0.3 * 4.0 * u * (1.0 - u) + 0.06 * fade
 	var at := spot.origin + (spot.basis.x * far.x + spot.basis.z * far.y) * u + Vector3.UP * up
 	var spin := Basis(Vector3(1, 1, 0).normalized(), u * SPIN * _chance(i, c, 8))
@@ -204,7 +210,7 @@ func _bowl(i: int, t: float) -> void:
 
 
 func _splash(i: int, after: float) -> void:
-	if after < 0.0 or after >= SPLASH_SECONDS:
+	if after < 0.0 or after >= _stay:
 		_hide(_puddles, i)
 		for d in DROPS:
 			_hide(_drops, i * DROPS + d)
@@ -213,13 +219,13 @@ func _splash(i: int, after: float) -> void:
 		for p in PUFFS_SPLASH:
 			_hide(_steam, PUFFS_POT + PUFFS_LADLE + i * PUFFS_SPLASH + p)
 		return
-	var shape := splash_shape(after, reduced_motion)
+	var shape := splash_shape(after, _stay, reduced_motion)
 	_put(_puddles, i, CookLanding.pool(_spots[i], i, shape.x, shape.y))
 	_puddles.set_instance_color(i, Color(Color.WHITE, shape.z))
 	for d in DROPS:
-		_put(_drops, i * DROPS + d, drop_at(_spots[i], i, d, after, reduced_motion))
+		_put(_drops, i * DROPS + d, drop_at(_spots[i], i, d, after, _stay, reduced_motion))
 	for c in CHUNKS:
-		_put(_chunks, i * CHUNKS + c, chunk_at(_spots[i], i, c, after, reduced_motion))
+		_put(_chunks, i * CHUNKS + c, chunk_at(_spots[i], i, c, after, _stay, reduced_motion))
 	var centre := _spots[i].origin + Vector3.UP * CookLanding.LIFT
 	for p in PUFFS_SPLASH:
 		var k := PUFFS_POT + PUFFS_LADLE + i * PUFFS_SPLASH + p
