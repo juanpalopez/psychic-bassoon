@@ -4,11 +4,13 @@ extends GutTest
 
 const HERO := "res://assets/models/heroes/camp_cook_hero.glb"
 const FOOD := "res://assets/models/heroes/camp_cook_food.glb"
+## `run` is the trot of #631 and `splash` its throw.
 const CLIPS: Array[String] = ["idle", "run", "attack", "splash", "fall", "rise"]
 const FRAME := 1.0 / 24.0
 ## The middle of the fist on the ladle's handle, on the model at rest (model metres).
 const GRIP := Vector3(-0.005, 0.277, 0.442)
 const GRIP_SLACK := 0.005
+## Over the 5,000 of a boss: the CREDITS row says by how much and why.
 const MAX_TRIANGLES := 6000
 
 
@@ -66,7 +68,7 @@ func test_the_import_keeps_every_pose() -> void:
 	assert_string_contains(settings, "animation/fps=24")
 
 
-func test_the_food_is_three_meshes_that_share_the_heros_texture() -> void:
+func test_the_food_is_three_meshes_with_no_texture_of_their_own() -> void:
 	var names: Array[String] = []
 	for node in _meshes(_spawn(FOOD)):
 		names.append(String(node.name))
