@@ -33,7 +33,9 @@ var blocks: Dictionary[int, StrongholdBuilding] = {}
 var solid: Dictionary[int, int] = {}
 ## Every cell a foe cannot walk through, with what it adds to a way.
 var prices: Dictionary[int, int] = {}
-## What foes strike when it is in reach: the castle and every standing building but the walls.
+## The standing stakes by map index: foes walk over them.
+var stakes: Dictionary[int, StrongholdBuilding] = {}
+## What foes strike when it is in reach: the castle and what stands, but no walls and no stakes.
 var targets: Array[StrongholdBuilding] = []
 ## True once a building went up or fell: the ways are found again on the next tick.
 var ways_changed: bool = true

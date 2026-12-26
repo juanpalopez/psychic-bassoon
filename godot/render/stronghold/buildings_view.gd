@@ -15,6 +15,7 @@ const KEEP_ROOF_HEIGHT := 1.2
 const ROOF_HEIGHT := 0.7
 const CASTLE_MUZZLE := 0.7
 const FOLDED := 0.12
+const STAKES_HEIGHT := 0.35
 
 ## Building id -> its node, and the look it was drawn for (`_look_of`).
 var _nodes: Dictionary[int, Node3D] = {}
@@ -46,11 +47,19 @@ func sync(state: StrongholdState, chosen: StrongholdBuilding = null) -> void:
 			here[site.id] = true
 			_sync_one(state.map, site, site == chosen)
 	_bars.finish()
+	_wake_spires(state)
 	for id: int in _nodes.keys():
 		if not here.has(id):
 			_nodes[id].queue_free()
 			_nodes.erase(id)
 			_drawn.erase(id)
+
+
+## A Prism Spire spins while it has something to shoot at.
+func _wake_spires(state: StrongholdState) -> void:
+	for site in state.sites:
+		if site.type == &"prismSpire":
+			(_nodes[site.id].get_node("Built/Tower") as TowerView).locked = site.cooldown > 0.0
 
 
 func fire(building_id: int, target: Vector3) -> void:
@@ -78,7 +87,9 @@ static func height_of(site: StrongholdBuilding) -> float:
 			tall = HOUSE_HEIGHT * taller + ROOF_HEIGHT
 		&"castle":
 			tall = CASTLE_HEIGHT * KEEP * taller + KEEP_ROOF_HEIGHT
-		&"spoolGuard", &"thimbleMortar":
+		&"stakes":
+			tall = STAKES_HEIGHT
+		_:
 			tall = TowerView.height_of(site.level - 1, TowerLooks.for_type(site.type))
 	return tall if site.standing else tall * FOLDED
 
@@ -102,7 +113,9 @@ func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen: bool) -> vo
 			_house(built, site, taller)
 		&"castle":
 			_castle(built, site, taller)
-		&"spoolGuard", &"thimbleMortar":
+		&"stakes":
+			_stakes(built, site)
+		_:
 			_tower(built, site)
 	if chosen:
 		for cell in site.cells:
@@ -139,6 +152,13 @@ func _castle(node: Node3D, site: StrongholdBuilding, taller: float) -> void:
 		var foot := at + Vector3(corner.x, 0.0, corner.y) * 1.2
 		_block(node, foot, Vector3(0.8, tall * 1.2, 0.8), GreyboxPalette.CASTLE)
 		_roof(node, foot + Vector3.UP * tall * 1.2, Vector3.ONE, GreyboxPalette.CASTLE_ROOF)
+
+
+func _stakes(node: Node3D, site: StrongholdBuilding) -> void:
+	var at := BoardSpace.point_to_world(site.x, site.y)
+	for row: float in [-0.25, 0.25]:
+		var size := Vector3(0.9, STAKES_HEIGHT, 0.22)
+		_roof(node, at + Vector3(0.0, 0.0, row), size, GreyboxPalette.STAKES)
 
 
 func _tower(node: Node3D, site: StrongholdBuilding) -> void:

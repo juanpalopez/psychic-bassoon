@@ -62,7 +62,7 @@ func test_time_goes_on_while_the_player_chooses_what_to_build() -> void:
 
 func test_a_building_goes_up_where_the_player_taps_and_leaves_the_hand() -> void:
 	_scene._process(0.1)
-	_button("Spool Guard").pressed.emit()
+	_button("Spool").pressed.emit()
 	_tap(Vector2(34.5, 21.5))
 	assert_eq(_scene._placing, &"spoolGuard", "the castle stands there")
 	_tap(Vector2(29.0, 18.0))

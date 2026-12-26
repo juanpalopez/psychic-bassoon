@@ -21,7 +21,7 @@ const THEME := preload("res://ui/hud_theme.tres")
 const RULES := preload("res://content/stronghold/rules.gd")
 const WIDE := Vector2(230.0, HudLayout.ROW)
 const SIDE := Vector2(190.0, HudLayout.ROW)
-const TOKEN := Vector2(112.0, HudLayout.ROW)
+const TOKEN := Vector2(96.0, HudLayout.ROW)
 
 ## How tall the health bar on the Knight's card is.
 const KNIGHT_BAR := 8.0
@@ -66,7 +66,7 @@ func _ready() -> void:
 	_pin(_choices, PRESET_CENTER_BOTTOM)
 	for type in buildings():
 		var press := func() -> void: placing_called.emit(type)
-		_tokens[type] = _button(_build, "", &"", press, TOKEN)
+		_tokens[type] = _button(_build, "", &"IconButton", press, TOKEN)
 		_tokens[type].toggle_mode = true
 	_pin(_build, PRESET_CENTER_BOTTOM)
 	_make_knight_card()

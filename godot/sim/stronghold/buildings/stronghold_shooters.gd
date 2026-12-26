@@ -22,12 +22,11 @@ static func _shoot(state: StrongholdState, shooter: StrongholdBuilding, delta: f
 		return
 	shooter.cooldown = numbers.interval
 	var damage := float(numbers.damage[shooter.level - 1])
-	target.hp -= damage
-	for other in state.foes:
-		if other == target or numbers.splash <= 0.0:
-			continue
-		if Vector2(other.x - target.x, other.y - target.y).length() < numbers.splash:
-			other.hp -= damage
+	for foe in state.foes:
+		var gap := Vector2(foe.x - target.x, foe.y - target.y).length()
+		if foe == target or gap < float(numbers.splash):
+			foe.hp -= damage
+			foe.slow_for = maxf(foe.slow_for, numbers.get("slows", 0.0))
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.SHOT, shooter.id, target.id))
 
 

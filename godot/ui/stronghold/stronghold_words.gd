@@ -49,7 +49,8 @@ static func raid(state: StrongholdState) -> String:
 
 ## What the button of a new building says.
 static func new_building(state: StrongholdState, type: StringName) -> String:
-	return "%s\n%d" % [RULES.BUILDINGS[type].name, StrongholdBuildings.price_of(state, type)]
+	var name: String = RULES.BUILDINGS[type].name
+	return "%s\n%d" % [name.replace(" ", "\n"), StrongholdBuildings.price_of(state, type)]
 
 
 ## What the upgrade button says: the name and price, or why it cannot be pressed.
