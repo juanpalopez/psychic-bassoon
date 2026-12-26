@@ -160,7 +160,8 @@ func test_only_the_foes_with_clips_lean() -> void:
 	game.tick_count += 1
 	view.update(game, 0.0)
 	for type: String in types:
-		var expected := FoeFlinch.LEAN if type in ["scrapGoblin", "corrugatedOrc"] else 0.0
+		var rigged := type in ["scrapGoblin", "corrugatedOrc", "razorMoth"]
+		var expected := FoeFlinch.LEAN if rigged else 0.0
 		assert_almost_eq(view.drawn_tilt(type, 0), expected, 1e-5, type)
 
 

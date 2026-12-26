@@ -251,6 +251,12 @@ The owner's decision of 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`). Th
 - **Heart cut:** the Razor Moth hovers 1 cell from the Heartstone's middle for 2.5 s, then cuts 1 health and is gone. Its flight is unchanged. Towers can shoot it while it hovers. Only Flash Freeze holds it today, and Lantern Flare will too once the wizard exists; guards, heroes and glue do not.
 - **Ink Slam** (Golem; all *guess*): every 14 s, with a 1.5 s wind-up and 0.5 s to recover. Heroes within 2 cells are slowed by 30% for 3 s; guards are not. The nearest shooting tower within 3.5 cells is blotted for 4 s, or until a tap.
 - **Control cap, for every foe** (from the approved proposal): one blotted tower at a time, which is then safe for 10 s. A slowed hero is then safe for 6 s. Slows never add up. Shamans, Moths and captains neither blot nor slow.
+- **Wind-ups, for every foe skill** (Claude's design, Opus, not yet seen by the owner; `docs/lessons/2026-12-26-foe-wind-up-rules.md`):
+  - A cancelled wind-up is followed by the full rest. Ink Slam's 14 s is measured from act to act.
+  - A freeze cancels a wind-up. A hero's hold does so only when the skill's flag says so. A guard's hold never stops a skill.
+  - A hold that would cancel, and a freeze, also block the start. A rest stops and carries on afterwards. A wait is dropped: after the release the foe asks again and draws a new one, so no skill fires in the tick of release.
+  - Every skill needs a real rest.
+  - A foe does not strike while it winds up or recovers, and its blow timer stands still meanwhile. An Ink Vortex may drag it, and the chosen spot stays fixed.
 - **Goal:** a full game takes 33 minutes (median of the bot games); 34 or less passes a sweep.
 
 ### Proposed enemy additions
