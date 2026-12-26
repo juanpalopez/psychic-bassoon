@@ -78,10 +78,12 @@ static func turn_to(step: Vector2) -> float:
 
 
 ## Where in the attack clip a fighter is, `cooldown` seconds before its next blow: the blade
-## lands exactly when the game deals the damage.
-static func strike_time(cooldown: float, interval: float, length: float) -> float:
+## lands exactly when the game deals the damage. `hit` is when it lands in another hero's clip.
+static func strike_time(
+	cooldown: float, interval: float, length: float, hit: float = HIT_SECONDS
+) -> float:
 	var share := 1.0 - clampf(cooldown / interval, 0.0, 1.0)
-	return fposmod(HIT_SECONDS + share * length, length)
+	return fposmod(hit + share * length, length)
 
 
 ## The hero felled a foe standing at `at` in one blow: swings once at it.

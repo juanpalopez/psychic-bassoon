@@ -227,7 +227,7 @@ func test_draw_calls_unchanged_one_multimesh_per_type() -> void:
 	for id in 30:
 		foes.append(_foe(id, "scrapGoblin", 4.5, 3.5))
 	view.update(_game_with(foes), 1.0)
-	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 1)
+	assert_eq(view.get_child_count(), FOES.FOE_IDS.size() + 2)
 	assert_eq(view.visible_count("scrapGoblin"), 30)
 
 

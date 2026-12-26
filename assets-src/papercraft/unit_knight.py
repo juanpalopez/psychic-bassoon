@@ -1,5 +1,8 @@
 """The Knight of Cardboard (#334): low-poly body, rig, shield, sword, cape and six clips.
 
+This builds the first Knight (#334). The shipped GLB is a newer model (assets/CREDITS.md): do not
+overwrite it with this one.
+
 Inputs, kept by the owner and not in the repo: the body GLB generated in Tripo from the
 owner's own T-pose views, and a folder with sword.png, shield.png, shback.png, cape.png and
 front.png (the owner's art). Run with Blender 5.2:
