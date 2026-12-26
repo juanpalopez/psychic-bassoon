@@ -34,17 +34,24 @@ func is_reached(cell: Vector2i) -> bool:
 	return map.contains(cell) and costs[map.index(cell)] < UNREACHED
 
 
-## The neighbour that is nearest to the goal, or the cell itself at the goal and where there is no
+## The next cell on the cheapest way to the goal, or the cell itself at the goal and where there is no
 ## way. A straight step wins a tie, because it comes first in `StrongholdMap.STEPS`.
 func next_cell(cell: Vector2i) -> Vector2i:
 	if not map.contains(cell):
 		return cell
 	var from := map.index(cell)
+	if costs[from] == 0 or costs[from] == UNREACHED:
+		return cell
 	var best := from
+	var best_cost := UNREACHED
 	for i in StrongholdMap.STEPS.size():
 		var to := map.links[from * StrongholdMap.STEPS.size() + i]
-		if to != StrongholdMap.NO_CELL and costs[to] < costs[best]:
+		if to == StrongholdMap.NO_CELL:
+			continue
+		var cost := costs[to] + (STRAIGHT if i < StrongholdMap.STRAIGHT_STEPS else DIAGONAL)
+		if cost < best_cost:
 			best = to
+			best_cost = cost
 	return map.cell_at(best)
 
 
