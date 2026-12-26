@@ -49,7 +49,7 @@ static func summary(results: Array[Dictionary]) -> Dictionary:
 		if r.cut:
 			cut += 1
 		for type in r.lost:
-			lost[type] += r.lost[type]
+			lost[type] = lost.get(type, 0) + r.lost[type]
 	return {
 		"games": results.size(),
 		"minutes": median(all),
@@ -79,10 +79,15 @@ static func summary_lines(label: String, results: Array[Dictionary]) -> Array[St
 	]
 
 
-## The `lost` column of a game's row: `type:health` pairs in the content's order, `-` for none.
+## The `lost` column of a game's row: `type:health` pairs in the content's order (a type the
+## content does not list comes last), `-` for none.
 static func lost_cell(lost: Dictionary) -> String:
+	var types: Array = FOES.FOE_IDS.duplicate()
+	for type in lost:
+		if not types.has(type):
+			types.append(type)
 	var parts: Array[String] = []
-	for type in FOES.FOE_IDS:
+	for type in types:
 		if lost.has(type):
 			parts.append("%s:%d" % [type, lost[type]])
 	return ",".join(parts) if not parts.is_empty() else "-"

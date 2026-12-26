@@ -113,3 +113,18 @@ func test_a_row_lists_what_each_foe_took() -> void:
 	assert_eq(
 		BalanceReport.lost_cell({"razorMoth": 2, "scrapGoblin": 1}), "scrapGoblin:1,razorMoth:2"
 	)
+
+
+func test_a_cut_game_that_was_not_won_counts_in_the_median_of_all_games_only() -> void:
+	var out := BalanceReport.summary(
+		[_result(10.0, true), _result(20.0, false), _result(120.0, false, {}, true)]
+	)
+	assert_eq(out.minutes, 20.0)
+	assert_eq(out.won_minutes, 10.0)
+	assert_eq(out.cut, 1)
+
+
+func test_a_foe_type_the_content_does_not_list_is_counted_and_shown() -> void:
+	var out := BalanceReport.summary([_result(1.0, false, {"glueOoze": 2})])
+	assert_eq(out.lost.glueOoze, 2)
+	assert_eq(BalanceReport.lost_cell({"glueOoze": 2, "razorMoth": 1}), "razorMoth:1,glueOoze:2")

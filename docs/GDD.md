@@ -173,7 +173,7 @@ The owner approved these on 2026-12-25 (`docs/lessons/2026-12-25-foe-roster.md`)
 - **Ink Shaman, Ink Smoke:** it replaces the constant aura. The Shaman throws a bottle that bursts into low violet smoke on the road: foes in it heal and walk faster (not the Cardboard Golem, Razor Moths or Ink Shamans), and guards and heroes lose health. It throws only when there is a reason, then after a random wait, never on a fixed timer, and a wind-up and a mark on the spot warn of it. One rule to learn: violet smoke feeds foes and burns paper defenders.
 - **Razor Moth, heart cut:** it hovers close to the Heartstone, then cuts it, so the player sees what hurt them and gets a last shot: towers can shoot it while it hovers.
 - **Cardboard Golem, Ink Slam:** both fists hit the ground; ink splashes and slows heroes nearby, and a gob blots the nearest shooting tower. Guards are not slowed, and a control cap limits how long a tower or a hero is held back.
-- **Faster Orcs and Golem,** so that a full game takes about 33 minutes.
+- **Faster Orcs and Golem** (in the game, #683), so that a full game takes about 33 minutes.
 
 ### Captains
 

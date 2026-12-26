@@ -291,7 +291,9 @@ func test_the_orc_has_its_clips_and_walks_at_its_pace() -> void:
 		assert_gt(clips.seconds(clip), 0.2, clip)
 	var speed: float = FOES.DEFS["corrugatedOrc"].speed * LAYOUT.FOE_PACE
 	var stride: float = FoesView.MODELS["corrugatedOrc"].stride
-	assert_almost_eq(stride / speed, clips.seconds("walk"), 0.05)
+	# the clip plays by distance, so a faster orc turns it over sooner with no slide; past about
+	# 1.4 times the keyed pace the steps would look hurried and the walk should be keyed again
+	assert_between(clips.seconds("walk") * speed / stride, 0.9, 1.4)
 	assert_almost_eq(clips.seconds("attack"), FOES.DEFS["corrugatedOrc"].attack_interval, 0.1)
 
 

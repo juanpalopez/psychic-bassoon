@@ -47,7 +47,7 @@ func test_swarm_goblins_are_tougher_and_pay_less() -> void:
 	assert_lt(WAVES.SWARM_REWARD_MULTIPLIER, 1.0)
 	# the same goblin in wave 6 and an orc in the swarm wave are unscaled
 	assert_eq(FoeStats.for_wave("scrapGoblin", 6).hp, Rounding.half_up(20.0 * (1.0 + 1.0 + 1.0)))
-	assert_eq(FoeStats.for_wave("corrugatedOrc", 5).hp, Rounding.half_up(130.0 * 2.44))
+	assert_eq(FoeStats.for_wave("corrugatedOrc", 5).hp, Rounding.half_up(100.0 * 2.44))
 
 
 func test_wave_15_swarm_goblin() -> void:
@@ -81,10 +81,10 @@ func test_wave_10_goblin() -> void:
 
 
 func test_wave_24_orc() -> void:
-	# n = 23: scale 1 + 4.6 + 0.04 * 529 = 26.76, so 130 * 26.76 = 3478.8
+	# n = 23: scale 1 + 4.6 + 0.04 * 529 = 26.76, so 100 * 26.76 = 2676
 	var stats := FoeStats.for_wave("corrugatedOrc", 24)
-	assert_eq(stats.hp, 3479)
-	assert_almost_eq(stats.speed, 0.57 * 1.144, 1e-12)
+	assert_eq(stats.hp, 2676)
+	assert_almost_eq(stats.speed, 0.75 * 1.144, 1e-12)
 	# 13 * (1 + 0.04 * 23) = 24.96, times the reward multiplier 0.9 = 22.46
 	assert_eq(stats.reward, 22)
 	# an extra armor point every 12 waves: 6 + 2
@@ -93,9 +93,9 @@ func test_wave_24_orc() -> void:
 
 func test_speed_bonus_stops_at_the_cap() -> void:
 	# 0.006 * 100 would be 0.6; the cap is 0.25
-	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 100).speed, 0.42 * 1.25, 1e-12)
-	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 41).speed, 0.42 * 1.246, 1e-12)
-	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 42).speed, 0.42 * 1.25, 1e-12)
+	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 100).speed, 0.5 * 1.25, 1e-12)
+	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 41).speed, 0.5 * 1.246, 1e-12)
+	assert_almost_eq(FoeStats.for_wave("cardboardGolem", 42).speed, 0.5 * 1.25, 1e-12)
 
 
 func test_armor_steps_up_every_12_waves() -> void:
@@ -123,3 +123,9 @@ func test_a_stronger_wave_never_makes_a_foe_weaker() -> void:
 func test_an_unknown_foe_is_reported_and_gives_nothing() -> void:
 	assert_null(FoeStats.for_wave("laser", 1))
 	assert_push_error("unknown foe laser")
+
+
+## The owner's numbers of 2026-12-25 (#683), with the Orc at the approved fallback health.
+func test_the_orc_and_the_golem_walk_at_the_approved_speeds() -> void:
+	assert_eq([FOES.DEFS.corrugatedOrc.hp, FOES.DEFS.corrugatedOrc.speed], [100, 0.75])
+	assert_eq(FOES.DEFS.cardboardGolem.speed, 0.5)

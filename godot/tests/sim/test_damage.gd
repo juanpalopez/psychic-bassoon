@@ -25,14 +25,14 @@ func test_the_ground_foes_start_with_the_hp_and_armor_the_tests_below_rely_on() 
 	var goblin: Foe = _game_with("scrapGoblin")[1]
 	var orc: Foe = _game_with("corrugatedOrc")[1]
 	assert_eq([goblin.hp, goblin.armor, goblin.reward], [20.0, 0, 4])
-	assert_eq([orc.hp, orc.armor], [130.0, 6])
+	assert_eq([orc.hp, orc.armor], [100.0, 6])
 
 
 func test_physical_damage_is_cut_by_armor() -> void:
 	var made := _game_with("corrugatedOrc")
 	var dealt := Damage.apply(made[0], made[1], 10.0, Damage.Kind.PHYSICAL)
 	assert_eq(dealt, 4.0)
-	assert_eq((made[1] as Foe).hp, 126.0)
+	assert_eq((made[1] as Foe).hp, 96.0)
 
 
 func test_physical_damage_against_no_armor_is_whole() -> void:
@@ -53,7 +53,7 @@ func test_armor_never_cuts_a_hit_below_a_quarter_of_it() -> void:
 func test_magic_damage_ignores_armor() -> void:
 	var made := _game_with("corrugatedOrc")
 	assert_eq(Damage.apply(made[0], made[1], 10.0, Damage.Kind.MAGIC), 10.0)
-	assert_eq((made[1] as Foe).hp, 120.0)
+	assert_eq((made[1] as Foe).hp, 90.0)
 
 
 func test_magic_damage_is_cut_by_resist_with_the_same_floor() -> void:
@@ -77,7 +77,7 @@ func test_true_damage_ignores_armor_and_resist() -> void:
 	var foe: Foe = made[1]
 	foe.resist = 3
 	assert_eq(Damage.apply(made[0], foe, 10.0, Damage.Kind.TRUE), 10.0)
-	assert_eq(foe.hp, 120.0)
+	assert_eq(foe.hp, 90.0)
 
 
 func test_the_orcs_armor_makes_magic_the_better_counter() -> void:
