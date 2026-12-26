@@ -126,3 +126,26 @@ func test_a_flyer_that_dies_in_view_is_drawn_to_the_end_of_its_fall() -> void:
 		frames += 1
 	assert_between(frames, 5, 199, "the fall ends")
 	assert_eq(drawn, 1, "it is drawn on its last frame")
+
+
+## Its whole fall is inside a view that holds the flight and the river below it.
+func test_a_flyer_that_dies_on_screen_plays_its_fall_to_the_end() -> void:
+	var view := _view(RIVER)
+	var game := _with_flyer()
+	view.update(game, 0.0)
+	var at := view.drawn_position(MOTH, 0)
+	var on_screen := _from(at.x - 2.0)
+	on_screen.append(Plane(Vector3.RIGHT, at.x + 2.0))
+	on_screen.append_array(_above(RIVER - 0.5))
+	on_screen.append_array(_below(at.y + 1.0))
+	view.frustum = on_screen
+	_kill(game)
+	view.update(game, 0.0, null, 0.0)
+	var frames := 0
+	var row := 0
+	while view.dying_count() > 0 and frames < 200:
+		assert_eq(_instances(view), 1, "frame %d" % frames)
+		row = view.drawn_row(MOTH, 0)
+		view.update(game, 0.0, null, 0.05)
+		frames += 1
+	assert_eq(row, FoeClips.from_file(MODELS.scrapGoblin.path).row("die", 99.0, false))
