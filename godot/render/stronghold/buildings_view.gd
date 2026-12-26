@@ -10,11 +10,17 @@ const WALL_HEIGHT := 0.8
 const HOUSE_HEIGHT := 0.8
 const CASTLE_HEIGHT := 1.6
 const TALLER := 0.25
+## The castle's keep over its walls, its roof, a house's roof, and where the castle shoots from.
+const KEEP := 1.6
+const KEEP_ROOF_HEIGHT := 1.2
+const ROOF_HEIGHT := 0.7
+const CASTLE_MUZZLE := 0.7
 const FOLDED := 0.12
+const WALL_THICK := 0.7
 
-## Building id -> its node, and what it was built for (`_sign`).
+## Building id -> its node, and the look it was drawn for (`_look_of`).
 var _nodes: Dictionary[int, Node3D] = {}
-var _signs: Dictionary[int, String] = {}
+var _drawn: Dictionary[int, int] = {}
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
 
 
@@ -26,7 +32,7 @@ func sync(state: StrongholdState, chosen_id: int = -1) -> void:
 
 
 func fire(building_id: int, target: Vector3) -> void:
-	var tower := _nodes[building_id].get_node_or_null("Tower") as TowerView
+	var tower := _nodes[building_id].get_node_or_null("Built/Tower") as TowerView
 	if tower != null:
 		tower.fire(target)
 
@@ -35,39 +41,65 @@ func fire(building_id: int, target: Vector3) -> void:
 func muzzle(site: StrongholdBuilding) -> Vector3:
 	var at := BoardSpace.point_to_world(site.x, site.y)
 	if site.type == &"castle":
-		return at + Vector3.UP * CASTLE_HEIGHT * (1.0 + TALLER * float(site.level - 1)) * 1.6
-	var look := TowerLooks.for_type(site.type)
-	return at + Vector3.UP * TowerView.height_of(site.level - 1, look) * look.muzzle_share
+		return at + Vector3.UP * height_of(site) * CASTLE_MUZZLE
+	return at + Vector3.UP * height_of(site) * TowerLooks.for_type(site.type).muzzle_share
+
+
+## How tall a building is drawn, in metres; a free site is flat.
+static func height_of(site: StrongholdBuilding) -> float:
+	var taller := (1.0 + TALLER * float(site.level - 1)) * (1.0 if site.standing else FOLDED)
+	match site.type:
+		&"wall":
+			return WALL_HEIGHT * taller
+		&"house":
+			return HOUSE_HEIGHT * taller + ROOF_HEIGHT
+		&"castle":
+			return CASTLE_HEIGHT * KEEP * taller + KEEP_ROOF_HEIGHT
+		&"":
+			return 0.0
+	var tall := TowerView.height_of(site.level - 1, TowerLooks.for_type(site.type))
+	return tall * (1.0 if site.standing else FOLDED)
 
 
 func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen_id: int) -> void:
-	var sign := "%s %d %s %s" % [site.type, site.level, site.standing, site.id == chosen_id]
-	if _signs.get(site.id, "") == sign:
+	var look := _look_of(site, site.id == chosen_id)
+	if _drawn.get(site.id, -1) == look:
 		return
-	_signs[site.id] = sign
+	_drawn[site.id] = look
 	if _nodes.has(site.id):
 		_nodes[site.id].queue_free()
 	var node := Node3D.new()
 	add_child(node)
 	_nodes[site.id] = node
+	var built := Node3D.new()
+	built.name = "Built"
+	node.add_child(built)
 	var mat := GreyboxPalette.CHOSEN if site.id == chosen_id else GreyboxPalette.SITE
 	var taller := 1.0 + TALLER * float(site.level - 1)
 	match site.type:
 		&"wall":
+			var size := Vector3(1.0, WALL_HEIGHT * taller, WALL_THICK)
+			if site.cells.size() > 1 and site.cells[1] - site.cells[0] > 1:
+				size = Vector3(WALL_THICK, size.y, 1.0)  # its cells stand in one column
 			for cell in site.cells:
-				_block(node, _middle(map.cell_at(cell)), Vector3(1.0, WALL_HEIGHT * taller, 0.7))
+				_block(built, _middle(map.cell_at(cell)), size)
 		&"house":
-			_house(node, site, taller)
+			_house(built, site, taller)
 		&"castle":
-			_castle(node, site, taller)
+			_castle(built, site, taller)
 		&"spoolGuard", &"thimbleMortar":
-			_tower(node, site)
+			_tower(built, site)
 	if site.type == &"" or site.id == chosen_id:
 		for cell in site.cells:
 			var at := _middle(map.cell_at(cell))
 			_block(node, at, Vector3(0.92, MAT_HEIGHT, 0.92), mat)
-	elif not site.standing:
-		node.scale.y = FOLDED
+	if site.level > 0 and not site.standing:
+		built.scale.y = FOLDED
+
+
+## One number for everything that changes how a building is drawn.
+static func _look_of(site: StrongholdBuilding, chosen: bool) -> int:
+	return hash(site.type) * 16 + site.level * 4 + int(site.standing) * 2 + int(chosen)
 
 
 func _middle(cell: Vector2i) -> Vector3:
@@ -78,15 +110,16 @@ func _house(node: Node3D, site: StrongholdBuilding, taller: float) -> void:
 	var at := BoardSpace.point_to_world(site.x, site.y)
 	var tall := HOUSE_HEIGHT * taller
 	_block(node, at, Vector3(1.4, tall, 1.2), GreyboxPalette.HOUSE)
-	_roof(node, at + Vector3.UP * tall, Vector3(1.7, 0.7, 1.5), GreyboxPalette.ROOF)
+	_roof(node, at + Vector3.UP * tall, Vector3(1.7, ROOF_HEIGHT, 1.5), GreyboxPalette.ROOF)
 
 
 func _castle(node: Node3D, site: StrongholdBuilding, taller: float) -> void:
 	var at := BoardSpace.point_to_world(site.x, site.y)
 	var tall := CASTLE_HEIGHT * taller
 	_block(node, at, Vector3(2.4, tall, 2.4), GreyboxPalette.CASTLE)
-	_block(node, at, Vector3(1.3, tall * 1.6, 1.3), GreyboxPalette.CASTLE)
-	_roof(node, at + Vector3.UP * tall * 1.6, Vector3(1.6, 1.2, 1.6), GreyboxPalette.CASTLE_ROOF)
+	_block(node, at, Vector3(1.3, tall * KEEP, 1.3), GreyboxPalette.CASTLE)
+	var keep_roof := Vector3(1.6, KEEP_ROOF_HEIGHT, 1.6)
+	_roof(node, at + Vector3.UP * tall * KEEP, keep_roof, GreyboxPalette.CASTLE_ROOF)
 	for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 		var foot := at + Vector3(corner.x, 0.0, corner.y) * 1.2
 		_block(node, foot, Vector3(0.8, tall * 1.2, 0.8), GreyboxPalette.CASTLE)

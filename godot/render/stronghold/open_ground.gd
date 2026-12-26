@@ -42,16 +42,22 @@ func show_map(map: StrongholdMap) -> void:
 		_top(tool, Rect2(at.x, at.z, 1.0, 1.0), top, colour_of(map, cell).darkened(tint))
 		for step: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var next := cell + step
-			var low := height_of(map.ground[map.index(next)]) if map.contains(next) else top
-			if low < top:
-				_side(tool, at + Vector3(0.5, 0.0, 0.5), Vector3(step.x, 0.0, step.y), low, top)
+			var out := Vector3(step.x, 0.0, step.y)
+			var middle := at + Vector3(0.5, 0.0, 0.5)
+			var beside := CLIFF_HEIGHT
+			if map.contains(next):
+				beside = height_of(map.ground[map.index(next)])
+			elif top < beside:
+				# the forest round the map stands over low ground at its edge
+				_side(tool, middle + out, -out, top, beside)
+			if beside < top:
+				_side(tool, middle, out, beside, top)
 	_forest(tool, Vector2(map.cols, map.rows))
 	mesh = tool.commit()
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material_override = material
 
 
@@ -76,7 +82,7 @@ func _top(tool: SurfaceTool, area: Rect2, height: float, colour: Color) -> void:
 
 func _side(tool: SurfaceTool, middle: Vector3, out: Vector3, low: float, high: float) -> void:
 	var edge := middle + out * 0.5
-	var along := Vector3(-out.z, 0.0, out.x) * 0.5
+	var along := Vector3(out.z, 0.0, -out.x) * 0.5
 	var up := Vector3.UP
 	var corners: Array[Vector3] = [
 		edge - along + up * high, edge + along + up * high, edge + along + up * low
