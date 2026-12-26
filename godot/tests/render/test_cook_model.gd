@@ -195,3 +195,35 @@ func test_the_model_says_where_its_pot_is_and_what_colours_it() -> void:
 	var first := _cook.carried("pot", at)
 	_cook.pose("fall", _cook.length("fall"))
 	assert_false(_cook.carried("pot", at).is_equal_approx(first), "it goes with the bone")
+
+
+func test_a_long_frame_still_throws_the_food() -> void:
+	_hero.ability_cooldown = 25.0
+	_cook.show_hero(_hero, null, 0.1)
+	_hero.ability_cooldown = 24.0
+	_cook.show_hero(_hero, null, _cook.length("splash") + 1.0)
+	assert_true(_cook.threw)
+	_cook.show_hero(_hero, null, 0.1)
+	assert_eq(_cook.clip, "idle")
+
+
+func test_a_throw_is_not_cut_for_a_swing() -> void:
+	_hero.ability_cooldown = 25.0
+	_cook.show_hero(_hero, null, 0.1)
+	_cook.strike_down(Vector2(0.0, 2.0))
+	assert_eq(_cook.clip, "splash")
+
+
+func test_a_walk_or_a_fall_ends_the_swing() -> void:
+	_cook.strike_down(Vector2(0.0, 2.0))
+	_hero.path = [Vector2i(3, 0)] as Array[Vector2i]
+	_cook.show_hero(_hero, null, 0.05)
+	assert_eq(_cook.clip, "run")
+	_hero.path = [] as Array[Vector2i]
+	_cook.strike_down(Vector2(0.0, 2.0))
+	_hero.alive = false
+	_cook.show_hero(_hero, null, 0.05)
+	_hero.alive = true
+	_cook.show_hero(_hero, null, 0.05)
+	_cook.show_hero(_hero, null, _cook.length("rise"))
+	assert_eq(_cook.clip, "idle", "no swing is left over after he rises")

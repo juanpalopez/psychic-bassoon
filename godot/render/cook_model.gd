@@ -149,6 +149,8 @@ func show_hero(hero: Hero, foe: Foe, game_seconds: float, foe_seen := Vector2.IN
 			facing = rotate_toward(facing, want, TURN_SPEED * game_seconds)
 		# a throw plays to its end; so does a rise, unless the Cook walks off
 		var busy := clip in ["splash", "rise"] and _time < length(clip)
+		# a long frame may step past the whole throw: the food still leaves the ladle
+		busy = busy or (clip == "splash" and _loaded_ladle)
 		if clip == "rise" and not hero.path.is_empty():
 			busy = false
 		if not busy and not _swinging:
