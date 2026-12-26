@@ -1,9 +1,21 @@
 ## Foes: they walk down the ways to the castle or the nearest house, break the walls and buildings
-## in their path and keep apart from each other.
+## in their path and keep apart from each other. Some leave their way for a Knight that is near,
+## all of them for one that struck them.
 class_name StrongholdFoes
 extends RefCounted
 
 const RULES := preload("res://content/stronghold/rules.gd")
+const NEXT_CELLS: Array[Vector2i] = [
+	Vector2i(-1, -1),
+	Vector2i(0, -1),
+	Vector2i(1, -1),
+	Vector2i(-1, 0),
+	Vector2i(0, 0),
+	Vector2i(1, 0),
+	Vector2i(-1, 1),
+	Vector2i(0, 1),
+	Vector2i(1, 1),
+]
 
 
 static func spawn(state: StrongholdState, type: StringName, cell: Vector2i) -> StrongholdFoe:
@@ -29,9 +41,15 @@ static func step(state: StrongholdState, delta: float) -> void:
 		if foe.hp <= 0.0:
 			continue
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
+		foe.angry_for = maxf(0.0, foe.angry_for - delta)
+		# looking costs more than walking, so each foe looks only now and then
+		if (state.tick_count + foe.id) % RULES.LOOK_TICKS == 0:
+			foe.chasing = _wants_knight(state, foe)
 		if _strike_knight(state, foe):
 			continue
-		var target := _building_in_reach(state, foe)
+		var target: StrongholdBuilding = null
+		if not foe.chasing:
+			target = _building_in_reach(state, foe)
 		if target == null:
 			target = _walk(state, foe, delta)
 		foe.striking = target != null
@@ -42,14 +60,16 @@ static func step(state: StrongholdState, delta: float) -> void:
 	_spread_crowd(state)
 
 
-## Takes the fallen off the board.
+## Takes the fallen off the board; each drops its Buttons.
 static func clear_fallen(state: StrongholdState) -> void:
 	var alive: Array[StrongholdFoe] = []
 	for foe in state.foes:
 		if foe.hp > 0.0:
 			alive.append(foe)
 		else:
-			state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.FOE_DIED, foe.id))
+			var drops: int = RULES.FOES[foe.type].drops
+			state.buttons += drops
+			state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.FOE_DIED, foe.id, drops))
 	state.foes = alive
 
 
@@ -60,6 +80,17 @@ static func _strike(state: StrongholdState, foe: StrongholdFoe, target: Strongho
 		StrongholdBuildings.hurt(state, target, foe.damage)
 		if target.type == &"wall":
 			foe.hp -= RULES.BUILDINGS[&"wall"].thorns[target.level - 1]
+
+
+## Whether it goes after the Knight: they are alive, near enough for its kind or struck it a moment
+## ago, and nothing stands between.
+static func _wants_knight(state: StrongholdState, foe: StrongholdFoe) -> bool:
+	var knight := Vector2(state.knight.x, state.knight.y)
+	var here := Vector2(foe.x, foe.y)
+	var sight: float = RULES.ANGRY_SIGHT if foe.angry_for > 0.0 else RULES.FOES[foe.type].sight
+	if not state.knight.alive() or here.distance_to(knight) > sight:
+		return false
+	return FreeWalk.sees(state.map, here, knight, state.prices)
 
 
 ## Whether the Knight stands in its reach; then it strikes them before anything else.
@@ -99,10 +130,12 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 	var here := FreeWalk.cell_of(Vector2(foe.x, foe.y))
 	var next := way.next_cell(here)
 	var block := _between(state, here, next)
-	if block != null:
+	if block != null and not foe.chasing:
 		return block
 	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
 	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
+	if foe.chasing:
+		goal = Vector2(state.knight.x, state.knight.y)
 	var from := Vector2(foe.x, foe.y)
 	var went := FreeWalk.toward(state.map, foe, goal, numbers.speed * delta)
 	# a foe walks beside the middle of its cells, so it can brush what stands next to its way
@@ -126,24 +159,29 @@ static func _between(state: StrongholdState, from: Vector2i, to: Vector2i) -> St
 	return null
 
 
-## Pushes foes that stand in each other apart, but never into a building.
+## Pushes foes that stand in each other apart, but never into a building. Only foes of the same or
+## the next cell can touch, so a swarm costs little more for each foe in it.
 static func _spread_crowd(state: StrongholdState) -> void:
-	for i in state.foes.size():
-		var foe := state.foes[i]
-		var radius: float = RULES.FOES[foe.type].radius
-		for j in range(i + 1, state.foes.size()):
-			var other := state.foes[j]
-			var room: float = radius + RULES.FOES[other.type].radius
-			var dx := other.x - foe.x
-			var dy := other.y - foe.y
-			if absf(dx) >= room or absf(dy) >= room:
-				continue
-			var gap := sqrt(dx * dx + dy * dy)
-			if gap >= room or gap <= 0.0:
-				continue
-			var push := Vector2(dx, dy) / gap * (room - gap) * RULES.CROWD_PUSH
-			_shove(state, foe, -push)
-			_shove(state, other, push)
+	var cells: Dictionary[Vector2i, Array] = {}
+	for foe in state.foes:
+		var cell := FreeWalk.cell_of(Vector2(foe.x, foe.y))
+		for step: Vector2i in NEXT_CELLS:
+			for other: StrongholdFoe in cells.get(cell + step, []):
+				_part(state, foe, other)
+		if not cells.has(cell):
+			cells[cell] = []
+		cells[cell].append(foe)
+
+
+static func _part(state: StrongholdState, foe: StrongholdFoe, other: StrongholdFoe) -> void:
+	var room: float = RULES.FOES[foe.type].radius + RULES.FOES[other.type].radius
+	var away := Vector2(other.x - foe.x, other.y - foe.y)
+	var gap := away.length()
+	if gap >= room or gap <= 0.0:
+		return
+	var push := away / gap * (room - gap) * RULES.CROWD_PUSH
+	_shove(state, foe, -push)
+	_shove(state, other, push)
 
 
 ## A shoved foe stands exactly where it was checked to fit: adding the push to `x` and `y` again

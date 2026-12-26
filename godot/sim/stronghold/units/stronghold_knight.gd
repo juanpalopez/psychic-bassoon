@@ -186,6 +186,7 @@ static func _strike_round(state: StrongholdState, reach: float, damage: float) -
 		if foe.hp <= 0.0 or gap >= reach + RULES.FOES[foe.type].radius:
 			continue
 		foe.hp -= damage * (1.0 + more)
+		foe.angry_for = RULES.ANGRY_SECONDS
 		if foe.id == state.knight.target_id:
 			gap = -1.0
 		if gap < nearest_gap:

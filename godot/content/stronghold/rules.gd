@@ -5,7 +5,7 @@ extends RefCounted
 const NIGHTS := 10
 const FIRST_DAY_SECONDS := 60.0
 const DAY_SECONDS := 40.0
-const START_BUTTONS := 90
+const START_BUTTONS := 120
 ## Starting the night early pays one Button for this many seconds left of the day.
 const EARLY_NIGHT_SECONDS := 3.0
 
@@ -21,7 +21,7 @@ const SOLID_PRICE := 400
 const CAVE_ROOM := 5
 const CASTLE_ROOM := 1
 ## Every house after the first costs this much more, so that Buttons do not run away.
-const DEARER_HOUSE := 6
+const DEARER_HOUSE := 4
 ## One upgrade of a wall takes this many pieces that touch, the nearest first.
 const WALL_RUN := 8
 ## The share of its first cost that a removed building gives back.
@@ -32,25 +32,25 @@ const PAID_BACK := 0.5
 ## shoots is in `SHOOTERS`.
 const BUILDINGS := {
 	&"castle":
-	{"name": "Castle", "size": 3, "cost": [0, 90, 160], "hp": [800, 1200, 1800], "reach": 2.5},
+	{"name": "Castle", "size": 3, "cost": [0, 80, 140], "hp": [800, 1200, 1800], "reach": 2.5},
 	&"wall":
-	{"name": "Wall", "size": 1, "cost": [4, 6, 10], "hp": [90, 180, 340], "thorns": [2, 5, 10]},
+	{"name": "Wall", "size": 1, "cost": [2, 4, 7], "hp": [90, 180, 340], "thorns": [2, 5, 10]},
 	&"house":
 	{
 		"name": "House",
 		"size": 2,
-		"cost": [30, 45, 70],
+		"cost": [20, 30, 50],
 		"hp": [70, 100, 140],
 		"pay": [10, 17, 26],
 		"reach": 1.4
 	},
 	&"spoolGuard":
-	{"name": "Spool Guard", "size": 2, "cost": [40, 50, 80], "hp": [120, 180, 260], "reach": 1.4},
+	{"name": "Spool Guard", "size": 2, "cost": [25, 35, 60], "hp": [120, 180, 260], "reach": 1.4},
 	&"thimbleMortar":
 	{
 		"name": "Thimble Mortar",
 		"size": 2,
-		"cost": [60, 70, 110],
+		"cost": [40, 50, 80],
 		"hp": [140, 200, 280],
 		"reach": 1.4
 	},
@@ -58,19 +58,40 @@ const BUILDINGS := {
 
 const FOES := {
 	&"scrapGoblin":
-	{"hp": 22.0, "speed": 2.1, "damage": 4.0, "interval": 0.8, "radius": 0.28, "raids": true},
+	{
+		"hp": 10.0,
+		"speed": 2.1,
+		"damage": 3.0,
+		"interval": 0.8,
+		"radius": 0.28,
+		"raids": true,
+		"sight": 4.5,
+		"drops": 1
+	},
 	&"corrugatedOrc":
-	{"hp": 150.0, "speed": 1.15, "damage": 20.0, "interval": 1.4, "radius": 0.45, "raids": false},
+	{
+		"hp": 130.0,
+		"speed": 1.15,
+		"damage": 20.0,
+		"interval": 1.4,
+		"radius": 0.45,
+		"raids": false,
+		"sight": 0.0,
+		"drops": 4
+	},
 }
+## A foe goes after a Knight within its `sight`. One they struck does so for `ANGRY_SECONDS`, from
+## as far as `ANGRY_SIGHT`. It looks for them every `LOOK_TICKS` ticks. `drops` is what it pays.
+const ANGRY_SECONDS := 5.0
+const ANGRY_SIGHT := 7.0
+const LOOK_TICKS := 6
 ## How much stronger foes are each night after the first.
 const HP_PER_NIGHT := 0.1
 const DAMAGE_PER_NIGHT := 0.05
 
-## A raid's strength is `BASE + night * PER_NIGHT + night^2 * PER_NIGHT_SQUARED`, spent on foes by
-## their price.
-const RAID_BASE := 3.5
-const RAID_PER_NIGHT := 2.94
-const RAID_PER_NIGHT_SQUARED := 0.42
+## How strong each night's raid is, spent on foes by their price. It swells to a horde every few
+## nights and then lets the player breathe; the last night is the largest.
+const SWARMS: Array[float] = [18.0, 30.0, 60.0, 45.0, 75.0, 130.0, 90.0, 130.0, 170.0, 260.0]
 const FOE_PRICE := {&"scrapGoblin": 1.0, &"corrugatedOrc": 5.0}
 ## Orcs come from this night on; each foe is one with a chance that grows to `ORC_MOST`.
 const FIRST_ORC_NIGHT := 2
@@ -83,7 +104,7 @@ const THREE_SIDES_FROM := 7
 ## A raid comes in this many groups, over `RAID_SECONDS + night * RAID_SECONDS_PER_NIGHT`.
 const GROUPS := 6
 const RAID_SECONDS := 14.0
-const RAID_SECONDS_PER_NIGHT := 1.6
+const RAID_SECONDS_PER_NIGHT := 0.8
 const GROUP_SPREAD := 1.8
 
 ## How far off the middle of a cell a foe walks at most, and how strongly a crowd spreads.

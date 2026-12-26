@@ -36,8 +36,7 @@ static func plan_raid(state: StrongholdState) -> void:
 	var night := state.night + 1
 	var caves := _caves_for(state, night)
 	var types: Array[StringName] = []
-	var strength := RULES.RAID_BASE + RULES.RAID_PER_NIGHT * night
-	strength += RULES.RAID_PER_NIGHT_SQUARED * night * night
+	var strength: float = RULES.SWARMS[mini(night, RULES.SWARMS.size()) - 1]
 	var orc_chance := minf(RULES.ORC_MOST, RULES.ORC_BASE + RULES.ORC_PER_NIGHT * night)
 	if night < RULES.FIRST_ORC_NIGHT:
 		orc_chance = 0.0
