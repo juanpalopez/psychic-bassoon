@@ -5,16 +5,12 @@ const RULES := preload("res://content/stronghold/rules.gd")
 
 func _state() -> StrongholdState:
 	var state := StrongholdKit.quiet_night()
-	# the Knight stays out of it
-	state.knight.x = 60.5
-	state.knight.y = 14.5
 	return state
 
 
 func test_an_orc_walks_from_every_cave_to_the_castle_and_strikes_it() -> void:
 	for cave in StrongholdDays.VALLEY.CAVES:
 		var state := _state()
-		state.knight.x = 12.5 if cave.side == &"east" else 60.5
 		StrongholdFoes.spawn(state, &"corrugatedOrc", cave.cell).hp = 1e6
 		StrongholdKit.run(state, 60.0)
 		assert_lt(state.castle.hp, state.castle.max_hp, "cave %s" % cave.cell)
@@ -108,7 +104,7 @@ func test_foes_grow_stronger_every_night() -> void:
 func test_a_foe_strikes_a_wall_it_brushes_beside_its_way() -> void:
 	var state := _state()
 	var map := state.map
-	var foe := StrongholdKit.foe_at(state, &"corrugatedOrc", 35.5, 11.98)
+	var foe := StrongholdKit.foe_at(state, &"corrugatedOrc", 35.5, 11.99)
 	foe.side = 0.0
 	# its way leads down and to the right, past the corner of a wall right below it
 	state.to_castle = FlowField.toward(map, PackedInt32Array([map.index(Vector2i(36, 12))]))
