@@ -22,6 +22,8 @@ const RIVER_OVERHANG := 0.1
 ## road, where the two cell bed used to hang over the water (#461).
 const LAYOUT_SEEDS: Array[int] = [1, 2, 3, 5, 6, 10, 11, 12, 16]
 
+var _cache := ValleyCache.new()
+
 
 func _flat(_cell: Vector2i) -> float:
 	return 0.0
@@ -43,7 +45,7 @@ func _setup(map_seed: int) -> Dictionary:
 
 ## The same for the layout valley (#458), with the routes the game would walk on it.
 func _layout(map_seed: int) -> Dictionary:
-	var map := MapGen.generate_layout_valley(map_seed)
+	var map := _cache.map(map_seed)
 	var field := TerrainField.from_map(map)
 	return {
 		"routes": field.routes,
@@ -81,7 +83,7 @@ func test_the_game_walks_curved_routes_and_the_valley_has_one_road_bridge() -> v
 ## crosses on its own bridge cells).
 func test_the_layout_valley_crosses_its_river_on_bridge_cells_side_by_side() -> void:
 	for map_seed in LAYOUT_SEEDS:
-		var map := MapGen.generate_layout_valley(map_seed)
+		var map := _cache.map(map_seed)
 		var label := "layout seed %d" % map_seed
 		assert_between(map.bridges.size(), 4, 6, label)
 		# the hero's own bridge stays only where a row far from both lanes has river

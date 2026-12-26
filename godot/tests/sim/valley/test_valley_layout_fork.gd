@@ -9,6 +9,8 @@ const SWEEP_LAST := 40
 const MEADOW := ValleyLayout.Region.SUNKEN_MEADOW
 const CROSSING := ValleyLayout.Region.BLUEWATER_CROSSING
 
+var _cache := ValleyCache.new()
+
 
 func _forked(seed: int) -> ValleyLayout:
 	return ValleyLayout.generate(seed, 40, 24, true)
@@ -28,7 +30,7 @@ func test_the_layout_has_no_second_lane_when_the_fork_is_off() -> void:
 
 func test_the_fork_leaves_at_the_meadows_entry_and_merges_at_the_crossings_exit() -> void:
 	for seed in SEEDS:
-		var layout := _forked(seed)
+		var layout := _cache.layout(seed, true)
 		assert_not_null(layout, "seed %d" % seed)
 		var meadow := layout.slots[MEADOW]
 		var crossing := layout.slots[CROSSING]
@@ -47,7 +49,7 @@ func test_the_fork_leaves_at_the_meadows_entry_and_merges_at_the_crossings_exit(
 
 func test_the_lower_bridge_is_the_fork_gap_under_the_upper_one() -> void:
 	for seed in range(1, SWEEP_LAST + 1):
-		var crossing := _forked(seed).slots[CROSSING]
+		var crossing := _cache.layout(seed, true).slots[CROSSING]
 		var gap := crossing.branch_entry.y - crossing.entry.y
 		assert_between(gap, LAYOUT.FORK_ROW_GAP.x, LAYOUT.FORK_ROW_GAP.y, "seed %d" % seed)
 
@@ -55,7 +57,7 @@ func test_the_lower_bridge_is_the_fork_gap_under_the_upper_one() -> void:
 func test_both_lanes_wade_the_river_once_on_their_own_row_and_pass_the_checks() -> void:
 	var wet := {}
 	for seed in range(1, SWEEP_LAST + 1):
-		var layout := _forked(seed)
+		var layout := _cache.layout(seed, true)
 		assert_not_null(layout, "seed %d" % seed)
 		assert_true(layout.problems().is_empty(), "seed %d" % seed)
 		wet.clear()
@@ -70,7 +72,7 @@ func test_both_lanes_wade_the_river_once_on_their_own_row_and_pass_the_checks() 
 
 func test_the_lanes_keep_apart_but_near_the_fork_and_the_merge() -> void:
 	for seed in range(1, SWEEP_LAST + 1):
-		var layout := _forked(seed)
+		var layout := _cache.layout(seed, true)
 		var own: Array[Vector2i] = []
 		var upper: Array[Vector2i] = []
 		for id in [MEADOW, CROSSING]:
@@ -124,7 +126,7 @@ func test_the_same_seed_gives_the_same_forked_layout() -> void:
 
 func test_the_stitcher_builds_the_forked_layouts_as_three_routes() -> void:
 	for seed in SEEDS:
-		var layout := _forked(seed)
+		var layout := _cache.layout(seed, true)
 		var map := ValleyStitcher.build(seed, 40, 24, ValleyLayout.sections(), layout)
 		assert_not_null(map, "seed %d" % seed)
 		# [the main road, the feeder, the lower lane]: it was two while the stitcher ignored the lane
