@@ -8,7 +8,7 @@ class_name FoesView
 extends Node3D
 
 const FOES := preload("res://content/foes.gd")
-## Instances reserved per type; more foes than this are not drawn.
+## Instances reserved per type; more foes in view than this are not drawn.
 const MAX_PER_TYPE := 160
 ## Capsule dimensions at scale 1 (the foe's radius scales it).
 const CAPSULE_RADIUS := 0.5
@@ -61,6 +61,9 @@ const CLIP_MARGIN := 1.0
 
 ## Whether foes are moved by their `FoeSpread` offset (tests turn it off to read sim points).
 var spread_enabled := true
+## The camera's planes: a foe neither seen nor casting a shadow into view takes no instance.
+## Empty draws them all.
+var frustum: Array[Plane] = []
 ## How far the hero is drawn from where the game has it (world x and z), for the foes it holds.
 var hero_offset := Vector2.ZERO
 ## The yaw of each foe turned from its walk, while it is held and until it has turned back.
@@ -95,8 +98,8 @@ var _drawn_bases := {}
 var _headings := {}
 ## Per foe type with clips: its `FoeClips`.
 var _clips := {}
-## How each foe with clips was last drawn (`type`, `at`, `yaw`, `colour`, `frame`), by id, and
-## the ones that fell: the same plus `age`, the game seconds since.
+## How each foe with clips last stood (`type`, `at`, `yaw`, `colour`, `middle`, `top`, `frame`),
+## in view or not, by id, and the ones that fell: the same plus `age`, the game seconds since.
 var _standing := {}
 var _dying: Array[Dictionary] = []
 # how many of each type's drawn instances are fallen foes
@@ -131,6 +134,8 @@ func _init(models: Dictionary = MODELS) -> void:
 				"scale": scale,
 				"foot": -box.position.y * scale,
 				"height": float(models[type].height) * UnitSize.DRAWN,
+				# from half way up to the farthest corner, however the model is turned
+				"reach": (box.size / 2.0 + box.get_center().abs()).length() * scale + CLIP_MARGIN,
 				"stride": float(models[type].get("stride", STRIDE)),
 				"fly": float(models[type].get("fly", 0.0)),
 			}
@@ -197,7 +202,8 @@ func bar_count() -> int:
 	return _bars.bar_count()
 
 
-## How many living foes of this type are drawn right now (the fallen are `dying_count`).
+## How many living foes of this type are drawn right now: those out of view are not
+## counted (the fallen are `dying_count`).
 func visible_count(type: String) -> int:
 	if not _multimeshes.has(type):
 		return 0
@@ -369,7 +375,8 @@ func _draw_dying(game_seconds: float) -> void:
 	_fallen_drawn.clear()
 	for fallen in _dying:
 		var index: int = _used[fallen.type]
-		if index >= MAX_PER_TYPE:
+		var reach: float = _models[fallen.type].reach
+		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, fallen.middle, fallen.top, reach):
 			continue
 		_used[fallen.type] = index + 1
 		_fallen_drawn[fallen.type] = _fallen_drawn.get(fallen.type, 0) + 1
@@ -419,10 +426,6 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		var multimesh: MultiMesh = _multimeshes.get(foe.type)
 		if multimesh == null:
 			continue
-		var index: int = _used[foe.type]
-		if index >= MAX_PER_TYPE:
-			continue
-		_used[foe.type] = index + 1
 		var from: Vector2 = _previous.get(foe.id, Vector2(foe.x, foe.y))
 		var to: Vector2 = _current.get(foe.id, Vector2(foe.x, foe.y))
 		var at := from.lerp(to, blend)
@@ -444,19 +447,22 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 		position.y = GROUND + lift + CAPSULE_HEIGHT * scale / 2.0
 		var base_y := GROUND + lift
 		var head_y := base_y + CAPSULE_HEIGHT * scale
+		var yaw := 0.0
+		var reach := CAPSULE_HEIGHT * scale / 2.0 + CLIP_MARGIN
 		if _models.has(foe.type):
 			var model: Dictionary = _models[foe.type]
 			if walked.length_squared() > 1e-9:
 				_yaws[foe.id] = atan2(walked.x, walked.y)
-			var yaw: float = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
+			yaw = _looks.get(foe.id, _yaws.get(foe.id, DEFAULT_YAW))
 			scale = model.scale
 			basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(scale, scale, scale))
 			position.y = GROUND + lift + float(model.fly) + float(model.foot)
 			base_y += float(model.fly)
 			head_y = base_y + float(model.height)
-			_drawn_yaws[foe.type][index] = yaw
+			reach = model.reach
+		var middle := Vector3(position.x, (base_y + head_y) / 2.0, position.z)
 		_spots[foe.id] = position
-		_middles[foe.id] = Vector3(position.x, (base_y + head_y) / 2.0, position.z)
+		_middles[foe.id] = middle
 		_spot_frames[foe.id] = _frame
 		var hp := foe.hp if hold == null else hold.shown_hp(foe)
 		# only foes with clips react, and none is left leaning on the board of an ended game
@@ -464,23 +470,31 @@ func update(game: GameState, alpha: float, hold: HitHold = null, game_seconds: f
 			var share := _flinch.lean(foe.id, hp, game.tick_count)
 			if not (game.over or game.won):
 				basis = FoeFlinch.leaned(basis, share)
-		_place(foe.type, index, Transform3D(basis, position))
 		var standing := foe.alive or (hold != null and hold.is_ghost(foe.id))
 		var health := FoeBars.share(hp, foe.max_hp)
 		var base: Color = (
 			Color.WHITE if _models.has(foe.type) else COLOURS.get(foe.type, FALLBACK_COLOUR)
 		)
 		var colour := base.darkened(HURT_DARKEN * (1.0 - health))
+		if _clips.has(foe.type):
+			var record: Dictionary = _standing.get_or_add(foe.id, {"type": foe.type, "age": 0.0})
+			record.at = position
+			record.yaw = yaw
+			record.colour = colour
+			record.middle = middle
+			record.top = head_y
+			record.frame = _frame
+		var index: int = _used[foe.type]
+		if index >= MAX_PER_TYPE or not FoeCull.touches(frustum, middle, head_y, reach):
+			continue
+		_used[foe.type] = index + 1
+		_place(foe.type, index, Transform3D(basis, position))
 		multimesh.set_instance_color(index, colour)
 		if _clips.has(foe.type):
 			var row := _pose_row(_clips[foe.type], foe, _models[foe.type].stride)
 			multimesh.set_instance_custom_data(index, Color(row, 0.0, 0.0))
 			_drawn_rows[foe.type][index] = row
-			var record: Dictionary = _standing.get_or_add(foe.id, {"type": foe.type, "age": 0.0})
-			record.at = position
-			record.yaw = _drawn_yaws[foe.type][index]
-			record.colour = colour
-			record.frame = _frame
+		_drawn_yaws[foe.type][index] = yaw
 		_drawn_positions[foe.type][index] = position
 		_drawn_scales[foe.type][index] = scale
 		_drawn_colours[foe.type][index] = colour

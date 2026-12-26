@@ -10,6 +10,8 @@ func _main() -> Node:
 	add_child_autofree(main)
 	await get_tree().process_frame
 	main.set_process(false)
+	# the overview: every foe is in view, so it is drawn (#707)
+	main._rig.set_zoom(0.0)
 	return main
 
 

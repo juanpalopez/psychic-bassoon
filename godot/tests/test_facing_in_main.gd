@@ -16,6 +16,8 @@ func _main() -> Node:
 	await get_tree().process_frame
 	main.set_process(false)
 	main._speed.paused = false
+	# the overview: every foe is in view, so it is drawn (#707)
+	main._rig.set_zoom(0.0)
 	return main
 
 
