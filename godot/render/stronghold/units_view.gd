@@ -21,6 +21,8 @@ func _ready() -> void:
 	_hero.id = HERO_ID
 	_hero.interval = RULES.KNIGHT.interval
 	_puppet.hero = _hero
+	# no game has this tick, so the first call fills the puppet
+	_puppet.tick_count = -1
 	# foes stand where the game has them: there is no road to spread over
 	foes.spread_enabled = false
 	add_child(foes)

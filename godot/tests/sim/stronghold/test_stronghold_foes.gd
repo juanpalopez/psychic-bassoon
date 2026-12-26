@@ -1,5 +1,7 @@
 extends GutTest
 
+const RULES := preload("res://content/stronghold/rules.gd")
+
 
 func _state() -> StrongholdState:
 	var state := StrongholdKit.quiet_night()
@@ -71,3 +73,33 @@ func test_a_shoved_foe_never_ends_up_in_a_cliff() -> void:
 		StrongholdFoes._shove(state, foe, Vector2(0.0, 0.0999995))
 		stuck += int(not map.is_open(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
 	assert_eq(stuck, 0)
+
+
+func test_a_foe_never_walks_or_is_shoved_into_a_standing_wall() -> void:
+	var state := _state()
+	state.buttons = 1000
+	for site in state.sites:
+		if site.area == 0 and site.types.has(&"wall"):
+			StrongholdKit.do(state, StrongholdCommand.build(site.id, &"wall"))
+			site.hp = 1e9
+	for i in 12:
+		StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(34 + i % 3, 10)).hp = 1e6
+	var inside := 0
+	for i in 600:
+		Stronghold.tick(state)
+		for foe in state.foes:
+			inside += int(state.walls.has(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y)))))
+	assert_eq(inside, 0)
+	var pushed := StrongholdKit.foe_at(state, &"scrapGoblin", 35.5, 13.95)
+	StrongholdFoes._shove(state, pushed, Vector2(0.0, 0.1))
+	assert_almost_eq(pushed.y, 13.95, 0.001)
+
+
+func test_foes_grow_stronger_every_night() -> void:
+	var state := _state()
+	state.night = 1
+	var first := StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(35, 11))
+	state.night = 5
+	var later := StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(35, 11))
+	assert_almost_eq(later.max_hp, first.max_hp * (1.0 + 4.0 * RULES.HP_PER_NIGHT), 0.001)
+	assert_almost_eq(later.damage, first.damage * (1.0 + 4.0 * RULES.DAMAGE_PER_NIGHT), 0.001)

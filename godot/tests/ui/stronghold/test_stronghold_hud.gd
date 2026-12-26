@@ -1,0 +1,81 @@
+## The HUD in the tree it is drawn in: everything stays on the screen, apart and big enough.
+extends GutTest
+
+const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1560, 720)]
+
+var _state: StrongholdState
+var _hud: StrongholdHud
+
+
+func before_each() -> void:
+	_state = Stronghold.create(1)
+
+
+func _open(size: Vector2i) -> void:
+	var screen: SubViewport = add_child_autofree(SubViewport.new())
+	screen.size = size
+	var layer := CanvasLayer.new()
+	screen.add_child(layer)
+	_hud = StrongholdHud.new()
+	layer.add_child(_hud)
+
+
+func _rooms() -> Array[Rect2]:
+	var rooms: Array[Rect2] = []
+	for child: Control in _hud.get_children():
+		if child.is_visible_in_tree():
+			rooms.append(child.get_global_rect())
+	return rooms
+
+
+func _check(size: Vector2i) -> void:
+	var rooms := _rooms()
+	var screen := Rect2(Vector2.ZERO, size)
+	for i in rooms.size():
+		assert_true(screen.encloses(rooms[i]), "%s on %s" % [rooms[i], size])
+		for j in range(i + 1, rooms.size()):
+			assert_false(rooms[i].intersects(rooms[j]), "%s, %s" % [rooms[i], rooms[j]])
+
+
+func test_everything_fits_with_the_longest_words() -> void:
+	_state.night = 8
+	_state.buttons = 9999
+	_state.raid.clear()
+	for i in 88:
+		_state.raid.append(StrongholdRaid.of(&"scrapGoblin", [0, 2, 4][i % 3], 0.0))
+	for size in SCREENS:
+		_open(size)
+		for chosen: StrongholdBuilding in [null, _state.sites[0], _state.castle]:
+			_hud.show_state(_state, chosen)
+			await wait_process_frames(2)
+			_check(size)
+
+
+func test_every_button_is_big_enough_for_a_thumb() -> void:
+	_open(SCREENS[1])
+	_hud.show_state(_state, _state.sites[0])
+	await wait_process_frames(2)
+	for button: Button in _hud.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not _hud.speed_bar.is_ancestor_of(button):
+			assert_gte(minf(button.size.x, button.size.y), HudLayout.TAP, button.text)
+
+
+func test_an_offer_names_what_was_pressed() -> void:
+	_open(SCREENS[0])
+	watch_signals(_hud)
+	_hud.show_state(_state, _state.sites[0])
+	for button: Button in _hud.find_children("*", "Button", true, false):
+		if button.text.begins_with("Thimble"):
+			button.pressed.emit()
+	assert_signal_emitted_with_parameters(_hud, "build_chosen", [&"thimbleMortar"])
+
+
+func test_what_stands_offers_its_upgrade() -> void:
+	_open(SCREENS[0])
+	watch_signals(_hud)
+	_state.buttons = 1000
+	_hud.show_state(_state, _state.castle)
+	for button: Button in _hud.find_children("*", "Button", true, false):
+		if button.text.begins_with("Castle\nUpgrade"):
+			button.pressed.emit()
+	assert_signal_emitted_with_parameters(_hud, "build_chosen", [&"castle"])

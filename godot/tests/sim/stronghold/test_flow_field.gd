@@ -48,6 +48,34 @@ func test_it_never_cuts_a_corner() -> void:
 	var map := StrongholdMap.from_rows(["0#", "00"])
 	var steps := _walk(_field(map, Vector2i(1, 1)), Vector2i(0, 0))
 	assert_eq(steps, [Vector2i(0, 1), Vector2i(1, 1)] as Array[Vector2i])
+	map = StrongholdMap.from_rows(["00", "#0"])
+	steps = _walk(_field(map, Vector2i(1, 1)), Vector2i(0, 0))
+	assert_eq(steps, [Vector2i(1, 0), Vector2i(1, 1)] as Array[Vector2i])
+
+
+func test_a_goal_nobody_can_stand_on_is_no_goal() -> void:
+	var map := StrongholdMap.from_rows(["0#0"])
+	assert_false(_field(map, Vector2i(1, 0)).is_reached(Vector2i(0, 0)))
+
+
+func test_each_step_costs_what_it_brings_nearer() -> void:
+	var rows: Array[String] = []
+	rows.resize(12)
+	rows.fill("000000000000")
+	var map := StrongholdMap.from_rows(rows)
+	var walls: Dictionary[int, int] = {}
+	for index in range(0, map.ground.size(), 3):
+		walls[index] = index % 7
+	var field := _field(map, Vector2i(6, 6), walls)
+	for index in map.ground.size():
+		var cell := map.cell_at(index)
+		var next := field.next_cell(cell)
+		if next == cell:
+			continue
+		var straight := next.x == cell.x or next.y == cell.y
+		var step := FlowField.STRAIGHT if straight else FlowField.DIAGONAL
+		step += walls.get(index, 0)
+		assert_eq(field.costs[index] - field.costs[map.index(next)], step, "at %s" % cell)
 
 
 func test_it_walks_to_the_nearest_of_two_goals() -> void:

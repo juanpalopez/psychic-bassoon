@@ -76,7 +76,8 @@ func _show_choices(state: StrongholdState, chosen: StrongholdBuilding) -> void:
 	var types: Array[StringName] = []
 	var words := ""
 	if chosen != null:
-		types = [chosen.type] if chosen.level > 0 else chosen.types
+		# a typed array: one made in a plain `if` expression cannot be assigned here
+		types.assign([chosen.type] if chosen.level > 0 else chosen.types)
 		for type in types:
 			words += StrongholdWords.offer(state, chosen, type)
 			words += str(StrongholdBuildings.refusal_of(state, chosen, type), chosen.id)
