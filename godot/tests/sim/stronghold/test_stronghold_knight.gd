@@ -157,3 +157,84 @@ func test_the_whirl_is_a_command() -> void:
 	var state := StrongholdKit.quiet_night()
 	StrongholdKit.do(state, StrongholdCommand.whirl())
 	assert_almost_eq(state.knight.whirl_wait, RULES.KNIGHT.whirl_wait, 0.1)
+
+
+func test_steering_walks_until_it_stops_and_drops_other_orders() -> void:
+	var state := StrongholdKit.quiet_night()
+	var home := RULES.KNIGHT_HOME
+	StrongholdKit.do(state, StrongholdCommand.move(home + Vector2(4.0, 0.0)))
+	StrongholdKit.do(state, StrongholdCommand.steer(Vector2(-3.0, 0.0)))
+	StrongholdKit.run(state, 0.5)
+	assert_lt(state.knight.x, home.x - 1.5)
+	assert_true(state.knight.path.is_empty())
+	StrongholdKit.do(state, StrongholdCommand.steer(Vector2.ZERO))
+	var at := state.knight.x
+	StrongholdKit.run(state, 0.5)
+	assert_eq(state.knight.x, at)
+
+
+func test_steering_is_as_fast_as_walking_and_stops_at_a_cliff() -> void:
+	var state := StrongholdKit.quiet_night()
+	var from := state.knight.x
+	StrongholdKit.do(state, StrongholdCommand.steer(Vector2(-100.0, 0.0)))
+	var tick: float = RULES.KNIGHT.speed * Stronghold.TICK_SECONDS
+	assert_almost_eq(from - state.knight.x, tick, 0.001)
+	StrongholdKit.do(state, StrongholdCommand.steer(Vector2(0.0, -1.0)))
+	StrongholdKit.run(state, 20.0)
+	assert_true(state.map.is_open(FreeWalk.cell_of(Vector2(state.knight.x, state.knight.y))))
+
+
+func test_sent_after_a_foe_they_follow_it_until_it_falls() -> void:
+	var state := StrongholdKit.quiet_night()
+	var home := RULES.KNIGHT_HOME
+	state.castle.cooldown = INF
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", home.x + 8.0, home.y - 3.0)
+	orc.hp = 1e6
+	StrongholdKit.do(state, StrongholdCommand.attack(orc.id))
+	StrongholdKit.run(state, 3.0)
+	assert_eq(state.knight.foe_id, orc.id)
+	orc.x += 3.0
+	StrongholdKit.run(state, 2.0)
+	assert_eq(state.knight.foe_id, orc.id, "they go after it when it moves off")
+	orc.hp = 0.0
+	StrongholdKit.run(state, 0.1)
+	assert_eq(state.knight.target_id, -1)
+
+
+func test_after_a_foe_falls_they_go_on_to_the_next_one_near() -> void:
+	var state := StrongholdKit.quiet_night()
+	var home := RULES.KNIGHT_HOME
+	var first := StrongholdKit.foe_at(state, &"corrugatedOrc", home.x + 3.0, home.y)
+	StrongholdKit.foe_at(state, &"corrugatedOrc", home.x + 30.0, home.y)
+	var near := StrongholdKit.foe_at(state, &"corrugatedOrc", home.x + 4.0, home.y)
+	StrongholdKit.do(state, StrongholdCommand.attack(first.id))
+	first.hp = 0.0
+	StrongholdKit.run(state, 0.1)
+	assert_eq(state.knight.target_id, near.id)
+
+
+func test_another_order_calls_them_off_a_foe() -> void:
+	var state := StrongholdKit.quiet_night()
+	var home := RULES.KNIGHT_HOME
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", home.x + 6.0, home.y)
+	for order: StrongholdCommand in [
+		StrongholdCommand.move(home + Vector2(-2.0, 0.0)), StrongholdCommand.steer(Vector2.LEFT)
+	]:
+		StrongholdKit.do(state, StrongholdCommand.attack(orc.id))
+		assert_eq(state.knight.target_id, orc.id)
+		StrongholdKit.do(state, order)
+		assert_eq(state.knight.target_id, -1)
+	StrongholdKit.do(state, StrongholdCommand.attack(999))
+	assert_eq(state.knight.target_id, -1, "nobody goes after a foe that is not there")
+
+
+func test_they_find_the_way_to_a_foe_behind_a_cliff() -> void:
+	var state := StrongholdKit.quiet_night()
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", 60.5, 14.5)
+	orc.hp = 1e6
+	StrongholdKit.do(state, StrongholdCommand.attack(orc.id))
+	for i in 600:
+		orc.x = 60.5
+		orc.y = 14.5
+		Stronghold.tick(state)
+	assert_eq(state.knight.foe_id, orc.id)

@@ -54,3 +54,7 @@ static func _apply(state: StrongholdState, command: StrongholdCommand) -> void:
 			StrongholdKnight.order(state, command.to)
 		StrongholdCommand.Kind.WHIRL:
 			StrongholdKnight.whirl(state)
+		StrongholdCommand.Kind.STEER:
+			StrongholdKnight.steer(state, command.to)
+		StrongholdCommand.Kind.ATTACK:
+			StrongholdKnight.attack(state, command.foe_id)

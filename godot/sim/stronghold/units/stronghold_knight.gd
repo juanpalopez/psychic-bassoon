@@ -11,6 +11,11 @@ var hp: float = 0.0
 var max_hp: float = 0.0
 ## The points still to walk to, in order; empty when they stand.
 var path: Array[Vector2] = []
+## The way the player steers them, at most one long; zero when they do not.
+var steering := Vector2.ZERO
+## The foe they go after, or -1, and seconds until they look for the way to it again.
+var target_id: int = -1
+var look_wait: float = 0.0
 ## Seconds until the next blow, until Blade Whirl is ready, and until a fallen Knight is back.
 var cooldown: float = 0.0
 var whirl_wait: float = 0.0
@@ -38,12 +43,33 @@ static func grow(state: StrongholdState) -> void:
 		state.knight.hp = state.knight.max_hp
 
 
-## Sends the Knight to a point. A point nobody can stand on is left alone.
+## Sends the Knight to a point and off any foe. A point nobody can stand on is left alone.
 static func order(state: StrongholdState, to: Vector2) -> void:
 	if state.knight.alive():
 		var found := FreeWalk.path(state.map, Vector2(state.knight.x, state.knight.y), to)
 		if not found.is_empty():
 			state.knight.path = found
+			state.knight.steering = Vector2.ZERO
+			state.knight.target_id = -1
+
+
+static func steer(state: StrongholdState, direction: Vector2) -> void:
+	var knight := state.knight
+	if direction == Vector2.ZERO:
+		# letting go of a key stops the steering, not an order given since
+		knight.steering = direction
+	elif knight.alive():
+		knight.steering = direction.limit_length(1.0)
+		knight.path.clear()
+		knight.target_id = -1
+
+
+## Goes after a foe until it falls or the player gives another order.
+static func attack(state: StrongholdState, foe_id: int) -> void:
+	if state.knight.alive() and _find(state, foe_id) != null:
+		state.knight.target_id = foe_id
+		state.knight.steering = Vector2.ZERO
+		state.knight.look_wait = 0.0
 
 
 static func whirl(state: StrongholdState) -> void:
@@ -65,6 +91,7 @@ static func step(state: StrongholdState, delta: float) -> void:
 			knight.y = RULES.KNIGHT_HOME.y
 			knight.hp = knight.max_hp
 		return
+	_chase(state, delta)
 	_walk(state, delta)
 	knight.cooldown = maxf(0.0, knight.cooldown - delta)
 	if knight.cooldown <= 0.0:
@@ -81,12 +108,17 @@ static func hurt(state: StrongholdState, damage: float) -> void:
 	if knight.hp <= 0.0 and knight.alive():
 		knight.down_for = RULES.KNIGHT.back_after
 		knight.path.clear()
+		knight.steering = Vector2.ZERO
+		knight.target_id = -1
 		knight.foe_id = -1
 		state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.KNIGHT_FELL))
 
 
 static func _walk(state: StrongholdState, delta: float) -> void:
 	var knight := state.knight
+	if knight.steering != Vector2.ZERO:
+		var from := Vector2(knight.x, knight.y)
+		FreeWalk.toward(state.map, knight, from + knight.steering, RULES.KNIGHT.speed * delta)
 	if knight.path.is_empty():
 		return
 	var goal := knight.path[0]
@@ -95,7 +127,52 @@ static func _walk(state: StrongholdState, delta: float) -> void:
 		knight.path.pop_front()
 
 
-## Strikes every foe within `reach` and returns the nearest one's id, or -1.
+## Keeps the way to the foe they go after; when it fell, the next one nearby is the target.
+static func _chase(state: StrongholdState, delta: float) -> void:
+	var knight := state.knight
+	if knight.target_id < 0:
+		return
+	var here := Vector2(knight.x, knight.y)
+	var foe := _find(state, knight.target_id)
+	if foe == null:
+		foe = _nearest(state, here, RULES.KNIGHT.next_foe)
+		knight.target_id = foe.id if foe != null else -1
+		knight.path.clear()
+		knight.look_wait = 0.0
+		if foe == null:
+			return
+	var there := Vector2(foe.x, foe.y)
+	knight.look_wait -= delta
+	if here.distance_to(there) < RULES.KNIGHT.stand_off + RULES.FOES[foe.type].radius:
+		knight.path.clear()
+		knight.look_wait = 0.0
+	elif FreeWalk.sees(state.map, here, there):
+		knight.path.assign([there])
+	elif knight.look_wait <= 0.0:
+		knight.path = FreeWalk.path(state.map, here, there)
+		knight.look_wait = RULES.KNIGHT.look_again
+
+
+static func _find(state: StrongholdState, foe_id: int) -> StrongholdFoe:
+	for foe in state.foes:
+		if foe.id == foe_id and foe.hp > 0.0:
+			return foe
+	return null
+
+
+static func _nearest(state: StrongholdState, here: Vector2, within: float) -> StrongholdFoe:
+	var best: StrongholdFoe = null
+	var best_gap := within
+	for foe in state.foes:
+		var gap := here.distance_to(Vector2(foe.x, foe.y))
+		if foe.hp > 0.0 and gap < best_gap:
+			best = foe
+			best_gap = gap
+	return best
+
+
+## Strikes every foe within `reach` and returns the one to look at: the foe they go after, else
+## the nearest; -1 for none.
 static func _strike_round(state: StrongholdState, reach: float, damage: float) -> int:
 	var more: float = RULES.KNIGHT.damage_per_castle_level * float(state.castle.level - 1)
 	var nearest := -1
@@ -105,6 +182,8 @@ static func _strike_round(state: StrongholdState, reach: float, damage: float) -
 		if foe.hp <= 0.0 or gap >= reach + RULES.FOES[foe.type].radius:
 			continue
 		foe.hp -= damage * (1.0 + more)
+		if foe.id == state.knight.target_id:
+			gap = -1.0
 		if gap < nearest_gap:
 			nearest = foe.id
 			nearest_gap = gap
