@@ -16,5 +16,7 @@ var hp: float = 0.0
 var max_hp: float = 0.0
 ## False while it lies folded flat until the morning.
 var standing: bool = true
+## Seconds until it begins to heal after a blow.
+var heal_wait: float = 0.0
 ## Seconds until a tower shoots again.
 var cooldown: float = 0.0

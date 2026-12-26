@@ -9,6 +9,8 @@ var x: float = 0.0
 var y: float = 0.0
 var hp: float = 0.0
 var max_hp: float = 0.0
+## Seconds until they begin to heal after a blow.
+var heal_wait: float = 0.0
 ## The points still to walk to, in order; empty when they stand.
 var path: Array[Vector2] = []
 ## The way the player steers them, at most one long; zero when they do not.
@@ -100,13 +102,12 @@ static func step(state: StrongholdState, delta: float) -> void:
 		knight.foe_id = _strike_round(state, RULES.KNIGHT.reach, RULES.KNIGHT.damage)
 		if knight.foe_id >= 0:
 			knight.cooldown = RULES.KNIGHT.interval
-	if state.phase == StrongholdState.Phase.DAY:
-		knight.hp = minf(knight.max_hp, knight.hp + RULES.KNIGHT.mends * delta)
 
 
 static func hurt(state: StrongholdState, damage: float) -> void:
 	var knight := state.knight
 	knight.hp = maxf(0.0, knight.hp - damage)
+	knight.heal_wait = RULES.HEAL_WAIT
 	if knight.hp <= 0.0 and knight.alive():
 		knight.down_for = RULES.KNIGHT.back_after
 		knight.path.clear()

@@ -56,7 +56,7 @@ func test_a_foe_strikes_a_guard_who_falls_and_comes_back() -> void:
 func test_guards_grow_with_their_tent_and_leave_with_it() -> void:
 	_state.castle.level = 2
 	_state.buttons = 1000
-	_state.guards[0].hp -= 10.0
+	StrongholdGuards.hurt(_state.guards[0], 10.0)
 	StrongholdKit.do(_state, StrongholdCommand.upgrade(_tent.id))
 	Stronghold.tick(_state)
 	assert_eq(_state.guards[1].max_hp, RULES.GUARD.hp[1])
