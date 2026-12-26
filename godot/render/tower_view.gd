@@ -21,11 +21,20 @@ const MOST_HURRY := 4.0
 ## poses a second. Then it is folded away.
 const PUFF: Array[float] = [0.8, 1.0, 0.55]
 const PUFF_FPS := 24.0
+## How far the Prism Spire's crystal sinks into its bud asleep, in the model's own size.
+const SPIRE_SINK := 0.1
+## How small the crystal is asleep, so that it fits into the bud.
+const SPIRE_SMALL := 0.75
+## How many times faster than the ring its bobbins turn on their pegs. A bobbin looks the same
+## after half a turn, so an even number brings them to rest with the ring.
+const REEL := -2.0
 
 ## The merged pip meshes by pip count.
 static var _pip_meshes: Dictionary = {}
 
 var tower_id := -1
+## Whether the tower's beam holds a foe now.
+var locked := false
 
 var _height := 0.0
 var _pip_count := 0
@@ -37,6 +46,12 @@ var _aim_left := 0.0
 # seconds since the last shot
 var _since_shot := INF
 var _parts: Array[MeshInstance3D] = []
+# the Prism Spire's: its motion, its two moving parts, and where they stand at work
+var _spire: SpireMotion
+var _head: Node3D
+var _crystal: Node3D
+var _head_rest := Basis.IDENTITY
+var _crystal_rest := Vector3.ZERO
 var _puffed := 0.0
 
 @onready var _body: MeshInstance3D = $Body
@@ -58,6 +73,7 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		old.queue_free()
 	_player = null
 	_aim = null
+	_spire = null
 	_parts = []
 	_has_model = false
 	var packed := ModelLoader.scene(look.model_path)
@@ -84,6 +100,8 @@ func setup(tower: Tower, look: TowerLook, surface_top: float, footprint: int = 1
 		if _player != null:
 			StopMotion.prepare(_player, LOOPS, look.smooth)
 			_play("idle")
+		if look.spins:
+			_find_spire(model)
 	else:
 		if model != null:
 			model.free()
@@ -164,6 +182,9 @@ func pip_count() -> int:
 ## Moves the clips on by `delta` seconds: a finished action goes back to idling once the
 ## tower has held its aim.
 func advance(delta: float) -> void:
+	if _spire != null:
+		_spire.advance(delta, locked)
+		_pose_spire()
 	if _player == null:
 		return
 	_aim_left = maxf(_aim_left - delta, 0.0)
@@ -181,6 +202,31 @@ func _play(clip_name: String) -> void:
 	if _player.has_animation(clip_name):
 		_player.speed_scale = 1.0
 		_player.play(clip_name)
+
+
+func _find_spire(model: Node3D) -> void:
+	_head = StopMotion.part(model, "_Head")
+	_crystal = StopMotion.part(model, "_Crystal")
+	if _head == null or _crystal == null:
+		return
+	_spire = SpireMotion.new()
+	_head_rest = _head.basis
+	_crystal_rest = _crystal.position
+	_pose_spire()
+
+
+func _pose_spire() -> void:
+	_head.basis = Basis(Vector3.UP, deg_to_rad(_spire.turn)) * _head_rest
+	var lift := _spire.jump - SPIRE_SINK * _spire.sunk
+	_crystal.position = _crystal_rest + Vector3(0.0, lift, 0.0)
+	# as much narrower as it is taller
+	var thin := 1.0 / sqrt(_spire.stretch)
+	var size := lerpf(1.0, SPIRE_SMALL, _spire.sunk)
+	_crystal.scale = Vector3(thin, _spire.stretch, thin) * size
+	for part in _parts:
+		part.set_instance_shader_parameter("lit", _spire.light)
+		part.set_instance_shader_parameter("beat", _spire.beat)
+		part.set_instance_shader_parameter("reel", deg_to_rad(_spire.turn * REEL))
 
 
 func _show_puff() -> void:

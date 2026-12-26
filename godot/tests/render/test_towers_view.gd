@@ -98,3 +98,18 @@ func test_a_clip_for_a_tower_that_never_comes_is_dropped() -> void:
 	view.sync([] as Array[Tower])
 	view.sync([_tower(9, "guardTent", 1, 2)] as Array[Tower])
 	assert_eq(view.view_of(9).clip(), "idle", "the old request was dropped with the sync")
+
+
+func test_a_placed_tower_hears_when_its_beam_holds_a_foe() -> void:
+	var view := TowersView.new()
+	add_child_autofree(view)
+	var spire := _tower(0, "prismSpire", 1, 2)
+	spire.target_id = -1
+	view.sync([spire] as Array[Tower])
+	assert_false(view.view_of(0).locked)
+	spire.target_id = 7
+	view.sync([spire] as Array[Tower])
+	assert_true(view.view_of(0).locked)
+	spire.target_id = -1
+	view.sync([spire] as Array[Tower])
+	assert_false(view.view_of(0).locked)
