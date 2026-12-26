@@ -98,3 +98,14 @@ func test_every_cave_walks_to_the_castle_in_the_valley() -> void:
 	var field := _field(map, middle)
 	for cave in VALLEY.CAVES:
 		assert_eq(_walk(field, cave.cell).back(), middle, "cave %s" % cave.cell)
+
+
+func test_no_way_slips_between_walls_that_touch_at_a_corner() -> void:
+	var map := StrongholdMap.from_rows(["000", "000", "000"])
+	var slant: Dictionary[int, int] = {}
+	for i in 3:
+		slant[map.index(Vector2i(i, 2 - i))] = 90
+	var field := _field(map, Vector2i(2, 2), slant)
+	assert_eq(field.costs[map.index(Vector2i.ZERO)], 2 * FlowField.DIAGONAL + 90)
+	var steps := _walk(field, Vector2i.ZERO)
+	assert_true(steps.any(func(cell: Vector2i) -> bool: return slant.has(map.index(cell))))

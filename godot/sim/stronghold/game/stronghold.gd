@@ -26,9 +26,9 @@ static func submit(state: StrongholdState, command: StrongholdCommand) -> void:
 	state.pending.append(command)
 
 
-## Runs one fixed tick: the commands first, in order, then the valley.
-static func tick(state: StrongholdState) -> void:
-	state.events = []
+## Carries out the waiting commands now, in order. A tick begins with it; a paused game calls it,
+## so that what the player builds shows at once. The game plays on the same either way.
+static func settle(state: StrongholdState) -> void:
 	var commands := state.pending
 	state.pending = []
 	if state.outcome != StrongholdState.Outcome.PLAYING:
@@ -36,6 +36,14 @@ static func tick(state: StrongholdState) -> void:
 	for command in commands:
 		_apply(state, command)
 	StrongholdBuildings.refresh_ways(state)
+
+
+## Runs one fixed tick: the commands first, in order, then the valley.
+static func tick(state: StrongholdState) -> void:
+	state.events = []
+	settle(state)
+	if state.outcome != StrongholdState.Outcome.PLAYING:
+		return
 	StrongholdDays.step(state, TICK_SECONDS)
 	StrongholdKnight.step(state, TICK_SECONDS)
 	StrongholdFoes.step(state, TICK_SECONDS)

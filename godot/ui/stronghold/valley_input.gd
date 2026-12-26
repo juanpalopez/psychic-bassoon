@@ -70,8 +70,10 @@ func _input(event: InputEvent) -> void:
 			_fingers[event.index] = event.position
 		else:
 			_fingers.erase(event.index)
-		if _fingers.size() > 1:
+		if _fingers.size() > 1 and _down:
+			# a second finger ends what the first one began
 			_down = false
+			moved.emit(_pixel, false)
 	elif event is InputEventScreenDrag and _fingers.has(event.index):
 		var before := _spread()
 		_fingers[event.index] = event.position
@@ -82,7 +84,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pixel = event.position
-		moved.emit(_pixel, _down)
+		moved.emit(_pixel, _down and not _tap_waits)
 	elif event is InputEventMouseButton:
 		_mouse(event)
 	elif event is InputEventMagnifyGesture:
@@ -107,7 +109,7 @@ func _mouse(event: InputEventMouseButton) -> void:
 			if not finger:
 				_send_tap()
 		else:
-			var whole := _down
+			var whole := _down and not event.canceled
 			_down = false
 			if whole and _tap_waits:
 				_send_tap()

@@ -15,6 +15,8 @@ var _chosen: StrongholdBuilding = null
 ## What the player is about to put up, or empty, and the last cell of the wall being drawn.
 var _placing: StringName = &""
 var _drawn_to := NOWHERE
+## The cell under the pointer while a building is in hand.
+var _aimed_at := NOWHERE
 ## Whether taps on the ground and on foes are orders to the Knight.
 var _selected := true
 ## Whether the finger that is down gave such an order, so that holding it repeats it.
@@ -64,11 +66,16 @@ func _process(delta: float) -> void:
 	var ticks := 0 if _speed.paused else _clock.advance(delta, _speed.speed)
 	for i in ticks:
 		Stronghold.tick(_state)
+		_units.take(_state)
 		_show_events()
+	if _speed.paused:
+		Stronghold.settle(_state)
 	var alpha := _clock.accumulator / Stronghold.TICK_SECONDS
 	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS, _selected)
 	_shots.update(ticks * Stronghold.TICK_SECONDS)
 	_buildings.sync(_state, _chosen)
+	if _ghost.visible:
+		_ghost.show_at(_state, _placing, _aimed_at)
 	_hud.show_state(_state, _chosen, _selected, _placing)
 	_camera.follow(_units.knight_at(), delta)
 
@@ -91,7 +98,7 @@ func _on_tapped(pixel: Vector2) -> void:
 	var normal := _camera.project_ray_normal(pixel)
 	if not _camera.overview:
 		var foe := _units.foe_under(from, normal) if _selected else -1
-		if _state.knight.alive() and _units.knight_under(from, normal):
+		if _state.knight.alive() and _units.knight_under(from, normal, foe):
 			_selected = not _selected
 			_choose(null)
 			return
@@ -127,6 +134,7 @@ func _on_knight_called() -> void:
 
 ## Closes the open building, or lets go of the Knight when none is.
 func _on_let_go() -> void:
+	_leading = false
 	if _chosen == null and _placing == &"":
 		_selected = false
 	_choose(null)
@@ -174,6 +182,7 @@ func _on_moved(pixel: Vector2, down: bool) -> void:
 	if _placing == &"" or not point.is_finite():
 		return
 	var cell := PlacingView.cell_for(_placing, point)
+	_aimed_at = cell
 	_ghost.show_at(_state, _placing, cell)
 	if _placing != &"wall" or not down:
 		_drawn_to = NOWHERE
