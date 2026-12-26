@@ -16,7 +16,7 @@ var night: int = 0
 var clock: float = 0.0
 var buttons: int = 0
 var castle: StrongholdBuilding = null
-## Every place to build but the castle, in the order of the valley map.
+## Everything the player built, oldest first.
 var sites: Array[StrongholdBuilding] = []
 var knight: StrongholdKnight = null
 var foes: Array[StrongholdFoe] = []

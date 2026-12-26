@@ -7,8 +7,7 @@ const VALLEY := preload("res://content/stronghold/valley_map.gd")
 
 
 static func place_castle(state: StrongholdState) -> void:
-	state.castle = _site(state, [&"castle"], 0, VALLEY.CASTLE)
-	_raise_to(state.castle, &"castle", 1)
+	state.castle = _raise(state, &"castle", VALLEY.CASTLE.position)
 
 
 static func find(state: StrongholdState, id: int) -> StrongholdBuilding:
@@ -18,51 +17,6 @@ static func find(state: StrongholdState, id: int) -> StrongholdBuilding:
 		if site.id == id:
 			return site
 	return null
-
-
-## What the next level of `type` (never empty) costs on this site, or -1 when it stands at its
-## last level.
-static func cost_of(site: StrongholdBuilding, type: StringName) -> int:
-	var costs: Array = RULES.BUILDINGS[type].cost
-	return costs[site.level] if site.level < costs.size() else -1
-
-
-## Why `type` cannot be built or upgraded here now, or `NONE`. An empty `type` is what stands here.
-static func refusal_of(
-	state: StrongholdState, site: StrongholdBuilding, type: StringName = &""
-) -> StrongholdEvent.Refusal:
-	var wanted := site.type if type == &"" else type
-	if not site.types.has(wanted) or (site.level > 0 and wanted != site.type):
-		return StrongholdEvent.Refusal.NOT_HERE
-	if cost_of(site, wanted) < 0:
-		return StrongholdEvent.Refusal.TOP_LEVEL
-	if site.level > 0 and not site.standing:
-		return StrongholdEvent.Refusal.FOLDED
-	# nothing is upgraded past the castle's own level
-	if site != state.castle and site.level > 0 and site.level >= state.castle.level:
-		return StrongholdEvent.Refusal.CASTLE_FIRST
-	if state.buttons < cost_of(site, wanted):
-		return StrongholdEvent.Refusal.NOT_ENOUGH_BUTTONS
-	return StrongholdEvent.Refusal.NONE
-
-
-static func build(state: StrongholdState, command: StrongholdCommand) -> void:
-	var site := find(state, command.building_id)
-	var refusal := StrongholdEvent.Refusal.NOT_HERE
-	if site != null:
-		refusal = refusal_of(state, site, command.type)
-	if refusal != StrongholdEvent.Refusal.NONE:
-		var event := StrongholdEvent.of(StrongholdEvent.Kind.REFUSED, command.building_id)
-		event.refusal = refusal
-		state.events.append(event)
-		return
-	var type := site.type if command.type == &"" else command.type
-	state.buttons -= cost_of(site, type)
-	_raise_to(site, type, site.level + 1)
-	if site == state.castle:
-		StrongholdKnight.grow(state)
-	state.ways_changed = true
-	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
 
 
 ## What a new building of `type` costs now.
@@ -183,7 +137,7 @@ static func upgrade(state: StrongholdState, id: int) -> void:
 		return
 	state.buttons -= upgrade_cost(state, site)
 	for piece in upgraded_with(state, site):
-		_raise_to(piece, piece.type, piece.level + 1)
+		_raise_to(piece, piece.level + 1)
 	if site == state.castle:
 		StrongholdKnight.grow(state)
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
@@ -234,9 +188,8 @@ static func income(state: StrongholdState) -> int:
 ## Every fallen building stands again, whole; the castle gets a share of its health back.
 static func mend(state: StrongholdState) -> void:
 	for site in state.sites:
-		if site.level > 0:
-			site.standing = true
-			site.hp = site.max_hp
+		site.standing = true
+		site.hp = site.max_hp
 	var castle := state.castle
 	castle.hp = minf(castle.max_hp, castle.hp + castle.max_hp * RULES.CASTLE_MENDS)
 	state.ways_changed = true
@@ -270,20 +223,6 @@ static func refresh_ways(state: StrongholdState) -> void:
 	state.to_houses = FlowField.toward(state.map, goals, prices)
 
 
-static func _site(
-	state: StrongholdState, types: Array[StringName], area: int, block: Rect2i
-) -> StrongholdBuilding:
-	var site := StrongholdBuilding.new()
-	site.id = state.next_id
-	state.next_id += 1
-	site.types = types
-	site.area = area
-	site.x = float(block.position.x) + float(block.size.x) / 2.0
-	site.y = float(block.position.y) + float(block.size.y) / 2.0
-	site.cells = _cells_of(state.map, block)
-	return site
-
-
 static func _refuse(state: StrongholdState, id: int, why: StrongholdEvent.Refusal) -> void:
 	var event := StrongholdEvent.of(StrongholdEvent.Kind.REFUSED, id)
 	event.refusal = why
@@ -305,18 +244,17 @@ static func _raise(state: StrongholdState, type: StringName, cell: Vector2i) -> 
 	var site := StrongholdBuilding.new()
 	site.id = state.next_id
 	state.next_id += 1
+	site.type = type
 	site.x = float(room.position.x) + float(room.size.x) / 2.0
 	site.y = float(room.position.y) + float(room.size.y) / 2.0
 	site.cells = _cells_of(state.map, room)
-	_raise_to(site, type, 1)
+	_raise_to(site, 1)
 	return site
 
 
 ## An upgrade adds the health the level adds, so it does not mend what was lost.
-static func _raise_to(site: StrongholdBuilding, type: StringName, level: int) -> void:
+static func _raise_to(site: StrongholdBuilding, level: int) -> void:
 	var before := site.max_hp
-	site.type = type
 	site.level = level
-	site.max_hp = float(RULES.BUILDINGS[type].hp[level - 1])
+	site.max_hp = float(RULES.BUILDINGS[site.type].hp[level - 1])
 	site.hp += site.max_hp - before
-	site.standing = true

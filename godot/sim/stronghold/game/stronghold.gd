@@ -46,8 +46,6 @@ static func tick(state: StrongholdState) -> void:
 
 static func _apply(state: StrongholdState, command: StrongholdCommand) -> void:
 	match command.kind:
-		StrongholdCommand.Kind.BUILD:
-			StrongholdBuildings.build(state, command)
 		StrongholdCommand.Kind.PLACE:
 			StrongholdBuildings.place_new(state, command.type, command.cell)
 		StrongholdCommand.Kind.UPGRADE:

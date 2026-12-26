@@ -55,6 +55,28 @@ func test_a_built_tower_uses_todays_model_and_shoots_from_above_the_ground() -> 
 	assert_gt(_view.muzzle(_state.castle).y, 1.0)
 
 
+func test_a_line_of_wall_has_no_gaps_and_a_fallen_piece_lies_flat() -> void:
+	var line := StrongholdKit.wall_line(_state, Rect2i(30, 25, 4, 1))
+	_view.sync(_state)
+	var rooms := _view._walls._rooms
+	assert_eq(rooms.size(), 4)
+	for i in range(1, 4):
+		assert_almost_eq(rooms[i - 1].end.x, rooms[i].position.x, 0.001)
+	assert_almost_eq(rooms[0].size.y, WallsView.HEIGHT, 0.001)
+	StrongholdBuildings.hurt(_state, line[0], 1e6)
+	_view.sync(_state)
+	assert_almost_eq(rooms[0].size.y, WallsView.HEIGHT * BuildingsView.FOLDED, 0.001)
+
+
+func test_a_hurt_building_wears_a_bar() -> void:
+	var site := _build(&"house")
+	assert_eq(_view._bars.bar_count(), 0)
+	StrongholdBuildings.hurt(_state, site, site.max_hp / 2.0)
+	_view.sync(_state)
+	assert_eq(_view._bars.bar_count(), 1)
+	assert_almost_eq(_view._bars.drawn_share(0), 0.5, 0.01)
+
+
 func test_an_upgrade_is_drawn_taller() -> void:
 	_state.buttons = 1000
 	_view.sync(_state)

@@ -1,12 +1,11 @@
-## What stands in the valley: plain blocks for the castle, walls and houses, today's models for the
-## towers, and a pale mat on each free site. A fallen building lies flat until the morning.
+## What stands in the valley: plain blocks for the castle, walls and houses, and today's models for
+## the towers. A fallen building lies flat until the morning; a hurt one wears a health bar.
 class_name BuildingsView
 extends Node3D
 
 const TOWER_SCENE := preload("res://render/tower_view.tscn")
 const MAT_HEIGHT := 0.05
 ## How tall a level 1 block stands, and how much taller each level makes it.
-const WALL_HEIGHT := 0.8
 const HOUSE_HEIGHT := 0.8
 const CASTLE_HEIGHT := 1.6
 const TALLER := 0.25
@@ -16,21 +15,37 @@ const KEEP_ROOF_HEIGHT := 1.2
 const ROOF_HEIGHT := 0.7
 const CASTLE_MUZZLE := 0.7
 const FOLDED := 0.12
-const WALL_THICK := 0.7
 
 ## Building id -> its node, and the look it was drawn for (`_look_of`).
 var _nodes: Dictionary[int, Node3D] = {}
 var _drawn: Dictionary[int, int] = {}
+var _walls := WallsView.new()
+var _bars := FoeBars.new()
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
+
+
+func _init() -> void:
+	add_child(_walls)
+	add_child(_bars)
 
 
 ## Draws every building again whose level or standing changed, or that was chosen, and takes away
 ## the removed.
 func sync(state: StrongholdState, chosen: StrongholdBuilding = null) -> void:
+	var run: Array[StrongholdBuilding] = []
+	if chosen != null:
+		run = StrongholdBuildings.upgraded_with(state, chosen)
+	_walls.sync(state, run)
+	_bars.begin()
 	var here: Dictionary[int, bool] = {}
 	for site: StrongholdBuilding in [state.castle] + state.sites:
-		here[site.id] = true
-		_sync_one(state.map, site, chosen.id if chosen != null else -1)
+		if site.standing and site.hp < site.max_hp:
+			var head := BoardSpace.point_to_world(site.x, site.y) + Vector3.UP * height_of(site)
+			_bars.add(head, FoeBars.share(site.hp, site.max_hp), FoeBars.GUARD)
+		if site.type != &"wall":
+			here[site.id] = true
+			_sync_one(state.map, site, site == chosen)
+	_bars.finish()
 	for id: int in _nodes.keys():
 		if not here.has(id):
 			_nodes[id].queue_free()
@@ -52,13 +67,13 @@ func muzzle(site: StrongholdBuilding) -> Vector3:
 	return at + Vector3.UP * height_of(site) * TowerLooks.for_type(site.type).muzzle_share
 
 
-## How tall a building is drawn, in metres; a free site is flat.
+## How tall a building is drawn, in metres.
 static func height_of(site: StrongholdBuilding) -> float:
 	var taller := 1.0 + TALLER * float(site.level - 1)
 	var tall := 0.0
 	match site.type:
 		&"wall":
-			tall = WALL_HEIGHT * taller
+			tall = WallsView.HEIGHT * taller
 		&"house":
 			tall = HOUSE_HEIGHT * taller + ROOF_HEIGHT
 		&"castle":
@@ -68,8 +83,8 @@ static func height_of(site: StrongholdBuilding) -> float:
 	return tall if site.standing else tall * FOLDED
 
 
-func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen_id: int) -> void:
-	var look := _look_of(site, site.id == chosen_id)
+func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen: bool) -> void:
+	var look := _look_of(site, chosen)
 	if _drawn.get(site.id, -1) == look:
 		return
 	_drawn[site.id] = look
@@ -81,26 +96,19 @@ func _sync_one(map: StrongholdMap, site: StrongholdBuilding, chosen_id: int) -> 
 	var built := Node3D.new()
 	built.name = "Built"
 	node.add_child(built)
-	var mat := GreyboxPalette.CHOSEN if site.id == chosen_id else GreyboxPalette.SITE
 	var taller := 1.0 + TALLER * float(site.level - 1)
 	match site.type:
-		&"wall":
-			var size := Vector3(1.0, WALL_HEIGHT * taller, WALL_THICK)
-			if site.cells.size() > 1 and site.cells[1] - site.cells[0] > 1:
-				size = Vector3(WALL_THICK, size.y, 1.0)  # its cells stand in one column
-			for cell in site.cells:
-				_block(built, _middle(map.cell_at(cell)), size)
 		&"house":
 			_house(built, site, taller)
 		&"castle":
 			_castle(built, site, taller)
 		&"spoolGuard", &"thimbleMortar":
 			_tower(built, site)
-	if site.type == &"" or site.id == chosen_id:
+	if chosen:
 		for cell in site.cells:
 			var at := _middle(map.cell_at(cell))
-			_block(node, at, Vector3(0.92, MAT_HEIGHT, 0.92), mat)
-	if site.level > 0 and not site.standing:
+			_block(node, at, Vector3(0.92, MAT_HEIGHT, 0.92), GreyboxPalette.CHOSEN)
+	if not site.standing:
 		built.scale.y = FOLDED
 
 
@@ -147,9 +155,7 @@ func _tower(node: Node3D, site: StrongholdBuilding) -> void:
 	view.setup(tower, TowerLooks.for_type(tower.type), 0.0, 2)
 
 
-func _block(
-	node: Node3D, foot: Vector3, size: Vector3, colour: Color = GreyboxPalette.WALL
-) -> void:
+func _block(node: Node3D, foot: Vector3, size: Vector3, colour: Color) -> void:
 	var box := BoxMesh.new()
 	box.size = size
 	_add(node, box, foot + Vector3.UP * size.y / 2.0, colour)

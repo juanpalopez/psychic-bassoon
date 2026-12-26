@@ -11,14 +11,12 @@ const HOUSE_WIDE := 1.6
 
 
 ## The building the player sees under a tap: the nearest one the ray from the camera meets, up to
-## its drawn height, else the site on or right beside the ground there. Null for open ground.
+## its drawn height, else the one on or right beside the ground there. Null for open ground.
 static func along(state: StrongholdState, origin: Vector3, normal: Vector3) -> StrongholdBuilding:
 	var best: StrongholdBuilding = null
 	var best_way := INF
 	for site: StrongholdBuilding in [state.castle] + state.sites:
-		if site.level == 0:
-			continue
-		for box in _boxes(state.map, site):
+		for box in _boxes(site):
 			var hit: Variant = box.intersects_ray(origin, normal)
 			if hit != null and origin.distance_to(hit) < best_way:
 				best = site
@@ -31,7 +29,7 @@ static func along(state: StrongholdState, origin: Vector3, normal: Vector3) -> S
 	return at(state, Vector2(ground.x, ground.z) + BoardSpace.size() / 2.0)
 
 
-## The castle or the site whose cells lie under or right beside `point` (in cells), or null.
+## The castle or the building whose cells lie under or right beside `point` (in cells), or null.
 static func at(state: StrongholdState, point: Vector2) -> StrongholdBuilding:
 	var best: StrongholdBuilding = null
 	var best_gap := ROOM
@@ -48,19 +46,15 @@ static func _gap(cell: Rect2, point: Vector2) -> float:
 	return point.distance_to(point.clamp(cell.position, cell.end))
 
 
-## The room a building is drawn in: a wall cell by cell, the castle as its walls and its keep, so
+## The room a building is drawn in: the castle as its walls and its keep, so
 ## that the ground seen beside the keep is not taken for the castle.
-static func _boxes(map: StrongholdMap, site: StrongholdBuilding) -> Array[AABB]:
+static func _boxes(site: StrongholdBuilding) -> Array[AABB]:
 	var boxes: Array[AABB] = []
 	var tall := BuildingsView.height_of(site)
 	var foot := BoardSpace.point_to_world(site.x, site.y)
 	match site.type:
 		&"wall":
-			for index in site.cells:
-				var cell := map.cell_at(index)
-				boxes.append(
-					AABB(BoardSpace.point_to_world(cell.x, cell.y), Vector3(1.0, tall, 1.0))
-				)
+			boxes.append(WallsView.room_of(site))
 		&"castle":
 			var walls := tall - BuildingsView.KEEP_ROOF_HEIGHT
 			boxes.append(_box(foot, CASTLE_WIDE, walls / BuildingsView.KEEP))
