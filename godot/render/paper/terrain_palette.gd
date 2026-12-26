@@ -11,6 +11,8 @@ const GRASS_SHADE := Color("465c2f")
 const FOREST_FLOOR := Color("42542b")
 const DIRT := Color("9a7444")
 const STONE := Color("9b8b78")
+## The soft shadow under a flying foe.
+const FLYER_SHADOW := Color("0d0818")
 ## The cliffs: kraft card, its dark layers, the soil lip and the grass at the top of the lip.
 const KRAFT := Color("a0683c")
 const KRAFT_DARK := Color("5a3418")
@@ -53,3 +55,5 @@ const HERO_SHADE := Color(0.13, 0.09, 0.06, 0.55)
 const HERO_RING := Color(0.2, 0.9, 0.9, 0.8)
 const HERO_TARGET := Color(0.2, 0.9, 0.9, 0.5)
 const HERO_PATH := Color(0.2, 0.9, 0.9, 0.9)
+## The steam over the Camp Cook's pot.
+const STEAM := Color("f6ecd6", 0.55)
