@@ -16,14 +16,14 @@ import {join} from 'node:path';
 
 // Every field of GameState and of the map and towers it holds.
 const FIELDS =
-  'seed|map|route|routes|tick_count|buttons|heartstone_health|wave|running|over|towers|spawners|rng|route_rng|next_id|pending|events|path|tiles|tower_id|invested|cooldown|level';
+  'seed|map|route|routes|tick_count|buttons|heartstone_health|wave|running|over|towers|spawners|rng|route_rng|next_id|pending|events|path|tiles|tower_id|invested|cooldown|level|phase|outcome|night|clock|castle|sites|knight|foes|raid|walls|targets';
 const MUTATORS =
   'append|append_array|push_back|push_front|erase|clear|insert|remove_at|remove|pop_back|pop_front|pop_at|resize|assign|sort|sort_custom|shuffle|reverse|fill|set|merge|erase_at';
 // An assignment operator, plain or compound (`=`, `+=`, `**=`, `<<=`, `|=`...),
 // but not a comparison (`==`, `!=`, `<=`, `>=`).
 const ASSIGN = '(?<![=!<>])(?:\\*\\*|<<|>>|[-+*/%&|^])?=(?!=)';
-// A receiver that holds the game state: `game`, `state`, `my_game`, `old_state`.
-const STATE = '\\b(?:\\w+_)?(?:game|state)\\b';
+// A receiver that holds the game state: `game`, `state`, `_state`, `my_game`, `old_state`.
+const STATE = '\\b_?(?:\\w+_)?(?:game|state)\\b';
 // A field name written as a literal: "buttons", &"buttons", StringName("buttons"),
 // NodePath("buttons").
 const NAME = `(?:&|StringName\\(|NodePath\\()?\\s*["'](?:${FIELDS})["']`;
@@ -148,7 +148,13 @@ export function check(source, file = 'file.gd') {
 
 if (process.argv[1]?.endsWith('check-render-boundary.mjs')) {
   const dirs = process.argv.slice(2);
-  if (dirs.length === 0) dirs.push('godot/render', 'godot/ui', 'godot/main.gd');
+  if (dirs.length === 0)
+    dirs.push(
+      'godot/render',
+      'godot/ui',
+      'godot/main.gd',
+      'godot/stronghold.gd'
+    );
   const files = dirs.flatMap(dir => {
     const info = statSync(dir, {throwIfNoEntry: false});
     if (!info) {
