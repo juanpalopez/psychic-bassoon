@@ -42,6 +42,10 @@ func test_a_prism_spire_slows_a_group() -> void:
 	StrongholdShooters.step(state, Stronghold.TICK_SECONDS)
 	var slows: float = RULES.SHOOTERS[&"prismSpire"].slows
 	assert_eq(foes.map(func(foe: StrongholdFoe) -> float: return foe.slow_for), [slows, slows, 0.0])
+	for foe: StrongholdFoe in foes.slice(0, 2):
+		assert_lt(foe.hp, foe.max_hp)
+	StrongholdFoes.step(state, slows)
+	assert_eq(foes[0].slow_for, 0.0)
 
 
 func test_a_mess_tent_mends_the_knight_and_buildings_near_it() -> void:
@@ -61,3 +65,22 @@ func test_a_mess_tent_mends_the_knight_and_buildings_near_it() -> void:
 	near.hp = 1.0
 	StrongholdMess.step(state, 1.0)
 	assert_eq(near.hp, 1.0)
+
+
+func test_a_mess_tent_mends_the_castle_too() -> void:
+	var state := StrongholdKit.quiet_night()
+	StrongholdKit.put(state, &"messTent", Vector2i(33, 24))
+	state.castle.hp = 100.0
+	StrongholdMess.step(state, 1.0)
+	assert_almost_eq(state.castle.hp, 100.0 + RULES.BUILDINGS[&"messTent"].mends[0], 0.001)
+
+
+func test_what_falls_on_stakes_strikes_no_more() -> void:
+	var state := StrongholdKit.quiet_night()
+	StrongholdKit.put(state, &"stakes", AT)
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", 35.5, 8.5)
+	orc.hp = 0.001
+	state.knight.x = 35.5
+	state.knight.y = 8.0
+	StrongholdFoes.step(state, Stronghold.TICK_SECONDS)
+	assert_eq(state.knight.hp, state.knight.max_hp)

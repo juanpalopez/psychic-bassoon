@@ -46,7 +46,7 @@ static func fits(state: StrongholdState, type: StringName, cell: Vector2i) -> bo
 	for index in _cells_of(state.map, room):
 		if state.built.has(index):
 			return false
-		# a bridge only holds a wall
+		# a bridge only holds what takes one cell: a wall or stakes
 		if room.size.x > 1 and state.map.ground[index] == StrongholdMap.Ground.BRIDGE:
 			return false
 	for foe in state.foes:
@@ -138,16 +138,18 @@ static func upgrade(state: StrongholdState, id: int) -> void:
 	state.buttons -= upgrade_cost(state, site)
 	for piece in upgraded_with(state, site):
 		_raise_to(piece, piece.level + 1)
-	# a grown Guard Tent has stronger guards
-	state.ways_changed = true
+	# the ways stay as they are, but a grown Guard Tent has stronger guards
+	state.ways_found += 1
 	if site == state.castle:
 		StrongholdKnight.grow(state)
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
 
 
-## What taking a building down gives back.
+## What taking a building down gives back: less for a hurt one and nothing for a fallen one, so
+## that building it again is no cheap repair.
 static func paid_back(site: StrongholdBuilding) -> int:
-	return int(floor(float(RULES.BUILDINGS[site.type].cost[0]) * RULES.PAID_BACK))
+	var whole := site.hp / site.max_hp if site.standing else 0.0
+	return int(floor(float(RULES.BUILDINGS[site.type].cost[0]) * RULES.PAID_BACK * whole))
 
 
 static func remove(state: StrongholdState, id: int) -> void:
@@ -207,9 +209,11 @@ static func refresh_ways(state: StrongholdState) -> void:
 	state.solid.clear()
 	state.stakes.clear()
 	state.targets.assign([state.castle])
+	state.prices.clear()
 	for index in state.castle.cells:
 		state.solid[index] = RULES.SOLID_PRICE
-	state.prices.clear()
+		state.blocks[index] = state.castle
+		state.prices[index] = RULES.SOLID_PRICE
 	var goals := state.castle.cells.duplicate()
 	for site in state.sites:
 		if not site.standing:

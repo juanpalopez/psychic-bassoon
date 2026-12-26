@@ -52,6 +52,8 @@ static func step(state: StrongholdState, delta: float) -> void:
 			continue
 		foe.cooldown = maxf(0.0, foe.cooldown - delta)
 		_tread(state, foe, delta)
+		if foe.hp <= 0.0:
+			continue
 		foe.angry_for = maxf(0.0, foe.angry_for - delta)
 		# looking costs more than walking, so each foe looks only now and then
 		if (state.tick_count + foe.id) % RULES.LOOK_TICKS == 0:
@@ -164,8 +166,8 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 	var way := state.to_houses if numbers.raids else state.to_castle
 	var here := FreeWalk.cell_of(Vector2(foe.x, foe.y))
 	var next := way.next_cell(here)
-	var block: StrongholdBuilding = state.blocks.get(state.map.index(next))
-	if not foe.chasing and block != null and block != state.blocks.get(state.map.index(here)):
+	var block := _between(state, here, next)
+	if block != null and not foe.chasing:
 		return block
 	var aside := Vector2(foe.side, foe.side) * RULES.WALK_SPREAD
 	var goal := Vector2(next) + FreeWalk.CELL_MIDDLE + aside
@@ -175,8 +177,8 @@ static func _walk(state: StrongholdState, foe: StrongholdFoe, delta: float) -> S
 	var pace: float = numbers.speed * (RULES.SLOWED if foe.slow_for > 0.0 else 1.0)
 	var went := FreeWalk.toward(state.map, foe, goal, pace * delta)
 	# a foe walks beside the middle of its cells, so it can brush what stands next to its way
-	block = state.blocks.get(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
-	if block != null and block != state.blocks.get(state.map.index(here)):
+	block = _between(state, here, FreeWalk.cell_of(Vector2(foe.x, foe.y)))
+	if block != null:
 		foe.x = from.x
 		foe.y = from.y
 		return block
@@ -189,6 +191,17 @@ static func _beside_knight(state: StrongholdState, foe: StrongholdFoe) -> Vector
 	var way := Vector2(state.knight.x - foe.x, state.knight.y - foe.y)
 	var across := Vector2(-way.y, way.x) * RULES.SURROUND * foe.side
 	return Vector2(state.knight.x, state.knight.y) + across
+
+
+## The building that stops a step from one cell to the next, or null: what stands on that cell or,
+## for a step past a corner, beside it. What a foe already stands in does not hold it.
+static func _between(state: StrongholdState, from: Vector2i, to: Vector2i) -> StrongholdBuilding:
+	var here: StrongholdBuilding = state.blocks.get(state.map.index(from))
+	for cell: Vector2i in [to, Vector2i(to.x, from.y), Vector2i(from.x, to.y)]:
+		var block: StrongholdBuilding = state.blocks.get(state.map.index(cell))
+		if block != null and block != here:
+			return block
+	return null
 
 
 ## Pushes foes that stand in each other apart, but never into a building. Only foes of the same or
@@ -224,7 +237,6 @@ static func _shove(state: StrongholdState, foe: StrongholdFoe, push: Vector2) ->
 	var cell := FreeWalk.cell_of(to)
 	if not state.map.is_open(cell):
 		return
-	var block: StrongholdBuilding = state.blocks.get(state.map.index(cell))
-	if block == null or block == state.blocks.get(state.map.index(FreeWalk.cell_of(from))):
+	if _between(state, FreeWalk.cell_of(from), cell) == null:
 		foe.x = to.x
 		foe.y = to.y

@@ -106,3 +106,28 @@ func test_two_chasers_come_at_the_knight_from_two_sides() -> void:
 		ends.append(foe.y - state.knight.y)
 	assert_gt(ends[0], 0.3)
 	assert_lt(ends[1], -0.3)
+
+
+func test_a_chasing_foe_leaves_the_house_beside_it_alone() -> void:
+	var state := StrongholdKit.quiet_night()
+	var house := StrongholdKit.put(state, &"house", Vector2i(30, 25))
+	var foe := StrongholdKit.foe_at(state, &"scrapGoblin", 32.4, 26.0)
+	state.knight.x = 37.0
+	state.knight.y = 26.0
+	for chasing: bool in [true, false]:
+		foe.chasing = chasing
+		foe.x = 32.4
+		foe.cooldown = 0.0
+		# not a tick in which it looks again
+		state.tick_count = 1 - foe.id % RULES.LOOK_TICKS + RULES.LOOK_TICKS
+		StrongholdFoes.step(state, Stronghold.TICK_SECONDS)
+		assert_eq(house.hp == house.max_hp, chasing)
+
+
+func test_the_castle_hides_the_knight() -> void:
+	var state := StrongholdKit.quiet_night()
+	var foe := StrongholdKit.foe_at(state, &"scrapGoblin", state.castle.x, state.castle.y - 2.0)
+	foe.angry_for = 5.0
+	state.knight.x = state.castle.x
+	state.knight.y = state.castle.y + 2.0
+	assert_false(StrongholdFoes._wants_knight(state, foe))

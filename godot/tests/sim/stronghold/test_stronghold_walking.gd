@@ -31,3 +31,50 @@ func test_they_get_out_of_a_house_that_went_up_round_them() -> void:
 		StrongholdKit.run(state, 2.0)
 		var cell := FreeWalk.cell_of(Vector2(state.knight.x, state.knight.y))
 		assert_false(state.solid.has(state.map.index(cell)))
+
+
+func test_a_foe_never_enters_the_castle() -> void:
+	var state := StrongholdKit.quiet_night()
+	assert_eq(state.blocks[state.castle.cells[0]], state.castle)
+	var foe := StrongholdKit.foe_at(state, &"scrapGoblin", state.castle.x, state.castle.y - 1.6)
+	StrongholdFoes._shove(state, foe, Vector2(0.0, 0.3))
+	assert_almost_eq(foe.y, state.castle.y - 1.6, 0.001)
+
+
+func test_the_knight_goes_round_a_house_after_a_foe() -> void:
+	var state := StrongholdKit.quiet_night()
+	var house := StrongholdKit.put(state, &"house", Vector2i(31, 25))
+	var orc := StrongholdKit.foe_at(state, &"corrugatedOrc", house.x - 2.5, house.y)
+	orc.hp = 1e6
+	state.knight.x = house.x + 2.5
+	state.knight.y = house.y
+	StrongholdKnight.attack(state, orc.id)
+	for i in 90:
+		orc.x = house.x - 2.5
+		orc.y = house.y
+		StrongholdKnight.step(state, Stronghold.TICK_SECONDS)
+		var cell := FreeWalk.cell_of(Vector2(state.knight.x, state.knight.y))
+		assert_false(state.solid.has(state.map.index(cell)))
+	assert_eq(state.knight.foe_id, orc.id)
+
+
+func test_no_foe_gets_through_a_slanted_ring_of_walls() -> void:
+	var state := StrongholdKit.quiet_night()
+	var middle := Vector2i(34, 21)
+	var ring: Array[StrongholdBuilding] = []
+	for i in 6:
+		for corner: Vector2i in [
+			Vector2i(i, i - 6), Vector2i(6 - i, i), Vector2i(-i, 6 - i), Vector2i(i - 6, -i)
+		]:
+			if state.map.is_open(middle + corner):
+				ring.append(StrongholdKit.put(state, &"wall", middle + corner))
+	for piece in ring:
+		piece.hp = 1e9
+	for i in 20:
+		StrongholdFoes.spawn(state, &"scrapGoblin", Vector2i(33 + i % 4, 11)).hp = 1e6
+	state.castle.cooldown = 1e6
+	for i in 450:
+		Stronghold.tick(state)
+	for foe in state.foes:
+		var gap := FreeWalk.cell_of(Vector2(foe.x, foe.y)) - middle
+		assert_gte(absi(gap.x) + absi(gap.y), 6)
