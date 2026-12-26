@@ -45,3 +45,9 @@ func test_a_tap_on_the_castles_roof_picks_the_castle() -> void:
 func test_a_tap_on_the_ground_picks_what_stands_or_can_stand_there() -> void:
 	assert_eq(_tap(Vector2(29.0, 18.0), 0.0), _state.sites[0])
 	assert_null(_tap(Vector2(34.5, 25.0), 0.0))
+
+
+func test_the_ground_seen_beside_the_keep_is_not_the_castle() -> void:
+	for x: float in [32.9, 36.1]:
+		assert_null(_tap(Vector2(x, 18.3), 0.0))
+	assert_eq(_tap(Vector2(34.5, 18.9), 0.0), _state.castle, "the keep hides this ground")
