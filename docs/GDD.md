@@ -141,7 +141,7 @@ The full expanded tower specification—including role matrix, current simulatio
 Only one directly controlled hero should be active at a time in the initial release. Other heroes are selectable/unlockable choices, not four independently commanded units. This keeps movement and active skills practical on mobile.
 
 - **Knight of Cardboard:** frontline defender; passive **Rally Cry** buffs nearby allies; active **Blade Whirl** deals close-range area damage (15 s GDD cooldown).
-- **Camp Cook:** support hero that makes towers stronger; attacks with the ladle; passive **Rations and Morale** heals nearby guards, also while they fight; active **Hearty Helping** throws a bowl of stew to the nearest towers, which deal more damage for a few seconds (owner, 2026-12-23).
+- **Camp Cook:** support hero that controls a stretch of road; attacks with the ladle (owner, 2026-12-23); passive **Rations and Morale** heals nearby guards, also while they fight; active **Boiling Stew Splash** throws stew on the road, where it damages and slows ground foes (owner, 2026-12-26).
 - **Foldrunner** *(proposed):** mobile hunter; passive **Roadwise** improves movement around the route and reduces some ground-control penalties; active **Severing Dash** cuts through a target line.
 - **Lantern Scribe:** a young wizard who attacks from afar and hits flyers but holds no foe; passive **Clear Script** stops the Ink Shaman's heal and speed near the hero (from its aura today, and from its Ink Smoke once that replaces the aura); active **Lantern Flare** damages foes around the hero and pins flyers there (owner, 2026-12-23).
 
