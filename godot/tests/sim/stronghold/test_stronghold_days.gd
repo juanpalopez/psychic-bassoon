@@ -37,7 +37,8 @@ func test_the_morning_comes_when_the_last_foe_falls() -> void:
 	assert_true(StrongholdKit.has_event(state, StrongholdEvent.Kind.FOE_DIED))
 	Stronghold.tick(state)
 	assert_eq(state.phase, StrongholdState.Phase.DAY)
-	assert_eq(state.buttons, before + RULES.CASTLE_PAY + RULES.BUILDINGS[house.type].pay[0])
+	var earned: int = RULES.CASTLE_PAY + RULES.BUILDINGS[house.type].pay[0]
+	assert_eq(state.buttons, before + earned + RULES.FOES[last.type].drops)
 	assert_true(ruin.standing)
 	assert_almost_eq(state.clock, RULES.DAY_SECONDS, 0.1)
 	assert_false(state.raid.is_empty(), "the next raid is known by day")

@@ -31,6 +31,8 @@ var built: Dictionary[int, StrongholdBuilding] = {}
 var blocks: Dictionary[int, StrongholdBuilding] = {}
 ## The cells the Knight walks round, with what they add to a way: all that stands but walls.
 var solid: Dictionary[int, int] = {}
+## Every cell a foe cannot walk through, with what it adds to a way.
+var prices: Dictionary[int, int] = {}
 ## What foes strike when it is in reach: the castle and every standing building but the walls.
 var targets: Array[StrongholdBuilding] = []
 ## True once a building went up or fell: the ways are found again on the next tick.

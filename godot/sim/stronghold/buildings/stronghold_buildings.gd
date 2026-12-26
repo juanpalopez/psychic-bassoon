@@ -205,22 +205,22 @@ static func refresh_ways(state: StrongholdState) -> void:
 	state.targets.assign([state.castle])
 	for index in state.castle.cells:
 		state.solid[index] = RULES.SOLID_PRICE
-	var prices: Dictionary[int, int] = {}
+	state.prices.clear()
 	var goals := state.castle.cells.duplicate()
 	for site in state.sites:
 		if not site.standing:
 			continue
 		for index in site.cells:
 			state.blocks[index] = site
-			prices[index] = RULES.BUILT_PRICE
+			state.prices[index] = RULES.BUILT_PRICE
 			if site.type != &"wall":
 				state.solid[index] = RULES.SOLID_PRICE
 		if site.type != &"wall":
 			state.targets.append(site)
 		if site.type == &"house":
 			goals.append_array(site.cells)
-	state.to_castle = FlowField.toward(state.map, state.castle.cells, prices)
-	state.to_houses = FlowField.toward(state.map, goals, prices)
+	state.to_castle = FlowField.toward(state.map, state.castle.cells, state.prices)
+	state.to_houses = FlowField.toward(state.map, goals, state.prices)
 
 
 static func _refuse(state: StrongholdState, id: int, why: StrongholdEvent.Refusal) -> void:
