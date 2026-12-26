@@ -54,6 +54,7 @@ func _process(delta: float) -> void:
 	var ticks := 0 if _speed.paused else _clock.advance(delta, _speed.speed)
 	for i in ticks:
 		Stronghold.tick(_state)
+		_units.take(_state)
 		_show_events()
 	var alpha := _clock.accumulator / Stronghold.TICK_SECONDS
 	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS, _selected)
@@ -78,7 +79,7 @@ func _on_tapped(pixel: Vector2) -> void:
 	var normal := _camera.project_ray_normal(pixel)
 	if not _camera.overview:
 		var foe := _units.foe_under(from, normal) if _selected else -1
-		if _state.knight.alive() and _units.knight_under(from, normal):
+		if _state.knight.alive() and _units.knight_under(from, normal, foe):
 			_selected = not _selected
 			_choose(null)
 			return
@@ -114,6 +115,7 @@ func _on_knight_called() -> void:
 
 ## Closes the open building, or lets go of the Knight when none is.
 func _on_let_go() -> void:
+	_leading = false
 	if _chosen == null:
 		_selected = false
 	_choose(null)
