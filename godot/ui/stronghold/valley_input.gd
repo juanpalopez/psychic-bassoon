@@ -7,6 +7,12 @@ signal steered(direction: Vector2)
 signal tapped(pixel: Vector2)
 ## A finger or the mouse button stays down; sent again and again.
 signal held(pixel: Vector2)
+## The pointer moved; `down` while its button or finger is.
+signal moved(pixel: Vector2, down: bool)
+## The button or finger went up again, and nothing came between.
+signal released(pixel: Vector2)
+## The key of a building: 1 for the first one.
+signal building_called(number: int)
 signal zoomed(factor: float)
 ## Escape or the right mouse button.
 signal let_go
@@ -30,6 +36,8 @@ const WAYS: Dictionary[Key, Vector2] = {
 
 var _way := Vector2.ZERO
 var _pixel := Vector2.ZERO
+## Where the press began: a tap counts there, also when the finger slid on since.
+var _began := Vector2.ZERO
 var _down := false
 var _tap_waits := false
 var _next_in := 0.0
@@ -64,8 +72,10 @@ func _input(event: InputEvent) -> void:
 			_fingers[event.index] = event.position
 		else:
 			_fingers.erase(event.index)
-		if _fingers.size() > 1:
+		if _fingers.size() > 1 and _down:
+			# a second finger ends what the first one began
 			_down = false
+			moved.emit(_pixel, false)
 	elif event is InputEventScreenDrag and _fingers.has(event.index):
 		var before := _spread()
 		_fingers[event.index] = event.position
@@ -76,6 +86,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pixel = event.position
+		moved.emit(_pixel, _down and not _tap_waits)
 	elif event is InputEventMouseButton:
 		_mouse(event)
 	elif event is InputEventMagnifyGesture:
@@ -85,12 +96,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			let_go.emit()
 		elif event.physical_keycode == KEY_SPACE:
 			whirl_called.emit()
+		elif event.physical_keycode > KEY_0 and event.physical_keycode <= KEY_9:
+			building_called.emit(event.physical_keycode - KEY_0)
 
 
 func _mouse(event: InputEventMouseButton) -> void:
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		_pixel = event.position
 		if event.pressed:
+			_began = _pixel
 			var finger := event.device == InputEvent.DEVICE_ID_EMULATION
 			_down = true
 			_tap_waits = true
@@ -98,9 +112,14 @@ func _mouse(event: InputEventMouseButton) -> void:
 			if not finger:
 				_send_tap()
 		else:
-			if _down and _tap_waits:
-				_send_tap()
+			var whole := _down and not event.canceled
+			if _down and not whole:
+				moved.emit(_pixel, false)
 			_down = false
+			if whole and _tap_waits:
+				_send_tap()
+			if whole:
+				released.emit(_pixel)
 	elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		let_go.emit()
 	elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -111,7 +130,7 @@ func _mouse(event: InputEventMouseButton) -> void:
 
 func _send_tap() -> void:
 	_tap_waits = false
-	tapped.emit(_pixel)
+	tapped.emit(_began)
 
 
 ## How far apart two fingers are, or 0 for any other number of them.

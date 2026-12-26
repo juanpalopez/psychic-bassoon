@@ -96,3 +96,61 @@ func test_the_wheel_zooms_and_the_right_button_lets_go() -> void:
 	assert_lt(float(get_signal_parameters(_controls, "zoomed")[0]), 1.0)
 	_click(true, MOUSE_BUTTON_RIGHT)
 	assert_signal_emitted(_controls, "let_go")
+
+
+func test_a_drag_is_followed_and_a_pinch_never_lets_go_over_the_ground() -> void:
+	_click(true)
+	var move := InputEventMouseMotion.new()
+	move.position = Vector2(320.0, 210.0)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(320.0, 210.0), true])
+	_click(false)
+	assert_signal_emit_count(_controls, "released", 1)
+	_finger(0, Vector2(100.0, 100.0), true)
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	_finger(1, Vector2(200.0, 100.0), true)
+	_click(false, MOUSE_BUTTON_LEFT, true)
+	assert_signal_emit_count(_controls, "released", 1)
+
+
+func test_the_number_keys_call_a_building() -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_3
+	event.pressed = true
+	_controls._unhandled_input(event)
+	assert_signal_emitted_with_parameters(_controls, "building_called", [3])
+
+
+func test_a_finger_that_may_still_pinch_draws_nothing() -> void:
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	var move := InputEventMouseMotion.new()
+	move.position = Vector2(305.0, 200.0)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), false])
+	_controls._process(ValleyInput.FINGER_WAIT)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), true])
+	_finger(0, Vector2(300.0, 200.0), true)
+	_finger(1, Vector2(200.0, 100.0), true)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), false])
+
+
+func test_a_touch_the_system_takes_away_ends_the_stroke_and_is_no_tap() -> void:
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	var lift := InputEventMouseButton.new()
+	lift.button_index = MOUSE_BUTTON_LEFT
+	lift.position = Vector2(300.0, 200.0)
+	lift.canceled = true
+	_controls._unhandled_input(lift)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(300.0, 200.0), false])
+	assert_signal_not_emitted(_controls, "tapped")
+	assert_signal_not_emitted(_controls, "released")
+
+
+func test_a_tap_counts_where_the_finger_landed() -> void:
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	var move := InputEventMouseMotion.new()
+	move.position = Vector2(340.0, 200.0)
+	_controls._unhandled_input(move)
+	_controls._process(ValleyInput.FINGER_WAIT)
+	assert_signal_emitted_with_parameters(_controls, "tapped", [Vector2(300.0, 200.0)])
