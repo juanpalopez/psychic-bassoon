@@ -1,0 +1,98 @@
+extends GutTest
+
+var _controls: ValleyInput
+
+
+func before_each() -> void:
+	_controls = add_child_autofree(ValleyInput.new())
+	_controls.set_process(false)
+	watch_signals(_controls)
+
+
+func after_each() -> void:
+	for key: Key in [KEY_W, KEY_D, KEY_RIGHT]:
+		_key(key, false)
+
+
+func _key(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _click(down: bool, button := MOUSE_BUTTON_LEFT, finger := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = down
+	event.position = Vector2(300.0, 200.0)
+	event.device = InputEvent.DEVICE_ID_EMULATION if finger else 0
+	_controls._unhandled_input(event)
+
+
+func _finger(index: int, at: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = down
+	_controls._input(event)
+
+
+func test_keys_steer_and_letting_go_stops() -> void:
+	_key(KEY_W, true)
+	_controls._process(0.1)
+	assert_signal_emitted_with_parameters(_controls, "steered", [Vector2.UP])
+	_key(KEY_D, true)
+	_key(KEY_RIGHT, true)
+	_controls._process(0.1)
+	_controls._process(0.1)
+	assert_signal_emit_count(_controls, "steered", 2, "only a change is sent")
+	var way: Vector2 = get_signal_parameters(_controls, "steered")[0]
+	assert_almost_eq(way, Vector2(1.0, -1.0).normalized(), Vector2.ONE * 0.001)
+	for key: Key in [KEY_W, KEY_D, KEY_RIGHT]:
+		_key(key, false)
+	_controls._process(0.1)
+	assert_signal_emitted_with_parameters(_controls, "steered", [Vector2.ZERO])
+
+
+func test_the_mouse_taps_at_once_and_holding_repeats() -> void:
+	_click(true)
+	assert_signal_emit_count(_controls, "tapped", 1)
+	_controls._process(ValleyInput.HOLD_SECONDS)
+	assert_signal_emitted_with_parameters(_controls, "held", [Vector2(300.0, 200.0)])
+	_click(false)
+	_controls._process(1.0)
+	assert_signal_emit_count(_controls, "held", 1)
+	assert_signal_emit_count(_controls, "tapped", 1)
+
+
+func test_two_fingers_zoom_and_give_no_order() -> void:
+	_finger(0, Vector2(100.0, 100.0), true)
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	_finger(1, Vector2(200.0, 100.0), true)
+	_controls._process(0.5)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = Vector2(300.0, 100.0)
+	_controls._input(drag)
+	assert_signal_emitted_with_parameters(_controls, "zoomed", [2.0])
+	_finger(1, Vector2(300.0, 100.0), false)
+	_click(false, MOUSE_BUTTON_LEFT, true)
+	assert_signal_not_emitted(_controls, "tapped")
+
+
+func test_a_quick_finger_taps_when_it_lifts() -> void:
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	assert_signal_not_emitted(_controls, "tapped")
+	_click(false, MOUSE_BUTTON_LEFT, true)
+	assert_signal_emit_count(_controls, "tapped", 1)
+
+
+func test_the_wheel_zooms_and_the_right_button_lets_go() -> void:
+	_click(true, MOUSE_BUTTON_WHEEL_UP)
+	assert_gt(float(get_signal_parameters(_controls, "zoomed")[0]), 1.0)
+	_click(true, MOUSE_BUTTON_WHEEL_DOWN)
+	assert_lt(float(get_signal_parameters(_controls, "zoomed")[0]), 1.0)
+	_click(true, MOUSE_BUTTON_RIGHT)
+	assert_signal_emitted(_controls, "let_go")

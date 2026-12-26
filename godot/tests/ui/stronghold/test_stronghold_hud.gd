@@ -23,8 +23,10 @@ func _open(size: Vector2i) -> void:
 func _rooms() -> Array[Rect2]:
 	var rooms: Array[Rect2] = []
 	for child: Control in _hud.get_children():
-		if child.is_visible_in_tree():
-			rooms.append(child.get_global_rect())
+		# a row can be wider than the buttons it shows now
+		for part: Control in child.get_children() if child is HBoxContainer else [child]:
+			if part.is_visible_in_tree():
+				rooms.append(part.get_global_rect())
 	return rooms
 
 

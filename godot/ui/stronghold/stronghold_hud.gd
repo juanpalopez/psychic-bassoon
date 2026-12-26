@@ -39,10 +39,13 @@ func _ready() -> void:
 	corner.add_child(speed_bar)
 	_button(corner, "Leave", &"IconButton", func() -> void: left.emit())
 	_pin(corner, PRESET_TOP_RIGHT)
-	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), WIDE)
+	# the Whirl keeps its place at the edge when the night's button goes
+	_actions.alignment = BoxContainer.ALIGNMENT_END
+	_actions.mouse_filter = MOUSE_FILTER_IGNORE
 	_night = _button(
 		_actions, "Start the night", &"ActionButton", func() -> void: night_called.emit(), WIDE
 	)
+	_whirl = _button(_actions, "Whirl", &"", func() -> void: whirl_called.emit(), WIDE)
 	_pin(_actions, PRESET_BOTTOM_RIGHT)
 	_pin(_choices, PRESET_CENTER_BOTTOM)
 	_over.theme_type_variation = &"Card"
@@ -63,8 +66,8 @@ func show_state(state: StrongholdState, chosen: StrongholdBuilding) -> void:
 	if not state.knight.alive():
 		_whirl.text = "Knight back in %d" % int(ceil(state.knight.down_for))
 	_whirl.disabled = wait > 0 or not state.knight.alive()
-	_night.visible = state.phase == StrongholdState.Phase.DAY
-	_actions.visible = chosen == null
+	# the Whirl stays: the game goes on while the player builds
+	_night.visible = state.phase == StrongholdState.Phase.DAY and chosen == null
 	_show_choices(state, chosen)
 	_over.visible = state.outcome != StrongholdState.Outcome.PLAYING
 	var won := state.outcome == StrongholdState.Outcome.WON

@@ -9,6 +9,9 @@ const HERO_ID := -2
 ## An `engaged_guard_id` that no guard has: the foe plays its attack and keeps its heading.
 const AT_A_BUILDING := -3
 
+## The room a tap has round the middle of the Knight or a foe, in metres.
+const TAP_ROOM := Vector3(1.1, 1.6, 1.1)
+
 var foes := FoesView.new()
 var hero := HeroView.new()
 
@@ -29,15 +32,40 @@ func _ready() -> void:
 	add_child(hero)
 
 
-## Shows the game `alpha` of a tick after its last one, `seconds` of game time since the last call.
-func update(state: StrongholdState, alpha: float, seconds: float) -> void:
+## Shows the game `alpha` of a tick after its last one, `seconds` of game time since the last call,
+## with the ring round the Knight while they are `selected`.
+func update(state: StrongholdState, alpha: float, seconds: float, selected: bool = true) -> void:
 	if _puppet.tick_count != state.tick_count:
 		_copy_foes(state)
 		_copy_knight(state.knight)
 		_puppet.tick_count = state.tick_count
 	foes.update(_puppet, alpha, null, seconds)
 	var held: Foe = _by_id.get(state.knight.foe_id)
-	hero.sync(_hero, func(_cell: Vector2i) -> float: return 0.0, true, held, seconds)
+	hero.sync(_hero, func(_cell: Vector2i) -> float: return 0.0, selected, held, seconds)
+
+
+func knight_under(origin: Vector3, normal: Vector3) -> bool:
+	return _hit(hero.position + Vector3.UP * TAP_ROOM.y / 2.0, origin, normal) < INF
+
+
+## The id of the nearest living foe a ray from the camera meets, or -1.
+func foe_under(origin: Vector3, normal: Vector3) -> int:
+	var best := -1
+	var best_way := INF
+	for foe in _puppet.foes:
+		var way := _hit(foes.hit_at(foe.id), origin, normal)
+		if way < best_way:
+			best = foe.id
+			best_way = way
+	return best
+
+
+## How far along a ray the tap room round `middle` begins, or `INF`.
+static func _hit(middle: Vector3, origin: Vector3, normal: Vector3) -> float:
+	if not middle.is_finite():
+		return INF
+	var hit: Variant = AABB(middle - TAP_ROOM / 2.0, TAP_ROOM).intersects_ray(origin, normal)
+	return origin.distance_to(hit) if hit != null else INF
 
 
 func _copy_foes(state: StrongholdState) -> void:
@@ -81,4 +109,8 @@ func _copy_knight(from: StrongholdKnight) -> void:
 	var cells: Array[Vector2i] = []
 	for point in from.path:
 		cells.append(FreeWalk.cell_of(point))
+	# a steered or chasing Knight runs, but there is no spot on the ground to show
+	hero.show_walk = from.steering == Vector2.ZERO and from.target_id < 0
+	if from.steering != Vector2.ZERO:
+		cells = [_hero.cell]
 	_hero.path = cells

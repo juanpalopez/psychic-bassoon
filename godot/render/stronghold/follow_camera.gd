@@ -5,13 +5,17 @@ extends Camera3D
 const FIELD_OF_VIEW := 20.0
 const PITCH_NEAR := 48.0
 const PITCH_MAP := 62.0
-## How many cells fit down the screen's height near the Knight, and how fast the view follows.
+## How many cells fit down the screen's height near the Knight at first, zoomed in and zoomed out,
+## and how fast the view follows. Zooming out further shows the whole map.
 const CELLS_HIGH := 15.0
+const CELLS_NEAREST := 8.0
+const CELLS_FURTHEST := 24.0
 const FOLLOW := 5.0
 ## Cells of forest left round the map in the overview.
 const MAP_ROOM := 3.0
 
 var overview := false
+var _wanted := CELLS_HIGH
 var _focus := Vector3.ZERO
 var _high := CELLS_HIGH
 var _pitch := PITCH_NEAR
@@ -27,7 +31,7 @@ func follow(point: Vector3, delta: float, jump: bool = false) -> void:
 	var share := 1.0 if jump else 1.0 - exp(-FOLLOW * delta)
 	var size := BoardSpace.size()
 	var screen := get_viewport().get_visible_rect().size
-	var high := cells_high_for(size, screen.x / screen.y) if overview else CELLS_HIGH
+	var high := cells_high_for(size, screen.x / screen.y) if overview else _wanted
 	_focus = _focus.lerp(Vector3.ZERO if overview else point, share)
 	_high = lerpf(_high, high, share)
 	_pitch = lerpf(_pitch, PITCH_MAP if overview else PITCH_NEAR, share)
@@ -35,6 +39,18 @@ func follow(point: Vector3, delta: float, jump: bool = false) -> void:
 	var angle := deg_to_rad(_pitch)
 	position = _focus + Vector3(0.0, sin(angle), cos(angle)) * away
 	rotation = Vector3(-angle, 0.0, 0.0)
+
+
+## Zooms in by a factor over 1 and out by one under 1.
+func zoom_by(factor: float) -> void:
+	if overview:
+		# out of the whole map the view comes back at its furthest
+		if factor > 1.0:
+			overview = false
+			_wanted = CELLS_FURTHEST
+		return
+	overview = _wanted >= CELLS_FURTHEST and factor < 1.0
+	_wanted = clampf(_wanted / factor, CELLS_NEAREST, CELLS_FURTHEST)
 
 
 ## How far the camera stands to see `cells` down the middle of the screen.

@@ -5,17 +5,16 @@ extends Node3D
 
 const RULES := preload("res://content/stronghold/rules.gd")
 const HOME_SCENE := "res://main.tscn"
-## A finger held on the ground sends the Knight again this often, in seconds.
-const HOLD_SECONDS := 0.2
 const SEEDS := 1000000
 
 var _state: StrongholdState
 var _clock := Clock.new()
 var _speed := GameSpeed.new()
 var _chosen: StrongholdBuilding = null
-var _held := false
-var _held_for := 0.0
-var _pixel := Vector2.ZERO
+## Whether taps on the ground and on foes are orders to the Knight.
+var _selected := true
+## Whether the finger that is down gave such an order, so that holding it repeats it.
+var _leading := false
 
 @onready var _ground: OpenGround = $Ground
 @onready var _buildings: BuildingsView = $Buildings
@@ -23,6 +22,7 @@ var _pixel := Vector2.ZERO
 @onready var _shots: ShotsView = $Shots
 @onready var _camera: FollowCamera = $Camera
 @onready var _hud: StrongholdHud = $Hud/Hud
+@onready var _controls: ValleyInput = $Controls
 
 
 func _ready() -> void:
@@ -37,6 +37,12 @@ func _ready() -> void:
 	_hud.play_again.connect(func() -> void: get_tree().reload_current_scene())
 	_hud.speed_bar.pause_toggled.connect(_on_pause_toggled)
 	_hud.speed_bar.speed_chosen.connect(_on_speed_chosen)
+	_controls.steered.connect(_on_steered)
+	_controls.tapped.connect(_on_tapped)
+	_controls.held.connect(_on_held)
+	_controls.zoomed.connect(_camera.zoom_by)
+	_controls.let_go.connect(_on_let_go)
+	_controls.whirl_called.connect(_send.bind(StrongholdCommand.whirl))
 
 
 func _exit_tree() -> void:
@@ -44,30 +50,16 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	_hold(delta)
-	# time stands still while the player chooses what to build
-	var ticks := 0
-	if not _speed.paused and _chosen == null:
-		ticks = _clock.advance(delta, _speed.speed)
+	var ticks := 0 if _speed.paused else _clock.advance(delta, _speed.speed)
 	for i in ticks:
 		Stronghold.tick(_state)
 		_show_events()
 	var alpha := _clock.accumulator / Stronghold.TICK_SECONDS
-	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS)
+	_units.update(_state, alpha, ticks * Stronghold.TICK_SECONDS, _selected)
 	_shots.update(ticks * Stronghold.TICK_SECONDS)
 	_buildings.sync(_state, _chosen.id if _chosen != null else -1)
 	_hud.show_state(_state, _chosen)
 	_camera.follow(BoardSpace.point_to_world(_state.knight.x, _state.knight.y), delta)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		_pixel = event.position
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_pixel = event.position
-		_held = false
-		if event.pressed:
-			_tap()
 
 
 func _start(seed: int) -> void:
@@ -77,27 +69,49 @@ func _start(seed: int) -> void:
 	_camera.follow(BoardSpace.point_to_world(_state.knight.x, _state.knight.y), 0.0, true)
 
 
-## A tap chooses the building under it, or sends the Knight there. On the map everything is too
-## small to build with a thumb, so there a tap only sends the Knight.
-func _tap() -> void:
-	var site: StrongholdBuilding = null
+## A tap means the Knight, a foe, a building or the ground, in this order. On the map everything is
+## too small for a thumb, so there a tap only sends the Knight.
+func _on_tapped(pixel: Vector2) -> void:
+	_leading = false
+	var from := _camera.project_ray_origin(pixel)
+	var normal := _camera.project_ray_normal(pixel)
 	if not _camera.overview:
-		var from := _camera.project_ray_origin(_pixel)
-		site = SitePicker.along(_state, from, _camera.project_ray_normal(_pixel))
-	_choose(site)
-	if site == null:
-		_held = true
-		_held_for = HOLD_SECONDS
+		var foe := _units.foe_under(from, normal) if _selected else -1
+		if _state.knight.alive() and _units.knight_under(from, normal):
+			_selected = not _selected
+			_choose(null)
+			return
+		if foe >= 0:
+			Stronghold.submit(_state, StrongholdCommand.attack(foe))
+			_choose(null)
+			return
+		var site := SitePicker.along(_state, from, normal)
+		# with a building open, a tap beside it only closes it
+		if site != null or _chosen != null:
+			_choose(site)
+			return
+	_leading = _selected
+	_on_held(pixel)
 
 
-func _hold(delta: float) -> void:
-	_held_for += delta
-	if not _held or _held_for < HOLD_SECONDS:
-		return
-	_held_for = 0.0
-	var point := _camera.cell_point(_pixel)
-	if point.is_finite():
+func _on_held(pixel: Vector2) -> void:
+	var point := _camera.cell_point(pixel)
+	if _leading and point.is_finite():
 		Stronghold.submit(_state, StrongholdCommand.move(point))
+
+
+## Steering takes the Knight in hand again.
+func _on_steered(direction: Vector2) -> void:
+	_selected = true
+	_leading = false
+	Stronghold.submit(_state, StrongholdCommand.steer(direction))
+
+
+## Closes the open building, or lets go of the Knight when none is.
+func _on_let_go() -> void:
+	if _chosen == null:
+		_selected = false
+	_choose(null)
 
 
 func _choose(site: StrongholdBuilding) -> void:
