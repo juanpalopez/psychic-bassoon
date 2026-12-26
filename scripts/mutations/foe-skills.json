@@ -1,0 +1,156 @@
+[
+  {
+    "name": "later waits use the first range",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "var low := skill.first_wait_min if skill.first else skill.wait_min",
+    "new": "var low := skill.first_wait_min",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the longest wait is left out",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "skill.rng.next_int(high - low + 1)",
+    "new": "skill.rng.next_int(high - low)",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the first flag is never cleared",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "skill.first = false",
+    "new": "pass",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a dead foe keeps advancing",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "\t\tif not foe.alive:\n\t\t\tcontinue\n",
+    "new": "",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the step runs before the damage",
+    "file": "sim/combat/combat.gd",
+    "old": "\t_move_foes(game)\n\tBarracks.step(game)",
+    "new": "\t_move_foes(game)\n\tFoeSkills.step(game)\n\tBarracks.step(game)",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a freeze lets the time run",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "elif not frozen:",
+    "new": "else:",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "no valid spot winds up anyway",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "if not user.aim(game, foe, skill):",
+    "new": "if not user.aim(game, foe, skill) and false:",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a guard's hold blocks the start",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "(frozen or _hero_stops(game, foe, skill))",
+    "new": "(frozen or foe.engaged_guard_id != -1)",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the hero's flag is ignored",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "skill.hero_hold_cancels and game.hero != null",
+    "new": "game.hero != null",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a blocked skill keeps its wait",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "\t\tskill.phase = FoeSkill.Phase.REST\n\t\tskill.ticks_left = AFTER_BLOCK_TICKS\n\telse:",
+    "new": "\t\tpass\n\telse:",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "it asks again in the tick of release",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "const AFTER_BLOCK_TICKS := 2",
+    "new": "const AFTER_BLOCK_TICKS := 1",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "another act's kill reports no cancel",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "\t\t\t\t_cancel(game, foe)\n\n\nstatic func _tick",
+    "new": "\t\t\t\tpass\n\n\nstatic func _tick",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a casting foe strikes",
+    "file": "sim/melee/melee.gd",
+    "old": "foe.skill != null and foe.skill.is_casting()",
+    "new": "false",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a casting foe walks",
+    "file": "sim/combat/combat.gd",
+    "old": "not held and not frozen and not casting",
+    "new": "not held and not frozen",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "only the wind-up counts as casting",
+    "file": "sim/combat/foe_skill.gd",
+    "old": "return phase == Phase.WINDUP or phase == Phase.RECOVER",
+    "new": "return phase == Phase.WINDUP",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a cancel skips the rest",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "\t_rest(foe.skill)",
+    "new": "\tfoe.skill.phase = FoeSkill.Phase.REST",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "every foe shares one stream",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "Streams.FOE_SKILLS).state, foe.id)",
+    "new": "Streams.FOE_SKILLS).state, 0)",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "an unknown id is taken",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "\t\treturn\n\tvar skill := FoeSkill.new()",
+    "new": "\t\tpass\n\tvar skill := FoeSkill.new()",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "only a wait about to end is dropped",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "if skill.phase == FoeSkill.Phase.WAIT:",
+    "new": "if skill.phase == FoeSkill.Phase.WAIT and skill.ticks_left <= AFTER_BLOCK_TICKS:",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "a blocked rest starts over",
+    "file": "sim/combat/foe_skills.gd",
+    "old": "skill.ticks_left = maxi(skill.ticks_left, AFTER_BLOCK_TICKS)",
+    "new": "skill.ticks_left = AFTER_BLOCK_TICKS",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the blow timer runs during the cast",
+    "file": "sim/melee/melee.gd",
+    "old": "\tif foe.skill != null and foe.skill.is_casting():\n\t\treturn false",
+    "new": "\tif foe.skill != null and foe.skill.is_casting():\n\t\tfoe.attack_cooldown -= Game.TICK_SECONDS\n\t\treturn false",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  },
+  {
+    "name": "the blow timer resets after the cast",
+    "file": "sim/melee/melee.gd",
+    "old": "\tif foe.skill != null and foe.skill.is_casting():\n\t\treturn false",
+    "new": "\tif foe.skill != null and foe.skill.is_casting():\n\t\tfoe.attack_cooldown = foe.attack_interval\n\t\treturn false",
+    "tests": ["test_foe_skills", "test_foe_skill_stops"]
+  }
+]

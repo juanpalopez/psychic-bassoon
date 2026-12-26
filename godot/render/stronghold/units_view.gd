@@ -65,10 +65,7 @@ func _ready() -> void:
 ## Shows the game `alpha` of a tick after its last one, `seconds` of game time since the last call,
 ## with the ring round the Knight while they are `selected`.
 func update(state: StrongholdState, alpha: float, seconds: float, selected: bool = true) -> void:
-	if _puppet.tick_count != state.tick_count:
-		_copy_foes(state)
-		_copy_knight(state.knight)
-		_puppet.tick_count = state.tick_count
+	take(state)
 	var at := _knight_from.lerp(_knight_to, clampf(alpha, 0.0, 1.0))
 	_hero.x = at.x
 	_hero.y = at.y
@@ -83,13 +80,27 @@ func update(state: StrongholdState, alpha: float, seconds: float, selected: bool
 	_bars.finish()
 
 
+## Notes where everything stands after a tick. Called after each one, also when a fast game runs
+## several in a frame, so that the way drawn between two ticks is one tick long.
+func take(state: StrongholdState) -> void:
+	if _puppet.tick_count != state.tick_count:
+		_copy_foes(state)
+		_copy_knight(state.knight)
+		_puppet.tick_count = state.tick_count
+
+
 ## Where the Knight is drawn, for the camera.
 func knight_at() -> Vector3:
 	return BoardSpace.point_to_world(_hero.x, _hero.y)
 
 
-func knight_under(origin: Vector3, normal: Vector3) -> bool:
-	return _hit(hero.position + Vector3.UP * TAP_ROOM.y / 2.0, origin, normal) < INF
+## Whether a ray from the camera meets the Knight, and passes them closer than the foe it also met.
+func knight_under(origin: Vector3, normal: Vector3, foe_id: int = -1) -> bool:
+	var middle := hero.position + Vector3.UP * TAP_ROOM.y / 2.0
+	var foe := foes.hit_at(foe_id)
+	if foe.is_finite() and _beside(foe, origin, normal) < _beside(middle, origin, normal):
+		return false
+	return _hit(middle, origin, normal) < INF
 
 
 ## The id of the nearest living foe a ray from the camera meets, or -1.
@@ -102,6 +113,11 @@ func foe_under(origin: Vector3, normal: Vector3) -> int:
 			best = foe.id
 			best_way = way
 	return best
+
+
+## How far beside a ray a point lies.
+static func _beside(point: Vector3, origin: Vector3, normal: Vector3) -> float:
+	return (point - origin).cross(normal).length()
 
 
 ## How far along a ray the tap room round `middle` begins, or `INF`.
