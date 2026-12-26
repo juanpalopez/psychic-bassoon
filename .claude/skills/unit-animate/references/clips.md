@@ -18,7 +18,7 @@ Write one line of character for the motion ("tired heavy worker who leans into e
 5. **Break the mirror.** One arm swings wider, the head tilts, the weapon hand hangs lower.
 6. **Arcs, not lines,** for hands, head and weapon.
 7. **Loops close:** first and last frame match in pose and speed.
-8. Key at 24 frames a second. The game plays foes with clips at 24 too, each pose held, never blended. Set `animation/fps=24` in the import file of every new unit; do not copy the first Knight's, which resamples his clips to 30 (#630).
+8. Key at 24 frames a second. The game plays foes with clips at 24 too, each pose held, never blended. Set `animation/fps=24` in the import file of every new unit and turn the animation optimizer off (`godot/assets/models/heroes/knight_of_cardboard.glb.import` shows both).
 
 By type: a swarm foe scurries (quick short steps, bobbing head); a bruiser drops his weight on each step and the plates settle after; a caster glides with trailing robes; a flyer folds wings fast on the down beat, the body rises and sinks against them; a boss is slow with long holds.
 

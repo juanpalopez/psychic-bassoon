@@ -92,3 +92,27 @@ func test_a_shoved_foe_turns_little_by_little() -> void:
 		_state.tick_count += 1
 		_view.update(_state, 1.0, 1.0 / 60.0)
 	assert_between(float(_view.foes._yaws[foe.id]), 0.1, PI / 2.0 - 0.1)
+
+
+func test_two_ticks_in_a_frame_still_draw_one_tick_of_the_way() -> void:
+	StrongholdKit.do(_state, StrongholdCommand.steer(Vector2.LEFT))
+	_view.update(_state, 0.0, 0.0)
+	Stronghold.tick(_state)
+	_view.take(_state)
+	var before := BoardSpace.point_to_world(_state.knight.x, _state.knight.y)
+	Stronghold.tick(_state)
+	_view.take(_state)
+	_view.update(_state, 0.0, 0.0)
+	assert_almost_eq(_view.knight_at(), before, Vector3.ONE * 0.001)
+
+
+func test_a_tap_means_whom_it_passes_closer() -> void:
+	var foe := StrongholdKit.foe_at(_state, &"corrugatedOrc", _state.knight.x, _state.knight.y)
+	foe.y -= 0.9
+	_view.update(_state, 0.0, 0.0)
+	var normal := Vector3(0.0, -1.0, -1.0).normalized()
+	var at_foe := _view.foes.hit_at(foe.id) - normal * 20.0
+	assert_eq(_view.foe_under(at_foe, normal), foe.id)
+	assert_false(_view.knight_under(at_foe, normal, foe.id))
+	var at_knight := _view.hero.position + Vector3.UP * 0.8 - normal * 20.0
+	assert_true(_view.knight_under(at_knight, normal, foe.id))
