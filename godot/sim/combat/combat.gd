@@ -18,6 +18,7 @@ static func step(game: GameState) -> void:
 	TowerFire.step(game)
 	Status.step_bleed(game)
 	Status.step_blind(game)
+	FoeSkills.step(game)
 	TowerFire.release_fallen_locks(game)
 	_remove_the_fallen(game)
 	if game.heartstone_health <= 0 and not game.over:
@@ -56,8 +57,9 @@ static func _move_foes(game: GameState) -> void:
 			walk *= 1.0 - foe.slow
 		if foe.cut_stacks > 0:
 			walk *= 1.0 - foe.cut_slow * float(foe.cut_stacks)
-		# a held or frozen foe does not walk, but a slow on it keeps running out
-		if not held and not frozen:
+		var casting := foe.skill != null and foe.skill.is_casting()
+		# a held, frozen or casting foe does not walk, but a slow on it keeps running out
+		if not held and not frozen and not casting:
 			foe.distance += walk * Game.TICK_SECONDS
 		if slowed:
 			foe.slow_timer -= Game.TICK_SECONDS

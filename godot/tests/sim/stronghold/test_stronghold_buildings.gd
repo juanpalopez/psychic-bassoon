@@ -138,7 +138,7 @@ func test_a_wall_makes_the_way_dearer_until_it_falls() -> void:
 		assert_eq(state.blocks[piece.cells[0]], piece)
 		StrongholdBuildings.hurt(state, piece, 1e6)
 	StrongholdBuildings.refresh_ways(state)
-	assert_eq(state.blocks.size(), 0)
+	assert_eq(state.blocks.size(), state.castle.cells.size())
 	assert_eq(state.to_castle.costs[above], before)
 
 
@@ -187,3 +187,20 @@ func test_every_building_has_three_levels() -> void:
 	for type: StringName in RULES.SHOOTERS:
 		assert_eq(RULES.SHOOTERS[type].damage.size(), 3, type)
 		assert_eq(RULES.SHOOTERS[type].range.size(), 3, type)
+
+
+func test_a_hurt_building_pays_less_back_and_a_fallen_one_nothing() -> void:
+	var state := Stronghold.create(1)
+	var site := StrongholdKit.put(state, &"spoolGuard")
+	var whole := StrongholdBuildings.paid_back(site)
+	StrongholdBuildings.hurt(state, site, site.max_hp / 2.0)
+	assert_eq(StrongholdBuildings.paid_back(site), whole / 2)
+	StrongholdBuildings.hurt(state, site, 1e6)
+	assert_eq(StrongholdBuildings.paid_back(site), 0)
+
+
+func test_an_upgrade_leaves_pieces_of_another_level_alone() -> void:
+	var state := Stronghold.create(1)
+	var line := StrongholdKit.wall_line(state, Rect2i(27, 25, 3, 1))
+	line[1].level = 2
+	assert_eq(StrongholdBuildings.upgraded_with(state, line[0]), [line[0]])

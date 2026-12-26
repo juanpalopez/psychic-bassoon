@@ -119,3 +119,17 @@ func test_the_number_keys_call_a_building() -> void:
 	event.pressed = true
 	_controls._unhandled_input(event)
 	assert_signal_emitted_with_parameters(_controls, "building_called", [3])
+
+
+func test_a_finger_that_may_still_pinch_draws_nothing() -> void:
+	_click(true, MOUSE_BUTTON_LEFT, true)
+	var move := InputEventMouseMotion.new()
+	move.position = Vector2(305.0, 200.0)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), false])
+	_controls._process(ValleyInput.FINGER_WAIT)
+	_controls._unhandled_input(move)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), true])
+	_finger(0, Vector2(300.0, 200.0), true)
+	_finger(1, Vector2(200.0, 100.0), true)
+	assert_signal_emitted_with_parameters(_controls, "moved", [Vector2(305.0, 200.0), false])

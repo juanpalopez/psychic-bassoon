@@ -29,8 +29,10 @@ const VALLEY_PIECES := 9
 ## Which layout (and, later, which flip of it) a seed plays (#572). Its own stream, so adding a
 ## layout or a flip never moves the map's, the layout's or any zone's draws.
 const VALLEY_PICK := 10
+## The random waits of the foes' skills (#684): each foe's own stream is derived from this one.
+const FOE_SKILLS := 11
 ## The raids and crowds of the stronghold redesign (#721).
-const STRONGHOLD := 11
+const STRONGHOLD := 12
 ## The first of the valley sections' streams: `VALLEY_SECTION + id * stride + attempt`, see
 ## `ValleyPlan.section_rng`.
 const VALLEY_SECTION := 1000
