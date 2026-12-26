@@ -34,6 +34,9 @@ static func settle(state: StrongholdState) -> void:
 	if state.outcome != StrongholdState.Outcome.PLAYING:
 		return
 	for command in commands:
+		if command.kind == StrongholdCommand.Kind.MOVE:
+			# round what went up a moment ago, also when both orders came in the same tick
+			StrongholdBuildings.refresh_ways(state)
 		_apply(state, command)
 	StrongholdBuildings.refresh_ways(state)
 
