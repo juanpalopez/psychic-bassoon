@@ -94,15 +94,26 @@ func test_the_cap_counts_drawn_instances_only() -> void:
 func test_leaving_the_view_plays_no_death_clip_and_the_foe_is_drawn_on_return() -> void:
 	var view := _view()
 	var foes: Array[Foe] = [_foe()]
+	var always := _view()
 	view.update(_game_with(foes, 1), 1.0)
+	always.update(_game_with(foes, 1), 1.0)
 	view.frustum = _far_away()
+	# it walks round a corner while it is out of view
+	foes[0].y += 0.3
+	foes[0].distance += 0.3
 	view.update(_game_with(foes, 2), 1.0, null, 0.1)
+	always.update(_game_with(foes, 2), 1.0, null, 0.1)
 	assert_eq(view.dying_count(), 0)
 	assert_eq(_instances(view), 0)
 	view.frustum = []
 	view.update(_game_with(foes, 3), 1.0, null, 0.1)
+	always.update(_game_with(foes, 3), 1.0, null, 0.1)
 	assert_eq(view.visible_count(TYPE), 1)
 	assert_eq(view.dying_count(), 0)
+	# as if it had been drawn all along
+	assert_eq(view.drawn_position(TYPE, 0), always.drawn_position(TYPE, 0))
+	assert_eq(view.drawn_yaw(TYPE, 0), always.drawn_yaw(TYPE, 0))
+	assert_eq(view.drawn_row(TYPE, 0), always.drawn_row(TYPE, 0))
 
 
 func test_a_foe_just_out_of_view_whose_shadow_falls_into_it_is_drawn() -> void:
