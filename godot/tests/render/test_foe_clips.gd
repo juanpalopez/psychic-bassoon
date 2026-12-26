@@ -43,27 +43,9 @@ func test_clips_play_every_keyed_pose_at_twenty_four_a_second() -> void:
 		assert_eq(clips.row("walk", frame / 24.0, true), first + frame)
 
 
-## The first pose of a clip, put on by hand as the shader does.
+## The first pose of a clip, put on as the shader does.
 func _posed(clips: FoeClips, clip: String) -> PackedVector3Array:
-	return _posed_row(clips, clips.row(clip, 0.0, true))
-
-
-func _posed_row(clips: FoeClips, row: int) -> PackedVector3Array:
-	var arrays := clips.mesh.surface_get_arrays(0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var custom: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
-	var image := clips.poses.get_image()
-	var out := PackedVector3Array()
-	for v in points.size():
-		var at := Vector3.ZERO
-		for slot in 2:
-			var share := custom[v * 4 + 2] if slot == 0 else 1.0 - custom[v * 4 + 2]
-			for axis in 3:
-				var t := image.get_pixel(int(custom[v * 4 + slot]) * 3 + axis, row)
-				var p := points[v]
-				at[axis] += share * (t.r * p.x + t.g * p.y + t.b * p.z + t.a)
-		out.append(at)
-	return out
+	return clips.posed(clips.row(clip, 0.0, true))
 
 
 func test_a_pose_keeps_the_body_together() -> void:
@@ -181,7 +163,7 @@ func _with_no_foe() -> GameState:
 
 ## The pose `frame` of a clip, as the shader puts it on (every keyed frame, not only the stepped).
 func _frame(clips: FoeClips, clip: String, frame: int) -> PackedVector3Array:
-	return _posed_row(clips, clips.row(clip, 0.0, false) + frame)
+	return clips.posed(clips.row(clip, 0.0, false) + frame)
 
 
 ## A goblin's size on the board, per model metre.
