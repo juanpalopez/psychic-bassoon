@@ -25,8 +25,10 @@ var raid: Array[StrongholdRaid] = []
 ## The ways to the castle, and to the nearest house or the castle for foes that raid.
 var to_castle: FlowField = null
 var to_houses: FlowField = null
-## The standing wall on each walled cell, by map index.
-var walls: Dictionary[int, StrongholdBuilding] = {}
+## What stands on each cell and stops a foe, by map index.
+var blocks: Dictionary[int, StrongholdBuilding] = {}
+## The cells the Knight walks round, with what they add to a way: all that stands but walls.
+var solid: Dictionary[int, int] = {}
 ## What foes strike when it is in reach: the castle and every standing building but the walls.
 var targets: Array[StrongholdBuilding] = []
 ## True once a building went up or fell: the ways are found again on the next tick.

@@ -38,7 +38,7 @@ func test_foes_break_the_wall_in_their_way() -> void:
 			StrongholdKit.do(state, StrongholdCommand.build(site.id, &"wall"))
 	StrongholdFoes.spawn(state, &"corrugatedOrc", Vector2i(35, 11)).hp = 1e6
 	StrongholdKit.run(state, 6.0)
-	var north: StrongholdBuilding = state.walls[state.map.index(Vector2i(35, 14))]
+	var north: StrongholdBuilding = state.blocks[state.map.index(Vector2i(35, 14))]
 	assert_lt(north.hp, north.max_hp)
 	assert_eq(state.castle.hp, state.castle.max_hp)
 	StrongholdKit.run(state, 40.0)
@@ -84,7 +84,9 @@ func test_a_foe_never_walks_or_is_shoved_into_a_standing_wall() -> void:
 	for i in 600:
 		Stronghold.tick(state)
 		for foe in state.foes:
-			inside += int(state.walls.has(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y)))))
+			inside += int(
+				state.blocks.has(state.map.index(FreeWalk.cell_of(Vector2(foe.x, foe.y))))
+			)
 	assert_eq(inside, 0)
 	var pushed := StrongholdKit.foe_at(state, &"scrapGoblin", 35.5, 13.95)
 	StrongholdFoes._shove(state, pushed, Vector2(0.0, 0.1))
@@ -113,7 +115,7 @@ func test_a_foe_strikes_a_wall_it_brushes_beside_its_way() -> void:
 	wall.level = 1
 	wall.max_hp = 100.0
 	wall.hp = 100.0
-	state.walls[map.index(Vector2i(35, 12))] = wall
+	state.blocks[map.index(Vector2i(35, 12))] = wall
 	StrongholdFoes.step(state, Stronghold.TICK_SECONDS)
 	assert_lt(wall.hp, 100.0)
 	assert_eq(FreeWalk.cell_of(Vector2(foe.x, foe.y)), Vector2i(35, 11))
