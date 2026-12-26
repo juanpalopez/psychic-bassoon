@@ -204,7 +204,7 @@ func _process(delta: float) -> void:
 	# shots and the hits they hold back age in game time, so at 2x and 3x they keep up
 	var game_seconds := delta * float(ticks_speed)
 	_hold.advance(game_seconds)
-	for foe_type in _hold.take_landed_kills():
+	for foe_type: String in _hold.take_landed_kills():
 		_audio.play_death(foe_type)
 	_towers.sync(_game.towers, _board.socket_top, _game.map.footprint)
 	var knight_offset := _hero_view.drawn_offset()

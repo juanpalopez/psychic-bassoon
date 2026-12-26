@@ -36,8 +36,8 @@ func variations(moment: String) -> PackedStringArray:
 		var paths := PackedStringArray()
 		for number in range(1, MAX_VARIATIONS + 1):
 			var path := "%ssfx_%s_%d.ogg" % [DIRECTORY, moment, number]
-			if not exists.call(path):
-				break
-			paths.append(path)
+			# a missing number must not drop the ones after it
+			if exists.call(path):
+				paths.append(path)
 		_variations[moment] = paths
 	return _variations[moment]

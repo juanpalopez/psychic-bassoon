@@ -62,10 +62,9 @@ static func sfx_for(event: GameEvent, game: GameState) -> String:
 	return EVENT_SOUNDS.get(event.kind, "")
 
 
-## The private moment of an event, or "" when only the public sound exists for it.
+## The private moment of an event, or "" when only the public sound exists for it. A death is
+## not asked here: `AudioPlayer.play_death` takes the foe's type.
 static func private_for(event: GameEvent, game: GameState) -> String:
-	if event.kind == GameEvent.Kind.FOE_KILLED:
-		return PRIVATE_DEATHS.get(event.foe_type, "")
 	if event.kind == GameEvent.Kind.TOWER_FIRED:
 		for tower in game.towers:
 			if tower.id == event.tower_id:

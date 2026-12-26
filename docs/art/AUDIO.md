@@ -66,7 +66,7 @@ Proposals; none has been made. `T` is appended to each prompt marked `+ T`: "Dry
 
 ## Engine work (not present today)
 
-`render/audio_player.gd` has 8 voices taken in turn, a 60 ms gap per key, no per-sound volume, no pitch variation, no priority, no looping effects, no music cross-fade, no ducking, and only a mute. In this order:
+`render/audio_player.gd` has 8 voices (3 for deaths, 5 for the rest, each group taken in turn), a 60 ms gap per key, no per-sound volume, no pitch variation, no priority, no looping effects, no music cross-fade, no ducking, and only a mute. In this order:
 
 1. Per-key volume, random pitch (about 6%) and volume (2 dB).
 2. Priority by layer, so combat cannot cut off an Alert.

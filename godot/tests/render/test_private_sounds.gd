@@ -2,7 +2,13 @@
 ## files' presence is faked, so these pass with or without a fetch.
 extends GutTest
 
+const SFX := "res://assets/audio/sfx/sfx_%s.ogg"
 const PUBLIC := "res://assets/audio/sfx/sfx_scissor_snap.ogg"
+## Public files standing in for private ones (`load` needs a real file), each unlike the
+## fallback of the moment it stands for.
+const DEATH := "res://assets/audio/sfx/sfx_metal_snap.ogg"
+const OTHER_DEATH := "res://assets/audio/sfx/sfx_cardstock_fold.ogg"
+const GRUNT := "res://assets/audio/sfx/sfx_thimble_clink.ogg"
 
 
 ## A player whose build has `count` variations of each of `moments`, all sounding like
@@ -49,40 +55,79 @@ func test_without_the_files_the_public_sound_plays() -> void:
 	assert_false(player.play_sfx("", "scrap_goblin_grunt"), "and nothing has no fallback")
 
 
+func test_the_private_variation_plays_instead_of_the_public_sound() -> void:
+	var player := _player([])
+	player.private_sounds._variations = {"scrap_goblin_death": PackedStringArray([DEATH])}
+	assert_true(player.play_sfx("scissor_snap", "scrap_goblin_death"))
+	assert_eq(_playing(player), [DEATH])
+
+
 func test_private_moments_throttle_apart_and_variations_together() -> void:
 	var player := _player([])
-	# fake paths cannot be loaded, so the public file stands in for the private ones
 	player.private_sounds._variations = {
-		"scrap_goblin_death": PackedStringArray([PUBLIC, PUBLIC]),
-		"corrugated_orc_death": PackedStringArray([PUBLIC]),
+		"scrap_goblin_death": PackedStringArray([DEATH, GRUNT]),
+		"corrugated_orc_death": PackedStringArray([OTHER_DEATH]),
 	}
 	assert_true(player.play_sfx("scissor_snap", "scrap_goblin_death"))
 	assert_false(player.play_sfx("scissor_snap", "scrap_goblin_death"))
 	assert_true(player.play_sfx("scissor_snap", "corrugated_orc_death"))
 
 
+func test_a_private_file_that_does_not_load_falls_back_to_the_public_sound() -> void:
+	var player := _player([])
+	# a resource that is there and is no sound
+	player.private_sounds._variations = {
+		"scrap_goblin_death": PackedStringArray(["res://render/private_sounds.gd"])
+	}
+	assert_true(player.play_sfx("scissor_snap", "scrap_goblin_death"))
+	assert_eq(_playing(player), [PUBLIC])
+
+
+func test_a_missing_number_does_not_drop_the_later_ones() -> void:
+	var sounds := PrivateSounds.new()
+	sounds.exists = func(path: String) -> bool:
+		return path.ends_with("_2.ogg") or path.ends_with("_4.ogg")
+	assert_eq(sounds.variations("scrap_goblin_death").size(), 2)
+
+
+func test_many_deaths_cut_neither_a_warning_nor_a_shot() -> void:
+	var player := _player([])
+	var now := [0]
+	player.clock = func() -> int: return now[0]
+	player.private_sounds._variations = {"scrap_goblin_death": PackedStringArray([DEATH])}
+	player.play_sfx("paper_tear_short")
+	player.play_sfx("twang_spool_guard")
+	for i in 20:
+		now[0] += 1000
+		player.play_death("scrapGoblin")
+	var playing := _playing(player)
+	assert_has(playing, SFX % "paper_tear_short")
+	assert_has(playing, SFX % "twang_spool_guard")
+	assert_eq(playing.count(DEATH), AudioPlayer.DEATH_VOICES)
+	# and a crowd of shots leaves the deaths alone
+	for i in 20:
+		now[0] += 1000
+		player.play_sfx("twang_spool_guard")
+	assert_eq(_playing(player).count(DEATH), AudioPlayer.DEATH_VOICES)
+
+
 func test_a_goblin_grunts_on_about_one_death_in_three() -> void:
 	var player := _player([])
 	player.private_sounds._variations = {
-		"scrap_goblin_death": PackedStringArray([PUBLIC]),
-		"scrap_goblin_grunt": PackedStringArray([PUBLIC]),
+		"scrap_goblin_death": PackedStringArray([DEATH]),
+		"scrap_goblin_grunt": PackedStringArray([GRUNT]),
 	}
 	player.private_sounds.dice.seed = 7
 	var now := [0]
 	player.clock = func() -> int: return now[0]
+	# later deaths take the grunt's voice again, so listen after each one
+	var grunted := false
 	for i in 300:
 		now[0] += 1000
 		player.play_death("scrapGoblin")
+		grunted = grunted or _playing(player).has(GRUNT)
 	assert_between(player.sfx_played() - 300, 70, 130, "about 100 grunts")
-
-
-func test_a_death_names_its_moment_by_the_foe() -> void:
-	var game := Game.create(1)
-	var event := GameEvent.of(GameEvent.Kind.FOE_KILLED)
-	event.foe_type = "corrugatedOrc"
-	assert_eq(SoundMap.private_for(event, game), "corrugated_orc_death")
-	event.foe_type = "razorMoth"
-	assert_eq(SoundMap.private_for(event, game), "")
+	assert_true(grunted, "with the grunt's own file")
 
 
 func test_the_mortar_has_its_own_shot() -> void:

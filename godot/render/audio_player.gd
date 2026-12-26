@@ -6,6 +6,9 @@ extends Node
 
 const DIRECTORY := "res://assets/audio/"
 const SFX_VOICES := 8
+## The voices that deaths and their grunts have to themselves: they are long, and in a crowd
+## they would otherwise cut off shots and warnings.
+const DEATH_VOICES := 3
 ## The same effect inside this many milliseconds plays once (a crowd of kills is one snap).
 const SFX_MIN_GAP_MSEC := 60
 const MUSIC_VOLUME_DB := -8.0
@@ -22,6 +25,7 @@ var _sfx_count := 0
 var _music: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
+var _next_death_voice := 0
 var _last_msec := {}
 var _confirmed := false
 var _music_starts := 0
@@ -111,8 +115,8 @@ func set_music(key: String) -> void:
 
 
 ## Plays a variation of the private `moment` when the build has one, and otherwise the
-## public sound `key`. Returns whether a sound started.
-func play_sfx(key: String, moment: String = "") -> bool:
+## public sound `key`. A `death` takes one of the death voices. Returns whether a sound started.
+func play_sfx(key: String, moment: String = "", death: bool = false) -> bool:
 	if not _unlocked or _muted:
 		return false
 	var path := private_sounds.pick(moment)
@@ -124,12 +128,20 @@ func play_sfx(key: String, moment: String = "") -> bool:
 	if _last_msec.has(gap_key) and now - int(_last_msec[gap_key]) < SFX_MIN_GAP_MSEC:
 		return false
 	_last_msec[gap_key] = now
-	var stream := _load("sfx/sfx_" + key) if path == "" else load(path) as AudioStream
+	var stream: AudioStream = null if path == "" else load(path) as AudioStream
+	# a private file that does not load must not silence the event
+	if stream == null and key != "":
+		stream = _load("sfx/sfx_" + key)
 	if stream == null:
 		return false
 	_sfx_count += 1
-	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % _voices.size()
+	var voice: AudioStreamPlayer
+	if death:
+		voice = _voices[_next_death_voice]
+		_next_death_voice = (_next_death_voice + 1) % DEATH_VOICES
+	else:
+		voice = _voices[DEATH_VOICES + _next_voice]
+		_next_voice = (_next_voice + 1) % (SFX_VOICES - DEATH_VOICES)
 	voice.stream = stream
 	voice.play()
 	return true
@@ -138,10 +150,12 @@ func play_sfx(key: String, moment: String = "") -> bool:
 ## A foe's death, and with some of them its grunt.
 func play_death(foe_type: String) -> void:
 	var played := play_sfx(
-		SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED], SoundMap.PRIVATE_DEATHS.get(foe_type, "")
+		SoundMap.EVENT_SOUNDS[GameEvent.Kind.FOE_KILLED],
+		SoundMap.PRIVATE_DEATHS.get(foe_type, ""),
+		true
 	)
 	if played and private_sounds.comes_up(SoundMap.GRUNT_CHANCE):
-		play_sfx("", SoundMap.PRIVATE_GRUNTS.get(foe_type, ""))
+		play_sfx("", SoundMap.PRIVATE_GRUNTS.get(foe_type, ""), true)
 
 
 func _apply_music() -> void:
