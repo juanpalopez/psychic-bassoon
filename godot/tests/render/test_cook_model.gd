@@ -169,3 +169,29 @@ func test_a_new_games_hero_starts_over() -> void:
 	_cook.show_hero(Hero.new(), null, 0.1)
 	assert_eq(_cook.clip, "idle")
 	assert_true(_cook.visible)
+
+
+func test_the_ladle_holds_stew_for_the_taste_and_is_empty_after_it() -> void:
+	_cook.pose("idle", 3.0)
+	assert_almost_eq(_cook.soup_level(), 1.0, 0.05)
+	_cook.pose("idle", 5.0)
+	assert_lt(_cook.soup_level(), 0.05)
+	for clip: String in ["run", "attack"]:
+		_cook.pose(clip, 0.2)
+		assert_lt(_cook.soup_level(), 0.05, clip)
+
+
+func test_the_ladle_is_empty_once_the_food_leaves_it() -> void:
+	_cook.pose("splash", CookModel.RELEASE_SECONDS - 0.1)
+	assert_gt(_cook.soup_level(), 0.9)
+	_cook.pose("splash", CookModel.RELEASE_SECONDS + 0.05)
+	assert_lt(_cook.soup_level(), 0.05)
+
+
+func test_the_model_says_where_its_pot_is_and_what_colours_it() -> void:
+	assert_not_null(_cook.colour_map())
+	_cook.pose("idle", 0.0)
+	var at := Vector3(-0.39, 0.44, 0.13)
+	var first := _cook.carried("pot", at)
+	_cook.pose("fall", _cook.length("fall"))
+	assert_false(_cook.carried("pot", at).is_equal_approx(first), "it goes with the bone")
