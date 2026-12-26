@@ -62,6 +62,8 @@ static func build(state: StrongholdState, command: StrongholdCommand) -> void:
 	var type := site.type if command.type == &"" else command.type
 	state.buttons -= cost_of(site, type)
 	_raise_to(site, type, site.level + 1)
+	if site == state.castle:
+		StrongholdKnight.grow(state)
 	state.ways_changed = true
 	state.events.append(StrongholdEvent.of(StrongholdEvent.Kind.BUILT, site.id))
 

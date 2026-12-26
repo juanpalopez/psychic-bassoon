@@ -84,11 +84,12 @@ func _play(seed: int) -> Array:
 	for i in 6000:
 		if i % 400 == 0:
 			Stronghold.submit(state, StrongholdCommand.start_night())
+			Stronghold.submit(state, StrongholdCommand.move(Vector2(28.0 + i % 11, 20.5)))
 		Stronghold.tick(state)
 		if i % 100 == 0:
 			for foe in state.foes:
 				trace.append([foe.id, foe.x, foe.y, foe.hp])
-			trace.append([state.castle.hp])
+			trace.append([state.knight.x, state.knight.y, state.knight.hp, state.castle.hp])
 	return trace
 
 

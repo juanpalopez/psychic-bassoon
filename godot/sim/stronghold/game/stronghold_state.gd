@@ -18,6 +18,7 @@ var buttons: int = 0
 var castle: StrongholdBuilding = null
 ## Every place to build but the castle, in the order of the valley map.
 var sites: Array[StrongholdBuilding] = []
+var knight: StrongholdKnight = null
 var foes: Array[StrongholdFoe] = []
 ## The foes still to come tonight (by day: the raid of the coming night), soonest first.
 var raid: Array[StrongholdRaid] = []
