@@ -131,7 +131,7 @@ static func snapshot(game: GameState) -> Dictionary:
 		hero.append_array([h.respawn_timer, h.cooldown, h.foe_id, h.chaser_id])
 		for cell in h.path:
 			hero.append([cell.x, cell.y])
-	return {
+	var state := {
 		"hero": hero,
 		"seed": game.seed,
 		"won": game.won,
@@ -153,3 +153,23 @@ static func snapshot(game: GameState) -> Dictionary:
 		"pending": game.pending.size(),
 		"events": game.events.size(),
 	}
+	# only when a foe has a skill, so the goldens of games without one stay as they are
+	var skills := []
+	for foe in game.foes:
+		if foe.skill != null:
+			var k: FoeSkill = foe.skill
+			skills.append(
+				[
+					foe.id,
+					String(k.id),
+					k.phase,
+					k.ticks_left,
+					k.first,
+					k.spot_x,
+					k.spot_y,
+					k.rng.state
+				]
+			)
+	if not skills.is_empty():
+		state["skills"] = skills
+	return state
