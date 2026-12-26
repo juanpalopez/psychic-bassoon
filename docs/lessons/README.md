@@ -9,6 +9,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-26 | lesson | Godot stores a new model's painted map lossless | assets | ci-check | godot/tests/render/test_texture_storage.gd |
+| 2026-12-26 | decision | Make the Camp Cook's special skill a big stew throw, not feeding towers | sim | none | GDD.md, UNIT_ROSTER.md, docs/art/units/camp-cook.md |
 | 2026-12-25 | decision | Make the Prism Spire a folded obelisk whose coloured threads spin and power the crystal | assets | none | docs/art/units/prism-spire.md |
 | 2026-12-25 | lesson | Run the CI game-time command after a change to foe numbers | ci | none | |
 | 2026-12-25 | lesson | On the Mobile renderer the draw counter counts objects | render | none | |
@@ -30,7 +31,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | 2026-12-23 | lesson | Format the changed files, not the whole Godot folder | tooling | none | |
 | 2026-12-23 | decision | Give foe groups a captain with one skill, the Orc Warchief first | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-23 | decision | Make the third hero a wizard, the reworked Lantern Scribe | sim | none | GDD.md, UNIT_ROSTER.md |
-| 2026-12-23 | decision | The Camp Cook makes towers stronger instead of throwing damaging stew | sim | none | GDD.md, UNIT_ROSTER.md |
+| 2026-12-23 | decision | The Camp Cook makes towers stronger instead of throwing damaging stew (superseded in part by 2026-12-26-camp-cook-stew-throw) | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-23 | decision | Model hard-edged things in Blender and cover them from one sheet cut from the art | assets | none | docs/lessons/2026-12-23-hard-models-in-blender.md |
 | 2026-12-23 | lesson | Make an attack clip shorter than the time between two attacks | render | none | docs/lessons/2026-12-23-shot-clip-shorter-than-its-rate.md |
 | 2026-12-23 | decision | Stay on Godot; close the look gap with art, not a new engine | render | none | PLAN.md |
