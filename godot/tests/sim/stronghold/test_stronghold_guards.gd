@@ -72,3 +72,25 @@ func test_a_mess_tent_mends_guards() -> void:
 	_state.guards[2].hp = 1.0
 	StrongholdMess.step(_state, 1.0)
 	assert_eq(_state.guards[2].hp, 1.0 + RULES.BUILDINGS[&"messTent"].mends[0])
+
+
+func test_guards_still_fight_when_their_posts_are_built_over() -> void:
+	var before := _state.guards[1].post
+	StrongholdKit.put(_state, &"house", TENT + Vector2i(0, 2))
+	Stronghold.tick(_state)
+	for guard in _state.guards:
+		assert_false(_state.solid.has(_state.map.index(FreeWalk.cell_of(guard.post))))
+	assert_ne(_state.guards[1].post, before)
+	var orc := StrongholdKit.foe_at(_state, &"corrugatedOrc", _tent.x - 3.0, _tent.y)
+	orc.hp = 1e6
+	StrongholdKit.run(_state, 2.0)
+	assert_lt(orc.hp, 1e6)
+
+
+func test_an_upgrade_reaches_the_guards_without_finding_the_ways_again() -> void:
+	_state.castle.level = 2
+	_state.buttons = 1000
+	var way := _state.to_castle
+	StrongholdKit.do(_state, StrongholdCommand.upgrade(_tent.id))
+	assert_eq(_state.guards[0].max_hp, RULES.GUARD.hp[1])
+	assert_eq(_state.to_castle, way)

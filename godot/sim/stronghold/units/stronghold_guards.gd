@@ -53,21 +53,25 @@ static func _muster(state: StrongholdState) -> void:
 				guard.id = state.next_id
 				state.next_id += 1
 				guard.tent_id = tent.id
-				guard.post = _post(state, tent, POSTS[i])
 				guard.max_hp = most
+				guard.post = _post(state, tent, POSTS[i])
 				_stand_up(guard)
+			# something may have gone up on the old post since
+			guard.post = _post(state, tent, POSTS[i])
 			guard.hp += most - guard.max_hp if guard.alive() else 0.0
 			guard.max_hp = most
 			state.guards.append(guard)
 
 
-## A post in front of the tent, or in its middle where the ground there is closed.
+## A post in front of the tent, on another side of it where the ground there is closed, or in its
+## middle when it is shut in.
 static func _post(state: StrongholdState, tent: StrongholdBuilding, beside: Vector2) -> Vector2:
 	var middle := Vector2(tent.x, tent.y)
-	var cell := FreeWalk.cell_of(middle + beside)
-	if not state.map.is_open(cell) or state.solid.has(state.map.index(cell)):
-		return middle
-	return middle + beside
+	for turn: Vector2 in [beside, -beside, beside.orthogonal(), -beside.orthogonal()]:
+		var cell := FreeWalk.cell_of(middle + turn)
+		if state.map.is_open(cell) and not state.solid.has(state.map.index(cell)):
+			return middle + turn
+	return middle
 
 
 static func _stand_up(guard: StrongholdGuard) -> void:
