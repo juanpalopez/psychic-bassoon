@@ -37,16 +37,19 @@ function stub(path: string, body: string) {
   chmodSync(join(dir, path), 0o755);
 }
 // Stand-ins for the Mac's tools: each writes its arguments to the log.
-stub('scripts/add-private-sounds.sh', '');
+stub(
+  'scripts/add-private-sounds.sh',
+  'rm -rf godot/private_sounds; [ -n "$NO_SOUNDS" ] && exit; mkdir -p godot/private_sounds; touch godot/private_sounds/a.ogg'
+);
 stub('bin/uname', 'echo Darwin');
 stub('bin/git', 'echo abc1234');
 stub(
   'bin/godot',
-  `echo "godot $*" >> "${log}"; cat godot/export_presets.cfg >> "${log}"; mkdir -p build/ios/PapercraftKD.xcodeproj`
+  `echo "godot $*" >> "${log}"; cat godot/export_presets.cfg >> "${log}"; [ -z "$GODOT_FAILS" ] || exit 1; mkdir -p build/ios/PapercraftKD.xcodeproj`
 );
 stub(
   'bin/xcodebuild',
-  `if [ "$1" = "-version" ]; then echo "Xcode $XCODE"; exit; fi
+  `if [ "$1" = "-version" ]; then [ -n "$XCODE" ] || exit 1; echo "Xcode $XCODE"; exit; fi
 echo "xcodebuild $*" >> "${log}"
 if [ "$1" = "-exportArchive" ]; then mkdir -p "$5"; touch "$5/game.ipa"; cat "$7" >> "${log}"; fi`
 );
@@ -66,6 +69,9 @@ function run(env: Record<string, string> = {}) {
       PKD_BUILD: '7',
       XCODE: '26.2',
       BAD_SIGNATURE: '0',
+      GODOT_FAILS: '',
+      NO_SOUNDS: '',
+      PKD_PUBLIC_SOUNDS: '',
       ...env,
     },
   });
@@ -116,9 +122,27 @@ describe('ios-testflight', () => {
     expect(bad.calls).not.toContain(UPLOAD);
   });
 
+  it('puts the preset back and keeps other files when the build fails', () => {
+    mkdirSync(out, {recursive: true});
+    writeFileSync(join(out, 'mine.txt'), 'keep');
+    const {status, stderr} = run({GODOT_FAILS: '1'});
+    expect(status).toBe(1);
+    expect(stderr).toContain('the Godot import failed');
+    expect(readFileSync(preset, 'utf8')).toBe(PRESET);
+    expect(existsSync(join(out, 'mine.txt'))).toBe(true);
+  });
+
+  it('needs the private sounds unless told otherwise', () => {
+    expect(run({NO_SOUNDS: '1'}).stderr).toContain(
+      'private sounds are missing'
+    );
+    expect(run({NO_SOUNDS: '1', PKD_PUBLIC_SOUNDS: '1'}).status).toBe(0);
+  });
+
   it('stops before the build without a team id or with an old Xcode', () => {
     expect(run({PKD_TEAM_ID: ''}).stderr).toContain('no team id');
     expect(run({XCODE: '16.4'}).stderr).toContain('too old');
+    expect(run({XCODE: ''}).stderr).toContain('xcodebuild not found');
     expect(existsSync(log)).toBe(false);
   });
 });

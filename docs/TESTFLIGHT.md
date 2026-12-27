@@ -27,7 +27,7 @@ git checkout main && git pull
 scripts/ios-testflight.sh
 ```
 
-It exports with Godot, archives, signs for the App Store, checks the signature and uploads. `PKD_CHECK_ONLY=1` stops before the upload. The build number is the UTC time, so every upload is newer than the last. Apple then processes the build and emails you.
+It exports with Godot, archives, signs for the App Store, checks the signature and uploads. `PKD_CHECK_ONLY=1` stops before the upload. The build number is the UTC time, so every upload is newer than the last. It stops if the private sounds cannot be fetched; `PKD_PUBLIC_SOUNDS=1` builds without them. The signature check is on a copy signed just before; Xcode signs the same archive again for the upload. Apple then processes the build and emails you.
 
 ## Invite a friend
 

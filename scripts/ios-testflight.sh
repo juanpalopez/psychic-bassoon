@@ -11,7 +11,8 @@
 #                   own, because scripts/ios-run.sh may still use the free Personal Team.
 #   PKD_BUNDLE_ID   the app's bundle id (default below); it can never change after an upload
 #   PKD_BUILD       the build number (default: the UTC time, so each upload is higher)
-#   PKD_ARCHIVES    where the archive goes, outside iCloud's folders (default: Xcode's DerivedData)
+#   PKD_ARCHIVES    the folder that gets a pkd-testflight folder, emptied on every run, outside iCloud's folders (default: Xcode's DerivedData)
+#   PKD_PUBLIC_SOUNDS  1 builds even when the private sounds cannot be fetched
 #   GODOT           the Godot binary (default: godot on PATH, or /Applications/Godot.app)
 set -euo pipefail
 
@@ -21,7 +22,7 @@ BUNDLE_ID="${PKD_BUNDLE_ID:-com.juanpalopez.kingdomofthefold}"
 DISPLAY_NAME="Kingdom of the Fold"
 PROJECT="build/ios/PapercraftKD.xcodeproj"
 SCHEME="PapercraftKD"
-OUT="${PKD_ARCHIVES:-${HOME}/Library/Developer/Xcode/DerivedData/PapercraftKD-testflight}"
+OUT="${PKD_ARCHIVES:-${HOME}/Library/Developer/Xcode/DerivedData}/pkd-testflight"
 PRESET="godot/export_presets.cfg"
 TEAM_KEY="application/app_store_team_id"
 TEAM_FILE="${HOME}/.config/pkd/testflight_team_id"
@@ -38,7 +39,7 @@ fail() {
 if [ -z "${DEVELOPER_DIR:-}" ] && [ -d /Applications/Xcode.app/Contents/Developer ]; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
-xcode="$(xcodebuild -version 2>/dev/null | sed -n 's/^Xcode \([0-9]*\).*/\1/p')"
+xcode="$(xcodebuild -version 2>/dev/null | sed -n 's/^Xcode \([0-9]*\).*/\1/p' || true)"
 [ -n "$xcode" ] || fail "xcodebuild not found. Install Xcode from the App Store."
 [ "$xcode" -ge "$MIN_XCODE" ] || fail "Xcode ${xcode} is too old: App Store Connect takes Xcode ${MIN_XCODE} or newer."
 
@@ -69,6 +70,9 @@ echo "==> ${DISPLAY_NAME} ${version} (${build}), ${BUNDLE_ID}, commit $(git rev-
 
 echo "==> Adding the private sounds"
 scripts/add-private-sounds.sh || fail "the private sounds could not be added: read the line above."
+# without access that script only warns, but testers should hear the real game
+compgen -G "godot/private_sounds/*.ogg" >/dev/null || [ "${PKD_PUBLIC_SOUNDS:-}" = "1" ] \
+  || fail "the private sounds are missing (see the warning above). PKD_PUBLIC_SOUNDS=1 builds without them."
 
 # The team id goes into the preset for the export only, and the committed file always comes back.
 backup="$(mktemp "${TMPDIR:-/tmp}/pkd-preset.XXXXXX")"
@@ -142,6 +146,7 @@ if [ "${PKD_CHECK_ONLY:-}" = "1" ]; then
 fi
 
 echo "==> Uploading to App Store Connect"
+# Xcode signs the same archive again here, with the same certificate as the copy just checked.
 export_archive upload \
   || fail "the upload failed. Is there an app record for ${BUNDLE_ID} in App Store Connect (docs/TESTFLIGHT.md, step 3)?"
 echo "Done. Apple processes the build and emails you; then it shows in App Store Connect → TestFlight."
