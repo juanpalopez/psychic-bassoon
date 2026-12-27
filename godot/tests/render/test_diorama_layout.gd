@@ -7,6 +7,8 @@ const DIORAMA_TEST := preload("res://tests/render/test_diorama.gd")
 const ASPECTS: Array[float] = [16.0 / 9.0, 19.5 / 9.0, 4.0 / 3.0]
 const SEEDS: Array[int] = [1, 2, 3, 5]
 
+var _cache := ValleyCache.new()
+
 
 ## The board is static, so a test that names another board gives the game board back.
 func after_each() -> void:
@@ -18,7 +20,7 @@ func _layout_board(map_seed: int) -> Board:
 	var board := Board.new()
 	board.build_on_ready = false
 	add_child(board)
-	board.show_map(MapGen.generate_layout_valley(map_seed))
+	board.show_map(_cache.map(map_seed))
 	return board
 
 
@@ -62,7 +64,7 @@ func test_the_layout_valley_keeps_to_the_game_boards_triangle_caps() -> void:
 
 func test_the_world_carries_on_at_least_30_cells_past_every_edge_of_the_layout_valley() -> void:
 	for map_seed in SEEDS:
-		var map := MapGen.generate_layout_valley(map_seed)
+		var map := _cache.map(map_seed)
 		var rect := TerrainField.from_map(map).world_rect()
 		var half := Vector2(float(map.cols), float(map.rows)) / 2.0
 		for k in 2:
@@ -124,13 +126,13 @@ func _check_no_edge(board: Board) -> void:
 ## of the walked route, which opens with a point off the board), not the way its first cell step
 ## would suggest: seed 27's feeder steps from (39, 0) to (38, 0) but comes in from above (#517).
 func test_a_corner_feeders_lead_runs_out_the_way_the_road_comes_in() -> void:
-	var field := TerrainField.from_map(MapGen.generate_layout_valley(27))
+	var field := TerrainField.from_map(_cache.map(27))
 	assert_eq(field.lead_directions[1], Vector2i(0, -1))
 
 
 func test_every_lead_agrees_with_the_first_step_of_its_walked_route() -> void:
 	for map_seed in range(1, 61):
-		var field := TerrainField.from_map(MapGen.generate_layout_valley(map_seed))
+		var field := TerrainField.from_map(_cache.map(map_seed))
 		var starts := {}
 		var lead := 0
 		for index in field.routes.size():

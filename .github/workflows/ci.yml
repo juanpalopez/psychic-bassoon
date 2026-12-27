@@ -131,7 +131,7 @@ jobs:
             exit 1
           fi
 
-  # The GUT suite, in 4 shards (scripts/run-gut-parallel.sh --shard i/4 splits the script list
+  # The GUT suite, in 6 shards (scripts/run-gut-parallel.sh --shard i/6 splits the script list
   # by the seconds in scripts/gut-times.json), each shard its own runner with the cores
   # to itself. A pull request's subset is split the same way; a shard with nothing to run
   # passes at once.
@@ -145,7 +145,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -157,17 +157,17 @@ jobs:
       - name: GUT tests
         env:
           GUT_TESTS: ${{ needs.changes.outputs.gut }}
-          SHARD: ${{ matrix.shard }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           # one Godot process per test script (short ones batched), one worker per core (up
           # to 8): the suite is single-threaded, and the valley tests alone took the serial run
           # past the job's 30 minutes (#420)
           if [ -z "$GUT_TESTS" ] || [ "$GUT_TESTS" = "all" ]; then
-            bash scripts/run-gut-parallel.sh --shard "${SHARD}/4"
+            bash scripts/run-gut-parallel.sh --shard "$SHARD"
           else
             # only the tests that reach a changed file (scripts/select-tests.mjs)
             echo "GUT subset: ${GUT_TESTS}"
-            bash scripts/run-gut-parallel.sh --shard "${SHARD}/4" -t "$GUT_TESTS"
+            bash scripts/run-gut-parallel.sh --shard "$SHARD" -t "$GUT_TESTS"
           fi
 
   # Everything else in the Godot checks runs once, beside the shards.

@@ -9,10 +9,12 @@ const MEADOW := ValleyLayout.Region.SUNKEN_MEADOW
 const CROSSING := ValleyLayout.Region.BLUEWATER_CROSSING
 const SEEDS: Array[int] = [1, 7, 42, 99, 2026, 3001]
 
+var _cache := ValleyCache.new()
+
 
 ## The first draw of a region that passes its checks, as the stitcher takes it.
 func _attempt(seed: int, region: int) -> Array:
-	var layout := ValleyLayout.generate(seed, 40, 24)
+	var layout := _cache.layout(seed)
 	var slot := layout.slots[region]
 	var section := ValleyLayout.sections()[region]
 	var result: SectionResult = null

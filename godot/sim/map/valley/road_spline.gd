@@ -23,10 +23,11 @@ static func build(waypoints: Array[Vector2]) -> RoadCurve:
 		var dy := float(p2.y) - float(p1.y)
 		var steps := int(floor(sqrt(dx * dx + dy * dy) * RULES.SAMPLES_PER_CELL)) + 1
 		curve.segment_starts.append(curve.xs.size())
+		var scale := _tangent_scale(p0, p1, p2, p3)
 		for step in steps:
 			var t := float(step) / float(steps)
-			curve.xs.append(_blend(p0.x, p1.x, p2.x, p3.x, t, _tangent_scale(p0, p1, p2, p3)))
-			curve.ys.append(_blend(p0.y, p1.y, p2.y, p3.y, t, _tangent_scale(p0, p1, p2, p3)))
+			curve.xs.append(_blend(p0.x, p1.x, p2.x, p3.x, t, scale))
+			curve.ys.append(_blend(p0.y, p1.y, p2.y, p3.y, t, scale))
 	curve.xs.append(float(waypoints[count - 1].x))
 	curve.ys.append(float(waypoints[count - 1].y))
 	_rasterise(curve)

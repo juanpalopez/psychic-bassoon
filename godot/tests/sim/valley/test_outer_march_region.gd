@@ -10,9 +10,12 @@ const ATTEMPTS := 20
 ## Most seeds pass on the first draw; the stitcher redraws the rest.
 const MAX_FIRST_FAIL_PERCENT := 25
 
+var _cache := ValleyCache.new()
 
-func _drawn(seed: int) -> Array:
-	var layout := ValleyLayout.generate(seed, 40, 24)
+
+## On the shared layout, or on `own` for a test that compares two generations.
+func _drawn(seed: int, own: ValleyLayout = null) -> Array:
+	var layout := own if own != null else _cache.layout(seed)
 	var slot := layout.slots[ValleyLayout.Region.OUTER_MARCH]
 	var section := OuterMarchRegion.new()
 	return [layout, slot, section, section.generate(slot, layout.rng_for(slot.id, 0))]
@@ -20,7 +23,7 @@ func _drawn(seed: int) -> Array:
 
 func test_the_valley_builds_with_no_problems_for_seeds_1_to_300() -> void:
 	for seed in range(1, LAST_SEED + 1):
-		var layout := ValleyLayout.generate(seed, 40, 24)
+		var layout := _cache.layout(seed)
 		assert_not_null(layout, "seed %d" % seed)
 		var map := ValleyStitcher.build(seed, 40, 24, ValleyLayout.sections(), layout, true)
 		assert_not_null(map, "seed %d" % seed)
@@ -29,7 +32,7 @@ func test_the_valley_builds_with_no_problems_for_seeds_1_to_300() -> void:
 func test_some_attempt_of_the_budget_passes_the_section_checks_with_its_blocks() -> void:
 	var first_failures := 0
 	for seed in range(1, LAST_SEED + 1):
-		var layout := ValleyLayout.generate(seed, 40, 24)
+		var layout := _cache.layout(seed)
 		var slot := layout.slots[ValleyLayout.Region.OUTER_MARCH]
 		var section := OuterMarchRegion.new()
 		assert_eq(section.socket_range(), Vector2i(2, 2))
@@ -81,8 +84,8 @@ func test_forest_keeps_its_gap_and_the_ground_is_low_and_walkable() -> void:
 
 func test_the_same_seed_draws_the_same_region() -> void:
 	for seed in SEEDS:
-		var a: SectionResult = _drawn(seed)[3]
-		var b: SectionResult = _drawn(seed)[3]
+		var a: SectionResult = _drawn(seed, ValleyLayout.generate(seed, 40, 24))[3]
+		var b: SectionResult = _drawn(seed, ValleyLayout.generate(seed, 40, 24))[3]
 		assert_eq(a.road, b.road)
 		assert_eq(a.sockets, b.sockets)
 		assert_eq(a.heights, b.heights)
@@ -91,7 +94,7 @@ func test_the_same_seed_draws_the_same_region() -> void:
 func test_the_road_is_the_composed_spine() -> void:
 	# the section draws no road of its own (#434): it lays the layout's composed road
 	for seed in SEEDS:
-		var layout := ValleyLayout.generate(seed, 40, 24)
+		var layout := _cache.layout(seed)
 		var slot := layout.slots[ValleyLayout.Region.OUTER_MARCH]
 		var result := OuterMarchRegion.new().generate(slot, layout.rng_for(slot.id, 0))
 		assert_eq(result.road, RoadSpline.build(slot.spine).cells, "seed %d" % seed)

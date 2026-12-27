@@ -132,16 +132,8 @@ static func generate_layout_valley(
 	)
 	if layout == null:
 		return null
-	var map := ValleyStitcher.build(
-		seed,
-		ValleyLayout.LAYOUT.COLS,
-		ValleyLayout.LAYOUT.ROWS,
-		ValleyLayout.sections(data),
-		layout,
-		quiet
-	)
-	if map != null:
-		map.layout_id = picked["id"]
+	var map := layout.stitched
+	map.layout_id = picked["id"]
 	return map
 
 

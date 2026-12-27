@@ -5,9 +5,14 @@ const LOOKS := preload("res://render/diorama/diorama_looks.gd")
 
 const SEEDS: Array[int] = [1, 7, 12]
 
+## The tests only read these, so each seed is made once (#751).
+var _fields := {}
+
 
 func _field(map_seed: int) -> TerrainField:
-	return TerrainField.from_map(MapGen.generate_layout_valley(map_seed))
+	if not _fields.has(map_seed):
+		_fields[map_seed] = TerrainField.from_map(MapGen.generate_layout_valley(map_seed))
+	return _fields[map_seed]
 
 
 func _gates(field: TerrainField) -> Array[Vector2]:

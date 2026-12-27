@@ -1,13 +1,8 @@
-extends GutTest
-
-const LAYOUT := preload("res://content/valley/layout_rules.gd")
+extends ValleySweepKit
 
 const SEEDS: Array[int] = [1, 42, 2026, 104729, 4294967295]
-## A layout is drawn and stitched until one passes (a fraction of a second a seed), so the sweeps
-## sample the seeds 1..3000.
-const SWEEP_STEP := 10
-const STITCH_STEP := 10
-const LAST_SEED := 3000
+## The other half of the sweeps is in `test_valley_layout_late_seeds.gd`.
+const LAST_SEED := 1500
 
 
 func _layout(seed: int) -> ValleyLayout:
@@ -23,7 +18,7 @@ func _wet(layout: ValleyLayout) -> Dictionary:
 
 func test_six_regions_in_road_order_tile_the_board() -> void:
 	for seed in SEEDS:
-		var layout := _layout(seed)
+		var layout := _cache.layout(seed)
 		assert_eq(layout.slots.size(), 6)
 		var owner_of := {}
 		for slot in layout.slots:
@@ -39,7 +34,7 @@ func test_six_regions_in_road_order_tile_the_board() -> void:
 
 func test_regions_sit_where_the_reference_puts_them() -> void:
 	for seed in SEEDS:
-		var s := _layout(seed).slots
+		var s := _cache.layout(seed).slots
 		assert_eq(s[ValleyLayout.Region.SUNKEN_MEADOW].rect.position.x, 0)
 		assert_eq(s[ValleyLayout.Region.SUNKEN_MEADOW].rect.position.y, s[0].rect.end.y)
 		assert_eq(s[ValleyLayout.Region.BROKEN_RIDGE].rect.position.y, 0)
@@ -50,7 +45,7 @@ func test_regions_sit_where_the_reference_puts_them() -> void:
 
 func test_gates_are_adjacent_and_on_the_borders() -> void:
 	for seed in SEEDS:
-		var s := _layout(seed).slots
+		var s := _cache.layout(seed).slots
 		for index in 5:
 			var exit := s[index].exit
 			var entry := s[index + 1].entry
@@ -62,7 +57,7 @@ func test_gates_are_adjacent_and_on_the_borders() -> void:
 
 func test_the_road_starts_on_the_west_edge_and_ends_in_the_last_region() -> void:
 	for seed in SEEDS:
-		var s := _layout(seed).slots
+		var s := _cache.layout(seed).slots
 		assert_eq(s[0].entry.x, 0)
 		assert_eq(s[5].exit.x, 39)
 		assert_true(s[5].rect.has_point(s[5].exit))
@@ -71,25 +66,25 @@ func test_the_road_starts_on_the_west_edge_and_ends_in_the_last_region() -> void
 
 func test_spines_stay_inside_their_regions() -> void:
 	for seed in SEEDS:
-		for slot in _layout(seed).slots:
+		for slot in _cache.layout(seed).slots:
 			for cell in RoadSpline.build(slot.spine).cells:
 				assert_true(slot.rect.has_point(cell), "seed %d, region %d" % [seed, slot.id])
 
 
 func test_the_river_runs_from_the_top_edge_to_the_bottom_edge_in_unit_steps() -> void:
 	for seed in SEEDS:
-		var cells := _layout(seed).rivers[0].cells
+		var cells := _cache.layout(seed).rivers[0].cells
 		assert_eq(cells[0].y, 0)
 		assert_eq(cells[cells.size() - 1].y, 23)
 		for index in cells.size() - 1:
 			assert_eq((cells[index + 1] - cells[index]).length_squared(), 1)
 		for cell in cells:
-			assert_true(_layout(seed).river_cells.has(cell))
+			assert_true(_cache.layout(seed).river_cells.has(cell))
 
 
 func test_only_the_crossings_road_touches_the_river() -> void:
 	for seed in SEEDS:
-		var layout := _layout(seed)
+		var layout := _cache.layout(seed)
 		var wet := _wet(layout)
 		for slot in layout.slots:
 			var touches := false
@@ -122,31 +117,13 @@ func test_the_same_seed_gives_the_same_layout() -> void:
 func test_seeds_give_different_layouts() -> void:
 	var seen := {}
 	for seed in range(1, 21):
-		seen[str(_layout(seed).slots.map(func(slot: ValleyPlan.Slot) -> Rect2i: return slot.rect))] = true
+		var slots := _cache.layout(seed).slots
+		seen[str(slots.map(func(slot: ValleyPlan.Slot) -> Rect2i: return slot.rect))] = true
 	assert_gte(seen.size(), 3)
 
 
 func test_every_seed_has_a_layout_that_passes_its_own_checks() -> void:
-	for seed in range(1, LAST_SEED + 1, SWEEP_STEP):
-		var layout := _layout(seed)
-		assert_not_null(layout, "seed %d" % seed)
-		if layout == null:
-			continue
-		assert_eq(layout.problems().size(), 0, "seed %d" % seed)
-		var covered := 0
-		for index in 6:
-			var slot := layout.slots[index]
-			covered += slot.rect.size.x * slot.rect.size.y
-			if index < 5:
-				var next := layout.slots[index + 1]
-				assert_eq((next.entry - slot.exit).length_squared(), 1, "gate, seed %d" % seed)
-				assert_true(slot.rect.has_point(slot.exit) and next.rect.has_point(next.entry))
-				assert_false(slot.rect.has_point(next.entry), "gate off the border, seed %d" % seed)
-			for other in range(index + 1, 6):
-				assert_false(slot.rect.intersects(layout.slots[other].rect), "overlap")
-			for cell in RoadSpline.build(slot.spine).cells:
-				assert_true(slot.rect.has_point(cell), "spine, seed %d" % seed)
-		assert_eq(covered, 40 * 24, "tiling, seed %d" % seed)
+	_check_layouts(1, LAST_SEED)
 
 
 func test_the_crossing_must_wade_the_river_once_from_dry_banks() -> void:
@@ -158,44 +135,8 @@ func test_the_crossing_must_wade_the_river_once_from_dry_banks() -> void:
 	assert_gt(wet.problems().size(), 0, "a wet entry")
 
 
-func _stitch_problems(seed: int) -> void:
-	var layout := _layout(seed)
-	var map := ValleyStitcher.build(seed, 40, 24, ValleyLayout.sections(), layout)
-	assert_not_null(map, "seed %d" % seed)
-	if map == null:
-		return
-	for index in map.path.size() - 1:
-		assert_eq((map.path[index + 1] - map.path[index]).length_squared(), 1, "seed %d" % seed)
-	assert_eq(map.path[0].x, 0)
-	assert_true(map.heartstone.has_point(map.path[map.path.size() - 1]))
-	# one curve per route: the main road and, once the Ancient Fold has its feeder, the second
-	assert_eq(map.route_curves.size(), map.routes.size())
-	assert_eq(
-		map.river.size(),
-		layout.slots.reduce(
-			func(sum: int, slot: ValleyPlan.Slot) -> int: return sum + slot.river.size(), 0
-		)
-	)
-
-
 func test_the_stitched_stand_in_valley_passes_the_checks_for_every_seed() -> void:
-	for seed in range(1, LAST_SEED + 1, STITCH_STEP):
-		_stitch_problems(seed)
-
-
-## Every seed stitches at 40 by 24 (#480) with the six regions' own numbers of blocks, which do not
-## grow with the board (#661: 18 to 20 together).
-func test_every_seed_to_300_stitches_with_18_to_20_sockets() -> void:
-	for seed in range(1, 301):
-		var map := MapGen.generate_layout_valley(seed)
-		assert_not_null(map, "seed %d" % seed)
-		if map != null:
-			assert_between(
-				map.sockets.size(),
-				LAYOUT.SOCKET_TOTAL_RANGE.x,
-				LAYOUT.SOCKET_TOTAL_RANGE.y,
-				"seed %d" % seed
-			)
+	_check_stitches(1, LAST_SEED)
 
 
 func test_seeds_that_once_failed_to_stitch_now_do() -> void:

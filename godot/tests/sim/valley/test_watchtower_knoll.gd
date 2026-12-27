@@ -48,6 +48,8 @@ const SEEDS: Array[int] = [
 
 var _on := _data(100)
 var _off := VALLEY.DATA
+## The maps with and without the piece by seed, for the tests that only read them.
+var _built := {}
 
 
 func _data(chance: int) -> Dictionary:
@@ -61,6 +63,14 @@ func _build(seed: int, data: Dictionary) -> GameMap:
 	if layout == null:
 		return null
 	return ValleyStitcher.build(seed, 40, 24, ValleyLayout.sections(data), layout, true)
+
+
+## `_build`, made once: not for a test that compares two generations.
+func _shared(seed: int, data: Dictionary) -> GameMap:
+	var key := [seed, data]
+	if not _built.has(key):
+		_built[key] = _build(seed, data)
+	return _built[key]
 
 
 ## A flat section 14 by 24 with its road straight along row 12.
@@ -224,8 +234,8 @@ func test_a_copy_of_a_result_is_independent() -> void:
 func test_the_knoll_is_placed_on_most_of_30_seeds_and_every_seed_stitches() -> void:
 	var placed := 0
 	for seed in SEEDS:
-		var on := _build(seed, _on)
-		var off := _build(seed, _off)
+		var on := _shared(seed, _on)
+		var off := _shared(seed, _off)
 		assert_not_null(on, "seed %d stitches with the piece on" % seed)
 		assert_not_null(off, "seed %d stitches" % seed)
 		if on == null or off == null:
@@ -243,8 +253,8 @@ func test_the_knoll_is_placed_on_most_of_30_seeds_and_every_seed_stitches() -> v
 
 func test_a_placed_knoll_is_high_and_keeps_to_the_rules() -> void:
 	for seed in SEEDS:
-		var on := _build(seed, _on)
-		var off := _build(seed, _off)
+		var on := _shared(seed, _on)
+		var off := _shared(seed, _off)
 		var anchor := _knoll_anchor(on, off)
 		if anchor.x < 0:
 			continue
