@@ -64,7 +64,6 @@ func test_a_step_that_names_a_control_outlines_it_when_it_is_on_screen() -> void
 	var target := Control.new()
 	target.size = Vector2(120.0, 96.0)
 	add_child_autofree(target)
-	view.target_resolver = func(_name: String) -> Control: return target
 	var names: Array[String] = []
 	view.target_resolver = func(wanted: String) -> Control:
 		names.append(wanted)

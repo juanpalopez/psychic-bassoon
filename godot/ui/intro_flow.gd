@@ -17,6 +17,7 @@ enum Event {
 	HERO_SELECTED,
 	HERO_LET_GO,
 	HERO_ORDERED,
+	HERO_ROSE,
 }
 
 const GUIDE := preload("res://content/guide.gd")
@@ -35,14 +36,17 @@ var _step := Step.IDLE
 var _has_hero := true
 # followed in every step, so the hero steps know it when they begin
 var _hero_selected := false
+# a fallen hero cannot be tapped, so no step asks for it
+var _hero_fallen := false
 
 
-## `has_hero`: the board has one (without, the hero steps are left out). `hero_selected`: it
-## is selected already.
+## `has_hero`: there is a standing one (without, the hero steps are left out).
+## `hero_selected`: it is selected already.
 func start(has_hero: bool = true, hero_selected: bool = false) -> void:
 	_step = Step.GOAL
 	_has_hero = has_hero
 	_hero_selected = hero_selected
+	_hero_fallen = false
 
 
 func step() -> Step:
@@ -58,6 +62,8 @@ func is_active() -> bool:
 func notify(event: Event) -> void:
 	if event == Event.HERO_SELECTED or event == Event.HERO_LET_GO:
 		_hero_selected = event == Event.HERO_SELECTED
+	elif event == Event.HERO_ROSE:
+		_hero_fallen = false
 	match _step:
 		Step.GOAL:
 			if event == Event.NEXT:
@@ -85,6 +91,13 @@ func notify(event: Event) -> void:
 		Step.DONE:
 			if event == Event.NEXT:
 				_finish(false)
+
+
+## The hero fell: a hero step is left for the wave, or for starting one when none runs.
+func hero_fell(wave_running: bool) -> void:
+	_hero_fallen = true
+	if _step == Step.SELECT_HERO or _step == Step.SEND_HERO:
+		_step = Step.WATCH if wave_running else Step.START_WAVE
 
 
 func skip() -> void:
@@ -119,7 +132,7 @@ func compact() -> bool:
 
 ## The step after the first tower: the hero's, when there is one.
 func _after_tower() -> Step:
-	if not _has_hero:
+	if not _has_hero or _hero_fallen:
 		return Step.START_WAVE
 	return Step.SEND_HERO if _hero_selected else Step.SELECT_HERO
 

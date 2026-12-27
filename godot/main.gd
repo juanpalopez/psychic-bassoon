@@ -703,6 +703,10 @@ func _tell_intro(event: GameEvent) -> void:
 		_flow.notify(IntroFlow.Event.TOWER_BUILT)
 	elif event.kind == GameEvent.Kind.HERO_ORDERED:
 		_flow.notify(IntroFlow.Event.HERO_ORDERED)
+	elif event.kind == GameEvent.Kind.HERO_FELL:
+		_flow.hero_fell(_game.running)
+	elif event.kind == GameEvent.Kind.HERO_ROSE:
+		_flow.notify(IntroFlow.Event.HERO_ROSE)
 	elif event.kind == GameEvent.Kind.WAVE_LAUNCHED:
 		_flow.notify(IntroFlow.Event.WAVE_LAUNCHED)
 	elif event.kind == GameEvent.Kind.WAVE_CLEARED:
@@ -829,7 +833,7 @@ func _url_param(param_name: String) -> Variant:
 func _start_intro() -> void:
 	# started from the Menu: close it, or the tour's first tap on the board only closes it
 	_menu_button.button_pressed = false
-	_flow.start(_game.hero != null, _hero_selected)
+	_flow.start(_game.hero != null and _game.hero.alive, _hero_selected)
 	# the tour speaks in the minimap's margin
 	_minimap.visible = false
 	_tell_page_tour(true)

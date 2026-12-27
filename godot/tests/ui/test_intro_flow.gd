@@ -192,3 +192,31 @@ func test_the_bubble_is_small_while_the_player_acts_on_the_map() -> void:
 	flow.notify(IntroFlow.Event.SOCKET_SELECTED)
 	assert_true(flow.compact())
 	assert_false(IntroFlow.new().compact())
+
+
+func test_a_hero_that_falls_in_a_hero_step_is_not_waited_for() -> void:
+	for selected in [false, true]:
+		for running in [false, true]:
+			var flow := IntroFlow.new()
+			flow.start(true, selected)
+			_at_select_hero(flow)
+			flow.hero_fell(running)
+			assert_eq(flow.step(), IntroFlow.Step.WATCH if running else IntroFlow.Step.START_WAVE)
+
+
+func test_a_hero_down_when_the_tower_is_built_is_not_asked_for() -> void:
+	var flow := _flow()
+	flow.notify(IntroFlow.Event.NEXT)
+	flow.hero_fell(false)
+	assert_eq(flow.step(), IntroFlow.Step.PICK_SOCKET)
+	flow.notify(IntroFlow.Event.TOWER_BUILT)
+	assert_eq(flow.step(), IntroFlow.Step.START_WAVE)
+
+
+func test_a_hero_that_rose_before_the_tower_gets_its_steps() -> void:
+	var flow := _flow()
+	flow.notify(IntroFlow.Event.NEXT)
+	flow.hero_fell(false)
+	flow.notify(IntroFlow.Event.HERO_ROSE)
+	flow.notify(IntroFlow.Event.TOWER_BUILT)
+	assert_eq(flow.step(), IntroFlow.Step.SELECT_HERO)
