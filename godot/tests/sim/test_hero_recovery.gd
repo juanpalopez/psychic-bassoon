@@ -133,6 +133,13 @@ func test_just_outside_the_radius_is_the_normal_rate() -> void:
 	assert_almost_eq(game.hero.hp, 100.0 + _gain(float(_recovery().share)), 1e-9)
 
 
+func test_the_radius_is_measured_along_both_axes() -> void:
+	var game := _hurt(0.0)
+	game.hero.y += float(_recovery().heartstone_radius) + 0.01
+	_fight(game, 1)
+	assert_almost_eq(game.hero.hp, 100.0 + _gain(float(_recovery().share)), 1e-9)
+
+
 func test_the_knight_at_home_is_inside_the_radius() -> void:
 	var game := _game()
 	var at := Vector2(game.hero.x, game.hero.y)
