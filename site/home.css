@@ -774,6 +774,9 @@ h2 {
     grid-template-columns: 1fr;
     gap: 28px;
   }
+  .gallery {
+    grid-template-columns: 1fr;
+  }
   .features li:nth-child(3) {
     border-left: 0;
     padding-left: 0;
@@ -790,9 +793,6 @@ h2 {
   .features li {
     border-left: 0;
     padding: 0;
-  }
-  .gallery {
-    grid-template-columns: 1fr;
   }
   .gallery figure:first-child {
     grid-row: auto;
