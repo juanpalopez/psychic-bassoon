@@ -18,7 +18,10 @@ const REACH := 0.5
 ## `radius` cells of the standing hero get `attack_speed` and `regen`, both shares; the hero's
 ## aura does not add to itself, and it adds to a Kitchen Mess Tent's) and `blade_whirl` (the
 ## active: `damage` physical to every ground foe within `radius` cells of the hero's edge, then
-## `cooldown` seconds before the next). Interim numbers, tuned later with headless runs (#452).
+## `cooldown` seconds before the next) and `recovery` (#764: once no blow has cost health for
+## `wait` seconds a standing hero gets `share` of its full health back a second, or
+## `heartstone_share` instead within `heartstone_radius` cells of where foes leak). Interim
+## numbers, tuned later with headless runs (#452).
 const DEFS := {
 	KNIGHT:
 	{
@@ -32,5 +35,7 @@ const DEFS := {
 		"respawn": 15.0,
 		"rally_cry": {"radius": 3.0, "attack_speed": 0.15, "regen": 0.1},
 		"blade_whirl": {"radius": 1.0, "damage": 80.0, "cooldown": 15.0},
+		"recovery":
+		{"wait": 3.0, "share": 0.02, "heartstone_share": 0.08, "heartstone_radius": 4.0},
 	},
 }

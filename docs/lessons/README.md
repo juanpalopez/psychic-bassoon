@@ -9,6 +9,7 @@ Short records so later runs do not relearn the same thing. Decisions record what
 | Date | Type | Title | Area | Promote | Promoted to |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-27 | decision | Reserve all rights to the code and art while the repo stays public | process | none | CLAUDE.md, LICENSE |
+| 2026-12-27 | decision | Heroes recover health slowly, faster near the Heartstone | sim | none | GDD.md, UNIT_ROSTER.md |
 | 2026-12-26 | lesson | Share built maps in a test script, and refresh the test times when shards drift apart | ci | none | docs/lessons/2026-12-26-refresh-gut-times.md |
 | 2026-12-26 | decision | In the open valley, build anywhere in real time and fight swarms | sim | none | docs/lessons/2026-12-26-build-anywhere-in-real-time.md |
 | 2026-12-26 | decision | Build the open-valley redesign beside today's game, in `stronghold/` folders | process | none | docs/lessons/2026-12-26-stronghold-beside-the-game.md |

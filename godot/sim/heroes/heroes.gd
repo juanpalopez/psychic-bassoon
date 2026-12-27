@@ -150,12 +150,14 @@ static func step(game: GameState) -> void:
 
 ## One tick of the hero's fighting, after the foes have walked: a fallen hero waits to return;
 ## a standing one takes the nearest free foe in reach and trades blows with it; a foe it broke off
-## from keeps striking while the hero stays in its reach.
+## from keeps striking while the hero stays in its reach. Then it gets some health back.
 static func fight(game: GameState) -> void:
 	var hero := game.hero
 	if hero == null:
 		return
 	hero.ability_cooldown = maxf(0.0, hero.ability_cooldown - Game.TICK_SECONDS)
+	# before the blows, so one that lands this tick keeps the whole wait
+	hero.recover_wait = maxf(0.0, hero.recover_wait - Game.TICK_SECONDS)
 	if not hero.alive:
 		_wait_to_return(game, hero)
 		return
@@ -177,12 +179,29 @@ static func fight(game: GameState) -> void:
 			Melee.release(held, hero)
 	if hero.hp <= 0.0:
 		_fall(game, hero)
+	else:
+		_recover(game, hero)
+
+
+## The health a hero left alone gets back this tick.
+static func _recover(game: GameState, hero: Hero) -> void:
+	if hero.recover_wait > RULES.TIMER_EPSILON or hero.hp >= hero.max_hp:
+		return
+	var recovery: Dictionary = HEROES.DEFS[hero.type].recovery
+	var leak := game.routes[0].position_at(game.routes[0].total)
+	var dx := leak.x - hero.x
+	var dy := leak.y - hero.y
+	var radius := float(recovery.heartstone_radius)
+	var near := dx * dx + dy * dy <= radius * radius
+	var share := float(recovery.heartstone_share if near else recovery.share)
+	hero.hp = minf(hero.max_hp, hero.hp + hero.max_hp * share * Game.TICK_SECONDS)
 
 
 static func _fall(game: GameState, hero: Hero) -> void:
 	Melee.fall(hero, Melee.held_foe(game, hero), float(HEROES.DEFS[hero.type].respawn))
 	hero.path = [] as Array[Vector2i]
 	hero.chaser_id = -1
+	hero.recover_wait = 0.0
 	game.events.append(GameEvent.of(GameEvent.Kind.HERO_FELL))
 
 
@@ -206,6 +225,7 @@ static func _chase(game: GameState, hero: Hero) -> int:
 static func _take_a_blow(hero: Hero, foe: Foe) -> void:
 	if Melee.foe_strikes(foe) and not Melee.blind_miss(foe):
 		hero.hp -= Melee.blow(foe, float(hero.armor))
+		hero.recover_wait = float(HEROES.DEFS[hero.type].recovery.wait)
 
 
 static func _take_a_foe(game: GameState, hero: Hero) -> Foe:

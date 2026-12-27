@@ -469,3 +469,39 @@ The owner's numbers: Corrugated Orc speed 0.57 to 0.75, Cardboard Golem 0.42 to 
 | guardMix | 30.6 | 9 | 36.4 | 180 (11, 69, 100) |
 
 The owner chose 100 health on 2026-12-26. The mortar-heavy build passes its floor with no margin, mostly losing to Moths, and the median is about 3 minutes under the 33 minute goal.
+
+## Hero recovery (2026-12-27, #764)
+
+Recovery: 3 s after the last blow that cost health, 2% of full health a second, 8% within 4 cells of where foes leak. The bot never moves the Knight, so it stays at the Heartstone. `scripts/balance_sweep.py`, game board, seeds 1 to 16, five builds (80 games a side):
+
+| build | wins of 16, before / after | mean Heartstone health, before / after |
+| --- | --- | --- |
+| spoolOnly | 16 / 16 | 15.1 / 15.2 |
+| mortarHeavy | 3 / 3 | 2.5 / 2.5 |
+| prismHeavy | 12 / 12 | 11.2 / 11.5 |
+| mix | 12 / 12 | 12.4 / 12.4 |
+| guardMix | 9 / 9 | 8.8 / 8.8 |
+
+A scratch script (not in the repo) posted the Knight on the road cell halfway from spawn to Heartstone and let the mix bot build, on 16 seeds for each row. It never used Blade Whirl. A retreat starts under 30% health and ends at full health. "Away" is time not standing at the post, fallen or walking, and includes the first walk there (about 12 s one way).
+
+| 15 towers | waves cleared | Heartstone health | falls a game (max) | away (s) |
+| --- | --- | --- | --- | --- |
+| no recovery, stays | 18.1 | 10.9 | 1.75 (5) | 59 |
+| recovery, stays until falling | 18.1 | 10.9 | 0.25 (2) | 18 |
+| recovery, retreats | 18.1 | 10.9 | 0.00 (0) | 42 |
+| recovery, never leaves the Heartstone | 18.6 | 12.4 | 0.00 (0) | all |
+
+| 6 towers | waves cleared | Heartstone health | falls a game (max) | away (s) |
+| --- | --- | --- | --- | --- |
+| no recovery, stays | 16.3 | 6.6 | 0.81 (4) | 34 |
+| recovery, stays until falling | 16.3 | 6.6 | 0.25 (2) | 18 |
+| recovery, retreats | 16.3 | 6.6 | 0.00 (0) | 28 |
+| recovery, never leaves the Heartstone | 17.6 | 9.1 | 0.00 (0) | all |
+
+In the sweep the Knight at the Heartstone never has to move and the feature barely shows: the only change in wins or waves of 80 games is that one mortarHeavy game reaches wave 18 instead of 17.
+
+Reading of the posted rows (recovery while staying put and staying until falling are the same case here; the Heartstone row is extra):
+
+- Retreating does not beat falling. It costs 42 s away a game against 18 s for staying put (28 s against 18 s with 6 towers), with the same waves and Heartstone health, and retreats are about four times as frequent as falls with 15 towers (1.06 against 0.25 a game), about twice with 6 (0.56 against 0.25). One retreat (about 29 s) is also no shorter than one fall (about 27 s): two walks of 12 s and the heal against 15 s and one walk. Even an instant heal would win by about 3 s, so `heartstone_share` cannot fix it. A `respawn` of 25 s (fall about 37 s) would, but it is outside this ticket; not tested.
+- Staying put with recovery cuts falls from 1.75 to 0.25 a game (games with a fall from 11 of 16 to 3). Halving `share` to 0.01 gave the same 0.25 falls on the 15-tower row, so the quiet stretches are long enough at either rate; a longer `wait` or a far smaller `share` are the levers left, not tested.
+- At this post, falls and retreats change no wave count or Heartstone health.

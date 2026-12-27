@@ -153,6 +153,9 @@ static func snapshot(game: GameState) -> Dictionary:
 		"pending": game.pending.size(),
 		"events": game.events.size(),
 	}
+	# only while the hero waits, so the goldens of games where no blow lands stay as they are
+	if game.hero != null and game.hero.recover_wait > 0.0:
+		state["heroWait"] = game.hero.recover_wait
 	# only when a foe has a skill, so the goldens of games without one stay as they are
 	var skills := []
 	for foe in game.foes:
