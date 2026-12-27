@@ -469,3 +469,33 @@ The owner's numbers: Corrugated Orc speed 0.57 to 0.75, Cardboard Golem 0.42 to 
 | guardMix | 30.6 | 9 | 36.4 | 180 (11, 69, 100) |
 
 The owner chose 100 health on 2026-12-26. The mortar-heavy build passes its floor with no margin, mostly losing to Moths, and the median is about 3 minutes under the 33 minute goal.
+
+## Hero recovery (2026-12-27, #764)
+
+Recovery: 3 s after the last blow that cost health, 2% of full health a second, 8% within 4 cells of where foes leak. The bot never moves the Knight, so it stays at the Heartstone. `scripts/balance_sweep.py`, game board, seeds 1 to 16, five builds (80 games a side):
+
+| build | wins of 16, before / after | mean Heartstone health, before / after |
+| --- | --- | --- |
+| spoolOnly | 16 / 16 | 15.1 / 15.2 |
+| mortarHeavy | 3 / 3 | 2.5 / 2.5 |
+| prismHeavy | 12 / 12 | 11.2 / 11.5 |
+| mix | 12 / 12 | 12.4 / 12.4 |
+| guardMix | 9 / 9 | 8.8 / 8.8 |
+
+A scratch script (not in the repo) posted the Knight on the road cell halfway from spawn to Heartstone and let the mix bot build, on 16 seeds for each row. It never used Blade Whirl. A retreat starts under 30% health and ends at full health. "Away" is time not standing at the post, fallen or walking, and includes the first walk there (about 12 s one way).
+
+| 15 towers | waves cleared | Heartstone health | falls a game (max) | away (s) |
+| --- | --- | --- | --- | --- |
+| no recovery, stays | 18.1 | 10.9 | 1.75 (5) | 59 |
+| recovery, stays until falling | 18.1 | 10.9 | 0.25 (2) | 18 |
+| recovery, retreats | 18.1 | 10.9 | 0.00 (0) | 42 |
+| recovery, never leaves the Heartstone | 18.6 | 12.4 | 0.00 (0) | all |
+
+| 6 towers | waves cleared | Heartstone health | falls a game (max) | away (s) |
+| --- | --- | --- | --- | --- |
+| no recovery, stays | 16.3 | 6.6 | 0.81 (4) | 34 |
+| recovery, stays until falling | 16.3 | 6.6 | 0.25 (2) | 18 |
+| recovery, retreats | 16.3 | 6.6 | 0.00 (0) | 28 |
+| recovery, never leaves the Heartstone | 17.6 | 9.1 | 0.00 (0) | all |
+
+Reading: a retreat costs about as much time away as a fall or slightly more (about 29 s against 27 s), because the two walks outweigh the faster heal, so the start numbers do not yet make retreating better than falling. Staying put with recovery removes most falls. At this post, falls and retreats change no wave count or Heartstone health.
