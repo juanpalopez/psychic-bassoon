@@ -228,7 +228,7 @@ papercraft-kingdom-defense/   # the repo is still psychic-bassoon
 - All balance numbers live in `godot/content`.
 - Conventional Commits, small PRs, `main` always releasable.
 - Git LFS for binary sources; only compressed GLBs ship.
-- MIT for code; each art source keeps its terms (CC0 packs; the owner's own models stay all rights reserved).
+- All rights reserved for the code and the owner's art (`LICENSE`, owner 2026-12-27; it was MIT); each outside source keeps its terms (CC0 packs, OFL fonts, GUT under MIT).
 
 ## CI/CD pipeline
 
@@ -427,7 +427,7 @@ A1 and A2 can start now (map generation, game state and commands are ported); A3
 2. Audio and music (decision from the open questions).
 3. Performance and loading pass on real devices; 30 fps fallback with reduced effects.
 4. README with key art and a short play guide; link from the personal site.
-5. Final licence check: `assets/CREDITS.md` complete, MIT for code; each art source keeps its terms (CC0 packs, the owner's own models).
+5. Final licence check: `assets/CREDITS.md` complete, all rights reserved for the code and the owner's art; each outside source keeps its terms (CC0 packs, OFL fonts, GUT under MIT).
 6. iOS export: Apple Developer account, signing, input and safe areas, store listing. Android only if the owner asks.
 
 **Gate checklist**
