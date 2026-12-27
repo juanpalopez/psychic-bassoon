@@ -8,6 +8,27 @@
       name="description"
       content="Kingdom of the Fold is a tower defense in a valley folded from paper and card. Now in alpha: download it free for Windows, macOS or Linux."
     />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://juanpalopez.github.io/psychic-bassoon/"
+    />
+    <meta property="og:title" content="Kingdom of the Fold" />
+    <meta
+      property="og:description"
+      content="A tower defense where the whole kingdom is made of paper. Free alpha for Windows, macOS and Linux."
+    />
+    <meta
+      property="og:image"
+      content="https://juanpalopez.github.io/psychic-bassoon/img/share.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta
+      property="og:image:alt"
+      content="Paper towers and a knight hold a stone road against a cardboard golem, orcs, goblins and moths."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="preload"
       href="fonts/alegreya-latin-900-normal.woff2"
@@ -24,6 +45,7 @@
         <nav aria-label="Sections">
           <ul>
             <li><a href="#towers">Towers</a></li>
+            <li><a href="#knight">Knight</a></li>
             <li><a href="#foes">Foes</a></li>
             <li><a href="#install">Install</a></li>
           </ul>
@@ -61,15 +83,15 @@
           </div>
           <figure class="window">
             <img
-              src="img/valley-game.webp"
-              width="961"
-              height="505"
-              alt="Towers on grassy terraces beside a winding road, with a rope bridge over a river and the red Heartstone at the far end."
+              src="img/battle.webp"
+              width="1440"
+              height="810"
+              alt="A paper knight, guards and towers fight a cardboard golem, orcs, goblins, moths and an ink shaman on a stone road."
             />
             <p class="pin" aria-hidden="true">
               <span>Foes on the river road!</span>
             </p>
-            <figcaption>Look-development render of the valley.</figcaption>
+            <figcaption>A staged battle, in-game.</figcaption>
           </figure>
         </div>
       </section>
@@ -127,7 +149,13 @@
           <div class="towers">
             <article class="tower">
               <div class="tower__art">
-                <img src="img/tower-spool-guard.svg" alt="" />
+                <img
+                  src="img/tower-spool-guard.webp"
+                  width="520"
+                  height="390"
+                  loading="lazy"
+                  alt=""
+                />
               </div>
               <div class="tower__body">
                 <h3>Spool Guard</h3>
@@ -140,7 +168,13 @@
             </article>
             <article class="tower tower--mortar">
               <div class="tower__art">
-                <img src="img/tower-thimble-mortar.svg" alt="" />
+                <img
+                  src="img/tower-thimble-mortar.webp"
+                  width="520"
+                  height="390"
+                  loading="lazy"
+                  alt=""
+                />
               </div>
               <div class="tower__body">
                 <h3>Thimble Mortar</h3>
@@ -150,7 +184,13 @@
             </article>
             <article class="tower tower--prism">
               <div class="tower__art">
-                <img src="img/tower-prism-spire.svg" alt="" />
+                <img
+                  src="img/tower-prism-spire.webp"
+                  width="520"
+                  height="390"
+                  loading="lazy"
+                  alt=""
+                />
               </div>
               <div class="tower__body">
                 <h3>Prism Spire</h3>
@@ -163,7 +203,13 @@
             </article>
             <article class="tower tower--tent">
               <div class="tower__art">
-                <img src="img/tower-guard-tent.svg" alt="" />
+                <img
+                  src="img/tower-guard-tent.webp"
+                  width="520"
+                  height="390"
+                  loading="lazy"
+                  alt=""
+                />
               </div>
               <div class="tower__body">
                 <h3>Guard Tent</h3>
@@ -176,7 +222,13 @@
             </article>
             <article class="tower tower--mess">
               <div class="tower__art">
-                <img src="img/tower-mess-tent.svg" alt="" />
+                <img
+                  src="img/tower-mess-tent.webp"
+                  width="520"
+                  height="390"
+                  loading="lazy"
+                  alt=""
+                />
               </div>
               <div class="tower__body">
                 <h3>Kitchen Mess Tent</h3>
@@ -184,6 +236,39 @@
                 <p class="paths">Iron Rations or Gourmet Frenzy</p>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="knight" aria-labelledby="knight-h">
+        <div class="wrap knight">
+          <img
+            src="img/knight.webp"
+            width="960"
+            height="720"
+            loading="lazy"
+            alt="The Knight of Cardboard on the road, with a blue crown shield and a paper sword."
+          />
+          <div>
+            <h2 id="knight-h">Lead the Knight of Cardboard</h2>
+            <p>
+              Your hero walks the valley with you. Pick the Knight, then the
+              spot to hold, and foes on the road stop to fight.
+            </p>
+            <ul>
+              <li>
+                <strong>Rally Cry:</strong> towers and guards near the Knight
+                attack faster.
+              </li>
+              <li>
+                <strong>Blade Whirl:</strong> one spin hits every ground foe
+                around the Knight.
+              </li>
+              <li>
+                <strong>Never gone for long:</strong> a fallen Knight stands up
+                again at the Heartstone.
+              </li>
+            </ul>
           </div>
         </div>
       </section>
@@ -199,11 +284,25 @@
           </div>
           <ul class="foes">
             <li>
+              <img
+                src="img/foe-scrap-goblin.webp"
+                width="520"
+                height="390"
+                loading="lazy"
+                alt=""
+              />
               <h3>Scrap Goblin</h3>
               <span class="kind">Swarm</span>
               <p>Fast and flimsy. Splash from a Thimble Mortar clears them.</p>
             </li>
             <li>
+              <img
+                src="img/foe-corrugated-orc.webp"
+                width="520"
+                height="390"
+                loading="lazy"
+                alt=""
+              />
               <h3>Corrugated Orc</h3>
               <span class="kind">Armoured</span>
               <p>
@@ -211,16 +310,37 @@
               </p>
             </li>
             <li>
+              <img
+                src="img/foe-razor-moth.webp"
+                width="520"
+                height="390"
+                loading="lazy"
+                alt=""
+              />
               <h3>Razor Moth</h3>
               <span class="kind">Flying</span>
               <p>Flies over the guards. The Spool Guard brings it down.</p>
             </li>
             <li>
+              <img
+                src="img/foe-ink-shaman.webp"
+                width="520"
+                height="390"
+                loading="lazy"
+                alt=""
+              />
               <h3>Ink Shaman</h3>
               <span class="kind">Support</span>
               <p>Heals the foes around it. Stop it first.</p>
             </li>
             <li>
+              <img
+                src="img/foe-cardboard-golem.webp"
+                width="520"
+                height="390"
+                loading="lazy"
+                alt=""
+              />
               <h3>Cardboard Golem</h3>
               <span class="kind">Boss</span>
               <p>A walking shipping box that spills goblins when it falls.</p>
@@ -229,45 +349,46 @@
         </div>
       </section>
 
-      <section class="band paper" aria-labelledby="workshop">
+      <section class="band paper" aria-labelledby="valley">
         <div class="wrap">
           <div class="section-head">
-            <h2 id="workshop">From the workshop</h2>
+            <h2 id="valley">A valley of paper and card</h2>
             <p>
-              The valley as it is being folded: terraces, corrugated cliffs, a
-              river and its bridges.
+              The road leaves the ink portal, splits over two bridges and ends
+              at the Heartstone. These pictures come from the game, with battles
+              set up to show it.
             </p>
           </div>
           <div class="gallery">
             <figure>
               <img
-                src="img/valley-overview.webp"
-                width="961"
-                height="505"
+                src="img/play.webp"
+                width="1280"
+                height="720"
                 loading="lazy"
-                alt="The valley from above: terraces stepping down to a river gorge."
+                alt="The game screen in wave 12: Buttons, Heartstone health, a small map, and towers firing at foes on the road."
               />
-              <figcaption>The valley, zoomed out.</figcaption>
+              <figcaption>On the road, with the game buttons.</figcaption>
             </figure>
             <figure>
               <img
-                src="img/valley-game.webp"
-                width="961"
-                height="505"
+                src="img/valley.webp"
+                width="1280"
+                height="720"
                 loading="lazy"
-                alt="Towers along the road at the game camera."
+                alt="The whole valley from above, from the purple portal to the red Heartstone, with a river across the road."
               />
-              <figcaption>At the game camera.</figcaption>
+              <figcaption>The whole valley, zoomed out.</figcaption>
             </figure>
             <figure>
               <img
-                src="img/valley-bridge.webp"
-                width="961"
-                height="505"
+                src="img/portal.webp"
+                width="1280"
+                height="720"
                 loading="lazy"
-                alt="A plank and rope bridge over the river."
+                alt="A cardboard golem and other foes walk out of a purple portal between crystals."
               />
-              <figcaption>The rope bridge.</figcaption>
+              <figcaption>Foes come out of the ink portal.</figcaption>
             </figure>
           </div>
         </div>
