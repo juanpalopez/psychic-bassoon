@@ -24,6 +24,7 @@ static func step(state: StrongholdState, delta: float) -> void:
 
 static func hurt(guard: StrongholdGuard, damage: float) -> void:
 	guard.hp = maxf(0.0, guard.hp - damage)
+	guard.heal_wait = RULES.HEAL_WAIT
 	if guard.hp <= 0.0 and guard.alive():
 		guard.down_for = RULES.GUARD.back_after
 		guard.foe_id = -1

@@ -171,6 +171,7 @@ static func hurt(state: StrongholdState, building: StrongholdBuilding, damage: f
 	if not building.standing:
 		return
 	building.hp = maxf(0.0, building.hp - damage)
+	building.heal_wait = RULES.HEAL_WAIT
 	if building.hp > 0.0:
 		return
 	building.standing = false

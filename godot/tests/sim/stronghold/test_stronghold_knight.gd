@@ -139,17 +139,6 @@ func test_what_they_kill_strikes_no_more() -> void:
 	assert_eq(state.foes.size(), 0)
 
 
-func test_they_mend_by_day_only() -> void:
-	var state := Stronghold.create(1)
-	state.knight.hp = 50.0
-	StrongholdKit.run(state, 1.0)
-	assert_almost_eq(state.knight.hp, 50.0 + RULES.KNIGHT.mends, 0.5)
-	state = StrongholdKit.quiet_night()
-	state.knight.hp = 50.0
-	StrongholdKit.run(state, 1.0)
-	assert_eq(state.knight.hp, 50.0)
-
-
 func test_the_whirl_is_a_command() -> void:
 	var state := StrongholdKit.quiet_night()
 	StrongholdKit.do(state, StrongholdCommand.whirl())

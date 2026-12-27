@@ -138,6 +138,12 @@ const GROUP_SPREAD := 1.8
 const WALK_SPREAD := 0.35
 const CROWD_PUSH := 0.25
 
+## Buildings (but not the castle or stakes), the Knight and guards heal by this share of their
+## health a second, once nobody struck them for `HEAL_WAIT` seconds.
+const HEAL_WAIT := 5.0
+const BUILDINGS_HEAL := 0.02
+const UNITS_HEAL := 0.05
+
 ## The Knight: the player sends them anywhere, and they strike every foe in reach by themselves.
 ## Sent after a foe they stop `stand_off` from its edge, look for a new way round cliffs every
 ## `look_again` seconds, and when it falls go on to the next foe within `next_foe` cells.
@@ -150,7 +156,6 @@ const KNIGHT := {
 	"stand_off": 1.0,
 	"next_foe": 5.0,
 	"look_again": 0.5,
-	"mends": 12.0,
 	"back_after": 10.0,
 	"whirl_damage": 60.0,
 	"whirl_reach": 3.0,

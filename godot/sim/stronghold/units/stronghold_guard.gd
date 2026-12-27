@@ -10,6 +10,8 @@ var y: float = 0.0
 var post := Vector2.ZERO
 var hp: float = 0.0
 var max_hp: float = 0.0
+## Seconds until it begins to heal after a blow.
+var heal_wait: float = 0.0
 var cooldown: float = 0.0
 ## Seconds until a fallen guard is back.
 var down_for: float = 0.0
