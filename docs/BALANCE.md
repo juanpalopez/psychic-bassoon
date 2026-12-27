@@ -498,4 +498,10 @@ A scratch script (not in the repo) posted the Knight on the road cell halfway fr
 | recovery, retreats | 16.3 | 6.6 | 0.00 (0) | 28 |
 | recovery, never leaves the Heartstone | 17.6 | 9.1 | 0.00 (0) | all |
 
-Reading: a retreat costs about as much time away as a fall or slightly more (about 29 s against 27 s), because the two walks outweigh the faster heal, so the start numbers do not yet make retreating better than falling. Staying put with recovery removes most falls. At this post, falls and retreats change no wave count or Heartstone health.
+In the sweep the Knight at the Heartstone never has to move and the feature barely shows: the only change in wins or waves of 80 games is that one mortarHeavy game reaches wave 18 instead of 17.
+
+Reading of the posted rows (recovery while staying put and staying until falling are the same case here; the Heartstone row is extra):
+
+- Retreating does not beat falling. It costs 42 s away a game against 18 s for staying put (28 s against 18 s with 6 towers), with the same waves and Heartstone health, and the Knight retreats about four times as often as it would have fallen. One retreat (about 29 s) is also no shorter than one fall (about 27 s): two walks of 12 s and the heal against 15 s and one walk. Even an instant heal would win by about 3 s, so `heartstone_share` cannot fix it. A `respawn` of 25 s (fall about 37 s) would, but it is outside this ticket; not tested.
+- Staying put with recovery cuts falls from 1.75 to 0.25 a game (games with a fall from 11 of 16 to 3). Halving `share` to 0.01 gave the same 0.25 falls on the 15-tower row, so the quiet stretches are long enough at either rate; a longer `wait` or a far smaller `share` are the levers left, not tested.
+- At this post, falls and retreats change no wave count or Heartstone health.
