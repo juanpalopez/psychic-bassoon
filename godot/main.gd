@@ -48,6 +48,7 @@ var _card := TowerCard.new()
 var _hero_view := HeroView.new()
 var _hero_selected := false
 var _whirl := HeroAbilityButton.new()
+var _hero_button := HeroSelectButton.new()
 var _glow_shown := false
 ## How many foes the phone check keeps walking (the `--stress=` launch argument), 0 for none.
 var _stress_foes := 0
@@ -143,6 +144,8 @@ func _ready() -> void:
 	$Hud.add_child(_minimap)
 	$Hud.add_child(_whirl)
 	_whirl.cast_requested.connect(_on_whirl)
+	$Hud.add_child(_hero_button)
+	_hero_button.toggle_requested.connect(_on_hero_button)
 	_minimap.jump_requested.connect(_on_minimap_jump)
 	$Hud.add_child(_fps)
 	_read_phone_check_params()
@@ -225,7 +228,9 @@ func _process(delta: float) -> void:
 	_menu.set_buttons(_game.buttons)
 	_close_if_zoomed_out()
 	_refresh_panel()
-	_whirl.show_hero(_game.hero, _menu.visible or _panel.visible, _speed.paused)
+	var covered := _menu.visible or _panel.visible
+	_whirl.show_hero(_game.hero, covered, _speed.paused)
+	_hero_button.show_hero(_game.hero, _hero_selected, covered)
 	_message_left = maxf(0.0, _message_left - delta)
 	_message.visible = _message_left > 0.0
 	_top_bar.show_state(_game)
@@ -344,7 +349,7 @@ func _on_tap(position: Vector2) -> void:
 func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 	var hero := _game.hero
 	if hero == null or not hero.alive:
-		_hero_selected = false
+		_select_hero(false)
 		return false
 	var on_hero := HeroPick.hits_hero(
 		position, _hero_on_screen(hero, 0.0), _hero_on_screen(hero, 1.0), tap_pixels()
@@ -352,10 +357,9 @@ func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 	var walkable := cell != BoardSpace.NO_CELL and _game.hero_graph.is_open(cell)
 	match HeroPick.resolve(on_hero, _hero_selected, walkable):
 		HeroPick.Action.SELECT:
-			select_cell(BoardSpace.NO_CELL)
-			_hero_selected = true
+			_select_hero(true)
 		HeroPick.Action.DESELECT:
-			_hero_selected = false
+			_select_hero(false)
 			return on_hero
 		HeroPick.Action.MOVE:
 			_note_if_paused()
@@ -363,6 +367,25 @@ func _tap_hero(position: Vector2, cell: Vector2i) -> bool:
 		_:
 			return false
 	return true
+
+
+## The one way the hero is selected or let go, for a tap on the map and for the HUD button.
+## Selecting drops any selected socket.
+func _select_hero(on: bool) -> void:
+	if on == _hero_selected:
+		return
+	if on:
+		select_cell(BoardSpace.NO_CELL)
+	_hero_selected = on
+
+
+## The hero button: selects or lets go; the camera stays where it is.
+func _on_hero_button() -> void:
+	if _game.hero == null or not _game.hero.alive:
+		return
+	# a socket the camera was flying to would open its build bar over the choice
+	_rig.cancel_flight()
+	_select_hero(not _hero_selected)
 
 
 ## Where the hero is drawn on screen, `share` of the way from its feet (0) to its head (1).
@@ -376,7 +399,7 @@ func _hero_on_screen(hero: Hero, share: float = 0.5) -> Vector2:
 ## Draws the hero; a hero that fell is no longer selected.
 func _sync_hero(game_seconds: float) -> void:
 	if _game.hero == null or not _game.hero.alive:
-		_hero_selected = false
+		_select_hero(false)
 	var foe := Melee.held_foe(_game, _game.hero) if _game.hero != null else null
 	var seen := _drawn_cells(foe.id) if foe != null else Vector2.INF
 	_hero_view.sync(_game.hero, _board.surface_height, _hero_selected, foe, game_seconds, seen)
@@ -553,7 +576,7 @@ func _start(map_seed: int) -> void:
 	_minimap.bind(_game)
 	_hold.reset()
 	_guards.reset()
-	_hero_selected = false
+	_select_hero(false)
 	select_cell(BoardSpace.NO_CELL)
 	_game_over.close()
 	_speed = GameSpeed.new()

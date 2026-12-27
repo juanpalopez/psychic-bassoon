@@ -28,3 +28,8 @@ const BOTTOM_CLEAR := EDGE + ROW + GAP
 static func ability_rect(canvas: Vector2) -> Rect2:
 	var at := Vector2(canvas.x - EDGE - ROW, canvas.y - BOTTOM_CLEAR - ROW)
 	return Rect2(at, Vector2(ROW, ROW))
+
+
+## The hero's select button, in the bottom-right corner under the ability button.
+static func hero_rect(canvas: Vector2) -> Rect2:
+	return Rect2(canvas - Vector2.ONE * (EDGE + ROW), Vector2(ROW, ROW))
