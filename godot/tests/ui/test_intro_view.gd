@@ -64,12 +64,16 @@ func test_a_step_that_names_a_control_outlines_it_when_it_is_on_screen() -> void
 	var target := Control.new()
 	target.size = Vector2(120.0, 96.0)
 	add_child_autofree(target)
-	view.target_resolver = func(_name: String) -> Control: return target
+	var names: Array[String] = []
+	view.target_resolver = func(wanted: String) -> Control:
+		names.append(wanted)
+		return target
 	for event in [
 		IntroFlow.Event.NEXT, IntroFlow.Event.SOCKET_SELECTED, IntroFlow.Event.TOWER_BUILT
 	]:
 		flow.notify(event)
 	view.refresh()
+	assert_eq(names.back(), "HeroSelect")
 	assert_true(view.highlight_visible())
 	target.visible = false
 	view.refresh()

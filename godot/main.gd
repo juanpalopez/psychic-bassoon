@@ -226,7 +226,6 @@ func _process(delta: float) -> void:
 	_shots.show_beams(_game, _board.socket_top, _foes.hit_at)
 	_audio.set_music(SoundMap.music_for(_game))
 	_update_launch_button()
-	_sync_intro()
 	_arrows.show_state(_game, _camera)
 	_minimap.refresh(_rig.pan, delta)
 	_menu.set_buttons(_game.buttons)
@@ -236,6 +235,8 @@ func _process(delta: float) -> void:
 	var covered := _menu.visible or _panel.visible or _game.over or _game.won
 	_whirl.show_hero(_game.hero, covered, _speed.paused)
 	_hero_button.show_hero(_game.hero, _hero_selected, covered)
+	# after the buttons it may outline have been shown or hidden
+	_sync_intro()
 	_message_left = maxf(0.0, _message_left - delta)
 	_message.visible = _message_left > 0.0
 	_top_bar.show_state(_game)
@@ -382,6 +383,7 @@ func _select_hero(on: bool) -> void:
 	if on:
 		select_cell(BoardSpace.NO_CELL)
 	_hero_selected = on
+	_flow.notify(IntroFlow.Event.HERO_SELECTED if on else IntroFlow.Event.HERO_LET_GO)
 
 
 ## The hero button: selects or lets go; the camera stays where it is.
@@ -694,10 +696,17 @@ func _on_tower_chosen(tower: String) -> void:
 	select_cell(BoardSpace.NO_CELL)
 
 
-## The intro moves on when the player builds a tower, starts a wave or clears it.
+## The intro moves on when the player builds a tower, orders the hero, starts a wave or
+## clears it.
 func _tell_intro(event: GameEvent) -> void:
 	if event.kind == GameEvent.Kind.TOWER_BUILT:
 		_flow.notify(IntroFlow.Event.TOWER_BUILT)
+	elif event.kind == GameEvent.Kind.HERO_ORDERED:
+		_flow.notify(IntroFlow.Event.HERO_ORDERED)
+	elif event.kind == GameEvent.Kind.HERO_FELL:
+		_flow.hero_fell(_game.running)
+	elif event.kind == GameEvent.Kind.HERO_ROSE:
+		_flow.notify(IntroFlow.Event.HERO_ROSE)
 	elif event.kind == GameEvent.Kind.WAVE_LAUNCHED:
 		_flow.notify(IntroFlow.Event.WAVE_LAUNCHED)
 	elif event.kind == GameEvent.Kind.WAVE_CLEARED:
@@ -824,7 +833,7 @@ func _url_param(param_name: String) -> Variant:
 func _start_intro() -> void:
 	# started from the Menu: close it, or the tour's first tap on the board only closes it
 	_menu_button.button_pressed = false
-	_flow.start()
+	_flow.start(_game.hero != null and _game.hero.alive, _hero_selected)
 	# the tour speaks in the minimap's margin
 	_minimap.visible = false
 	_tell_page_tour(true)

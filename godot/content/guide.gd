@@ -33,6 +33,20 @@ const INTRO := {
 		),
 		"target": "",
 	},
+	"select_hero":
+	{
+		"text": "The Knight of Cardboard is your hero. Tap the Knight button to select " + "them.",
+		"target": "HeroSelect",
+	},
+	"send_hero":
+	{
+		"text":
+		(
+			"Now tap the road near your tower. The Knight walks there and fights the "
+			+ "raiders who come close."
+		),
+		"target": "",
+	},
 	"start_wave":
 	{
 		"text": "Your tower is ready. Press Start wave to send the first raiders.",
@@ -43,7 +57,8 @@ const INTRO := {
 		"text":
 		(
 			"Here they come! Your tower shoots what is in range. Tap it to "
-			+ "upgrade or sell; higher paper reaches further."
+			+ "upgrade or sell; higher paper reaches further. Press Whirl when foes "
+			+ "stand next to the Knight."
 		),
 		"target": "",
 	},

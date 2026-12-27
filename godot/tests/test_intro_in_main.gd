@@ -38,6 +38,18 @@ func _a_socket(main: Node) -> Vector2i:
 	return main.game().map.sockets[0]
 
 
+## Orders the hero one cell along its open ground, and ticks so the sim says so.
+func _send_hero(main: Node) -> void:
+	var game: GameState = main.game()
+	for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var cell: Vector2i = game.hero.cell + step
+		if game.hero_graph.is_open(cell):
+			Game.submit(game, Command.move_hero(cell.x, cell.y))
+			break
+	Game.tick(game)
+	main._after_tick(game)
+
+
 func test_a_headless_run_does_not_start_the_intro_by_itself() -> void:
 	var main := await _main()
 	assert_false(main._flow.is_active())
@@ -80,6 +92,12 @@ func test_building_a_tower_then_starting_and_clearing_a_wave_finishes_the_intro(
 	main._on_tower_chosen("spoolGuard")
 	Game.tick(main.game())
 	main._after_tick(main.game())
+	assert_eq(main._flow.step(), IntroFlow.Step.SELECT_HERO)
+	main._process(0.016)
+	assert_true(view.highlight_visible())
+	main.get_node("Hud/HeroSelect").pressed.emit()
+	assert_eq(main._flow.step(), IntroFlow.Step.SEND_HERO)
+	_send_hero(main)
 	assert_eq(main._flow.step(), IntroFlow.Step.START_WAVE)
 	main.get_node("Hud/LaunchWave").pressed.emit()
 	Game.tick(main.game())
@@ -247,6 +265,8 @@ func test_the_bubble_stays_clear_of_every_other_hud_control_and_most_sockets() -
 		IntroFlow.Event.NEXT,
 		IntroFlow.Event.SOCKET_SELECTED,
 		IntroFlow.Event.TOWER_BUILT,
+		IntroFlow.Event.HERO_SELECTED,
+		IntroFlow.Event.HERO_ORDERED,
 		IntroFlow.Event.WAVE_LAUNCHED,
 		IntroFlow.Event.WAVE_CLEARED
 	]
@@ -260,11 +280,14 @@ func test_the_bubble_stays_clear_of_every_other_hud_control_and_most_sockets() -
 		await get_tree().process_frame
 		var view := _node(main, IntroView) as IntroView
 		main._start_intro()
+		# one frame, so Whirl and the hero button are on screen and checked too
+		main._process(0.0)
+		assert_true((main.get_node("Hud/HeroSelect") as Control).visible)
 		(main.get_node("Hud/MenuButton") as Button).button_pressed = true
 		var message := main.get_node("Hud/Message") as Label
 		message.text = "That is road: build on a socket"
 		message.visible = true
-		# every step: the goal, the five that follow, each checked as it shows
+		# every step, each checked as it shows
 		for i in range(events.size() + 1):
 			view.refresh()
 			await get_tree().process_frame
