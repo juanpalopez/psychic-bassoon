@@ -142,9 +142,12 @@ func _ready() -> void:
 	$Hud.add_child(_card)
 	$Hud.add_child(_arrows)
 	$Hud.add_child(_minimap)
+	# under the guide, the game-over panel and the intro, so they cover the corner buttons
 	$Hud.add_child(_whirl)
+	$Hud.move_child(_whirl, _game_over.get_index())
 	_whirl.cast_requested.connect(_on_whirl)
 	$Hud.add_child(_hero_button)
+	$Hud.move_child(_hero_button, _game_over.get_index())
 	_hero_button.follow_width(_whirl)
 	_hero_button.toggle_requested.connect(_on_hero_button)
 	_minimap.jump_requested.connect(_on_minimap_jump)
@@ -229,7 +232,8 @@ func _process(delta: float) -> void:
 	_menu.set_buttons(_game.buttons)
 	_close_if_zoomed_out()
 	_refresh_panel()
-	var covered := _menu.visible or _panel.visible
+	# the game-over card does not reach the corner, so an ended game hides the buttons itself
+	var covered := _menu.visible or _panel.visible or _game.over or _game.won
 	_whirl.show_hero(_game.hero, covered, _speed.paused)
 	_hero_button.show_hero(_game.hero, _hero_selected, covered)
 	_message_left = maxf(0.0, _message_left - delta)

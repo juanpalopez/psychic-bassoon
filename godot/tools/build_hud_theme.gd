@@ -33,8 +33,8 @@ const MAP_ROAD := Color("#E6D6AC")
 const MAP_SOCKET := Color("#767F52")
 const MAP_FOE := Color("#E0392B")
 const MAP_HERO := Color("#2F7BE0")
-const HEALTH := Color("#4C7A34")
-const HEALTH_BACK := Color("#8E7B5A")
+const HEALTH := Color("#9BD06A")
+const HEALTH_BACK := Color("#2A1F17")
 
 # the paper stack: an edge drawn inside the bottom, then a hard shadow under it
 const EDGE := 4

@@ -11,8 +11,8 @@ const ICONS := {HEROES.KNIGHT: preload("res://assets/icons/hero_knight.png")}
 const ICON_SIZE := 64
 ## The health bar's place, inside the card, above its bottom edge.
 const BAR_SIDE := 12.0
-const BAR_HEIGHT := 8.0
-const BAR_BOTTOM := 10.0
+const BAR_HEIGHT := 11.0
+const BAR_BOTTOM := 9.0
 ## The bar redraws when health moves by one of these steps (about a pixel).
 const HEALTH_STEPS := 64
 
@@ -87,10 +87,18 @@ func seconds_text() -> String:
 	return _seconds.text
 
 
-func _draw() -> void:
+## The health bar's whole track, inside the token.
+func bar_rect() -> Rect2:
 	var at := Vector2(BAR_SIDE, size.y - BAR_BOTTOM - BAR_HEIGHT)
-	var whole := Vector2(size.x - 2.0 * BAR_SIDE, BAR_HEIGHT)
-	draw_rect(Rect2(at, whole), get_theme_color(&"health_back", &"HeroToken"))
-	draw_rect(
-		Rect2(at, Vector2(whole.x * _health, whole.y)), get_theme_color(&"health", &"HeroToken")
-	)
+	return Rect2(at, Vector2(size.x - 2.0 * BAR_SIDE, BAR_HEIGHT))
+
+
+## The part of the track drawn full: the hero's share of its health.
+func fill_rect() -> Rect2:
+	var track := bar_rect()
+	return Rect2(track.position, Vector2(track.size.x * _health, track.size.y))
+
+
+func _draw() -> void:
+	draw_rect(bar_rect(), get_theme_color(&"health_back", &"HeroToken"))
+	draw_rect(fill_rect(), get_theme_color(&"health", &"HeroToken"))
