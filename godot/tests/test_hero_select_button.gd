@@ -35,7 +35,12 @@ func test_it_sits_in_the_bottom_right_corner_under_whirl() -> void:
 		var button := _button(main)
 		var rect := button.get_global_rect()
 		assert_true(button.visible)
-		assert_eq(rect, HudLayout.hero_rect(Vector2(canvas)))
+		var corner := HudLayout.hero_rect(Vector2(canvas))
+		var whirl: Rect2 = main._whirl.get_global_rect()
+		assert_eq(rect.end, corner.end)
+		assert_eq(rect.size.y, corner.size.y)
+		assert_eq(rect.position.x, whirl.position.x, "the same left edge as Whirl")
+		assert_eq(rect.end.x, whirl.end.x, "and the same right edge")
 		assert_gte(rect.size.x * PHONE_POINTS_PER_PIXEL, 44.0)
 		assert_false(rect.intersects(HudLayout.ability_rect(Vector2(canvas))))
 		for other in main.get_node("Hud").get_children():
@@ -117,4 +122,24 @@ func test_the_edge_arrows_stop_above_the_button() -> void:
 	var canvas := Vector2(1280.0, 720.0)
 	var room := EdgeIndicators.new()
 	assert_false(room.room(canvas).intersects(HudLayout.hero_rect(canvas)))
+	room.free()
+
+
+func test_it_keeps_whirls_edges_when_whirls_words_change() -> void:
+	var main := await _main()
+	main.game().hero.ability_cooldown = 15.0
+	main._process(0.0)
+	await get_tree().process_frame
+	var whirl: Rect2 = main._whirl.get_global_rect()
+	assert_eq(_button(main).get_global_rect().position.x, whirl.position.x)
+	main.game().hero.ability_cooldown = 0.0
+	main._process(0.0)
+	await get_tree().process_frame
+	assert_eq(_button(main).get_global_rect().position.x, main._whirl.get_global_rect().position.x)
+
+
+func test_the_edge_arrows_keep_clear_of_the_drawn_button() -> void:
+	var main := await _main()
+	var room := EdgeIndicators.new()
+	assert_false(room.room(Vector2(1280.0, 720.0)).intersects(_button(main).get_global_rect()))
 	room.free()

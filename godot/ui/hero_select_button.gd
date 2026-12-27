@@ -7,8 +7,8 @@ extends Button
 signal toggle_requested
 
 const HEROES := preload("res://content/heroes.gd")
-const ICONS := {HEROES.KNIGHT: preload("res://assets/icons/hero_knight.svg")}
-const ICON_SIZE := 62
+const ICONS := {HEROES.KNIGHT: preload("res://assets/icons/hero_knight.png")}
+const ICON_SIZE := 64
 ## The health bar's place, inside the card, above its bottom edge.
 const BAR_SIDE := 12.0
 const BAR_HEIGHT := 8.0
@@ -38,6 +38,8 @@ func _init() -> void:
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	add_theme_constant_override("icon_max_width", ICON_SIZE)
+	# the portrait is drawn well below its size, so it needs its mipmaps
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_seconds.theme_type_variation = &"HeroSeconds"
 	_seconds.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_seconds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -46,6 +48,14 @@ func _init() -> void:
 	add_child(_seconds)
 	visible = false
 	pressed.connect(func() -> void: toggle_requested.emit())
+
+
+## Keeps the token as wide as `other` draws, so the two in the corner share their left and
+## right edges; the ability button's width changes with its words.
+func follow_width(other: Control) -> void:
+	var fit := func() -> void: offset_left = offset_right - maxf(HudLayout.ROW, other.size.x)
+	other.resized.connect(fit)
+	fit.call()
 
 
 ## Shows `hero`; `covered` hides it while the build bar or the tower panel is open.

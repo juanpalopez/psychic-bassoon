@@ -145,6 +145,7 @@ func _ready() -> void:
 	$Hud.add_child(_whirl)
 	_whirl.cast_requested.connect(_on_whirl)
 	$Hud.add_child(_hero_button)
+	_hero_button.follow_width(_whirl)
 	_hero_button.toggle_requested.connect(_on_hero_button)
 	_minimap.jump_requested.connect(_on_minimap_jump)
 	$Hud.add_child(_fps)

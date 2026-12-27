@@ -93,7 +93,7 @@ Drawn as SVG for the papercraft HUD (Claude Design canvas "Papercraft Kingdom De
 | `icons/close.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
 | `icons/coin.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
 | `icons/flag.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
-| `icons/hero_knight.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
+| `icons/hero_knight.png` | Original, the owner (HUD portrait, rendered from the Knight model `models/heroes/knight_of_cardboard.glb`) | Owned by the owner (all rights reserved) | 192 px, mipmaps |
 | `icons/heart.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
 | `icons/menu.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |
 | `icons/pause.svg` | Original, the owner (HUD icon, drawn with Claude) | Owned by the owner (all rights reserved) | none |

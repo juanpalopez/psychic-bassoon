@@ -5,6 +5,7 @@
 extends SceneTree
 
 const OUT := "res://ui/hud_theme.tres"
+const PALETTE := preload("res://render/paper/terrain_palette.gd")
 const DISPLAY_FONT := "res://assets/fonts/BricolageGrotesque.ttf"
 const HAND_FONT := "res://assets/fonts/PatrickHand-Regular.ttf"
 
@@ -373,11 +374,13 @@ func _indicators(theme: Theme) -> void:
 
 
 ## The hero's token: a cardstock button holding the hero's picture. Selected it sinks and takes
-## a thick gold border all round, so it reads without colour too.
+## a thick border all round, in the teal of the ring under the hero in the world, so it reads
+## without colour too and stays apart from the intro's gold outline.
 func _hero_token(theme: Theme, display: FontFile) -> void:
 	var margin := Vector4(4, 3, 4, 4)
 	var up := _box(CARDSTOCK, CARD_EDGE, EDGE, LIFT, RADIUS, margin)
-	var chosen := _box(NOTE, GOLD, 8, 1, RADIUS + 4, Vector4(4, 6, 4, 1))
+	var ring := Color(PALETTE.HERO_RING, 1.0)
+	var chosen := _box(NOTE, ring, 8, 1, RADIUS + 4, Vector4(4, 6, 4, 1))
 	chosen.set_border_width_all(8)
 	var off := _box(Color(CARDSTOCK, 0.8), Color(CARD_EDGE, 0.8), EDGE, 0, RADIUS, margin)
 	for pair in [["HeroToken", up], ["HeroTokenSelected", chosen]]:
