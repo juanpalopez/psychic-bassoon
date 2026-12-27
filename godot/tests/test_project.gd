@@ -28,6 +28,9 @@ func test_export_presets_are_native_and_carry_no_team_id() -> void:
 	var options := ios + ".options"
 	assert_eq(presets.get_value(options, "application/app_store_team_id"), "")
 	assert_true(presets.get_value(options, "application/export_project_only"))
+	# the engine can reach these, so App Store Connect wants a text for each (TestFlight)
+	for use: String in ["camera", "microphone", "photolibrary"]:
+		assert_ne(str(presets.get_value(options, "privacy/%s_usage_description" % use, "")), "", use)
 
 
 ## Threaded import crashes Godot 4.7.2 now and then: the import threads of the .ogg files
