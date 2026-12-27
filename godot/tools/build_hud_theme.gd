@@ -5,6 +5,7 @@
 extends SceneTree
 
 const OUT := "res://ui/hud_theme.tres"
+const PALETTE := preload("res://render/paper/terrain_palette.gd")
 const DISPLAY_FONT := "res://assets/fonts/BricolageGrotesque.ttf"
 const HAND_FONT := "res://assets/fonts/PatrickHand-Regular.ttf"
 
@@ -32,6 +33,8 @@ const MAP_ROAD := Color("#E6D6AC")
 const MAP_SOCKET := Color("#767F52")
 const MAP_FOE := Color("#E0392B")
 const MAP_HERO := Color("#2F7BE0")
+const HEALTH := Color("#9BD06A")
+const HEALTH_BACK := Color("#2A1F17")
 
 # the paper stack: an edge drawn inside the bottom, then a hard shadow under it
 const EDGE := 4
@@ -63,6 +66,7 @@ func _init() -> void:
 	_panels(theme)
 	_tokens(theme, display)
 	_indicators(theme)
+	_hero_token(theme, display)
 
 	var error := ResourceSaver.save(theme, OUT)
 	print("saved %s: %s" % [OUT, error_string(error)])
@@ -367,3 +371,31 @@ func _indicators(theme: Theme) -> void:
 	var frame := _box(CARDSTOCK, CARD_EDGE, 0, CARD_LIFT, TAG_RADIUS, Vector4.ZERO)
 	theme.set_stylebox("frame", "Minimap", frame)
 	theme.set_constant("frame_width", "Minimap", MAP_FRAME)
+
+
+## The hero's token: a cardstock button holding the hero's picture. Selected it sinks and takes
+## a thick border all round, in the teal of the ring under the hero in the world, so it reads
+## without colour too and stays apart from the intro's gold outline.
+func _hero_token(theme: Theme, display: FontFile) -> void:
+	var margin := Vector4(4, 3, 4, 4)
+	var up := _box(CARDSTOCK, CARD_EDGE, EDGE, LIFT, RADIUS, margin)
+	var ring := Color(PALETTE.HERO_RING, 1.0)
+	var chosen := _box(NOTE, ring, 8, 1, RADIUS + 4, Vector4(4, 6, 4, 1))
+	chosen.set_border_width_all(8)
+	var off := _box(Color(CARDSTOCK, 0.8), Color(CARD_EDGE, 0.8), EDGE, 0, RADIUS, margin)
+	for pair in [["HeroToken", up], ["HeroTokenSelected", chosen]]:
+		var type: String = pair[0]
+		var box: StyleBoxFlat = pair[1]
+		theme.set_type_variation(type, "Button")
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			theme.set_stylebox(state, type, box)
+		theme.set_stylebox("disabled", type, off)
+		# the picture has its own colours
+		for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
+			theme.set_color("icon_" + state + "_color", type, Color.WHITE)
+		theme.set_color("icon_disabled_color", type, Color(1, 1, 1, 0.3))
+	theme.set_color("health", "HeroToken", HEALTH)
+	theme.set_color("health_back", "HeroToken", HEALTH_BACK)
+	theme.set_type_variation("HeroSeconds", "Label")
+	theme.set_font("font", "HeroSeconds", _weight(display, 800))
+	theme.set_font_size("font_size", "HeroSeconds", 32)
