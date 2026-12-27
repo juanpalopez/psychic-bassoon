@@ -459,7 +459,7 @@ A1 and A2 can start now (map generation, game state and commands are ported); A3
 | The diorama (terrain, scatter, post) is too heavy for the Mobile renderer on a phone | Chunked and culled terrain, one `MultiMesh` per prop type, baked contact shading instead of SSAO, a quality setting; measure on the iPhone in each art PR and at the gate (#97) |
 | The 32x20 map makes runs long and taps small | The camera starts near the spawn and pans; taps at the overview zoom zoom in first (#328); wave pacing re-tuned (#237) |
 | Curved routes churn the replay goldens | Re-record them as reviewed changes in #320 and #321 (named in `docs/lessons/2026-10-18-valley-map.md`); the ported grid path and its frozen fixtures stay untouched |
-| No shareable web link for playtesters | Desktop builds on GitHub Releases; TestFlight once the owner joins the Apple Developer Program |
+| No shareable web link for playtesters | Desktop builds on GitHub Releases; TestFlight with `scripts/ios-testflight.sh` (the owner joined the Apple Developer Program on 2026-12-27) |
 
 - [x] Repo name and whether it is public from day one: public from day one, repo `psychic-bassoon`, codename Project Slag.
 - [x] Embed the game in the personal site, or link out: link out.
