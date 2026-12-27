@@ -57,3 +57,10 @@ func test_how_to_play_with_the_hero_selected_asks_to_send_them() -> void:
 	main.get_node("Hud/HeroSelect").pressed.emit()
 	_with_a_tower(main)
 	assert_eq(main._flow.step(), IntroFlow.Step.SEND_HERO)
+
+
+func test_a_board_with_no_hero_goes_from_the_tower_to_the_wave() -> void:
+	var main := await _main()
+	main.game().hero = null
+	_with_a_tower(main)
+	assert_eq(main._flow.step(), IntroFlow.Step.START_WAVE)
