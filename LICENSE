@@ -10,12 +10,16 @@ exceptions are:
 
 1. What the GitHub Terms of Service allow on GitHub itself, such as viewing and
    forking a public repository.
-2. Playing the builds published on this repository's Releases page, for personal
-   and non-commercial use.
+2. Downloading, installing and playing the builds published on this repository's
+   Releases page, for personal and non-commercial use.
 3. Parts made by others, which keep their own licenses. They include:
-   - the GUT test framework (godot/addons/gut/LICENSE.md, MIT)
+   - the GUT test framework (godot/addons/gut/LICENSE.md, MIT) and its fonts
+     (godot/addons/gut/fonts/OFL.txt)
    - the fonts (assets/licenses/ and site/fonts/, SIL Open Font License 1.1)
-   - the assets marked CC0 in assets/CREDITS.md
+   - any asset marked CC0 in assets/CREDITS.md
+4. The tower models of the retired Three.js game (ballista, catapult, frost
+   spire and storm spire, in assets-src/blender/), which Juan Pablo Lopez
+   dedicated to the public domain under CC0 1.0 and which stay so.
 
 Versions of this repository published before this license replaced the MIT
 License stay available under the MIT License to anyone who received them.

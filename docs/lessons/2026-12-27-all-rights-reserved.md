@@ -19,6 +19,6 @@ The repository stays public and `LICENSE` reserves all rights. Claude chose the 
 - A private repository: costs money for Actions, and testers lose the downloads.
 
 ## Consequences
-- Copies published before the change keep MIT; that cannot be taken back.
+- Copies published before the change keep MIT, and the tower models of the Three.js game stay CC0 (`assets/CREDITS.md`); neither can be taken back.
 - GUT, the fonts and the CC0 packs keep their own licences.
 - An outside contributor would now need a written agreement before their code is merged.

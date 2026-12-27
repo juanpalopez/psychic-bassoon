@@ -110,4 +110,4 @@ Work is planned in phases and tracked as tickets on the [project board](https://
 
 ## License
 
-[All rights reserved](LICENSE). The code and art are here to look at, not to reuse. Parts made by others keep their own licenses (GUT, the fonts and the CC0 packs), and copies published under MIT before 2026-12-27 keep MIT.
+[All rights reserved](LICENSE). The code and art are here to look at, not to reuse. Parts made by others keep their own licenses (GUT, the fonts and any CC0 pack), the old Three.js tower models stay CC0, and copies published under MIT before 2026-12-27 keep MIT.
