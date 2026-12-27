@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0-alpha.13](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.12...v0.1.0-alpha.13) (2026-12-27)
+
+
+### Features
+
+* **ui:** select and let go of the hero from the HUD ([#765](https://github.com/juanpalopez/psychic-bassoon/issues/765)) ([e736c92](https://github.com/juanpalopez/psychic-bassoon/commit/e736c92e577bb47c58240806c1b34df9acda3db8))
+* **ui:** teach the hero in the intro wave ([#766](https://github.com/juanpalopez/psychic-bassoon/issues/766)) ([c2f9ad2](https://github.com/juanpalopez/psychic-bassoon/commit/c2f9ad25da635b3ec400bc6ce6e13e89e0b734f0))
+
+
+### Performance Improvements
+
+* **sim:** make the game tests in CI at least twice as fast ([#756](https://github.com/juanpalopez/psychic-bassoon/issues/756)) ([cca6cfe](https://github.com/juanpalopez/psychic-bassoon/commit/cca6cfeecb5f973534306342d2d2100520b065b0))
+
 ## [0.1.0-alpha.12](https://github.com/juanpalopez/psychic-bassoon/compare/v0.1.0-alpha.11...v0.1.0-alpha.12) (2026-12-26)
 
 
