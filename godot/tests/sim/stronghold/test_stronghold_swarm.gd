@@ -24,6 +24,7 @@ func test_a_goblin_near_the_knight_goes_after_them_and_an_orc_does_not() -> void
 	for type: StringName in [&"scrapGoblin", &"corrugatedOrc"]:
 		var state := StrongholdKit.quiet_night()
 		var foe := _chaser(state, type, 4.0)
+		state.knight.cooldown = INF  # nobody struck it
 		StrongholdKit.run(state, 0.5)
 		assert_eq(foe.chasing, type == &"scrapGoblin", type)
 	var state := StrongholdKit.quiet_night()

@@ -147,6 +147,7 @@ const UNITS_HEAL := 0.05
 ## The Knight: the player sends them anywhere, and they strike every foe in reach by themselves.
 ## Sent after a foe they stop `stand_off` from its edge, look for a new way round cliffs every
 ## `look_again` seconds, and when it falls go on to the next foe within `next_foe` cells.
+## So they do on their own when they stand without an order. A blow holds them for `plants` seconds.
 const KNIGHT := {
 	"hp": 260.0,
 	"damage": 20.0,
@@ -155,6 +156,7 @@ const KNIGHT := {
 	"speed": 4.4,
 	"stand_off": 1.0,
 	"next_foe": 5.0,
+	"plants": 0.25,
 	"look_again": 0.5,
 	"back_after": 10.0,
 	"whirl_damage": 60.0,
