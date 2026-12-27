@@ -508,6 +508,9 @@ footer .brand {
   .hero .wrap {
     grid-template-columns: 1fr;
   }
+  .pin {
+    left: -8px;
+  }
   main {
     grid-template-columns: 16px minmax(0, 1fr) 16px;
     column-gap: 0;
