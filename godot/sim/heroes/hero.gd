@@ -18,3 +18,5 @@ var path: Array[Vector2i] = []
 var chaser_id: int = -1
 ## Seconds until Blade Whirl can be used again.
 var ability_cooldown: float = 0.0
+## Seconds with no blow still needed before its health comes back.
+var recover_wait: float = 0.0

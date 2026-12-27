@@ -145,6 +145,8 @@ Only one directly controlled hero should be active at a time in the initial rele
 - **Foldrunner** *(proposed):** mobile hunter; passive **Roadwise** improves movement around the route and reduces some ground-control penalties; active **Severing Dash** cuts through a target line.
 - **Lantern Scribe:** a young wizard who attacks from afar and hits flyers but holds no foe; passive **Clear Script** stops the Ink Shaman's heal and speed near the hero (from its aura today, and from its Ink Smoke once that replaces the aura); active **Lantern Flare** damages foes around the hero and pins flyers there (owner, 2026-12-23).
 
+A standing hero that no blow has hurt for a few seconds slowly recovers health, faster near the Heartstone; a fallen hero does not (owner, 2026-12-27, #764).
+
 Exact hero stats and detailed effects are listed in `docs/UNIT_ROSTER.md`. Hero progression should improve abilities and add broad visible paper/armour components, not simply scale the model.
 
 ## 7. Enemy roster and wave escalation

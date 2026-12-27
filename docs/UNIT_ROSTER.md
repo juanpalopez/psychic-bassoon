@@ -169,6 +169,7 @@ The initial release should allow one directly commanded hero at a time. Addition
 
 - **Passive — Rally Cry:** friendly units within 3 cells gain +15% attack speed and +10% HP regeneration.
 - **Active — Blade Whirl:** area physical damage to adjacent ground foes; GDD cooldown 15 s.
+- **Recovery (every hero, owner 2026-12-27, #764):** 3 s after the last blow that cost health, 2% of full health a second, or 8% within 4 cells of the Heartstone; never while fallen. Proposed numbers, not tuned.
 - **Strength:** stabilises a breach, protects guards and clears light groups.
 - **Weakness:** limited reach; must move to the threat; cannot answer distant flyers alone.
 
